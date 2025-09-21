@@ -47,8 +47,16 @@ class GnUnLock extends Command
             $gn = $gnRepository->find($gnId);
         }
 
-        $gn ??= $gnRepository->findNext();
+        $gn ??= $gnRepository->findCurrentActive();
+        if (!$gn) {
+            $io->success('Aucun GN trouvé');
+            return Command::INVALID;
+        }
+
         $gnRepository->unlockAllGroup($gn);
+        $gn->setActif(false);
+        $this->entityManager->persist($gn);
+        $this->entityManager->flush();
         $io->success('Terminé');
         return Command::SUCCESS;
     }
