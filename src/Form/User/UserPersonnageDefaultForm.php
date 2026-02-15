@@ -27,9 +27,10 @@ class UserPersonnageDefaultForm extends AbstractType
             'placeholder' => 'Aucun',
             'empty_data' => null,
             'query_builder' => static fn (EntityRepository $er) => $er->createQueryBuilder('p')
-                    ->join('p.user', 'u')
-                    ->where('u.id = :userId')
-                    ->setParameter('userId', $options['user_id']),
+                ->join('p.user', 'u')
+                ->where('u.id = :userId and p.id <> :secondaireId')
+                ->setParameter('userId', $options['user_id'])
+                ->setParameter('secondaireId', $options['secondaire_id']),
         ]);
     }
 
@@ -39,7 +40,9 @@ class UserPersonnageDefaultForm extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
+            'data_class' => User::class,
             'user_id' => null,
+            'secondaire_id' => null,
         ]);
     }
 
