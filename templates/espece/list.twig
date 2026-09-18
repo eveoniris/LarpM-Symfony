@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Merveille{% endblock title %}
+{% block title %}Espèce{% endblock title %}
 
 {% block body %}
 
@@ -49,7 +49,7 @@
                     {{ espece.description|markdown_to_html|highlight(pagerService.searchValue) }}
                 </td>
                 <td>
-                    {{ espece.type|trans|highlight(pagerService.searchValue) }}
+                    {% if espece.type %}{{ espece.type|trans|highlight(pagerService.searchValue) }}{% endif %}
                 </td>
                 <td class="col-1">
                     <div class="btn-toolbar float-end" role="toolbar">
