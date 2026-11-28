@@ -529,6 +529,22 @@ class ParticipantController extends AbstractController
         return $reprenables;
     }
 
+    /**
+     * Page d'alerte affichée au joueur quand les conditions de création d'un personnage
+     * ne sont pas réunies, avec un lien vers le scénariste du groupe s'il est connu.
+     */
+    private function creationPersonnageImpossible(string $motif, Participant $participant): Response
+    {
+        $groupe = $participant->getGroupeGn()?->getGroupe();
+
+        return $this->render('personnage/creation_impossible.twig', [
+            'motif' => $motif,
+            'groupe' => $groupe,
+            'scenariste' => $groupe?->getScenariste(),
+            'retour' => $this->generateUrl('gn.detail', ['gn' => $participant->getGn()->getId()]),
+        ]);
+    }
+
     /** @param array<string, mixed>|null $routeParams */
     protected function checkParticipantGroupeLock(
         Participant $participant,
@@ -1107,6 +1123,7 @@ class ParticipantController extends AbstractController
      * Création d'un nouveau participant.
      */
     #[Route('/participant/new/{user}', name: 'participant.new')]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::SCENARISTE))]
     public function newAction(Request $request, #[MapEntity] User $user): RedirectResponse|Response
     {
         $participant = new Participant();
@@ -1254,15 +1271,11 @@ class ParticipantController extends AbstractController
         $groupeGn = $participant->getGroupeGn();
 
         if (!$groupeGn) {
-            $this->addFlash('error', 'Désolé, vous devez rejoindre un groupe avant de pouvoir créer votre personnage.');
-
-            return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
+            return $this->creationPersonnageImpossible('Vous devez rejoindre un groupe sur ce GN avant de pouvoir créer votre personnage.', $participant);
         }
 
         if (!$participant->getBillet()) {
-            $this->addFlash('error', 'Désolé, vous devez avoir un billet avant de pouvoir créer votre personnage.');
-
-            return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+            return $this->creationPersonnageImpossible('Vous devez avoir un billet pour ce GN avant de pouvoir créer votre personnage.', $participant);
         }
 
         if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $groupeGn->getGn()->getId()])) {
@@ -1273,6 +1286,11 @@ class ParticipantController extends AbstractController
             $this->addFlash('error', 'Désolé, vous disposez déjà d\'un personnage.');
 
             return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+        }
+
+        // Limite de personnages vivants par joueur (le staff en est exempté)
+        if (!$personnageService->canCreatePersonnage($participant->getUser())) {
+            return $this->creationPersonnageImpossible(sprintf('Vous avez déjà %d personnages vivants, le maximum autorisé.', PersonnageService::MAX_PER_USER), $participant);
         }
 
         $groupe = $groupeGn->getGroupe();

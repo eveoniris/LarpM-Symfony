@@ -1,0 +1,33 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Création de personnage impossible{% endblock title %}
+
+{% block body %}
+    {% set uiBeta = app.user is not null and app.user.uiBeta %}
+
+    <ol class="breadcrumb">
+        <li><a href="{{ path('homepage') }}">Accueil</a></li>
+        <li class="active">Création de personnage</li>
+    </ol>
+
+    <div class="{{ uiBeta ? 'lm-callout' : 'alert alert-warning' }}" data-role="warn" role="alert">
+        <p><strong>Les conditions pour créer un personnage ne sont pas réunies.</strong></p>
+        <p>{{ motif }}</p>
+        <p class="mb-0">
+            Pour plus d'informations, contactez le scénariste du groupe visé, le responsable de l'inter-jeu
+            ou un organisateur.
+        </p>
+        {% if scenariste %}
+            <p class="mb-0 mt-2">
+                <a href="{{ path('message.new', {'to': scenariste.id}) }}">
+                    <i class="fa fa-envelope" aria-hidden="true"></i>
+                    Écrire à {{ scenariste.displayName }}, scénariste du groupe {{ groupe.nom }}
+                </a>
+            </p>
+        {% endif %}
+    </div>
+
+    <a class="{{ uiBeta ? 'lm-btn' : 'btn btn-secondary' }}" href="{{ retour }}">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i> Retour
+    </a>
+{% endblock body %}

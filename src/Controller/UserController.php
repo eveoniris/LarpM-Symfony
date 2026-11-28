@@ -1013,14 +1013,27 @@ class UserController extends AbstractController
         ]);
     }
 
+    /**
+     * Création d'un personnage assigné à un utilisateur, hors participation à un GN.
+     * Réservée au staff : un joueur crée son personnage depuis sa participation (groupe + billet),
+     * il voit ici une page d'alerte plutôt qu'un refus sec.
+     */
     #[Route('/user/{user}/personnage/add', name: 'user.personnage.add')]
+    #[IsGranted(Role::USER->value)]
     public function personnagesAddAction(
         Request $request,
         #[MapEntity]
         User $user,
         PersonnageService $personnageService,
     ): RedirectResponse|Response {
-        $this->hasAccess($user, [Role::ORGA, Role::ADMIN]);
+        if (!$this->isGranted(Role::ORGA->value) && !$this->isGranted(Role::SCENARISTE->value)) {
+            return $this->render('personnage/creation_impossible.twig', [
+                'motif' => 'La création d\'un personnage se fait depuis votre participation à un GN :' . ' il faut être inscrit dans un groupe et avoir un billet.',
+                'groupe' => null,
+                'scenariste' => null,
+                'retour' => $this->generateUrl('user.self'),
+            ]);
+        }
 
         $form = $this->createForm(PersonnageType::class, new Personnage());
 
@@ -1051,8 +1064,6 @@ class UserController extends AbstractController
             'territoires' => $this->entityManager->getRepository(Territoire::class)->findRoot(),
             'gn' => GroupeManager::getGnActif($this->entityManager),
         ]);
-
-        // $this->redirectToRoute('personnage.add');
     }
 
     #[Route('/user/register ', name: 'user.register')]
