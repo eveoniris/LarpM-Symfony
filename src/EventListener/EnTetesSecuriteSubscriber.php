@@ -30,9 +30,15 @@ final class EnTetesSecuriteSubscriber implements EventSubscriberInterface
     /** CDN encore utilisés par les templates (datatables, select2, chart.js...). */
     private const string CDN = 'https://cdn.datatables.net https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.rawgit.com';
 
+    /*
+     * data: dans script-src : AssetMapper remplace chaque `import '...css'` de app.js par un module
+     * `data:application/javascript,` dans l'importmap. Sans data:, ce module est bloqué, app.js ne se
+     * charge pas et tout le JS du site (menu compris) tombe. Risque ajouté faible : 'unsafe-inline'
+     * est déjà autorisé.
+     */
     public const string CSP =
         "default-src 'self'; "
-            . "script-src 'self' 'unsafe-inline' "
+            . "script-src 'self' 'unsafe-inline' data: "
             . self::CDN
             . '; '
             . "style-src 'self' 'unsafe-inline' "
