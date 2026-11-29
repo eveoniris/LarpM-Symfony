@@ -679,11 +679,13 @@ class CompetenceService
             return;
         }
 
-        $enAttente = array_filter(
+        // Les déclencheurs de règle n'ont pas de source : deux déclencheurs en attente du même tag donnés par deux
+        // compétences sont le même choix pour le joueur, en consommer un ou l'autre revient au même.
+        // Ordre inverse de la collection (ordre d'id) : les plus récents d'abord.
+        $enAttente = array_reverse(array_filter(
             $this->getPersonnage()->getPersonnageTriggers()->toArray(),
             static fn (PersonnageTrigger $trigger): bool => !$trigger->isDone() && !$trigger->isDeleted() && PersonnageTrigger::SOURCE_ACHAT !== $trigger->getSource(),
-        );
-        usort($enAttente, static fn (PersonnageTrigger $a, PersonnageTrigger $b): int => ($b->getId() ?? \PHP_INT_MAX) <=> ($a->getId() ?? \PHP_INT_MAX));
+        ));
 
         foreach ($rule as $tagName => $nb) {
             foreach ($enAttente as $trigger) {
@@ -692,7 +694,7 @@ class CompetenceService
                 }
 
                 $tag = $trigger->getTag();
-                if (($tag instanceof TriggerType ? $tag->value : $tag) !== $tagName || $trigger->isDeleted()) {
+                if (($tag instanceof TriggerType ? $tag->value : $tag) !== $tagName) {
                     continue;
                 }
 

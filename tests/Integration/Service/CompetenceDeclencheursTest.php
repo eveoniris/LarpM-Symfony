@@ -152,6 +152,27 @@ final class CompetenceDeclencheursTest extends KernelTestCase
     }
 
     #[Group('COMP-05')]
+    #[Group('COMP-07')]
+    public function testLeRetraitDeMagieGardeLeSortAcheteAvecLitterature(): void
+    {
+        $this->creerUnSort();
+        [$personnage, $competence] = $this->acheter('Magie', 1);
+        // Sort d'apprenti acheté avec Littérature initié, pas encore rattaché à un GN.
+        $achat = (new PersonnageTrigger())
+            ->setPersonnage($personnage)
+            ->setTag(TriggerType::SORT_APPRENTI->value)
+            ->setDone(false)
+            ->setSource(PersonnageTrigger::SOURCE_ACHAT);
+        $this->em->persist($achat);
+        $this->em->flush();
+
+        $this->retirer($personnage, $competence);
+
+        static::assertSame([TriggerType::SORT_APPRENTI->value => 1], $this->enAttente($personnage));
+        static::assertSame(PersonnageTrigger::SOURCE_ACHAT, $this->triggers($personnage)[2]->getSource());
+    }
+
+    #[Group('COMP-05')]
     public function testMagieNeDonneRienQuandToutesLesSortsSontConnus(): void
     {
         // Sans aucun sort en base, le personnage « connaît » déjà tous les sorts disponibles.
