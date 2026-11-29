@@ -8,6 +8,7 @@ use App\Entity\Gn;
 use App\Entity\Groupe;
 use App\Entity\GroupeGn;
 use App\Entity\Loi;
+use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Enum\LogActionType;
 use App\Enum\Role;
@@ -337,6 +338,44 @@ class GnController extends AbstractController
             'pagerService' => $pagerService,
             'paginator' => $participantRepository->searchPaginated($pagerService, $queryBuilder),
         ]);
+    }
+
+    /**
+     * Export CSV de tous les participants du jeu sans état civil complet (sans pagination).
+     */
+    #[Route('/{gn}/participants/withoutEtatCivil.csv', name: 'participants.withoutEtatCivil.csv')]
+    #[IsGranted('ROLE_ORGA', message: 'You are not allowed to access tho this page.')]
+    public function participantsWithoutEtatCivilCsv(
+        ParticipantRepository $participantRepository,
+        #[MapEntity]
+        Gn $gn,
+    ): StreamedResponse {
+        $alias = $participantRepository->getAlias();
+        $queryBuilder = $participantRepository->createQueryBuilder($alias);
+        $queryBuilder = $participantRepository->gn($queryBuilder, $gn);
+        $queryBuilder = $participantRepository->withoutEtatCivil($queryBuilder);
+        $queryBuilder->addOrderBy('ec.nom', 'ASC')->addOrderBy('u.email', 'ASC');
+
+        $rows = [];
+        /** @var Participant $participant */
+        foreach ($queryBuilder->getQuery()->getResult() as $participant) {
+            $user = $participant->getUser();
+            $etatCivil = $user?->getEtatCivil();
+            $rows[] = [
+                $participant->getId(),
+                $user?->getId(),
+                (string) $etatCivil?->getNom(),
+                (string) $etatCivil?->getPrenom(),
+                (string) $user?->getEmail(),
+                (string) $participant->getBillet()?->getLabel(),
+            ];
+        }
+
+        return $this->sendCsv(
+            title: 'eveoniris_participants_sans_etat_civil_' . $gn->getLabel() . '_' . date('Ymd'),
+            header: ['Participant ID', 'User ID', 'Nom', 'Prénom', 'Email', 'Billet'],
+            dataProvider: $rows,
+        );
     }
 
     /**
