@@ -375,39 +375,49 @@ class ParticipantRepository extends BaseRepository
             SQL, $rsm)->setParameter('gnId', $gn->getId());
     }
 
-    public function getParticipantsGn(Gn $gn): NativeQuery
+    /**
+     * Tous les participants d'un jeu pour l'export CSV, une ligne par participant, dans l'ordre des colonnes
+     * de la page /gn/{gn}/participants (participant, email, billet, restauration, personnage, groupe).
+     *
+     * @return list<list<int|string>>
+     */
+    public function getParticipantsGn(Gn $gn): array
     {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'id', 'integer');
-        $rsm->addScalarResult('participant', 'participant', 'string');
-        $rsm->addScalarResult('groupe_numero', 'groupe_nom', 'integer');
-        $rsm->addScalarResult('groupe_nom', 'groupe_nom', 'string');
-        $rsm->addScalarResult('email', 'email', 'string');
-        $rsm->addScalarResult('restauration', 'restauration', 'string');
-        $rsm->addScalarResult('billet', 'billet', 'string');
-
+        // Même repli que la page : sans état civil, on affiche le nom d'utilisateur.
         /* @noinspection SqlNoDataSourceInspection */
-        return $this->entityManager->createNativeQuery(<<<SQL
-            SELECT pt.id,
-                   CONCAT(ec.nom, ' ', ec.prenom) as participant,
-                   g.numero                       as groupe_numero,
-                   g.nom                          as groupe_nom,
-                   u.email,
-                   GROUP_CONCAT(r.label)          as restauration,
-                   b.label                        as billet
-            FROM participant pt
-                     INNER JOIN gn ON pt.gn_id = gn.id
-                     LEFT JOIN `user` u ON u.id = pt.user_id
-                     LEFT JOIN etat_civil ec ON ec.id = u.etat_civil_id
-                     LEFT JOIN participant_has_restauration pr ON pr.participant_id = pt.id
-                     LEFT JOIN restauration r ON r.id = pr.restauration_id
-                     LEFT JOIN groupe_gn ggn ON pt.groupe_gn_id = ggn.id
-                     LEFT JOIN groupe g ON ggn.groupe_id = g.id
-                     LEFT JOIN billet b ON b.id = pt.billet_id
-            WHERE pt.gn_id = 10
-            GROUP BY id, participant, g.numero, g.nom, email, billet
-            ORDER BY participant ASC;
-            SQL, $rsm)->setParameter('gnid', $gn->getId());
+        $lignes = $this
+            ->getEntityManager()
+            ->getConnection()
+            ->fetchAllNumeric(
+                <<<SQL
+                    SELECT pt.id,
+                           COALESCE(NULLIF(TRIM(CONCAT_WS(' ', ec.nom, ec.prenom)), ''), u.username, '') AS participant,
+                           COALESCE(u.email, '') AS email,
+                           COALESCE(u.discord_pseudo, '') AS discord,
+                           COALESCE(b.label, '') AS billet,
+                           COALESCE((SELECT GROUP_CONCAT(r.label ORDER BY r.label SEPARATOR ', ')
+                              FROM participant_has_restauration pr
+                              INNER JOIN restauration r ON r.id = pr.restauration_id
+                             WHERE pr.participant_id = pt.id), '') AS restauration,
+                           COALESCE(p.id, '') AS personnage_id,
+                           COALESCE(p.nom, '') AS personnage,
+                           COALESCE(g.numero, '') AS groupe_numero,
+                           COALESCE(g.nom, '') AS groupe
+                    FROM participant pt
+                             LEFT JOIN `user` u ON u.id = pt.user_id
+                             LEFT JOIN etat_civil ec ON ec.id = u.etat_civil_id
+                             LEFT JOIN billet b ON b.id = pt.billet_id
+                             LEFT JOIN personnage p ON p.id = pt.personnage_id
+                             LEFT JOIN groupe_gn ggn ON ggn.id = pt.groupe_gn_id
+                             LEFT JOIN groupe g ON g.id = ggn.groupe_id
+                    WHERE pt.gn_id = :gnId
+                    ORDER BY ec.nom, ec.prenom, u.username, pt.id
+                    SQL,
+                ['gnId' => $gn->getId()],
+            );
+
+        /** @var list<list<int|string>> $lignes */
+        return $lignes;
     }
 
     /** @return Paginator<Participant> */
