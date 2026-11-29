@@ -19,6 +19,7 @@ use App\Entity\RenommeHistory;
 use App\Entity\User;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\LogActionType;
+use App\Enum\TriggerType;
 use App\Service\Competence\AlchimieService;
 use App\Service\Competence\ArtisantService;
 use App\Service\Competence\LitteratureService;
@@ -664,12 +665,40 @@ class CompetenceService
         }
     }
 
-    /** @param array<int, array<string, int>> $rules */
+    /**
+     * Retire les déclencheurs que applyRules() a donnés pour le niveau : pour chaque tag, au plus le nombre prévu
+     * de déclencheurs encore en attente (ni faits ni consommés), les plus récents d'abord. Les choix déjà faits et
+     * les achats de Littérature (traités par LitteratureService) ne sont pas touchés.
+     *
+     * @param array<int, array<string, int>> $rules
+     */
     protected function removeRules(array $rules): void
     {
         $rule = $rules[$this->getCompetence()->getLevel()?->getIndex()] ?? [];
         if (empty($rule)) {
             return;
+        }
+
+        $enAttente = array_filter(
+            $this->getPersonnage()->getPersonnageTriggers()->toArray(),
+            static fn (PersonnageTrigger $trigger): bool => !$trigger->isDone() && !$trigger->isDeleted() && PersonnageTrigger::SOURCE_ACHAT !== $trigger->getSource(),
+        );
+        usort($enAttente, static fn (PersonnageTrigger $a, PersonnageTrigger $b): int => ($b->getId() ?? \PHP_INT_MAX) <=> ($a->getId() ?? \PHP_INT_MAX));
+
+        foreach ($rule as $tagName => $nb) {
+            foreach ($enAttente as $trigger) {
+                if ($nb <= 0) {
+                    break;
+                }
+
+                $tag = $trigger->getTag();
+                if (($tag instanceof TriggerType ? $tag->value : $tag) !== $tagName || $trigger->isDeleted()) {
+                    continue;
+                }
+
+                $trigger->consume('Compétence retirée');
+                --$nb;
+            }
         }
     }
 }
