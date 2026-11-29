@@ -134,7 +134,8 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           extensions: ctype, iconv, intl, pdo, pdo_mysql
           tools: composer:v2
-          coverage: none
+          # pcov mesure la couverture pendant la suite (rapport seulement, aucun seuil bloquant).
+          coverage: pcov
 
       - name: Cache Composer packages
         uses: actions/cache@v5
@@ -199,12 +200,22 @@ jobs:
       - name: Run PHPUnit
         env:
           APP_ENV: test
-        run: ./vendor/bin/phpunit --log-junit var/log/junit.xml
+        run: php -d memory_limit=-1 ./vendor/bin/phpunit --log-junit var/log/junit.xml --coverage-text=var/log/coverage.txt --only-summary-for-coverage-text --colors=never --coverage-clover var/log/clover.xml
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f var/log/coverage.txt ]; then
+            { echo '### Couverture des tests'; echo '```'; cat var/log/coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload test results
         uses: actions/upload-artifact@v6
         if: always()
         with:
           name: phpunit-results
-          path: var/log/junit.xml
+          path: |
+            var/log/junit.xml
+            var/log/coverage.txt
+            var/log/clover.xml
           retention-days: 7
