@@ -30,6 +30,8 @@ class EnTetesSecuriteTest extends WebTestCase
         static::assertResponseHeaderSame('Content-Security-Policy-Report-Only', EnTetesSecuriteSubscriber::CSP);
         static::assertResponseNotHasHeader('Content-Security-Policy');
         static::assertStringContainsString("object-src 'none'", EnTetesSecuriteSubscriber::CSP);
+        // Modules data: de l'importmap pour les imports CSS de app.js (sinon tout le JS tombe).
+        static::assertMatchesRegularExpression('/script-src [^;]*\bdata:/', EnTetesSecuriteSubscriber::CSP);
         static::assertStringContainsString('report-uri /csp/rapport', EnTetesSecuriteSubscriber::CSP);
     }
 
