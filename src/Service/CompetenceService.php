@@ -19,6 +19,7 @@ use App\Entity\RenommeHistory;
 use App\Entity\User;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\LogActionType;
+use App\Enum\TriggerType;
 use App\Service\Competence\AlchimieService;
 use App\Service\Competence\ArtisantService;
 use App\Service\Competence\LitteratureService;
@@ -664,12 +665,42 @@ class CompetenceService
         }
     }
 
-    /** @param array<int, array<string, int>> $rules */
+    /**
+     * Retire les déclencheurs que applyRules() a donnés pour le niveau : pour chaque tag, au plus le nombre prévu
+     * de déclencheurs encore en attente (ni faits ni consommés), les plus récents d'abord. Les choix déjà faits et
+     * les achats de Littérature (traités par LitteratureService) ne sont pas touchés.
+     *
+     * @param array<int, array<string, int>> $rules
+     */
     protected function removeRules(array $rules): void
     {
         $rule = $rules[$this->getCompetence()->getLevel()?->getIndex()] ?? [];
         if (empty($rule)) {
             return;
+        }
+
+        // Les déclencheurs de règle n'ont pas de source : deux déclencheurs en attente du même tag donnés par deux
+        // compétences sont le même choix pour le joueur, en consommer un ou l'autre revient au même.
+        // Ordre inverse de la collection (ordre d'id) : les plus récents d'abord.
+        $enAttente = array_reverse(array_filter(
+            $this->getPersonnage()->getPersonnageTriggers()->toArray(),
+            static fn (PersonnageTrigger $trigger): bool => !$trigger->isDone() && !$trigger->isDeleted() && PersonnageTrigger::SOURCE_ACHAT !== $trigger->getSource(),
+        ));
+
+        foreach ($rule as $tagName => $nb) {
+            foreach ($enAttente as $trigger) {
+                if ($nb <= 0) {
+                    break;
+                }
+
+                $tag = $trigger->getTag();
+                if (($tag instanceof TriggerType ? $tag->value : $tag) !== $tagName) {
+                    continue;
+                }
+
+                $trigger->consume('Compétence retirée');
+                --$nb;
+            }
         }
     }
 }
