@@ -1824,6 +1824,8 @@ class PersonnageService
             ++$i;
             if (!($personnage = $participant->getPersonnage())) {
                 $this->logger->warning(\sprintf('Participant %d do not have a personnage', $participant->getId()));
+
+                continue;
             }
 
             $explication = \sprintf('LH%d - Expert Noblesse', $gn->getId());
@@ -2329,7 +2331,14 @@ class PersonnageService
         // Check die on over 60
         $this->logger->info('Check if personnage die from an old age');
         $i = 0;
+        // Le refresh ci-dessous écraserait les modifications en attente d'un personnage : on les enregistre d'abord.
+        $this->entityManager->flush();
         foreach ($personnageRepository->findAllElder($maxAge) as $personnage) {
+            if (!$personnage instanceof Personnage) {
+                continue;
+            }
+            // vieillirAll() passe par du SQL : un personnage déjà chargé garderait son ancien âge sans ce rechargement.
+            $this->entityManager->refresh($personnage);
             if ($this->checkDieOfOldAge($personnage, $maxAge)) {
                 ++$i;
             }
