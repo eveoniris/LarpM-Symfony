@@ -551,13 +551,22 @@ class GnController extends AbstractController
         Gn $gn,
         ParticipantRepository $participantRepository,
     ): ?StreamedResponse {
-        return $this->sendCsv('eveoniris_participants_' . $gn->getLabel() . '_' . date('Ymd'), query: $participantRepository->getParticipantsGn($gn), header: [
-            'Participant',
-            'Email',
-            'Billet',
-            'Restauration',
-            'Groupe',
-        ]);
+        return $this->sendCsv(
+            'eveoniris_participants_' . $gn->getLabel() . '_' . date('Ymd'),
+            header: [
+                'ID participant',
+                'Participant',
+                'Email',
+                'Discord',
+                'Billet',
+                'Restauration',
+                'ID personnage',
+                'Personnage',
+                'N° groupe',
+                'Groupe',
+            ],
+            dataProvider: $participantRepository->getParticipantsGn($gn),
+        );
     }
 
     #[Route('/{gn}/emails/all.csv', name: 'emails.all')]
