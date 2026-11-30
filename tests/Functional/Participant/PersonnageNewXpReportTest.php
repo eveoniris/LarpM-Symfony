@@ -32,21 +32,19 @@ class PersonnageNewXpReportTest extends WebTestCase
         ]);
     }
 
-    public function testLeFormulaireProposeLeBonusDUnMort(): void
+    /** Fermé aux joueurs : le formulaire de création ne propose plus le bonus d'un mort. */
+    public function testLeFormulaireDuJoueurNeProposePlusLeBonusDUnMort(): void
     {
         $client = static::createClient();
         $joueur = UserFactory::createOne();
-        $mort = PersonnageFactory::createOne(['user' => $joueur, 'vivant' => false]);
-        ExperienceGainFactory::createOne(['personnage' => $mort, 'explanation' => 'Participation', 'xp_gain' => 8]);
+        ExperienceGainFactory::createOne(['personnage' => PersonnageFactory::createOne(['user' => $joueur, 'vivant' => false]), 'explanation' => 'Participation', 'xp_gain' => 8]);
         $participant = $this->participant($joueur);
         $client->loginUser($joueur);
 
         $crawler = $client->request('GET', \sprintf('/participant/%d/personnageNew', $participant->getId()));
 
         static::assertResponseIsSuccessful();
-        $options = $crawler->filter('select[name$="[xpReportMort]"] option');
-        static::assertCount(2, $options); // placeholder + le mort
-        static::assertStringContainsString('3 XP', $options->eq(1)->text());
+        static::assertCount(0, $crawler->filter('select[name$="[xpReportMort]"]'));
     }
 
     public function testRienNEstProposeSansMortDisponible(): void

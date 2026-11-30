@@ -1495,9 +1495,22 @@ class ParticipantController extends AbstractController
         ]);
     }
 
-    /** Ajoute au formulaire le choix du bonus d'XP d'un personnage mort du joueur, s'il en reste un à récupérer. */
+    /** Transmission du bonus d'XP d'un mort : équipe uniquement (scénariste, orga). */
+    private function peutTransmettreBonusMort(): bool
+    {
+        return $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value);
+    }
+
+    /**
+     * Ajoute au formulaire le choix du bonus d'XP d'un personnage mort du joueur, s'il en reste un à récupérer.
+     * Réservé à l'équipe depuis 2026-11-30 : un joueur ne peut plus déclencher la transmission lui-même.
+     */
     private function ajouterChampBonusMort(FormInterface $form, ?User $joueur, XpReportEligibilite $xpReportEligibilite): void
     {
+        if (!$this->peutTransmettreBonusMort()) {
+            return;
+        }
+
         $mortsDisponibles = null === $joueur ? [] : $xpReportEligibilite->mortsDisponibles($joueur);
         if ([] === $mortsDisponibles) {
             return;
@@ -1520,7 +1533,7 @@ class ParticipantController extends AbstractController
     /** Applique, après la création, le bonus d'XP du mort choisi dans le formulaire (tiers). */
     private function recupererBonusMort(FormInterface $form, Personnage $personnage, User $joueur, XpReportService $xpReportService): void
     {
-        if (!$form->has('xpReportMort') || !$form->get('xpReportMort')->getData()) {
+        if (!$this->peutTransmettreBonusMort() || !$form->has('xpReportMort') || !$form->get('xpReportMort')->getData()) {
             return;
         }
 
