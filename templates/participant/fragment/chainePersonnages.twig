@@ -71,10 +71,18 @@
                             <i class="fa fa-ban" aria-hidden="true"></i> Indisponible
                         </span>
                     {% else %}
-                        <a class="btn btn-sm btn-secondary"
-                           href="{{ path(routes[role.value], {'participant': participant.id}) }}">
-                            <i class="fa fa-pencil" aria-hidden="true"></i> {{ valeur ? 'Modifier' : 'Choisir' }}
-                        </a>
+                        <span class="d-flex flex-wrap gap-1">
+                            <a class="btn btn-sm btn-secondary"
+                               href="{{ path(routes[role.value], {'participant': participant.id}) }}">
+                                <i class="fa fa-pencil" aria-hidden="true"></i> {{ valeur ? 'Modifier' : 'Choisir' }}
+                            </a>
+                            {% if role.value in ['releve', 'substitution'] %}
+                                <a class="btn btn-sm btn-secondary"
+                                   href="{{ path('participant.personnage.new', {'participant': participant.id, 'role': role.value}) }}">
+                                    <i class="fa fa-plus" aria-hidden="true"></i> Créer
+                                </a>
+                            {% endif %}
+                        </span>
                     {% endif %}
                 {% endif %}
             </div>
