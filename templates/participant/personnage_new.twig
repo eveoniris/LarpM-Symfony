@@ -9,6 +9,14 @@
             <h5>Création d'un nouveau personnage, pour l'utilisateur {{ participant.user.username }}</h5>
         </div>
 
+        {% if role is defined and role.value != 'principal' %}
+            {% set roleHtml %}
+                Vous créez votre <strong>{{ role.label|lower }}</strong> pour {{ participant.gn.label }}.
+                Votre personnage principal reste inchangé. {{ role.description }}
+            {% endset %}
+            {% include '_partials/cardNotif.twig' with {'type' : 'info', 'content' : roleHtml} %}
+        {% endif %}
+
         <div class="row">
             <div class="col-md-4">
                 {{ form(form) }}
