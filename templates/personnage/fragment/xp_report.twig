@@ -10,7 +10,7 @@
     {% set morts = xp_report_morts_pour(personnage) %}
     {% if morts is not empty and not (is_granted('ROLE_SCENARISTE') or is_granted('ROLE_ORGA')) %}
         <div class="alert alert-info small" data-lm-plain>
-            <i class="fa-solid fa-ghost"></i> Le bonus d'XP d'un personnage mort est attribué par l'organisation : contactez un scénariste.
+            <i class="fa-solid fa-ghost"></i> Le bonus d'XP d'un personnage mort est attribué par l'organisation : contactez un scénariste ou un orga.
         </div>
     {% elseif morts is not empty %}
         <div class="alert alert-info" data-lm-plain>
