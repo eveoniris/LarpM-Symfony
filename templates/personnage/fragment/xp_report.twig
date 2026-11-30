@@ -4,10 +4,15 @@
         <a class="btn btn-sm btn-outline-secondary" href="{{ path('personnage.xp.report.admin', {personnage: personnage.id}) }}"><i class="fa-solid fa-ghost"></i> Bonus d'XP à la mort</a>
     </div>
 {% endif %}
-{# Récupération du bonus d'XP d'un personnage mort (tiers), réservée au joueur propriétaire du personnage. #}
+{# Récupération du bonus d'XP d'un personnage mort (tiers) : le joueur propriétaire voit qu'un bonus existe, mais seule
+   l'équipe (scénariste, orga) peut le transmettre (fermé aux joueurs depuis 2026-11-30). #}
 {% if app.user and personnage.user and app.user.id == personnage.user.id %}
     {% set morts = xp_report_morts_pour(personnage) %}
-    {% if morts is not empty %}
+    {% if morts is not empty and not (is_granted('ROLE_SCENARISTE') or is_granted('ROLE_ORGA')) %}
+        <div class="alert alert-info small" data-lm-plain>
+            <i class="fa-solid fa-ghost"></i> Le bonus d'XP d'un personnage mort est attribué par l'organisation : contactez un scénariste ou un orga.
+        </div>
+    {% elseif morts is not empty %}
         <div class="alert alert-info" data-lm-plain>
             <h6 class="mb-2"><i class="fa-solid fa-ghost"></i> Bonus d'XP d'un personnage mort</h6>
             <p class="small mb-2">
