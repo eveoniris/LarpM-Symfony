@@ -44,10 +44,34 @@ class XpReportJoueurTest extends WebTestCase
         return $client->request('GET', \sprintf('/personnage/%d/detail/competences', $personnage->getId()));
     }
 
-    public function testLeJoueurRecupereLeTiersDepuisSaFiche(): void
+    /** Fermé aux joueurs : le joueur voit qu'un bonus existe mais ne peut pas le transmettre lui-même. */
+    public function testLeJoueurNePeutPlusRecupererLeTiers(): void
     {
         $client = static::createClient();
         $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $vivant = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+        $client->loginUser($joueur);
+
+        $crawler = $this->onglet($client, $vivant);
+        static::assertResponseIsSuccessful();
+        static::assertCount(0, $crawler->filter('form[action$="/xp-report"]'));
+        static::assertStringContainsString('attribué par l\'organisation', $crawler->filter('body')->text());
+
+        $client->request('POST', \sprintf('/personnage/%d/xp-report', $vivant->getId()), ['mort' => $mort->getId()]);
+        static::assertResponseRedirects(\sprintf('/personnage/%d', $vivant->getId()));
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        static::assertSame(10, $em->find(Personnage::class, $vivant->getId())->getXp());
+        static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
+    }
+
+    /** L'équipe (ici un scénariste propriétaire du personnage) garde la récupération depuis la fiche. */
+    public function testLEquipeRecupereLeTiersDepuisLaFiche(): void
+    {
+        $client = static::createClient();
+        $joueur = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SCENARISTE']]);
         $mort = $this->mort($joueur);
         $vivant = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
         $client->loginUser($joueur);
@@ -74,7 +98,7 @@ class XpReportJoueurTest extends WebTestCase
     public function testRienNEstProposeSiLePersonnageADejaParticipe(): void
     {
         $client = static::createClient();
-        $joueur = UserFactory::createOne();
+        $joueur = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SCENARISTE']]);
         $this->mort($joueur);
         $vivant = PersonnageFactory::createOne(['user' => $joueur]);
         ParticipantFactory::createOne([
@@ -93,7 +117,7 @@ class XpReportJoueurTest extends WebTestCase
     public function testUnAutreJoueurNeVoitRienEtNePeutPasPoster(): void
     {
         $client = static::createClient();
-        $joueur = UserFactory::createOne();
+        $joueur = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SCENARISTE']]);
         $mort = $this->mort($joueur);
         $vivant = PersonnageFactory::createOne(['user' => $joueur]);
         $client->loginUser($joueur);

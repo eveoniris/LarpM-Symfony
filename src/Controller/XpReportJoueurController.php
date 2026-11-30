@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Entity\Personnage;
 use App\Entity\User;
+use App\Enum\Role;
 use App\Service\XpReportCalculateur;
+use App\Service\XpReportEligibilite;
 use App\Service\XpReportException;
 use App\Service\XpReportService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -16,8 +18,11 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Récupération par le joueur du bonus d'XP (tiers) d'un de ses personnages morts sur un de ses personnages
- * qui n'a pas encore participé. L'héritage (moitié) ne passe pas ici : seul un scénariste peut l'indiquer.
+ * Récupération du bonus d'XP (tiers) d'un personnage mort sur un autre personnage du même joueur qui n'a pas encore
+ * participé. L'héritage (moitié) ne passe pas ici : seul un scénariste peut l'indiquer.
+ *
+ * Fermé aux joueurs depuis 2026-11-30 (doubles reports avec des gains d'héritage saisis à la main) : seule l'équipe
+ * (scénariste, orga) peut encore l'utiliser, la transmission passant normalement par la page scénariste.
  */
 #[IsGranted('ROLE_USER')]
 final class XpReportJoueurController extends AbstractController
@@ -32,6 +37,11 @@ final class XpReportJoueurController extends AbstractController
         $joueur = $this->getUser();
         if (!$joueur instanceof User || $personnage->getUser()?->getId() !== $joueur->getId()) {
             throw $this->createAccessDeniedException();
+        }
+        if (!$this->isGranted(Role::SCENARISTE->value) && !$this->isGranted(Role::ORGA->value)) {
+            $this->addFlash('warning', XpReportEligibilite::MESSAGE_RESERVE_ORGANISATION);
+
+            return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
         }
         if (!$this->isCsrfTokenValid('xp_report_' . $personnage->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
