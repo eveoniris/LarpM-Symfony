@@ -195,6 +195,8 @@ class GnRepository extends BaseRepository
 
         $text = \sprintf('+ %d XP PARTICIPATION %s PAR GESTION', $xp, $gn->getLabel());
         $now = Carbon::now()->format('Y-m-d H:i:s');
+        // Une seule fois par GN quel que soit le montant : un gain de participation déjà donné (tout montant) bloque la relance
+        $motif = '+ % XP PARTICIPATION ' . addcslashes((string) $gn->getLabel(), characters: '%_\\') . ' PAR GESTION';
 
         // Update personnage.xp for participants who haven't received this XP yet
         $sqlUpdate = <<<SQL
@@ -205,7 +207,7 @@ class GnRepository extends BaseRepository
                 WHERE p.gn_id = :gnid
                   AND p.personnage_id IS NOT NULL
                   AND p.personnage_id NOT IN (
-                      SELECT eg.personnage_id FROM experience_gain eg WHERE eg.explanation = :text
+                      SELECT eg.personnage_id FROM experience_gain eg WHERE eg.explanation LIKE :motif
                   )
             ) eligible ON eligible.personnage_id = pn.id
             SET pn.xp = pn.xp + :xpgain
@@ -213,7 +215,7 @@ class GnRepository extends BaseRepository
 
         $stmtUpdate = $connection->prepare($sqlUpdate);
         $stmtUpdate->bindValue('gnid', $gn->getId());
-        $stmtUpdate->bindValue('text', $text);
+        $stmtUpdate->bindValue('motif', $motif);
         $stmtUpdate->bindValue('xpgain', $xp);
         $stmtUpdate->executeQuery();
 
@@ -225,12 +227,13 @@ class GnRepository extends BaseRepository
                 WHERE p.gn_id = :gnid
                   AND p.personnage_id IS NOT NULL
                   AND p.personnage_id NOT IN (
-                      SELECT eg.personnage_id FROM experience_gain eg WHERE eg.explanation = :text
+                      SELECT eg.personnage_id FROM experience_gain eg WHERE eg.explanation LIKE :motif
                   )
             SQL;
 
         $stmtInsert = $connection->prepare($sqlInsert);
         $stmtInsert->bindValue('text', $text);
+        $stmtInsert->bindValue('motif', $motif);
         $stmtInsert->bindValue('date', $now);
         $stmtInsert->bindValue('xpgain', $xp);
         $stmtInsert->bindValue('gnid', $gn->getId());
