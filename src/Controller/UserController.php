@@ -1005,11 +1005,21 @@ class UserController extends AbstractController
 
         $queryBuilder = $personnageRepository->user($personnageRepository->createQueryBuilder($personnageRepository->getAlias()), $user);
 
+        // Participations depuis lesquelles le joueur peut créer (ou prendre) un
+        // personnage : GN non terminé, groupe et billet, groupe non verrouillé.
+        $maintenant = new DateTime();
+        $participationsCreation = array_values(array_filter($user->getParticipants()->toArray(), static function (Participant $participant) use ($maintenant): bool {
+            $dateFin = $participant->getGn()->getDateFin();
+
+            return null !== $participant->getBillet() && null !== $participant->getGroupeGn() && !$participant->isVerrouille() && (null === $dateFin || $dateFin >= $maintenant);
+        }));
+
         return $this->render('user/personnages.twig', [
             'pagerService' => $pagerService,
             'paginator' => $personnageRepository->searchPaginated($pagerService, $queryBuilder),
             'user' => $user,
             'canAdd' => $this->can(static::CAN_WRITE),
+            'participationsCreation' => $participationsCreation,
         ]);
     }
 

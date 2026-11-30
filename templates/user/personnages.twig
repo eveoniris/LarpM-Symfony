@@ -47,6 +47,47 @@
         </div>
     </div>
 
+    {% if participationsCreation is not empty %}
+        <div class="well well-sm mb-2">
+            <div class="header">
+                <h5><i class="fa fa-plus" aria-hidden="true"></i> Créer ou prendre un personnage</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for participation in participationsCreation %}
+                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>
+                            <strong>{{ participation.gn.label }}</strong>
+                            {% if participation.groupeGn.groupe %} - {{ participation.groupeGn.groupe.nom }}{% endif %}
+                        </span>
+                        <span class="d-flex flex-wrap gap-1">
+                            {% if not participation.personnage %}
+                                <a class="btn btn-sm btn-secondary"
+                                   href="{{ path('participant.personnage.new', {'participant': participation.id}) }}">
+                                    <i class="fa fa-user" aria-hidden="true"></i> Créer mon personnage principal
+                                </a>
+                                <a class="btn btn-sm btn-secondary"
+                                   href="{{ path('participant.personnage.old', {'participant': participation.id}) }}">
+                                    <i class="fa fa-hand-pointer" aria-hidden="true"></i> Reprendre un personnage
+                                </a>
+                            {% else %}
+                                <a class="btn btn-sm btn-secondary"
+                                   href="{{ path('participant.personnageReleve', {'participant': participation.id}) }}">
+                                    <i class="fa fa-user-plus" aria-hidden="true"></i> Relève : prendre ou créer
+                                </a>
+                                {% if participation.gn.substitutionActive %}
+                                    <a class="btn btn-sm btn-secondary"
+                                       href="{{ path('participant.personnageSubstitution', {'participant': participation.id}) }}">
+                                        <i class="fa fa-hourglass-half" aria-hidden="true"></i> Substitution : prendre ou créer
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
     {% include '_partials/pagination.html.twig' %}
 
     {% set iconPjConfirmed = '<span title="PJ participant au GN actif"><i class="fa fa-hand-fist"></i></span>' %}
