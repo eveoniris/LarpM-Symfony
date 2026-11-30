@@ -13,24 +13,6 @@ message = "Attempting to access a property on a non-object type (`mixed`)."
 count = 4
 
 [[issues]]
-file = "src/Command/GnGiveLearning.php"
-code = "non-documented-method"
-message = 'Ambiguous method call to `hasapprentissage` on class `Doctrine\ORM\EntityRepository`.'
-count = 1
-
-[[issues]]
-file = "src/Command/GnGiveLearning.php"
-code = "possibly-null-operand"
-message = "Left operand in `<` comparison might be `null` (type `int|null`)."
-count = 1
-
-[[issues]]
-file = "src/Command/GnGiveLearning.php"
-code = "possibly-null-operand"
-message = "Possibly null middle operand used in string concatenation (type `int|null`)."
-count = 1
-
-[[issues]]
 file = "src/Command/GnLock.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
