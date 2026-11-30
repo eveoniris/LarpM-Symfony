@@ -1024,9 +1024,13 @@ class UserController extends AbstractController
     }
 
     /**
-     * Création d'un personnage assigné à un utilisateur, hors participation à un GN.
-     * Réservée au staff : un joueur crée son personnage depuis sa participation (groupe + billet),
-     * il voit ici une page d'alerte plutôt qu'un refus sec.
+     * Création d'un personnage assigné à un utilisateur, hors participation à un GN
+     * (par exemple pour un inter-jeu).
+     *
+     * - Staff (orga, scénariste) : création libre, pour n'importe quel utilisateur.
+     * - Joueur : pour lui-même uniquement, s'il a déjà au moins une participation à
+     *   un GN (passée, en cours ou à venir), dans la limite de 3 personnages vivants.
+     *   Sinon il voit une page d'alerte plutôt qu'un refus sec.
      */
     #[Route('/user/{user}/personnage/add', name: 'user.personnage.add')]
     #[IsGranted(Role::USER->value)]
@@ -1036,24 +1040,31 @@ class UserController extends AbstractController
         User $user,
         PersonnageService $personnageService,
     ): RedirectResponse|Response {
-        if (!$this->isGranted(Role::ORGA->value) && !$this->isGranted(Role::SCENARISTE->value)) {
-            return $this->render('personnage/creation_impossible.twig', [
-                'motif' => 'La création d\'un personnage se fait depuis votre participation à un GN :' . ' il faut être inscrit dans un groupe et avoir un billet.',
-                'groupe' => null,
-                'scenariste' => null,
-                'retour' => $this->generateUrl('user.self'),
-            ]);
+        $isStaff = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::SCENARISTE->value);
+
+        if (!$isStaff) {
+            if ($user->getId() !== $this->getUser()?->getId()) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $motif = match (true) {
+                $user->getParticipants()->isEmpty() => 'Pour créer un personnage hors d\'un GN, il faut avoir déjà participé à un GN.'
+                    . ' Pour un premier personnage, inscrivez-vous à un GN : il faut être dans un groupe et avoir un billet.',
+                !$personnageService->canCreatePersonnage($user) => \sprintf('Vous avez déjà %d personnages vivants, le maximum autorisé.', PersonnageService::MAX_PER_USER),
+                default => null,
+            };
+
+            if (null !== $motif) {
+                return $this->render('personnage/creation_impossible.twig', [
+                    'motif' => $motif,
+                    'groupe' => null,
+                    'scenariste' => null,
+                    'retour' => $this->generateUrl('user.personnage.list', ['user' => $user->getId()]),
+                ]);
+            }
         }
 
         $form = $this->createForm(PersonnageType::class, new Personnage());
-
-        // Check if user can create new personnage; staff (admin/orga/scénariste/gestion) always can
-        if (!$personnageService->canCreatePersonnage($user)) {
-            $form->addError(new FormError('Vous avez atteind le nombre maximum de personnage possible'));
-            $this->addFlash('error', 'Vous avez atteind le nombre maximum de personnage possible');
-
-            return $this->redirectToRoute('user.self', [], 303);
-        }
 
         $form->handleRequest($request);
 
