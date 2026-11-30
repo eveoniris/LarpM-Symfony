@@ -18,6 +18,9 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final readonly class XpReportEligibilite
 {
+    /** La transmission est réservée à l'équipe : un joueur ne peut plus la déclencher lui-même. */
+    public const string MESSAGE_RESERVE_ORGANISATION = 'Le bonus d\'XP d\'un personnage mort est attribué par l\'organisation : contactez un scénariste ou un orga.';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private XpReportCalculateur $calculateur,
