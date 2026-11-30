@@ -55,9 +55,10 @@ class ObjetType extends AbstractType
             ->add('cout', IntegerType::class, ['required' => false])
             ->add('nombre', IntegerType::class, ['required' => false])
             ->add('budget', IntegerType::class, ['required' => false])
+            // Libellé => valeur : l'ancien tableau inversé affichait « true »/« false » et enregistrait toujours vrai
             ->add('investissement', ChoiceType::class, ['choices' => [
-                'true' => 'ré-utilisable',
-                'false' => 'usage unique',
+                'ré-utilisable' => true,
+                'usage unique' => false,
             ]]);
     }
 

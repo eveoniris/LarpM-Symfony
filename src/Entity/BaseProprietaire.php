@@ -86,7 +86,7 @@ abstract class BaseProprietaire
     /**
      * Set the value of adresse.
      */
-    public function setAdresse(string $adresse): static
+    public function setAdresse(?string $adresse): static
     {
         $this->adresse = $adresse;
 
@@ -104,7 +104,7 @@ abstract class BaseProprietaire
     /**
      * Set the value of mail.
      */
-    public function setMail(string $mail): static
+    public function setMail(?string $mail): static
     {
         $this->mail = $mail;
 
@@ -122,7 +122,7 @@ abstract class BaseProprietaire
     /**
      * Set the value of tel.
      */
-    public function setTel(string $tel): static
+    public function setTel(?string $tel): static
     {
         $this->tel = $tel;
 
