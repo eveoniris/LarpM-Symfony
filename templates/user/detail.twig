@@ -227,7 +227,7 @@
 
                     {% if canManage %}
                         <div class="m-2 d-flex justify-content-between">
-                            {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') %}
+                            {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') or (app.user and app.user.id == user.id and user.participants is not empty) %}
                                 <a class="btn btn-secondary"
                                    href="{{ path('user.personnage.add', {'user': user.id}) }}"><span
                                         class="fa fa-user" style="margin-right: 5px;"></span>
