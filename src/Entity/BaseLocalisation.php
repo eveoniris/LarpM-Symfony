@@ -29,7 +29,7 @@ abstract class BaseLocalisation
     protected string $label;
 
     #[Column(name: '`precision`', type: Types::STRING, length: 450)]
-    protected ?string $precision = null;
+    protected ?string $precision = '';
 
     /** @var Collection<int, Rangement> */
     #[OneToMany(mappedBy: 'localisation', targetEntity: Rangement::class)]
@@ -80,11 +80,11 @@ abstract class BaseLocalisation
     /**
      * Set the value of precision.
      *
-     * @param string $precision
+     * Colonne non nulle en base : une précision laissée vide est enregistrée comme texte vide.
      */
-    public function setPrecision($precision): static
+    public function setPrecision(?string $precision): static
     {
-        $this->precision = $precision;
+        $this->precision = $precision ?? '';
 
         return $this;
     }
