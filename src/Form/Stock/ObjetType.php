@@ -56,10 +56,15 @@ class ObjetType extends AbstractType
             ->add('nombre', IntegerType::class, ['required' => false])
             ->add('budget', IntegerType::class, ['required' => false])
             // Libellé => valeur : l'ancien tableau inversé affichait « true »/« false » et enregistrait toujours vrai
-            ->add('investissement', ChoiceType::class, ['choices' => [
-                'ré-utilisable' => true,
-                'usage unique' => false,
-            ]]);
+            // Facultatif avec choix vide : un objet sans investissement le reste quand on l'enregistre
+            ->add('investissement', ChoiceType::class, [
+                'required' => false,
+                'placeholder' => 'non renseigné',
+                'choices' => [
+                    'ré-utilisable' => true,
+                    'usage unique' => false,
+                ],
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

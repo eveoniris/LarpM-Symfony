@@ -115,7 +115,8 @@ final class StockTest extends WebTestCase
         $element = $this->em->getRepository($classe)->findOneBy([$champ => $valeurs[$champ]]);
         static::assertNotNull($element);
 
-        $urlModification = 'tag' === $nom ? '/stock/tag/' . $element->getId() : '/stock/' . $nom . '/' . $element->getId() . '/update';
+        $id = (string) $element->getId();
+        $urlModification = 'tag' === $nom ? '/stock/tag/' . $id : '/stock/' . $nom . '/' . $id . '/update';
         $crawler = $this->client->request('GET', $urlModification);
         $this->client->submit($crawler->filter('[name="' . $nom . '[update]"]')->form([$nom . '[' . $champ . ']' => 'Renommé']));
         static::assertResponseRedirects('/stock/' . $nom);
@@ -196,8 +197,10 @@ final class StockTest extends WebTestCase
         yield 'tout critère' => ['*', 'Lanterne', ['Lanterne']];
         yield 'par nom' => ['nom', 'Corde', ['Corde']];
         yield 'par numéro' => ['numero', '77', ['Corde']];
+        yield 'par description' => ['description', 'chanvre', ['Corde']];
         yield 'apostrophe dans la valeur' => ['nom', "l'arc", ["Arc de l'archer"]];
-        yield 'tentative de détournement' => ['nom', "x' OR '1'='1", []];
+        // Concaténée dans la requête, cette saisie ferait remonter tous les objets
+        yield 'tentative de détournement' => ['nom', "x%' OR objet.nom LIKE '%", []];
     }
 
     /** @param list<string> $attendus */
@@ -205,7 +208,7 @@ final class StockTest extends WebTestCase
     public function testLaRechercheDObjetsFiltreSansInterpreterLaSaisie(string $type, string $valeur, array $attendus): void
     {
         $this->objet('Lanterne', '12');
-        $this->objet('Corde', '77');
+        $this->objet('Corde', '77', 'En chanvre');
         $this->objet("Arc de l'archer", '5');
         $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK']]));
 
@@ -235,7 +238,10 @@ final class StockTest extends WebTestCase
         $lanterne = $this->objet('Lanterne', '12');
         $lanterne->addTag($tag);
         $this->em->flush();
-        $this->objet('Lanterne cassée', '13');
+        // Un autre tag : avec l'ancien OR non groupé, la recherche « tout critère » le faisait remonter
+        $cassee = $this->objet('Lanterne cassée', '13');
+        $cassee->addTag($this->tag('Rebut'));
+        $this->em->flush();
         $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK']]));
 
         $crawler = $this->client->request('GET', '/stock/objet');
@@ -251,6 +257,61 @@ final class StockTest extends WebTestCase
         static::assertResponseIsSuccessful();
         static::assertStringContainsString('Lanterne', $crawler->filter('body')->text());
         static::assertStringNotContainsString('Lanterne cassée', $crawler->filter('body')->text());
+    }
+
+    public function testLeFiltreObjetsSansTagNeListeQueLesObjetsSansTag(): void
+    {
+        $lanterne = $this->objet('Lanterne', '12');
+        $lanterne->addTag($this->tag('Lumière'));
+        $this->em->flush();
+        $this->objet('Corde', '77');
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK']]));
+
+        $crawler = $this->client->request('GET', '/stock/objet');
+        $option = $crawler->filter('select[name="objet_find[tag]"] option')->reduce(static fn ($o) => str_starts_with(trim($o->text()), 'Objets sans tag'));
+        static::assertStringContainsString('(1)', $option->text());
+        $crawler = $this->client->submit($crawler
+            ->filter('form[name="objet_find"]')
+            ->form([
+                'objet_find[type]' => '*',
+                'objet_find[tag]' => (string) $option->attr('value'),
+            ]));
+
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString('Corde', $crawler->filter('body')->text());
+        static::assertStringNotContainsString('Lanterne', $crawler->filter('body')->text());
+    }
+
+    public function testLeFiltreObjetsSansRangementSAffiche(): void
+    {
+        $this->objet('Corde', '77');
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK']]));
+
+        $crawler = $this->client->request('GET', '/stock/objet');
+        $option = $crawler->filter('select[name="objet_find[rangement]"] option')->reduce(static fn ($o) => str_starts_with(trim($o->text()), 'Objets sans rangement'));
+        static::assertStringContainsString('(0)', $option->text());
+        $crawler = $this->client->submit($crawler
+            ->filter('form[name="objet_find"]')
+            ->form([
+                'objet_find[type]' => '*',
+                'objet_find[rangement]' => (string) $option->attr('value'),
+            ]));
+
+        static::assertResponseIsSuccessful();
+        static::assertStringNotContainsString('Corde', $crawler->filter('body')->text());
+    }
+
+    /** Un objet sans investissement le reste quand on modifie autre chose. */
+    public function testUnObjetSansInvestissementLeResteALaModification(): void
+    {
+        $objet = $this->objet('Corde', '77');
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK']]));
+
+        $crawler = $this->client->request('GET', '/stock/objet/' . $objet->getId() . '/update');
+        $this->client->submit($crawler->filter('[name="objet[update]"]')->form(['objet[nom]' => 'Corde longue']));
+
+        $this->em->clear();
+        static::assertNull($this->em->find(Objet::class, $objet->getId())?->getInvestissement());
     }
 
     /** @return iterable<string, array{string, bool, string}> */
@@ -332,7 +393,7 @@ final class StockTest extends WebTestCase
         return $this->enregistrer($tag);
     }
 
-    private function objet(string $nom, string $numero): Objet
+    private function objet(string $nom, string $numero, ?string $description = null): Objet
     {
         $rangement = new Rangement();
         $rangement->setLabel('Étagère ' . $numero);
@@ -342,6 +403,7 @@ final class StockTest extends WebTestCase
         $objet = new Objet();
         $objet->setNom($nom);
         $objet->setNumero($numero);
+        $objet->setDescription($description);
         $objet->setRangement($rangement);
 
         return $this->enregistrer($objet);
