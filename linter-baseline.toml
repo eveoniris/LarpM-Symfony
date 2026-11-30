@@ -7,12 +7,6 @@ message = "Parameter list is too long."
 count = 1
 
 [[issues]]
-file = "src/Command/GnGiveLearning.php"
-code = "halstead"
-message = "Method has a high halstead volume and effort"
-count = 1
-
-[[issues]]
 file = "src/Command/GnLock.php"
 code = "no-assign-in-condition"
 message = "Avoid assignments in conditions."
