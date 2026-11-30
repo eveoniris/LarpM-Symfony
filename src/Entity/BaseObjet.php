@@ -241,7 +241,7 @@ abstract class BaseObjet
     /**
      * Get the value of investissement.
      */
-    public function getInvestissement(): bool
+    public function getInvestissement(): ?bool
     {
         return $this->investissement;
     }
@@ -249,7 +249,7 @@ abstract class BaseObjet
     /**
      * Set the value of investissement.
      */
-    public function setInvestissement(bool $investissement): static
+    public function setInvestissement(?bool $investissement): static
     {
         $this->investissement = $investissement;
 
