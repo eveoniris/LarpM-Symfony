@@ -6236,12 +6236,6 @@ count = 1
 
 [[issues]]
 file = "src/Entity/BaseObjet.php"
-code = "invalid-return-statement"
-message = 'Invalid return type for function `App\Entity\BaseObjet::getInvestissement`: expected `bool`, but found `bool|null`.'
-count = 1
-
-[[issues]]
-file = "src/Entity/BaseObjet.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #1 of `App\Entity\BaseObjetCarac::setObjet`: expected `App\Entity\Objet`, but provided type `$this(App\Entity\BaseObjet)` is less specific.'
 count = 1
@@ -6268,12 +6262,6 @@ count = 1
 file = "src/Entity/BaseObjet.php"
 code = "nullable-return-statement"
 message = 'Function `App\Entity\BaseObjet::getId` is declared to return `int` but possibly returns a nullable value (inferred as `int|null`).'
-count = 1
-
-[[issues]]
-file = "src/Entity/BaseObjet.php"
-code = "nullable-return-statement"
-message = 'Function `App\Entity\BaseObjet::getInvestissement` is declared to return `bool` but possibly returns a nullable value (inferred as `bool|null`).'
 count = 1
 
 [[issues]]
@@ -9652,18 +9640,6 @@ count = 1
 file = "src/Form/Type/GroupeType.php"
 code = "possibly-invalid-argument"
 message = '''Possible argument type mismatch for argument #2 of `Symfony\Component\Form\FormBuilderInterface::add`: expected `class-string<Symfony\Component\Form\FormTypeInterface>|null`, but possibly received `string('text')`.'''
-count = 1
-
-[[issues]]
-file = "src/Form/Type/ObjetType.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Symfony\Component\Form\FormBuilderInterface::add`: expected `class-string<Symfony\Component\Form\FormTypeInterface>|null`, but found `App\Form\Type\ObjetCaracType`.'
-count = 1
-
-[[issues]]
-file = "src/Form/Type/ObjetType.php"
-code = "invalid-argument"
-message = 'Invalid argument type for argument #2 of `Symfony\Component\Form\FormBuilderInterface::add`: expected `class-string<Symfony\Component\Form\FormTypeInterface>|null`, but found `App\Form\Type\PhotoType`.'
 count = 1
 
 [[issues]]
