@@ -1268,6 +1268,13 @@ class ParticipantController extends AbstractController
             throw new AccessDeniedException();
         }
 
+        // Rôle du personnage créé : principal par défaut, ou relève / substitution
+        // pour un joueur qui a déjà son personnage principal sur ce GN.
+        $role = PersonnageRoleType::tryFrom($request->query->getString('role', PersonnageRoleType::PRINCIPAL->value));
+        if (!\in_array($role, [PersonnageRoleType::PRINCIPAL, PersonnageRoleType::RELEVE, PersonnageRoleType::SUBSTITUTION], strict: true)) {
+            throw $this->createNotFoundException();
+        }
+
         $groupeGn = $participant->getGroupeGn();
 
         if (!$groupeGn) {
@@ -1282,10 +1289,22 @@ class ParticipantController extends AbstractController
             return $r;
         }
 
-        if ($participant->getPersonnage()) {
+        if (PersonnageRoleType::PRINCIPAL === $role && $participant->getPersonnage()) {
             $this->addFlash('error', 'Désolé, vous disposez déjà d\'un personnage.');
 
             return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+        }
+
+        if (PersonnageRoleType::PRINCIPAL !== $role) {
+            if ($refus = $this->refuserChoixPersonnageAlternatif($participant)) {
+                return $refus;
+            }
+
+            if (PersonnageRoleType::SUBSTITUTION === $role && !$participant->getGn()->isSubstitutionActive()) {
+                $this->addFlash('error', 'Cet opus ne propose pas de personnage de substitution.');
+
+                return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
+            }
         }
 
         // Limite de personnages vivants par joueur (le staff en est exempté)
@@ -1320,6 +1339,7 @@ class ParticipantController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Personnage $personnage */
             $personnage = $form->getData();
 
             // use the one attached user to the participation and not the logged (could be an admin)
@@ -1330,10 +1350,15 @@ class ParticipantController extends AbstractController
             if (null === $personnage->getUser()) {
                 $personnage->setUser($user);
             }
-            // L'action refuse plus haut une participation qui a déjà un personnage :
-            // il n'y a donc jamais de valeur précédente à tracer ici.
-            $avantPrincipal = null;
-            $participant->setPersonnage($personnage);
+            // Pour le rôle principal, l'action refuse plus haut une participation qui a
+            // déjà un personnage. Pour la relève ou la substitution, le nouveau
+            // personnage remplace l'éventuel précédent, qui reste au joueur.
+            $avantRole = $this->personnageIdDuRole($participant, $role);
+            match ($role) {
+                PersonnageRoleType::RELEVE => $participant->setPersonnageReleve($personnage),
+                PersonnageRoleType::SUBSTITUTION => $participant->setPersonnageSubstitution($personnage),
+                default => $participant->setPersonnage($personnage),
+            };
             if (!$user->getPersonnage()) {
                 $user->setPersonnage($personnage);
                 $this->entityManager->persist($user);
@@ -1356,9 +1381,9 @@ class ParticipantController extends AbstractController
             $personnageChronologie->setPersonnage($personnage);
             $this->entityManager->persist($personnageChronologie);
 
-            // Chronologie : Participation au GN courant
+            // Chronologie : Participation au GN courant (seul le principal joue d'emblée)
             $anneeGN2 = $participant->getGn()->getDateJeu();
-            if (null !== $anneeGN2) {
+            if (null !== $anneeGN2 && PersonnageRoleType::PRINCIPAL === $role) {
                 $evenement2 = 'Participation ' . $participant->getGn()->getLabel();
                 $personnageChronologie2 = new PersonnageChronologie();
                 $personnageChronologie2->setAnnee($anneeGN2);
@@ -1438,11 +1463,20 @@ class ParticipantController extends AbstractController
 
             // Après le flush : le personnage vient d'être créé, son identifiant
             // n'existe qu'à partir de là.
-            $this->logChangementRole($participant, PersonnageRoleType::PRINCIPAL, $avantPrincipal, $personnage->getId());
+            $this->logChangementRole($participant, $role, $avantRole, $personnage->getId());
             $this->entityManager->flush();
 
-            $this->addFlash('success', 'Votre personnage a été sauvegardé.');
+            $this->addFlash(
+                'success',
+                PersonnageRoleType::PRINCIPAL === $role
+                    ? 'Votre personnage a été sauvegardé.'
+                    : \sprintf('Votre %s a été sauvegardé.', lcfirst($role->label())),
+            );
             $this->recupererBonusMort($form, $personnage, $user, $xpReportService);
+
+            if (PersonnageRoleType::PRINCIPAL !== $role) {
+                return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
+            }
 
             return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
         }
@@ -1457,6 +1491,7 @@ class ParticipantController extends AbstractController
             'participant' => $participant,
             'ages' => $ages,
             'territoires' => $territoires,
+            'role' => $role,
         ]);
     }
 

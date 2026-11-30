@@ -48,6 +48,20 @@
                 </div>
                 {{ form_end(form) }}
             </div>
+            {% if role.value in ['releve', 'substitution'] %}
+                <div class="col-md-6">
+                    <div class="card text-bg mb-3">
+                        <div class="header"><h5>Ou créer un nouveau personnage</h5></div>
+                        <div class="card-body">
+                            <p>Aucun de vos personnages ne convient ? Créez-en un nouveau qui sera votre {{ role.label|lower }} sur ce GN.</p>
+                            <a class="btn btn-secondary"
+                               href="{{ path('participant.personnage.new', {'participant': participant.id, 'role': role.value}) }}">
+                                <i class="fa fa-plus" aria-hidden="true"></i> Créer mon {{ role.label|lower }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
         </div>
     </div>
 
