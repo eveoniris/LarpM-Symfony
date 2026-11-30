@@ -55,11 +55,11 @@ class BaseDebriefing
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'playerDebriefings')]
     #[ORM\JoinColumn(name: 'player_id', referencedColumnName: 'id', nullable: true)]
-    protected ?User $player;
+    protected ?User $player = null;
 
     #[ORM\ManyToOne(targetEntity: Gn::class, inversedBy: 'debriefings')]
     #[ORM\JoinColumn(name: 'gn_id', referencedColumnName: 'id')]
-    protected ?Gn $gn;
+    protected ?Gn $gn = null;
 
     public function __construct()
     {
