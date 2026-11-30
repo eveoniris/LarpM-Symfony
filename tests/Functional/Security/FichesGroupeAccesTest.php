@@ -14,6 +14,7 @@ use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
 use App\Tests\Factory\ParticipantFactory;
+use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -103,6 +104,45 @@ final class FichesGroupeAccesTest extends WebTestCase
         $this->client->request('GET', '/' . $type . '/' . $id);
 
         $this->assertRefuse();
+    }
+
+    #[DataProvider('fiches')]
+    public function testLAuteurMembreDuGroupeVoitSaFicheReserveeALAuteur(string $type): void
+    {
+        $membre = $this->membre();
+        $id = $this->fiche($type, VisibilityType::AUTHOR, $membre);
+
+        $this->client->loginUser($membre);
+        $this->client->request('GET', '/' . $type . '/' . $id);
+
+        static::assertResponseIsSuccessful();
+    }
+
+    #[DataProvider('fiches')]
+    public function testUnMembreAvecPersonnageVoitUneFicheReserveeAuxMembres(string $type): void
+    {
+        $id = $this->fiche($type, VisibilityType::GROUPE_MEMBER);
+
+        $this->client->loginUser($this->membre(avecPersonnage: true));
+        $this->client->request('GET', '/' . $type . '/' . $id);
+
+        static::assertResponseIsSuccessful();
+    }
+
+    /** Responsable désigné sur le groupe, sans inscription au GN. */
+    #[DataProvider('fiches')]
+    public function testLeResponsableDuGroupeVoitUneFichePublique(string $type): void
+    {
+        $id = $this->fiche($type, VisibilityType::PUBLIC);
+        $responsable = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        GroupeGnFactory::createOne(['gn' => $this->gn, 'groupe' => $this->groupe]);
+        $this->groupe->setUserRelatedByResponsableId($responsable);
+        $this->em->flush();
+
+        $this->client->loginUser($responsable);
+        $this->client->request('GET', '/' . $type . '/' . $id);
+
+        static::assertResponseIsSuccessful();
     }
 
     #[DataProvider('fiches')]
@@ -201,7 +241,7 @@ final class FichesGroupeAccesTest extends WebTestCase
         static::assertSelectorTextContains('body', 'Aucun GN actif');
     }
 
-    private function fiche(string $type, VisibilityType $visibilite): int
+    private function fiche(string $type, VisibilityType $visibilite, ?User $auteur = null): int
     {
         $fiche = 'background' === $type ? new Background() : new Debriefing();
         $fiche->setTitre('Fiche ' . $visibilite->value);
@@ -209,7 +249,7 @@ final class FichesGroupeAccesTest extends WebTestCase
         $fiche->setVisibility($visibilite);
         $fiche->setGroupe($this->groupe);
         $fiche->setGn($this->gn);
-        $fiche->setUser($this->auteur);
+        $fiche->setUser($auteur ?? $this->auteur);
         $this->em->persist($fiche);
         $this->em->flush();
 
@@ -217,24 +257,23 @@ final class FichesGroupeAccesTest extends WebTestCase
     }
 
     /** Joueur inscrit au GN dans le groupe. */
-    private function membre(): User
+    private function membre(bool $avecPersonnage = false): User
     {
         $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
         $groupeGn = GroupeGnFactory::createOne(['gn' => $this->gn, 'groupe' => $this->groupe]);
-        ParticipantFactory::createOne(['gn' => $this->gn, 'user' => $user, 'groupeGn' => $groupeGn]);
+        ParticipantFactory::createOne([
+            'gn' => $this->gn,
+            'user' => $user,
+            'groupeGn' => $groupeGn,
+            'personnage' => $avecPersonnage ? PersonnageFactory::createOne(['user' => $user]) : null,
+        ]);
 
         return $user;
     }
 
+    /** Refus par l'action : redirection vers la page d'accès refusé (trace no_access), comme pour toute AccessDeniedException. */
     private function assertRefuse(): void
     {
-        $statut = $this->client->getResponse()->getStatusCode();
-        if (403 === $statut) {
-            static::assertResponseStatusCodeSame(403);
-
-            return;
-        }
-
         static::assertResponseRedirects('/access_denied');
     }
 }
