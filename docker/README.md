@@ -15,6 +15,48 @@ docker compose up -d
 Le premier démarrage exécute automatiquement :
 1. `composer install` (via le marqueur `var/.composer-installed`)
 2. l'initialisation de la base MySQL vide à partir des scripts SQL de `docker/db/initData/` (schéma puis données, dans l'ordre alphabétique). Il n'y a pas de `doctrine:fixtures:load`.
+3. les migrations Doctrine en attente (normalement aucune, voir « Base de données »).
+
+## Base de données
+
+Les scripts de `docker/db/initData/` ne sont joués que sur une base vide (dossier `docker/db/data/` vide) :
+
+| Script | Contenu |
+|--------|---------|
+| `1-initSchema.sql` | Schéma complet, à jour de toutes les migrations |
+| `2-insertAnonData.sql` | Données anonymisées, dont la table `doctrine_migration_versions` (toutes les migrations marquées jouées) |
+| `4-newData.sql` | Comptes de test (`test@test.com` admin, `user@`, `scenariste@`, `chef@`, `joueur@`...) et recrutement sur le GN 7 |
+| `5-chainePersonnagesData.sql` | Chaîne de personnages d'une participation (principal, substitution, relève, archétype) |
+| `6-origineBonusData.sql` | Cas du bonus d'origine (comptes `origine-a@` à `origine-f@test.com`) |
+
+Mot de passe de tous les comptes de test : `azerty`.
+
+Les scripts 4 à 6 s'appuient sur le schéma à jour : une migration qui ajoute ou supprime une colonne utilisée par
+ces scripts impose de les adapter, puis de régénérer le schéma et les données (ci-dessous).
+
+### Régénérer le schéma et les données depuis sa base locale
+
+Quand des migrations se sont accumulées, régénérer `1-initSchema.sql` et `2-insertAnonData.sql` à partir de sa base
+locale à jour (anonymisation par `docker/db/obfuscate.sql` dans une base jetable, la base locale n'est pas modifiée) :
+
+```bash
+sh docker/db/regenerer-init.sh
+```
+
+Puis tester l'init sur une base neuve, sans toucher à sa base locale :
+
+```bash
+docker run -d --name larpm-fresh-db --network larpm-symfony_default \
+  -e MYSQL_ROOT_PASSWORD=password -e MYSQL_DATABASE=larpm -e MYSQL_USER=admin -e MYSQL_PASSWORD=password \
+  -v "$PWD/docker/db/initData:/docker-entrypoint-initdb.d:ro" mysql:8.4
+docker logs -f larpm-fresh-db   # attendre « init process done », aucune ligne ERROR
+docker compose exec -e DATABASE_URL="mysql://admin:password@larpm-fresh-db:3306/larpm?serverVersion=8.4&charset=utf8mb4" \
+  webserver php bin/console doctrine:migrations:status
+docker rm -f larpm-fresh-db
+```
+
+Une nouvelle table contenant des données personnelles (email, IP, jeton, téléphone...) doit être ajoutée à
+`docker/db/obfuscate.sql` avant toute régénération.
 
 ## Services
 
@@ -138,8 +180,10 @@ docker compose exec webserver sh
 # Forcer une réinstallation Composer (supprimer le marqueur)
 docker compose exec webserver rm var/.composer-installed && docker compose restart webserver
 
-# Réinitialiser la base (reset complet : supprime le volume MySQL, les scripts initData sont rejoués)
-docker compose down -v
+# Réinitialiser la base (reset complet : les scripts initData sont rejoués)
+# La base est un dossier monté (docker/db/data), `down -v` ne le vide pas : il faut le supprimer.
+docker compose down
+rm -rf docker/db/data/*
 docker compose up -d
 
 # Vider le cache (var/ et vendor/ sont des volumes nommés, pas visibles côté Windows)
