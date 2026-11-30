@@ -85,7 +85,7 @@ abstract class BaseRangement
     /**
      * Set the value of precision.
      */
-    public function setPrecision(string $precision): static
+    public function setPrecision(?string $precision): static
     {
         $this->precision = $precision;
 

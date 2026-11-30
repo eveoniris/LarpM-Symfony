@@ -232,19 +232,22 @@ class StockObjetController extends AbstractController
 
         if (!empty($value)) {
             if (empty($type) || '*' === $type) {
-                $query->orWhere($alias . '.id LIKE :value');
-                $query->orWhere($alias . '.numero LIKE :value');
-                $query->orWhere('i.numero LIKE :value');
-                $query->orWhere($alias . '.nom LIKE :value');
-                $query->orWhere($alias . '.description LIKE :value');
-                $query->orWhere('i.label LIKE :value');
-                $query->orWhere($alias . '.nom LIKE :value');
-                $query->orWhere($alias . '.description LIKE :value');
-                $query->orWhere('i.label LIKE :value');
+                // Regroupés dans un seul OR pour ne pas annuler les filtres tag et rangement
+                $query->andWhere($query->expr()->orX(
+                    $alias . '.id LIKE :value',
+                    $alias . '.numero LIKE :value',
+                    'i.numero LIKE :value',
+                    $alias . '.nom LIKE :value',
+                    $alias . '.description LIKE :value',
+                    'i.label LIKE :value',
+                ));
 
                 $query->setParameter('value', '%' . $value . '%');
             } else {
-                $query->orWhere($query->expr()->like($alias . '.' . $type, "'%" . $value . "%'"));
+                // Saisie passée en paramètre (jamais concaténée), critère limité aux champs proposés par le formulaire
+                $champ = 'i.label' === $type ? 'i.label' : $alias . '.' . $type;
+                $query->andWhere($query->expr()->like($champ, ':value'));
+                $query->setParameter('value', '%' . $value . '%');
             }
         }
 
