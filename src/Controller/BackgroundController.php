@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Background;
+use App\Entity\Gn;
 use App\Entity\Groupe;
 use App\Enum\Role;
 use App\Enum\VisibilityType;
@@ -99,7 +100,7 @@ class BackgroundController extends AbstractController
     /**
      * Détail d'un background.
      */
-    #[Route('/background/{background}', name: 'background.detail')]
+    #[Route('/background/{background}', name: 'background.detail', requirements: ['background' => '\d+'])]
     public function detailAction(#[MapEntity] Background $background): Response
     {
         if ($this->groupeService->isUserIsGroupeResponsable($background->getGroupe())) {
@@ -162,19 +163,14 @@ class BackgroundController extends AbstractController
      */
     #[Route('/background/personnage/print', name: 'background.personnage.print')]
     #[IsGranted('ROLE_SCENARISTE')]
-    public function personnagePrintAction(GnRepository $gnRepository, GroupeGnRepository $groupeGnRepository): Response
+    public function personnagePrintAction(GnRepository $gnRepository, GroupeGnRepository $groupeGnRepository): RedirectResponse|Response
     {
-        $gns = $gnRepository->findActive();
-        if (0 == \count($gns)) {
-            echo 'Erreur : Aucun GN actif trouvé. Veuillez activer le GN en préparation.';
-            exit;
-        }
-        if (\count($gns) > 1) {
-            echo "Erreur : Il ne peut pas y avoir plus d'un GN actif à la fois. Merci de désactiver le GN précédent.";
-            exit;
+        $gn = $this->gnActifUnique($gnRepository);
+        if (!$gn instanceof Gn) {
+            return $this->redirectToRoute('background.list');
         }
 
-        $groupeGns = $groupeGnRepository->findByGn($gns[0]->getId());
+        $groupeGns = $groupeGnRepository->findByGn($gn->getId());
 
         return $this->render('background/personnagePrint.twig', [
             'groupeGns' => $groupeGns,
@@ -186,23 +182,36 @@ class BackgroundController extends AbstractController
      */
     #[Route('/background/print', name: 'background.print')]
     #[IsGranted('ROLE_SCENARISTE')]
-    public function printAction(GnRepository $gnRepository, BackgroundRepository $backgroundRepository): Response
+    public function printAction(GnRepository $gnRepository, BackgroundRepository $backgroundRepository): RedirectResponse|Response
     {
-        $gns = $gnRepository->findActive();
-        if (0 == \count($gns)) {
-            echo 'Erreur : Aucun GN actif trouvé. Veuillez activer le GN en préparation.';
-            exit;
-        }
-        if (\count($gns) > 1) {
-            echo "Erreur : Il ne peut pas y avoir plus d'un GN actif à la fois. Merci de désactiver le GN précédent.";
-            exit;
+        $gn = $this->gnActifUnique($gnRepository);
+        if (!$gn instanceof Gn) {
+            return $this->redirectToRoute('background.list');
         }
 
-        $backgrounds = $backgroundRepository->findBackgrounds($gns[0]->getId());
+        $backgrounds = $backgroundRepository->findBackgrounds($gn->getId());
 
         return $this->render('background/print.twig', [
             'backgrounds' => $backgrounds,
         ]);
+    }
+
+    /** Les impressions portent sur le seul GN actif : sans GN actif, ou avec plusieurs, on revient à la liste avec un message. */
+    private function gnActifUnique(GnRepository $gnRepository): ?Gn
+    {
+        $gns = $gnRepository->findActive();
+        if (1 === \count($gns)) {
+            return $gns[0];
+        }
+
+        $this->addFlash(
+            'error',
+            0 === \count($gns)
+                ? 'Aucun GN actif trouvé. Veuillez activer le GN en préparation.'
+                : "Il ne peut pas y avoir plus d'un GN actif à la fois. Merci de désactiver le GN précédent.",
+        );
+
+        return null;
     }
 
     /**
