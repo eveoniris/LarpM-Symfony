@@ -147,7 +147,8 @@ docker compose logs database
 ## Gestion de la base de donnée
 
 Lors du docker compose up -d, est installé pour la première fois (tant que /docker/db/data est vide) les fichiers
-contenus dans docker/db/initData par ordre alphabétique
+contenus dans docker/db/initData par ordre alphabétique. Contenu des scripts, comptes de test et régénération depuis
+sa base locale : voir [docker/README.md](docker/README.md#base-de-données).
 
 Export de la base de donnée:
 
