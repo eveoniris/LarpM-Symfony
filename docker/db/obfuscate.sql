@@ -7,10 +7,7 @@ SET FOREIGN_KEY_CHECKS=0;
 UPDATE objet SET photo_id = NULL;
 DELETE FROM annonce;
 DELETE FROM photo;
-DELETE FROM watching_user;
 DELETE FROM log_action;
-DELETE FROM post_view;
-DELETE FROM post;
 DELETE FROM message;
 DELETE FROM messenger_messages;
 
@@ -37,7 +34,6 @@ UPDATE heroisme_history SET explication = @LOREM_LIGHT WHERE id > 0;
 UPDATE ingredient SET label =  concat('Label_', id), description = @LOREM WHERE id > 0;
 UPDATE intrigue SET titre =  concat('Titre_', id), description = @LOREM, text = @LOREM_LIGHT, resolution = @LOREM_LIGHT WHERE id > 0;
 UPDATE item SET label =  concat('Label_', id), description = @LOREM, special = @LOREM_LIGHT, description_secrete = @LOREM, description_scenariste = @LOREM WHERE id > 0;
-UPDATE item_bak SET label =  concat('Label_', id), description = @LOREM, special = @LOREM_LIGHT WHERE id > 0;
 UPDATE langue SET label =  concat('Label_', id), description = @LOREM, condition_apprentissage = @LOREM_LIGHT WHERE id > 0;
 UPDATE lieu SET nom =  concat('Nom_', id), description = @LOREM WHERE id > 0;
 UPDATE lignees SET nom =  concat('Nom_', id), description = @LOREM WHERE id > 0;
@@ -64,7 +60,21 @@ UPDATE secondary_group SET description_secrete = @LOREM, discord = null, materie
 UPDATE secondary_group SET description = @LOREM WHERE secret = 1;
 UPDATE technologie SET label = concat('Label_', id), description = @LOREM, documentURL = NULL WHERE id > 0;
 UPDATE territoire SET nom = concat('Nom_', id), description_secrete = null WHERE id > 0;
-UPDATE topic SET title = concat('Title_', id), description = @LOREM WHERE id > 0;
 UPDATE user SET roles = '["ROLE_USER"]', email = concat('email_', id, '@noreply.com'), email_contact = concat('email_', id, '@noreply.com'), password = '\$2y\$13\$EpRnVPQP6sj/JiCDoiyhxOpYRdWuchOxSw30446I9xiIIJfOAp8SO', pwd = '\$2y\$13\$EpRnVPQP6sj/JiCDoiyhxOpYRdWuchOxSw30446I9xiIIJfOAp8SO', salt ='5um2fz77pbkswo0osswocog4wswc0g', username = concat('user_', id) WHERE id > 0;
 
 
+
+-- Tables et colonnes ajoutées depuis 2026 (connexions, IP, jetons, API, Discord, billetterie, photos).
+DELETE FROM login_history;
+DELETE FROM ip_bloquee;
+DELETE FROM refresh_tokens;
+DELETE FROM api_client_request;
+DELETE FROM api_client;
+DELETE FROM billet_sync;
+DELETE FROM depouillement_photo;
+DELETE FROM discord_role_mapping;
+DELETE FROM discord_guild;
+UPDATE user SET discord_pseudo = NULL, discord_id = NULL, confirmationToken = NULL, trombineUrl = NULL WHERE id > 0;
+UPDATE personnage SET trombineUrl = NULL WHERE id > 0;
+UPDATE groupe SET discord = NULL WHERE id > 0;
+UPDATE secondary_group SET discord = NULL WHERE id > 0;
