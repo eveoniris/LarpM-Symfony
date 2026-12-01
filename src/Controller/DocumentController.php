@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Document;
+use App\Entity\Groupe;
+use App\Entity\Langue;
+use App\Entity\Lieu;
+use App\Entity\Personnage;
 use App\Form\DocumentType;
 use App\Repository\DocumentRepository;
 use App\Service\PagerService;
@@ -15,6 +19,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -106,85 +111,64 @@ class DocumentController extends AbstractController
      * Télécharger la liste des documents.
      */
     #[Route('/download', name: 'download')]
-    public function downloadAction(DocumentRepository $documentRepositoryr): void
+    public function downloadAction(DocumentRepository $documentRepository): StreamedResponse
     {
-        // TODO use abstract download mode
-        $documents = $documentRepositoryr->findAllOrderedByCode();
+        $documents = $documentRepository->findAllOrderedByCode();
+        $entete = [
+            'code',
+            'titre',
+            'impression',
+            'description',
+            'langues',
+            'lieux',
+            'groupes',
+            'personnages',
+            'createur',
+            'date de création',
+            'date de mise à jour',
+        ];
 
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_documents_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        // header
-        fputcsv(
-            $output,
-            [
-                'code',
-                'titre',
-                'impression',
-                'description',
-                'langues',
-                'lieux',
-                'groupes',
-                'personnages',
-                'createur',
-                'date de création',
-                'date de mise à jour',
-            ],
-            ';',
-        );
-
-        foreach ($documents as $document) {
-            $line = [];
-            $line[] = mb_convert_encoding((string) $document->getCode(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $document->getTitre(), 'ISO-8859-1');
-            $line[] = $document->getImpression()
-                ? mb_convert_encoding('Imprimé', 'ISO-8859-1')
-                : mb_convert_encoding('Non imprimé', 'ISO-8859-1');
-
-            $line[] = mb_convert_encoding((string) $document->getDescriptionRaw(), 'ISO-8859-1');
-
-            $langues = '';
-            foreach ($document->getLangues() as $langue) {
-                $langues .= mb_convert_encoding((string) $langue->getLabel(), 'ISO-8859-1') . ', ';
+        return $this->csvIso('eveoniris_documents', $entete, static function () use ($documents): iterable {
+            foreach ($documents as $document) {
+                yield [
+                    (string) $document->getCode(),
+                    (string) $document->getTitre(),
+                    $document->getImpression() ? 'Imprimé' : 'Non imprimé',
+                    (string) $document->getDescriptionRaw(),
+                    implode(
+                        ', ',
+                        $document
+                            ->getLangues()
+                            ->map(static fn (Langue $langue): string => (string) $langue->getLabel())
+                            ->toArray(),
+                    ),
+                    implode(
+                        ', ',
+                        $document
+                            ->getLieus()
+                            ->map(static fn (Lieu $lieu): string => (string) $lieu->getNom())
+                            ->toArray(),
+                    ),
+                    implode(
+                        ', ',
+                        $document
+                            ->getGroupes()
+                            ->map(static fn (Groupe $groupe): string => (string) $groupe->getNom())
+                            ->toArray(),
+                    ),
+                    implode(
+                        ', ',
+                        $document
+                            ->getPersonnages()
+                            ->map(static fn (Personnage $personnage): string => (string) $personnage->getNom())
+                            ->toArray(),
+                    ),
+                    $document->getUser()?->getUsername(),
+                    (string) $document->getCreationDate()?->format('Y-m-d H:i:s'),
+                    (string) $document->getUpdateDate()?->format('Y-m-d H:i:s'),
+                ];
             }
-
-            $line[] = $langues;
-
-            $lieux = '';
-            foreach ($document->getLieus() as $lieu) {
-                $lieux .= mb_convert_encoding((string) $lieu->getNom(), 'ISO-8859-1') . ', ';
-            }
-
-            $line[] = $lieux;
-
-            $groupes = '';
-            foreach ($document->getGroupes() as $groupe) {
-                $groupes .= mb_convert_encoding((string) $groupe->getNom(), 'ISO-8859-1') . ', ';
-            }
-
-            $line[] = $groupes;
-
-            $personnages = '';
-            foreach ($document->getPersonnages() as $personnage) {
-                $personnages .= mb_convert_encoding((string) $personnage->getNom(), 'ISO-8859-1') . ', ';
-            }
-
-            $line[] = $personnages;
-
-            $line[] = $document->getUser();
-            $line[] = $document->getCreationDate()->format('Y-m-d H:i:s');
-            $line[] = $document->getUpdateDate()->format('Y-m-d H:i:s');
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        });
     }
 
     /**

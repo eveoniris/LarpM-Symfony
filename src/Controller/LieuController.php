@@ -47,42 +47,19 @@ class LieuController extends AbstractController
     #[Route('/lieu/download', name: 'lieu.download')]
     public function downloadAction(EntityManagerInterface $entityManager): StreamedResponse
     {
+        /** @var list<Lieu> $lieux */
         $lieux = $entityManager->getRepository(Lieu::class)->findAllOrderedByNom();
 
-        // Réponse en flux (l'ancienne version écrivait sur la sortie puis arrêtait PHP avec exit)
-        $response = new StreamedResponse(static function () use ($lieux): void {
-            $output = fopen('php://output', 'w');
-            \assert(false !== $output);
-
-            fputcsv($output, ['nom', 'description', 'documents'], ';', escape: '');
-
+        return $this->csvIso('eveoniris_lieux', ['nom', 'description', 'documents'], static function () use ($lieux): iterable {
             foreach ($lieux as $lieu) {
                 $documents = '';
                 foreach ($lieu->getDocuments() as $document) {
-                    $documents .= mb_convert_encoding((string) $document->getIdentity(), 'ISO-8859-1') . ', ';
+                    $documents .= $document->getIdentity() . ', ';
                 }
 
-                fputcsv(
-                    $output,
-                    [
-                        mb_convert_encoding((string) $lieu->getNom(), 'ISO-8859-1'),
-                        mb_convert_encoding((string) $lieu->getDescriptionRaw(), 'ISO-8859-1'),
-                        $documents,
-                    ],
-                    ';',
-                    escape: '',
-                );
+                yield [$lieu->getNom(), $lieu->getDescriptionRaw(), $documents];
             }
-
-            fclose($output);
         });
-        // Contenu converti en ISO-8859-1 : le jeu de caractères doit le dire (sinon Symfony annonce UTF-8)
-        $response->headers->set('Content-Type', 'text/csv; charset=ISO-8859-1');
-        $response->headers->set('Content-Disposition', 'attachment; filename=eveoniris_lieux_' . date('Ymd') . '.csv');
-        $response->headers->set('Pragma', 'no-cache');
-        $response->headers->set('Expires', '0');
-
-        return $response;
     }
 
     /**

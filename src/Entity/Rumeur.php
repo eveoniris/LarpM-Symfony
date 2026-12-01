@@ -31,7 +31,8 @@ class Rumeur extends BaseRumeur
 
     public function getLabel(): string
     {
-        return 'Par ' . $this->user->getDisplayName() . ' en ' . $this->territoire->getNom();
+        // Sans territoire, la rumeur vaut pour tous
+        return 'Par ' . ($this->user?->getDisplayName() ?? 'inconnu') . ' en ' . ($this->territoire?->getNom() ?? 'tous les territoires');
     }
 
     public function getDescription(): ?string

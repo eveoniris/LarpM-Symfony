@@ -114,7 +114,8 @@ class GroupeRepository extends BaseRepository
         $qb = $this->getEntityManager()->createQueryBuilder();
         $qb->select('t');
         $qb->from(Territoire::class, 't');
-        $qb->andWhere($qb->expr()->in('t.groupe', $listeGroupes));
+        // GN sans groupe inscrit : aucune ligne (une liste IN vide est une erreur de syntaxe DQL)
+        $qb->andWhere('t.groupe IN (:groupes)')->setParameter('groupes', [] === $listeGroupes ? [0] : $listeGroupes);
         $qb->orderBy('t.' . $order['by'], $order['dir']);
 
         return $qb->getQuery();
