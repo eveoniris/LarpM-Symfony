@@ -67,7 +67,7 @@ class RumeurController extends AbstractController
     /**
      * Supression d'une rumeur.
      */
-    #[Route('/{rumeur}/delete', name: 'delete', requirements: ['technologie' => Requirement::DIGITS])]
+    #[Route('/{rumeur}/delete', name: 'delete', requirements: ['rumeur' => Requirement::DIGITS])]
     public function deleteAction(#[MapEntity] Rumeur $rumeur): RedirectResponse|Response
     {
         return $this->genericDelete($rumeur, 'Supprimer une rumeur', 'La rumeur a été supprimée', 'rumeur.list', [
