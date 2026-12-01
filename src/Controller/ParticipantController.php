@@ -523,6 +523,11 @@ class ParticipantController extends AbstractController
             if (isset($exclus[$personnage->getId()])) {
                 continue;
             }
+            // Un héritier garde sa classe secrète tant qu'elle n'est pas changée : il ne peut pas être repris
+            // (sauf s'il est déjà le principal de cette participation).
+            if (true === $personnage->getClasse()?->isSecrete() && $personnage !== $participant->getPersonnage()) {
+                continue;
+            }
 
             $reprenables[] = $personnage;
         }
