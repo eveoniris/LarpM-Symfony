@@ -43,7 +43,7 @@ abstract class BaseRumeur
 
     #[ManyToOne(targetEntity: Territoire::class, inversedBy: 'rumeurs')]
     #[JoinColumn(name: 'territoire_id', referencedColumnName: 'id', nullable: true)]
-    protected Territoire $territoire;
+    protected ?Territoire $territoire = null;
 
     #[ManyToOne(targetEntity: User::class, inversedBy: 'rumeurs')]
     #[JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false)]
@@ -176,7 +176,7 @@ abstract class BaseRumeur
     /**
      * Get Territoire entity (many to one).
      */
-    public function getTerritoire(): Territoire
+    public function getTerritoire(): ?Territoire
     {
         return $this->territoire;
     }

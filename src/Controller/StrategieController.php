@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Entity\Gn;
+use App\Entity\Territoire;
+use App\Repository\GnRepository;
+use App\Repository\GroupeRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -18,19 +22,17 @@ class StrategieController extends AbstractController
      * Présentation des constructions.
      */
     #[Route('/strategie', name: 'strategie.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function indexAction(GnRepository $gnRepository, GroupeRepository $groupeRepository): RedirectResponse|Response
     {
-        $territoires = new ArrayCollection();
+        $gn = $this->prochainGn($gnRepository);
+        if (!$gn instanceof Gn) {
+            return $this->redirectToRoute('homepage');
+        }
 
-        // Recherche le prochain GN
-        $gnRepo = $entityManager->getRepository('\\' . \App\Entity\Gn::class);
-        $gn = $gnRepo->findNext();
+        // Territoires des groupes inscrits au GN
+        $territoires = $groupeRepository->findByGn((int) $gn->getId(), '', '', ['by' => 'nom', 'dir' => 'ASC']);
 
-        // Récupère les territoires associés aux groupes inscrits au GN
-        $groupeRepo = $entityManager->getRepository('\\' . \App\Entity\Groupe::class);
-        $territoires = $groupeRepo->findByGn($gn->getId(), '', '', ['by' => 'nom', 'dir' => 'ASC']);
-
-        $paginator = $groupeRepo->findPaginatedQuery($territoires, 25, $this->getRequestPage());
+        $paginator = $groupeRepository->findPaginatedQuery($territoires, 25, $this->getRequestPage());
 
         return $this->render('strategie/index.twig', [
             'gn' => $gn,
@@ -52,57 +54,40 @@ class StrategieController extends AbstractController
      *  case vide (pour mettre les horaires d'attaque ou de défense)
      */
     #[Route('/strategie/csv', name: 'strategie.csv')]
-    public function csvAction(Request $request, EntityManagerInterface $entityManager): void
+    public function csvAction(EntityManagerInterface $entityManager): StreamedResponse
     {
-        $territoires = $entityManager->getRepository('\\' . \App\Entity\Territoire::class)->findFiefs();
+        /** @var list<Territoire> $territoires */
+        $territoires = $entityManager->getRepository(Territoire::class)->findFiefs();
+        $entete = [
+            'fief',
+            'groupe',
+            'Statut',
+            'Constructions',
+            'Constructions ajoutées',
+            'Résistance',
+            'Défense max',
+            'Défense actuelle',
+            'Changements',
+            'Horaires',
+        ];
 
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_strategie_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
+        return $this->csvIso('eveoniris_strategie', $entete, static function () use ($territoires): iterable {
+            foreach ($territoires as $territoire) {
+                $groupe = $territoire->getGroupe();
 
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        fputcsv(
-            $output,
-            [
-                mb_convert_encoding('fief', 'ISO-8859-1'),
-                mb_convert_encoding('groupe', 'ISO-8859-1'),
-                mb_convert_encoding('Statut', 'ISO-8859-1'),
-                mb_convert_encoding('Constructions', 'ISO-8859-1'),
-                mb_convert_encoding('Constructions ajoutées', 'ISO-8859-1'),
-                mb_convert_encoding('Résistance', 'ISO-8859-1'),
-                mb_convert_encoding('Défense max', 'ISO-8859-1'),
-                mb_convert_encoding('Défense actuelle', 'ISO-8859-1'),
-                mb_convert_encoding('Changements', 'ISO-8859-1'),
-                mb_convert_encoding('Horaires', 'ISO-8859-1'),
-            ],
-            ';',
-        );
-
-        foreach ($territoires as $territoire) {
-            $line = [];
-
-            $line[] = mb_convert_encoding((string) $territoire->getNom(), 'ISO-8859-1');
-            $groupe = $territoire->getGroupe();
-            $line[] = $groupe
-                ? mb_convert_encoding('#' . $groupe->getNumero() . ' ' . $groupe->getNom(), 'ISO-8859-1')
-                : mb_convert_encoding('Aucun', 'ISO-8859-1');
-
-            $line[] = mb_convert_encoding((string) $territoire->getStatut(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding(implode(' - ', $territoire->getConstructions()->toArray()), 'ISO-8859-1');
-            $line[] = '';
-            $line[] = mb_convert_encoding((string) $territoire->getResistance(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $territoire->getDefense(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $territoire->getDefense(), 'ISO-8859-1');
-            $line[] = '';
-            $line[] = '';
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+                yield [
+                    $territoire->getNom(),
+                    $groupe ? '#' . $groupe->getNumero() . ' ' . $groupe->getNom() : 'Aucun',
+                    $territoire->getStatut()->value ?? '',
+                    implode(' - ', $territoire->getConstructions()->toArray()),
+                    '',
+                    (string) $territoire->getResistance(),
+                    (string) $territoire->getDefense(),
+                    (string) $territoire->getDefense(),
+                    '',
+                    '',
+                ];
+            }
+        });
     }
 }

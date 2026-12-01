@@ -34,6 +34,7 @@ use Exception;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
+use Stringable;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormInterface;
@@ -707,6 +708,53 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         }
 
         return null;
+    }
+
+    /** Prochain GN (le GN actif le plus récent) ; sans GN actif, prépare un message pour la page de repli. */
+    protected function prochainGn(GnRepository $gnRepository): ?Gn
+    {
+        $gn = $gnRepository->findNext();
+        if (!$gn instanceof Gn) {
+            $this->addFlash('error', 'Aucun GN actif trouvé. Veuillez activer le GN en préparation.');
+        }
+
+        return $gn;
+    }
+
+    /**
+     * Export CSV pour les tableurs des orgas : séparateur « ; », chaque cellule convertie en ISO-8859-1 (en-tête compris)
+     * et le jeu de caractères annoncé en conséquence. Le nom de fichier reçoit la date du jour.
+     *
+     * @param list<string>                                     $entete
+     * @param callable(): iterable<mixed> $lignes appelée pendant l'envoi, une ligne (tableau) par élément ; une cellule non textuelle reste vide
+     */
+    protected function csvIso(string $nomFichier, array $entete, callable $lignes): StreamedResponse
+    {
+        $response = new StreamedResponse(static function () use ($entete, $lignes): void {
+            $output = fopen('php://output', 'w');
+            \assert(false !== $output);
+
+            $iso = static fn (array $ligne): array => array_map(static fn (mixed $cellule): string => \is_scalar($cellule) || $cellule instanceof Stringable
+                ? (string) mb_convert_encoding((string) $cellule, to_encoding: 'ISO-8859-1', from_encoding: 'UTF-8')
+                : '', $ligne);
+
+            fputcsv($output, $iso($entete), ';', escape: '');
+            foreach ($lignes() as $ligne) {
+                if (!\is_array($ligne)) {
+                    continue;
+                }
+
+                fputcsv($output, $iso($ligne), ';', escape: '');
+            }
+
+            fclose($output);
+        });
+        $response->headers->set('Content-Type', 'text/csv; charset=ISO-8859-1');
+        $response->headers->set('Content-Disposition', 'attachment; filename=' . $nomFichier . '_' . date('Ymd') . '.csv');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+
+        return $response;
     }
 
     /**

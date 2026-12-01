@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Gn;
 use App\Repository\GnRepository;
 use App\Repository\ParticipantRepository;
 use App\Service\PagerService;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,15 +29,18 @@ class TrombinoscopeController extends AbstractController
         PagerService $pagerService,
         ParticipantRepository $participantRepository,
         GnRepository $gnRepository,
-    ): Response {
-        $gn = $gnRepository->findNext();
+    ): RedirectResponse|Response {
+        $gn = $this->prochainGn($gnRepository);
+        if (!$gn instanceof Gn) {
+            return $this->redirectToRoute('homepage');
+        }
 
         $pagerService->setRequest($request)->setRepository($participantRepository)->setLimit(50);
 
         return $this->render('trombinoscope.twig', [
             'gn' => $gn,
             'pagerService' => $pagerService,
-            'paginator' => $participantRepository->searchPaginatedByGn($pagerService, $gn->getId()),
+            'paginator' => $participantRepository->searchPaginatedByGn($pagerService, (int) $gn->getId()),
         ]);
     }
 
@@ -48,10 +55,10 @@ class TrombinoscopeController extends AbstractController
 
         $form = $this
             ->createFormBuilder()
-            ->add('titre', 'text', [
+            ->add('titre', TextType::class, [
                 'label' => 'Le titre de votre sélection',
             ])
-            ->add('ids', 'textarea', [
+            ->add('ids', TextareaType::class, [
                 'label' => 'Indiquez les numéros des personnages séparé d\'un espace',
             ])
             ->add('send', \Symfony\Component\Form\Extension\Core\Type\SubmitType::class, ['label' => 'Envoyer'])
@@ -64,7 +71,7 @@ class TrombinoscopeController extends AbstractController
             $data = $form->getData();
             $titre = $data['titre'];
             $ids = $data['ids'];
-            $ids = explode(' ', (string) $ids);
+            $ids = preg_split('/\D+/', (string) $ids, -1, \PREG_SPLIT_NO_EMPTY);
             $repo = $entityManager->getRepository('\\' . \App\Entity\Personnage::class);
             $personnages = $repo->findByIds($ids);
 
