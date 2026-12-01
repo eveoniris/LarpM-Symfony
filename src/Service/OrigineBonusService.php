@@ -95,6 +95,28 @@ class OrigineBonusService
     }
 
     /**
+     * Reprend la décision après le retrait de la participation qui l'avait fondée (changement de principal) : la
+     * décision suit la participation restante la plus ancienne, effacée s'il n'y en a plus. Les lignes existantes
+     * sont mises à jour sur place (même bonus, même origine), sans suppression suivie d'une recréation dans le même
+     * flush, ce que la contrainte d'unicité refuserait.
+     */
+    public function reprendre(Personnage $personnage): void
+    {
+        $rows = $this->getOrigineRows($personnage);
+        $eligible = $this->isEligible($personnage);
+        if (null === $eligible || [] === $rows) {
+            $this->revoke($personnage);
+            $this->grant($personnage);
+
+            return;
+        }
+
+        foreach ($rows as $row) {
+            $row->setStatus($eligible ? Status::ACTIVE : Status::DELETED);
+        }
+    }
+
+    /**
      * Efface la décision (ex. changement d'origine du personnage) pour qu'elle puisse être reprise.
      */
     public function revoke(Personnage $personnage): void
