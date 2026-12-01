@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Participant;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Tests\Factory\BilletFactory;
+use App\Tests\Factory\ClasseFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
@@ -52,6 +53,36 @@ final class ChangementPrincipalTest extends WebTestCase
         $recharge = $this->recharger($participant);
         static::assertSame($releve->getId(), $recharge->getPersonnage()?->getId());
         static::assertSame($principal->getId(), $recharge->getPersonnageReleve()?->getId());
+    }
+
+    public function testUnHeritierAClasseSecreteNEstPasPropose(): void
+    {
+        $client = static::createClient();
+        [$participant] = $this->contexte($client);
+        $heritier = PersonnageFactory::createOne([
+            'user' => $participant->getUser(),
+            'vivant' => true,
+            'classe' => ClasseFactory::createOne(['secrete' => true]),
+        ]);
+
+        $crawler = $client->request('GET', \sprintf('/participant/%d/personnageOld', $participant->getId()));
+
+        static::assertResponseIsSuccessful();
+        static::assertCount(0, $crawler->filter(\sprintf('select[name="form[personnage]"] option[value="%d"]', $heritier->getId())));
+    }
+
+    public function testLeJoueurNePeutPasLibererLaParticipation(): void
+    {
+        $client = static::createClient();
+        [$participant, $principal] = $this->contexte($client);
+
+        $crawler = $client->request('GET', \sprintf('/participant/%d/personnageOld', $participant->getId()));
+        $form = $crawler->selectButton('Valider')->form();
+        $valeurs = $form->getPhpValues();
+        $valeurs['form']['personnage'] = '';
+        $client->request('POST', $form->getUri(), $valeurs);
+
+        static::assertSame($principal->getId(), $this->recharger($participant)->getPersonnage()?->getId());
     }
 
     public function testLeGroupeVerrouilleBloqueLeChangement(): void

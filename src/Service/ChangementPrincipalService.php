@@ -17,8 +17,9 @@ use Doctrine\ORM\EntityManagerInterface;
  *   principal prend sa place (un personnage n'occupe jamais deux rôles) ;
  * - chronologie : l'événement « Participation <GN> » passe de l'ancien au nouveau principal ;
  * - bonus d'origine : la décision de l'ancien principal est effacée si elle venait de cette participation (sa
- *   première), elle sera reprise à sa vraie première participation. Celle du nouveau est prise par
- *   OrigineBonusListener au flush.
+ *   première), puis reprise aussitôt sur sa participation restante la plus ancienne s'il en a une (sinon à sa
+ *   prochaine participation). Celle du nouveau est prise par OrigineBonusListener au flush ;
+ * - groupe du personnage et personnage actif du joueur suivent le nouveau principal.
  *
  * Le contrôle des droits et du verrouillage du groupe reste à l'appelant.
  */
@@ -48,10 +49,16 @@ final readonly class ChangementPrincipalService
 
         $participant->setPersonnage($nouveau);
 
+        $joueur = $participant->getUser();
+        if (null !== $joueur && \in_array($joueur->getPersonnage(onlyActive: true), [null, $ancien], strict: true)) {
+            $joueur->setPersonnage($nouveau);
+        }
+
         if (null !== $nouveau) {
             if (null === $nouveau->getUser()) {
-                $nouveau->setUser($participant->getUser());
+                $nouveau->setUser($joueur);
             }
+            $nouveau->setGroupe($participant->getGroupeGn()?->getGroupe());
             $this->ajouterEvenementParticipation($participant, $nouveau);
         }
 
@@ -83,18 +90,15 @@ final readonly class ChangementPrincipalService
 
     private function retirerParticipation(Participant $participant, Personnage $ancien): void
     {
-        // Décision du bonus d'origine prise sur cette participation : à reprendre plus tard.
-        if ($ancien->getFirstParticipant() === $participant) {
-            $this->origineBonus->revoke($ancien);
-        }
+        // Décision du bonus d'origine prise sur cette participation : reprise sur la participation restante la plus
+        // ancienne (grant est sans effet s'il n'y en a pas, la décision sera prise à la prochaine participation).
+        $reprendre = $ancien->getFirstParticipant() === $participant;
         $ancien->getParticipants()->removeElement($participant);
+        if ($reprendre) {
+            $this->origineBonus->reprendre($ancien);
+        }
 
-        $evenement = self::evenementParticipation($participant);
-        foreach ($ancien->getPersonnageChronologie()->toArray() as $chronologie) {
-            if ($chronologie->getEvenement() !== $evenement) {
-                continue;
-            }
-
+        foreach ($this->evenementsParticipation($participant, $ancien) as $chronologie) {
             $ancien->getPersonnageChronologie()->removeElement($chronologie);
             $this->entityManager->remove($chronologie);
         }
@@ -103,22 +107,32 @@ final readonly class ChangementPrincipalService
     private function ajouterEvenementParticipation(Participant $participant, Personnage $nouveau): void
     {
         $annee = $participant->getGn()->getDateJeu();
-        if (null === $annee) {
+        if (null === $annee || [] !== $this->evenementsParticipation($participant, $nouveau)) {
             return;
-        }
-
-        $evenement = self::evenementParticipation($participant);
-        foreach ($nouveau->getPersonnageChronologie() as $chronologie) {
-            if ($chronologie->getEvenement() === $evenement) {
-                return;
-            }
         }
 
         $chronologie = (new PersonnageChronologie())
             ->setAnnee($annee)
-            ->setEvenement($evenement)
+            ->setEvenement(self::evenementParticipation($participant))
             ->setPersonnage($nouveau);
         $nouveau->getPersonnageChronologie()->add($chronologie);
         $this->entityManager->persist($chronologie);
+    }
+
+    /**
+     * Événements « Participation <GN> » de ce GN (même libellé et même année de jeu) dans la chronologie du
+     * personnage. Aucun si la date de jeu du GN est inconnue.
+     *
+     * @return list<PersonnageChronologie>
+     */
+    private function evenementsParticipation(Participant $participant, Personnage $personnage): array
+    {
+        $annee = $participant->getGn()->getDateJeu();
+        $evenement = self::evenementParticipation($participant);
+
+        return array_values(array_filter(
+            $personnage->getPersonnageChronologie()->toArray(),
+            static fn (PersonnageChronologie $c): bool => null !== $annee && $c->getEvenement() === $evenement && $c->getAnnee() === $annee,
+        ));
     }
 }
