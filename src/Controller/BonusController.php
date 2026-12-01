@@ -73,7 +73,7 @@ class BonusController extends AbstractController
     /**
      * Mise à jour d'un bonus.
      */
-    #[Route('/{bonus}/udpate', name: 'update', requirements: ['bonus' => Requirement::DIGITS])]
+    #[Route('/{bonus}/update', name: 'update', requirements: ['bonus' => Requirement::DIGITS])]
     #[IsGranted('ROLE_REGLE')]
     public function updateAction(Request $request, #[MapEntity] Bonus $bonus): RedirectResponse|Response
     {
