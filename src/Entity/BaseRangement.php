@@ -59,7 +59,7 @@ abstract class BaseRangement
     /**
      * Get the value of id.
      */
-    public function getId(): int
+    public function getId(): ?int
     {
         return $this->id;
     }
@@ -85,7 +85,7 @@ abstract class BaseRangement
     /**
      * Set the value of precision.
      */
-    public function setPrecision(string $precision): static
+    public function setPrecision(?string $precision): static
     {
         $this->precision = $precision;
 

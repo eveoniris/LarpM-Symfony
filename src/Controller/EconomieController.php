@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Gn;
+use App\Repository\GnRepository;
+use App\Repository\GroupeGnRepository;
 use ArrayIterator;
 use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -19,7 +22,7 @@ class EconomieController extends AbstractController
      * Présentation des constructions.
      */
     #[Route('/economie', name: 'economie.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function indexAction(GnRepository $gnRepository, GroupeGnRepository $groupeGnRepository): RedirectResponse|Response
     {
         /* calcul de la masse monétaire :
          * correspond à somme des revenus des groupes en jeu
@@ -40,13 +43,13 @@ class EconomieController extends AbstractController
         /** @var ArrayCollection<int, array{label: string, nombre: int, territoires: array<mixed>}> $constructions */
         $constructions = new ArrayCollection();
 
-        // recherche le prochain GN
-        $gnRepo = $entityManager->getRepository('\\' . \App\Entity\Gn::class);
-        $gn = $gnRepo->findNext();
+        // Groupes participants au prochain GN
+        $gn = $this->prochainGn($gnRepository);
+        if (!$gn instanceof Gn) {
+            return $this->redirectToRoute('homepage');
+        }
 
-        // Liste les groupes participants au prochain GN
-        $groupeGnRepo = $entityManager->getRepository('\\' . \App\Entity\GroupeGn::class);
-        $groupesGn = $groupeGnRepo->findByGn($gn->getId());
+        $groupesGn = $groupeGnRepository->findByGn((int) $gn->getId());
 
         $masseMonetaire = 0;
 
@@ -58,33 +61,24 @@ class EconomieController extends AbstractController
             }
 
             if ($groupe->getRichesse()) {
-                $masseMonetaire += $groupe->getRichesse();
+                $masseMonetaire += (int) $groupe->getRichesse();
             }
 
+            // Cumul par ressource et par ingrédient sur l'ensemble des groupes (la valeur lue est une copie : on la réenregistre)
             foreach ($groupe->getGroupeHasRessources() as $groupeHasRessource) {
-                if ($ressources->containsKey($groupeHasRessource->getRessource()->getId())) {
-                    $value = $ressources->get($groupeHasRessource->getRessource()->getId());
-                    $value['nombre'] += $groupeHasRessource->getQuantite();
-                } else {
-                    $ressources->set($groupeHasRessource->getRessource()->getId(), [
-                        'label' => $groupeHasRessource->getRessource()->getLabel(),
-                        'nombre' => $groupeHasRessource->getQuantite(),
-                        'territoires' => [],
-                    ]);
-                }
+                $ressource = $groupeHasRessource->getRessource();
+                $id = (int) $ressource?->getId();
+                $value = $ressources->get($id) ?? ['label' => $ressource?->getLabel(), 'nombre' => 0, 'territoires' => []];
+                $value['nombre'] += (int) $groupeHasRessource->getQuantite();
+                $ressources->set($id, $value);
             }
 
             foreach ($groupe->getGroupeHasIngredients() as $groupeHasIngredient) {
-                if ($ingredients->containsKey($groupeHasIngredient->getIngredient()->getId())) {
-                    $value = $ingredients->get($groupeHasIngredient->getIngredient()->getId());
-                    $value['nombre'] += $groupeHasIngredient->getQuantite();
-                } else {
-                    $ingredients->set($groupeHasIngredient->getIngredient()->getId(), [
-                        'label' => $groupeHasIngredient->getIngredient()->getLabel(),
-                        'nombre' => $groupeHasIngredient->getQuantite(),
-                        'territoires' => [],
-                    ]);
-                }
+                $ingredient = $groupeHasIngredient->getIngredient();
+                $id = (int) $ingredient?->getId();
+                $value = $ingredients->get($id) ?? ['label' => (string) $ingredient?->getLabel(), 'nombre' => 0, 'territoires' => []];
+                $value['nombre'] += (int) $groupeHasIngredient->getQuantite();
+                $ingredients->set($id, $value);
             }
         }
 
@@ -174,63 +168,45 @@ class EconomieController extends AbstractController
      * Sortie du fichier pour le jeu économique.
      */
     #[Route('/economie/csv', name: 'economie.csv')]
-    public function csvAction(Request $request, EntityManagerInterface $entityManager): void
+    public function csvAction(GnRepository $gnRepository, GroupeGnRepository $groupeGnRepository): RedirectResponse|StreamedResponse
     {
-        // recherche le prochain GN
-        $gnRepo = $entityManager->getRepository('\\' . \App\Entity\Gn::class);
-        $gn = $gnRepo->findNext();
-
-        // Liste les groupes participants au prochain GN
-        $groupeGnRepo = $entityManager->getRepository('\\' . \App\Entity\GroupeGn::class);
-        $groupesGn = $groupeGnRepo->findByGn($gn->getId());
-
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_economie_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        fputcsv(
-            $output,
-            [
-                mb_convert_encoding('fief', 'ISO-8859-1'),
-                mb_convert_encoding('groupe', 'ISO-8859-1'),
-                mb_convert_encoding('Statut', 'ISO-8859-1'),
-                mb_convert_encoding('Constructions', 'ISO-8859-1'),
-                mb_convert_encoding('Constructions ajoutées', 'ISO-8859-1'),
-                mb_convert_encoding('Ressources', 'ISO-8859-1'),
-                mb_convert_encoding('Ingrédients', 'ISO-8859-1'),
-                mb_convert_encoding('Or', 'ISO-8859-1'),
-                mb_convert_encoding('Distribution', 'ISO-8859-1'),
-            ],
-            ';',
-        );
-
-        foreach ($groupesGn as $groupeGn) {
-            $groupe = $groupeGn->getGroupe();
-            foreach ($groupe->getTerritoires() as $territoire) {
-                $line = [];
-                $line[] = mb_convert_encoding((string) $territoire->getNom(), 'ISO-8859-1');
-                $groupe = $territoire->getGroupe();
-                $line[] = $groupe
-                    ? mb_convert_encoding('#' . $groupe->getNumero() . ' ' . $groupe->getNom(), 'ISO-8859-1')
-                    : mb_convert_encoding('Aucun', 'ISO-8859-1');
-
-                $line[] = mb_convert_encoding((string) $territoire->getStatut(), 'ISO-8859-1');
-                $line[] = mb_convert_encoding(implode(' - ', $territoire->getConstructions()->toArray()), 'ISO-8859-1');
-                $line[] = '';
-                $line[] = mb_convert_encoding(implode(' - ', $territoire->getExportations()->toArray()), 'ISO-8859-1');
-                $line[] = mb_convert_encoding(implode(' - ', $territoire->getIngredients()->toArray()), 'ISO-8859-1');
-                $line[] = mb_convert_encoding($territoire->getRichesse() . ' (' . $territoire->getTresor() . ')', 'ISO-8859-1');
-                $line[] = '';
-
-                fputcsv($output, $line, ';');
-            }
+        // Groupes participants au prochain GN
+        $gn = $this->prochainGn($gnRepository);
+        if (!$gn instanceof Gn) {
+            return $this->redirectToRoute('homepage');
         }
 
-        fclose($output);
-        exit;
+        $groupesGn = $groupeGnRepository->findByGn((int) $gn->getId());
+        $entete = [
+            'fief',
+            'groupe',
+            'Statut',
+            'Constructions',
+            'Constructions ajoutées',
+            'Ressources',
+            'Ingrédients',
+            'Or',
+            'Distribution',
+        ];
+
+        return $this->csvIso('eveoniris_economie', $entete, static function () use ($groupesGn): iterable {
+            foreach ($groupesGn as $groupeGn) {
+                foreach ($groupeGn->getGroupe()->getTerritoires() as $territoire) {
+                    $groupe = $territoire->getGroupe();
+
+                    yield [
+                        $territoire->getNom(),
+                        $groupe ? '#' . $groupe->getNumero() . ' ' . $groupe->getNom() : 'Aucun',
+                        $territoire->getStatut()->value ?? '',
+                        implode(' - ', $territoire->getConstructions()->toArray()),
+                        '',
+                        implode(' - ', $territoire->getExportations()->toArray()),
+                        implode(' - ', $territoire->getIngredients()->toArray()),
+                        (string) $territoire->getRichesse() . ' (' . (string) $territoire->getTresor() . ')',
+                        '',
+                    ];
+                }
+            }
+        });
     }
 }

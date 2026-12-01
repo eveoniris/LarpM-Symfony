@@ -67,7 +67,7 @@
 						<li><b>Cout :</b>{{ objet.cout }}</li>
 						<li><b>Nombre :</b>{{ objet.nombre }}</li>
 						<li><b>Budget :</b>{{ objet.budget }}</li>
-						<li><b>Investissement :</b>{{ objet.investissement }}</li>
+						<li><b>Investissement :</b>{{ objet.investissement is null ? 'non renseigné' : (objet.investissement ? 'ré-utilisable' : 'usage unique') }}</li>
 						</ul>
 					</div>
 				</div>

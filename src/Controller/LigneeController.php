@@ -156,21 +156,32 @@ class LigneeController extends AbstractController
     /**
      * Retire un membre à la lignée.
      */
-    #[Route('/lignee/{lignee}/removeMembre', name: 'lignee.removeMembre')]
-    public function removeMembreAction(Request $request, EntityManagerInterface $entityManager): RedirectResponse
-    {
-        $lignee = $request->query->get('lignee');
-        $membreNom = $request->query->get('membreNom');
-        $membre = $request->query->get('membre');
+    #[Route('/lignee/{lignee}/removeMembre', name: 'lignee.removeMembre', methods: ['POST'])]
+    public function removeMembreAction(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        #[MapEntity]
+        Lignee $lignee,
+    ): RedirectResponse {
+        // Écriture : formulaire POST avec jeton (un simple lien GET suffisait à retirer un membre)
+        $personnageLignee = $entityManager->find(PersonnageLignee::class, $request->request->getInt('membre'));
+        if (
+            !$this->isCsrfTokenValid('lignee_retirer_membre_' . $lignee->getId(), $request->request->getString('_token'))
+            || !$personnageLignee instanceof PersonnageLignee
+            || $personnageLignee->getLignee()?->getId() !== $lignee->getId()
+        ) {
+            $this->addFlash('error', 'Impossible de retirer ce membre de la lignée.');
 
-        $personnageLignee = $entityManager->find(PersonnageLignee::class, $membre);
+            return $this->redirectToRoute('lignee.detail', ['lignee' => $lignee->getId()], 303);
+        }
 
+        $membreNom = $personnageLignee->getPersonnage()?->getNom();
         $entityManager->remove($personnageLignee);
         $entityManager->flush();
 
         $this->addFlash('success', $membreNom . ' a été retiré de la lignée.');
 
-        return $this->redirectToRoute('lignee.detail', ['lignee' => $lignee, 303]);
+        return $this->redirectToRoute('lignee.detail', ['lignee' => $lignee->getId()], 303);
     }
 
     /**

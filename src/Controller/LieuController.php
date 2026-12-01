@@ -11,6 +11,7 @@ use App\Form\LieuType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -44,46 +45,21 @@ class LieuController extends AbstractController
      * Télécharger la liste des lieux.
      */
     #[Route('/lieu/download', name: 'lieu.download')]
-    public function downloadAction(Request $request, EntityManagerInterface $entityManager): void
+    public function downloadAction(EntityManagerInterface $entityManager): StreamedResponse
     {
-        $lieux = $entityManager->getRepository('\\' . Lieu::class)->findAllOrderedByNom();
+        /** @var list<Lieu> $lieux */
+        $lieux = $entityManager->getRepository(Lieu::class)->findAllOrderedByNom();
 
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_lieux_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
+        return $this->csvIso('eveoniris_lieux', ['nom', 'description', 'documents'], static function () use ($lieux): iterable {
+            foreach ($lieux as $lieu) {
+                $documents = '';
+                foreach ($lieu->getDocuments() as $document) {
+                    $documents .= $document->getIdentity() . ', ';
+                }
 
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        // header
-        fputcsv(
-            $output,
-            [
-                'nom',
-                'description',
-                'documents',
-            ],
-            ';',
-        );
-
-        foreach ($lieux as $lieu) {
-            $line = [];
-            $line[] = mb_convert_encoding((string) $lieu->getNom(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $lieu->getDescriptionRaw(), 'ISO-8859-1');
-
-            $documents = '';
-            foreach ($lieu->getDocuments() as $document) {
-                $documents .= mb_convert_encoding((string) $document->getIdentity(), 'ISO-8859-1') . ', ';
+                yield [$lieu->getNom(), $lieu->getDescriptionRaw(), $documents];
             }
-
-            $line[] = $documents;
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        });
     }
 
     /**

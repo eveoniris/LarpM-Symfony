@@ -22,7 +22,7 @@ class ObjetRepository extends BaseRepository
         }
 
         if ($criter instanceof Rangement) {
-            if ($criter->getId() <= 0) {
+            if (($criter->getId() ?? 0) <= 0) {
                 $criter = -1;
             } else {
                 $criter = $criter->getLabel();
@@ -75,7 +75,6 @@ class ObjetRepository extends BaseRepository
 
         $qb->select('o');
         $qb->from(\App\Entity\Objet::class, 'o', 'o');
-        $qb->join('o.photo', 'p');
 
         $allowed = ['nom', 'description', 'numero'];
         foreach ($allowed as $field) {
@@ -83,8 +82,8 @@ class ObjetRepository extends BaseRepository
                 continue;
             }
 
-            $qb->andWhere('o.' . $field . ' LIKE :field ');
-            $qb->setParameter('field', '%' . $criteria[$field] . '%');
+            $qb->andWhere('o.' . $field . ' LIKE :' . $field . '_like');
+            $qb->setParameter($field . '_like', '%' . $criteria[$field] . '%');
         }
 
         $this->addTagCriteriaToQueryBuilder($criteria['tag'] ?? null, $qb);
@@ -94,7 +93,9 @@ class ObjetRepository extends BaseRepository
             $qb->setParameter('numero', $criteria['numero']);
         }
 
-        $this->addTagCriteriaToQueryBuilder($criteria['rangement'] ?? null, $qb);
+        /** @var string|int|Rangement|null $rangement */
+        $rangement = $criteria['rangement'] ?? null;
+        $this->addRangementCriteriaToQueryBuilder($rangement, $qb);
 
         return $qb;
     }
@@ -107,7 +108,7 @@ class ObjetRepository extends BaseRepository
         }
 
         if ($criter instanceof Tag) {
-            if ($criter->getId() <= 0) {
+            if (($criter->getId() ?? 0) <= 0) {
                 $criter = -1;
             } else {
                 $criter = $criter->getNom();

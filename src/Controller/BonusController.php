@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Bonus;
+use App\Entity\Personnage;
 use App\Enum\Role;
 use App\Form\Bonus\BonusType;
 use App\Repository\BonusRepository;
+use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -58,7 +60,8 @@ class BonusController extends AbstractController
     /**
      * Détail d'un bonus.
      */
-    #[Route('/{bonus}/detail', name: 'detail', requirements: ['bonus' => Requirement::DIGITS])]
+    // Ancienne adresse conservée sous un autre nom : deux routes du même nom s'écrasaient (404 sur /detail)
+    #[Route('/{bonus}/detail', name: 'detail.ancien', requirements: ['bonus' => Requirement::DIGITS])]
     #[Route('/{bonus}', name: 'detail', requirements: ['bonus' => Requirement::DIGITS])]
     public function detailAction(#[MapEntity] Bonus $bonus): Response
     {
@@ -70,7 +73,7 @@ class BonusController extends AbstractController
     /**
      * Mise à jour d'un bonus.
      */
-    #[Route('/{bonus}/udpate', name: 'update', requirements: ['bonus' => Requirement::DIGITS])]
+    #[Route('/{bonus}/update', name: 'update', requirements: ['bonus' => Requirement::DIGITS])]
     #[IsGranted('ROLE_REGLE')]
     public function updateAction(Request $request, #[MapEntity] Bonus $bonus): RedirectResponse|Response
     {
@@ -108,17 +111,24 @@ class BonusController extends AbstractController
         #[MapEntity]
         Bonus $bonus,
         PersonnageService $personnageService,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'bonus.personnages';
         $routeParams = ['bonus' => $bonus->getId()];
         $twigFilePath = 'bonus/personnages.twig';
         $columnKeys = ['colId', 'colStatut', 'colNom', 'colClasse', 'colGroupe', 'colUser'];
         $effectivePersonnages = new ArrayCollection($personnageService->getEffectivePersonnagesForBonus($bonus));
+        // Le service ne pagine qu'une requête : on relit les personnages retenus par leurs ids
+        $ids = $effectivePersonnages->map(static fn (Personnage $personnage): ?int => $personnage->getId())->toArray();
+        $query = $personnageRepository
+            ->createQueryBuilder('p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', [] === $ids ? [0] : $ids);
         $additionalViewParams = [
             'bonus' => $bonus,
         ];
 
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $effectivePersonnages);
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $effectivePersonnages, $query);
 
         return $this->render($twigFilePath, $viewParams);
     }
