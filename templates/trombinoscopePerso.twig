@@ -10,7 +10,7 @@
 	<fieldset>
 		<legend>Indiquez la liste de personnage que vous voulez affichez</legend>
 		
-		{{ form(form) }}
+		{{ form_widget(form) }}
 	</fieldset>
 {{ form_end(form) }}
 
@@ -47,7 +47,7 @@
 							{{ personnage.publicname }}
 							</div>
 							<div class="list-group-item">
-							{{ app['personnage.manager'].titre(personnage) }}
+							{{ personnageService.getTitre(personnage) }}
 							</div>
 							<div class="list-group-item">
 							{% if personnage.groupe %}
