@@ -15,7 +15,7 @@
             <h3 class="border-bottom pb-2 ">{{ entity.getLabel }}</h3>
         {% endif %}
 
-        {% if entity.getDescription is defined %}
+        {% if entity.getDescription is defined and entity.getDescription is not null %}
             <p>
                 {{ entity.getDescription|markdown_to_html }}
             </p>

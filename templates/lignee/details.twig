@@ -88,10 +88,13 @@
                                 {% endif %}
 
                                 <td>
-                                    <a class="btn btn-default" data-toggle="tooltip" data-placement="top" title="Retirer ce membre"
-                                    href="{{ path('lignee.removeMembre',{'membre':personnageLignee.id, 'lignee':lignee.id, 'membreNom':personnageLignee.personnage.nom}) }}"
-                                        onclick="return confirm('Vous vous apprétez à retirer {{ personnageLignee.personnage.nom }} de cette lignée. Confirmer ?')">
-                                        <i class="fa fa-unlink"></i></a>
+                                    <form method="post" action="{{ path('lignee.removeMembre', {'lignee': lignee.id}) }}" class="d-inline"
+                                          onsubmit="return confirm('Vous vous apprêtez à retirer {{ personnageLignee.personnage.nom|e('js') }} de cette lignée. Confirmer ?')">
+                                        <input type="hidden" name="membre" value="{{ personnageLignee.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('lignee_retirer_membre_' ~ lignee.id) }}">
+                                        <button type="submit" class="btn btn-default" data-toggle="tooltip" data-placement="top" title="Retirer ce membre">
+                                            <i class="fa fa-unlink"></i></button>
+                                    </form>
                                 </td>
                             </tr>
                         {% endfor %}

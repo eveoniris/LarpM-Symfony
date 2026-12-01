@@ -11,6 +11,7 @@ use App\Form\LieuType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -44,46 +45,44 @@ class LieuController extends AbstractController
      * Télécharger la liste des lieux.
      */
     #[Route('/lieu/download', name: 'lieu.download')]
-    public function downloadAction(Request $request, EntityManagerInterface $entityManager): void
+    public function downloadAction(EntityManagerInterface $entityManager): StreamedResponse
     {
-        $lieux = $entityManager->getRepository('\\' . Lieu::class)->findAllOrderedByNom();
+        $lieux = $entityManager->getRepository(Lieu::class)->findAllOrderedByNom();
 
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_lieux_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
+        // Réponse en flux (l'ancienne version écrivait sur la sortie puis arrêtait PHP avec exit)
+        $response = new StreamedResponse(static function () use ($lieux): void {
+            $output = fopen('php://output', 'w');
+            \assert(false !== $output);
 
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
+            fputcsv($output, ['nom', 'description', 'documents'], ';', escape: '');
 
-        // header
-        fputcsv(
-            $output,
-            [
-                'nom',
-                'description',
-                'documents',
-            ],
-            ';',
-        );
+            foreach ($lieux as $lieu) {
+                $documents = '';
+                foreach ($lieu->getDocuments() as $document) {
+                    $documents .= mb_convert_encoding((string) $document->getIdentity(), 'ISO-8859-1') . ', ';
+                }
 
-        foreach ($lieux as $lieu) {
-            $line = [];
-            $line[] = mb_convert_encoding((string) $lieu->getNom(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $lieu->getDescriptionRaw(), 'ISO-8859-1');
-
-            $documents = '';
-            foreach ($lieu->getDocuments() as $document) {
-                $documents .= mb_convert_encoding((string) $document->getIdentity(), 'ISO-8859-1') . ', ';
+                fputcsv(
+                    $output,
+                    [
+                        mb_convert_encoding((string) $lieu->getNom(), 'ISO-8859-1'),
+                        mb_convert_encoding((string) $lieu->getDescriptionRaw(), 'ISO-8859-1'),
+                        $documents,
+                    ],
+                    ';',
+                    escape: '',
+                );
             }
 
-            $line[] = $documents;
+            fclose($output);
+        });
+        // Contenu converti en ISO-8859-1 : le jeu de caractères doit le dire (sinon Symfony annonce UTF-8)
+        $response->headers->set('Content-Type', 'text/csv; charset=ISO-8859-1');
+        $response->headers->set('Content-Disposition', 'attachment; filename=eveoniris_lieux_' . date('Ymd') . '.csv');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
 
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        return $response;
     }
 
     /**
