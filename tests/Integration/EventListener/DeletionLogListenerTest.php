@@ -13,16 +13,20 @@ use App\Service\DeletionLogContext;
 use App\Tests\Factory\AgeFactory;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\PersonnageFactory;
+use App\Tests\Factory\UserFactory;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Chaque suppression ORM produit une entrée log_action unique (DeletionLogListener).
  *
  * DAMA bundle enveloppe chaque test dans une transaction annulée automatiquement.
  */
+// @mago-expect lint:too-many-methods
 #[Group('integration')]
 class DeletionLogListenerTest extends KernelTestCase
 {
@@ -109,6 +113,37 @@ class DeletionLogListenerTest extends KernelTestCase
 
         $log = $this->lastLog(Personnage::class);
         static::assertSame([PersonnageApprentissage::class => 1], self::dataOf($log)['cascade']);
+    }
+
+    /** L'utilisateur connecté est l'auteur de l'entrée. */
+    public function testLUtilisateurConnecteEstEnregistre(): void
+    {
+        $orga = UserFactory::createOne(['roles' => ['ROLE_ORGA']]);
+        static::getContainer()
+            ->get(TokenStorageInterface::class)
+            ->setToken(new UsernamePasswordToken($orga, 'main', $orga->getRoles()));
+        $age = AgeFactory::createOne();
+
+        $this->em->remove($age);
+        $this->em->flush();
+
+        static::assertSame($orga->getId(), $this->lastLog(Age::class)->getUser()?->getId());
+    }
+
+    /** Supprimer une entrée du journal (purge) ne crée pas d'entrée : pas de journal du journal. */
+    public function testLaSuppressionDUneEntreeDuJournalNEstPasJournalisee(): void
+    {
+        $age = AgeFactory::createOne();
+        $this->em->remove($age);
+        $this->em->flush();
+        $entree = $this->lastLog(Age::class);
+        $total = $this->em->getRepository(LogAction::class)->count([]);
+
+        $this->em->remove($entree);
+        $this->em->flush();
+
+        static::assertSame($total - 1, $this->em->getRepository(LogAction::class)->count([]));
+        static::assertSame(0, $this->countLogs(LogAction::class));
     }
 
     private function createApprentissage(Personnage $personnage): PersonnageApprentissage
