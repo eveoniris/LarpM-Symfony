@@ -10,11 +10,13 @@ use App\Entity\Lieu;
 use App\Entity\Lignee;
 use App\Entity\Loi;
 use App\Entity\Monnaie;
+use App\Entity\PersonnageLignee;
 use App\Entity\Quality;
 use App\Entity\Titre;
 use App\Tests\Factory\AgeFactory;
 use App\Tests\Factory\BonusFactory;
 use App\Tests\Factory\GenreFactory;
+use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,7 +68,7 @@ final class ReferentielsAccesTest extends WebTestCase
         yield 'détail de bonus (adresse longue)' => ['/bonus/{bonus}/detail', self::REGLE_OU_SCENARISTE];
         yield 'personnages d\'un bonus' => ['/bonus/{bonus}/personnages', self::REGLE_OU_SCENARISTE];
         yield 'ajout de bonus' => ['/bonus/add', self::REGLE];
-        yield 'modification de bonus' => ['/bonus/{bonus}/udpate', self::REGLE];
+        yield 'modification de bonus' => ['/bonus/{bonus}/update', self::REGLE];
         yield 'suppression de bonus' => ['/bonus/{bonus}/delete', self::REGLE];
 
         yield 'genres' => ['/genre', self::REGLE_OU_SCENARISTE];
@@ -149,8 +151,61 @@ final class ReferentielsAccesTest extends WebTestCase
         $this->client->request('GET', '/lieu/download');
 
         static::assertResponseIsSuccessful();
-        static::assertStringStartsWith('text/csv', (string) $this->client->getResponse()->headers->get('Content-Type'));
-        static::assertStringContainsString('Taverne du Gu', (string) $this->client->getInternalResponse()->getContent());
+        static::assertResponseHeaderSame('Content-Type', 'text/csv; charset=ISO-8859-1');
+        $csv = (string) $this->client->getInternalResponse()->getContent();
+        static::assertStringStartsWith('nom;description;documents
+', $csv);
+        static::assertStringContainsString((string) mb_convert_encoding('Taverne du Gué', to_encoding: 'ISO-8859-1'), $csv);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function tris(): iterable
+    {
+        yield 'statut (champ calculé)' => ['status'];
+        yield 'champ inconnu' => ['inexistant'];
+        yield 'nom' => ['nom'];
+    }
+
+    /** Liste des personnages d'un bonus : un tri sur un champ qui n'est pas une colonne ne fait plus planter la page. */
+    #[DataProvider('tris')]
+    public function testLaListeDesPersonnagesDUnBonusAccepteToutTri(string $tri): void
+    {
+        $bonus = BonusFactory::createOne();
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_REGLE']]));
+
+        $this->client->request('GET', '/bonus/' . (string) $bonus->getId() . '/personnages?order_by=' . $tri . '&order_dir=DESC');
+
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testRetirerUnMembreDeLigneeDemandeLeFormulaire(): void
+    {
+        $lignee = $this->enregistrer((new Lignee())->setNom('Maison Aldric'));
+        $personnage = PersonnageFactory::createOne(['nom' => 'Aldric le Jeune']);
+        $membre = $this->enregistrer(
+            (new PersonnageLignee())
+                ->setPersonnage($personnage)
+                ->setLignee($lignee),
+        );
+        $url = '/lignee/' . $lignee->getId() . '/removeMembre';
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]));
+
+        // Un lien (GET) ne retire plus rien
+        $this->client->request('GET', $url . '?membre=' . $membre->getId());
+        static::assertResponseStatusCodeSame(405);
+
+        // Un envoi sans jeton est refusé
+        $this->client->request('POST', $url, ['membre' => (string) $membre->getId()]);
+        static::assertResponseRedirects('/lignee/' . $lignee->getId(), 303);
+        $this->em->clear();
+        static::assertNotNull($this->em->find(PersonnageLignee::class, $membre->getId()));
+
+        // Le formulaire de la fiche retire le membre
+        $crawler = $this->client->request('GET', '/lignee/' . $lignee->getId());
+        $this->client->submit($crawler->filter('form[action="' . $url . '"]')->form());
+        static::assertResponseRedirects('/lignee/' . $lignee->getId(), 303);
+        $this->em->clear();
+        static::assertNull($this->em->find(PersonnageLignee::class, $membre->getId()));
     }
 
     /** Remplace chaque {entite} de l'adresse par l'id d'un élément créé pour le test. */

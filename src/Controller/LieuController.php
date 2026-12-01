@@ -76,7 +76,8 @@ class LieuController extends AbstractController
 
             fclose($output);
         });
-        $response->headers->set('Content-Type', 'text/csv');
+        // Contenu converti en ISO-8859-1 : le jeu de caractères doit le dire (sinon Symfony annonce UTF-8)
+        $response->headers->set('Content-Type', 'text/csv; charset=ISO-8859-1');
         $response->headers->set('Content-Disposition', 'attachment; filename=eveoniris_lieux_' . date('Ymd') . '.csv');
         $response->headers->set('Pragma', 'no-cache');
         $response->headers->set('Expires', '0');

@@ -2524,7 +2524,9 @@ class PersonnageService
                 $numResults = $repo->findCount($criteria);
             }
         } elseif ($query) {
-            $personnages = $query->orderBy($alias . '.' . $orderBy, $orderDir)->getQuery();
+            // Tri SQL limité aux colonnes de Personnage : un champ calculé (statut, héroïsme...) ou inconnu faisait planter la requête
+            $champTri = $this->entityManager->getClassMetadata(Personnage::class)->hasField($orderBy) ? $orderBy : 'id';
+            $personnages = $query->orderBy($alias . '.' . $champTri, $orderDir)->getQuery();
         } else {
             // on effectue d'abord le filtre
             // TODO: pour le moment, finalement il n'y a plus besoin de filtre car le composant n'est plus affiché
