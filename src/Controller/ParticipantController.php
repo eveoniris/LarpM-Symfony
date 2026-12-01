@@ -59,6 +59,7 @@ use App\Repository\ParticipantRepository;
 use App\Repository\PersonnageSecondaireRepository;
 use App\Repository\SecondaryGroupRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\ChangementPrincipalService;
 use App\Service\CarteAlchimisteService;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -520,6 +521,11 @@ class ParticipantController extends AbstractController
         $reprenables = [];
         foreach ($participant->getUser()?->getPersonnagesAvailableToParticipation() ?? [] as $personnage) {
             if (isset($exclus[$personnage->getId()])) {
+                continue;
+            }
+            // Un héritier garde sa classe secrète tant qu'elle n'est pas changée : il ne peut pas être repris
+            // (sauf s'il est déjà le principal de cette participation).
+            if (true === $personnage->getClasse()?->isSecrete() && $personnage !== $participant->getPersonnage()) {
                 continue;
             }
 
@@ -1554,8 +1560,16 @@ class ParticipantController extends AbstractController
      * Reprendre un ancien personnage.
      */
     #[Route('/participant/{participant}/personnageOld', name: 'participant.personnage.old')]
-    public function personnageOldAction(Request $request, Participant $participant): RedirectResponse|Response
-    {
+    public function personnageOldAction(
+        Request $request,
+        Participant $participant,
+        ChangementPrincipalService $changementPrincipal,
+    ): RedirectResponse|Response {
+        $isStaff = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::ADMIN->value);
+        if (!$isStaff && $participant->getUser()?->getId() !== $this->getUser()?->getId()) {
+            throw new AccessDeniedException();
+        }
+
         $groupeGn = $participant->getGroupeGn();
 
         if (!$groupeGn) {
@@ -1570,12 +1584,7 @@ class ParticipantController extends AbstractController
             return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
         }
 
-        if ($participant->getPersonnage() && !$this->isGranted(Role::SCENARISTE->value)) {
-            $this->addFlash('error', 'Désolé, vous disposez déjà d\'un personnage.');
-
-            return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
-        }
-
+        // Le principal peut être changé (y compris par le joueur) tant que le groupe n'est pas verrouillé.
         if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $groupeGn->getGn()->getId()])) {
             return $r;
         }
@@ -1587,6 +1596,7 @@ class ParticipantController extends AbstractController
         if (null !== $lastPersonnage) {
             $default = $lastPersonnage;
         }
+        $default = $participant->getPersonnage() ?? $default;
 
         $canFreeParticipation = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::ADMIN->value);
 
@@ -1613,12 +1623,16 @@ class ParticipantController extends AbstractController
             /** @var Personnage|null $personnage */
             $personnage = $data['personnage'];
 
-            // Cas "libérer la participation" (aucun personnage sélectionné)
+            $avant = $participant->getPersonnage();
+
+            // Cas "libérer la participation" (aucun personnage sélectionné), réservé à l'équipe.
             if (null === $personnage) {
-                $avant = $participant->getPersonnage()?->getId();
-                $participant->setPersonnageNull();
+                if (!$canFreeParticipation) {
+                    throw new AccessDeniedException();
+                }
+                $changementPrincipal->changer($participant, null);
                 $this->entityManager->persist($participant);
-                $this->logChangementRole($participant, PersonnageRoleType::PRINCIPAL, $avant, null);
+                $this->logChangementRole($participant, PersonnageRoleType::PRINCIPAL, $avant?->getId(), null);
                 $this->entityManager->flush();
 
                 $this->addFlash('success', 'La participation a été libérée (aucun personnage associé).');
@@ -1626,13 +1640,13 @@ class ParticipantController extends AbstractController
                 return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
             }
 
-            // On ne renseigne le détenteur que s'il est vide : reprendre un
-            // personnage ne le retire pas à son détenteur d'origine.
-            if (null === $personnage->getUser()) {
-                $personnage->setUser($user);
+            // Échange de rôles, chronologie et bonus d'origine sont remis d'aplomb par le service. Le détenteur
+            // n'est renseigné que s'il est vide : reprendre un personnage ne le retire pas à son détenteur d'origine.
+            $roleEchange = $changementPrincipal->changer($participant, $personnage);
+            $this->logChangementRole($participant, PersonnageRoleType::PRINCIPAL, $avant?->getId(), $personnage->getId());
+            if (null !== $roleEchange) {
+                $this->logChangementRole($participant, $roleEchange, $personnage->getId(), $avant?->getId());
             }
-            $this->logChangementRole($participant, PersonnageRoleType::PRINCIPAL, $participant->getPersonnage()?->getId(), $personnage->getId());
-            $participant->setPersonnage($personnage);
 
             if (!$user->getPersonnage()) {
                 $user->setPersonnage($personnage);
@@ -1647,32 +1661,15 @@ class ParticipantController extends AbstractController
             // Ensure any missing langue (ORIGINE/fallback) is added
             $this->personnageService->addDefaultLangue($personnage);
 
-            // Chronologie : Participation au GN courant
-            $anneeGN2 = $participant->getGn()->getDateJeu();
-            if (null !== $anneeGN2) {
-                $hasGnDate = false;
-                /** @var PersonnageChronologie $chronologie */
-                foreach ($personnage->getPersonnageChronologie() as $chronologie) {
-                    if ($chronologie->getAnnee() !== $anneeGN2) {
-                        continue;
-                    }
-
-                    $hasGnDate = true;
-                }
-                if (!$hasGnDate) {
-                    $evenement2 = 'Participation ' . $participant->getGn()->getLabel();
-                    $personnageChronologie2 = new PersonnageChronologie();
-                    $personnageChronologie2->setAnnee($anneeGN2);
-                    $personnageChronologie2->setEvenement($evenement2);
-                    $personnageChronologie2->setPersonnage($personnage);
-                    $this->entityManager->persist($personnageChronologie2);
-                }
-            }
-
             $this->entityManager->persist($participant);
             $this->entityManager->flush();
 
-            $this->addFlash('success', 'Votre personnage a été sauvegardé.');
+            $this->addFlash(
+                'success',
+                null !== $roleEchange && null !== $avant
+                    ? \sprintf('Votre personnage principal a été changé ; l\'ancien devient votre %s.', lcfirst($roleEchange->label()))
+                    : 'Votre personnage a été sauvegardé.',
+            );
 
             return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
         }

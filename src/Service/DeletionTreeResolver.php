@@ -112,6 +112,8 @@ final class DeletionTreeResolver
             $visited[$current] = true;
         }
 
-        return $current;
+        // Chaîne trop longue : un ancêtre qui a encore un parent n'est pas une racine journalisée,
+        // l'entité devient alors sa propre racine pour ne pas disparaître du journal.
+        return \array_key_exists($current, $parents) ? $id : $current;
     }
 }

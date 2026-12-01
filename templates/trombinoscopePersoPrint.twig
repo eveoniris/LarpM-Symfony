@@ -28,7 +28,7 @@
 						{{ personnage.publicname }}
 					</div>
 					<div class="list-group-item">
-						{{ app['personnage.manager'].titre(personnage) }}
+						{{ personnageService.getTitre(personnage) }}
 					</div>
 					<div class="list-group-item">
 					{% if personnage.groupe %}
