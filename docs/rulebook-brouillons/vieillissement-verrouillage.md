@@ -33,7 +33,7 @@ hasard, et l'année de la mort (chronologie « Mort de vieillesse ») est celle 
 Les tranches d'âge marquées « immortel » ne meurent pas de vieillesse.
 
 La tranche d'âge se déduit de l'âge réel. Exception : un personnage rangé dans une tranche immortelle (être millénaire,
-personnage béni) y reste, quel que soit son âge réel.
+personnage béni) y reste, quel que soit son âge réel. Un jeton ne fait jamais entrer un mortel dans une tranche immortelle.
 
 Un jeton posé par un scénariste ou un orga ajoute ou retire des années à l'âge réel, à l'espérance de vie, ou aux deux.
 La mort de vieillesse est vérifiée aussitôt, avec les seuils ci-dessus. Retirer le jeton annule son effet, mais ne

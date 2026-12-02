@@ -16,6 +16,7 @@ use App\Enum\ChronologyType;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\GnTimelineType;
 use App\Enum\LogActionType;
+use App\Repository\PersonnageRepository;
 use App\Service\GnTimeline\VieillissementHandler;
 use App\Service\PersonnageService;
 use App\Tests\Factory\CompetenceFactory;
@@ -184,6 +185,20 @@ final class VieillissementTest extends KernelTestCase
         static::assertSame(7, $this->em->find(Personnage::class, $beni->getId())?->getAge()->getId());
         static::assertSame([57, true], $this->etat($jeune));
         static::assertSame(5, $this->em->find(Personnage::class, $jeune->getId())?->getAge()->getId());
+    }
+
+    /** Les morts ne sont pas revérifiés, même très âgés. */
+    public function testLesMortsNeSontPasRevus(): void
+    {
+        $mort = $this->personnage(80);
+        $mort->setVivant(false);
+        $vivant = $this->personnage(80);
+        $this->em->flush();
+
+        $ids = array_map(static fn (Personnage $p): ?int => $p->getId(), static::getContainer()->get(PersonnageRepository::class)->findAllElder(60));
+
+        static::assertContains($vivant->getId(), $ids);
+        static::assertNotContains($mort->getId(), $ids);
     }
 
     /** Une espérance de vie réduite fait vérifier la mort avant l'âge de base. */

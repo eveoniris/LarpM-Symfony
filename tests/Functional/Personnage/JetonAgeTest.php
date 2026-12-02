@@ -147,6 +147,19 @@ final class JetonAgeTest extends WebTestCase
         static::assertSame([85, 'Ancestral'], [$relu->getAgeReel(), $relu->getAge()->getLabel()]);
     }
 
+    /** Vieillir d'un coup de plusieurs siècles tue un mortel au lieu de le ranger parmi les immortels. */
+    public function testUnMortelNeDevientPasImmortelParUnJeton(): void
+    {
+        AgeFactory::createOne(['label' => 'Ancestral', 'minimumValue' => 500, 'immortel' => true]);
+        $personnage = $this->personnage(40, $this->adulte);
+
+        $this->poser($personnage, ['anneesAge' => '600']);
+
+        $relu = $this->relire($personnage);
+        static::assertFalse($relu->getVivant());
+        static::assertSame('Vieux', $relu->getAge()->getLabel());
+    }
+
     public function testUnEffetHorsLimitesEstRefuse(): void
     {
         $personnage = $this->personnage(30, $this->adulte);
