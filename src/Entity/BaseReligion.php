@@ -55,6 +55,10 @@ abstract class BaseReligion
     #[Column(type: Types::BOOLEAN, nullable: true, options: ['default' => 0])]
     protected ?bool $secret = null;
 
+    /** Les personnages qui la connaissent ne reçoivent pas la religion des sanctuaires au verrouillage du GN. */
+    #[Column(name: 'insensible_sanctuaire', type: Types::BOOLEAN, options: ['default' => 0])]
+    protected bool $insensibleSanctuaire = false;
+
     /** @var Collection<int, PersonnagesReligions> */
     #[OneToMany(mappedBy: 'religion', targetEntity: PersonnagesReligions::class)]
     #[JoinColumn(name: 'id', referencedColumnName: 'religion_id', nullable: false)]
@@ -424,6 +428,18 @@ abstract class BaseReligion
     public function removeTerritoireSecondaire(Territoire $territoire): static
     {
         $this->territoireSecondaires->removeElement($territoire);
+
+        return $this;
+    }
+
+    public function isInsensibleSanctuaire(): bool
+    {
+        return $this->insensibleSanctuaire;
+    }
+
+    public function setInsensibleSanctuaire(bool $insensibleSanctuaire): static
+    {
+        $this->insensibleSanctuaire = $insensibleSanctuaire;
 
         return $this;
     }

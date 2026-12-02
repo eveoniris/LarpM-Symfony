@@ -1,0 +1,9 @@
+{# Effet d'un jeton ou d'un jeton posé sur un personnage : années d'âge et d'espérance de vie, signées #}
+{%- set effets = [] -%}
+{%- if jeton.anneesAge != 0 -%}
+    {%- set effets = effets|merge(["%+d an(s) d'âge"|format(jeton.anneesAge)]) -%}
+{%- endif -%}
+{%- if jeton.anneesEsperance != 0 -%}
+    {%- set effets = effets|merge(["%+d an(s) d'espérance de vie"|format(jeton.anneesEsperance)]) -%}
+{%- endif -%}
+{{ effets|join(', ')|default("Aucun effet sur l'âge") }}
