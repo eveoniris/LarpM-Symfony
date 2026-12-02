@@ -28,6 +28,9 @@
 
         <div class="panel panel-default">
             <p>XP en bonus: <span class="badge text-bg-secondary rounded-pill">{{ age.bonus|default(0) }}</span></p>
+            {% if age.immortel %}
+                <p><span class="badge text-bg-secondary">Immortel</span> Pas de mort de vieillesse, tranche conservée quel que soit l'âge réel.</p>
+            {% endif %}
 
             <div class="panel-body">
                 {% if not age.description %}

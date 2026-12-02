@@ -37,7 +37,7 @@ class AgeRepository extends BaseRepository
             ->orderBy('a.minimumValue', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getSingleResult();
+            ->getOneOrNullResult();
     }
 
     public function enableCreation(QueryBuilder $query, bool $enable): QueryBuilder

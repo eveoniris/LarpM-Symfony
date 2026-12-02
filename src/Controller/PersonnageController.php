@@ -62,6 +62,7 @@ use App\Form\Personnage\PersonnageIngredientType;
 use App\Form\Personnage\PersonnageItemType;
 use App\Form\Personnage\PersonnageLigneeType;
 use App\Form\Personnage\PersonnageOriginType;
+use App\Form\Personnage\PersonnageJetonType;
 use App\Form\Personnage\PersonnageReligionType;
 use App\Form\Personnage\PersonnageRessourceType;
 use App\Form\Personnage\PersonnageRichesseType;
@@ -96,6 +97,7 @@ use App\Repository\XpReportRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\CarteAlchimisteService;
 use App\Service\EspeceBonusService;
+use App\Service\JetonAgeService;
 use App\Service\PersonnageVisibilityService;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -2593,105 +2595,61 @@ class PersonnageController extends AbstractController
     }
 
     /**
-     * Ajoute un jeton vieillesse au personnage.
+     * Pose un jeton modifiant l'âge ou l'espérance de vie du personnage.
      */
-    #[Route('/{personnage}/addToken', name: 'token.add', methods: ['POST'])]
+    #[Route('/{personnage}/addToken', name: 'token.add', methods: ['GET', 'POST'])]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
-    #[IsCsrfTokenValid(new Expression('"personnage_token_add_" ~ args["personnage"].getId()'))]
-    public function adminTokenAddAction(Request $request, #[MapEntity] Personnage $personnage): RedirectResponse
+    public function adminTokenAddAction(Request $request, #[MapEntity] Personnage $personnage, JetonAgeService $jetonAgeService): Response
     {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
             return $r;
         }
 
-        $token = $this->entityManager->getRepository(Token::class)->findOneByTag('VIEILLESSE');
+        $form = $this->createForm(PersonnageJetonType::class);
+        $form->handleRequest($request);
 
-        // donne un jeton vieillesse
-        $personnageHasToken = new PersonnageHasToken();
-        $personnageHasToken->setToken($token);
-        $personnageHasToken->setPersonnage($personnage);
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var array{token: Token, anneesAge: ?int, anneesEsperance: ?int, motif: ?string} $data */
+            $data = $form->getData();
+            $mort = $jetonAgeService->poser($personnage, $data['token'], $data['anneesAge'], $data['anneesEsperance'], $data['motif']);
 
-        $personnage->addPersonnageHasToken($personnageHasToken);
-        $this->entityManager->persist($personnageHasToken);
-
-        $personnage->setAgeReel($personnage->getAgeReel() + 5); // ajoute 5 ans à l'age réél
-
-        if (0 == ($personnage->getPersonnageHasTokens()->count() % 2)) {
-            if (5 != $personnage->getAge()->getId()) {
-                $age = $this->entityManager->getRepository('\\' . Age::class)->findOneById($personnage->getAge()->getId() + 1);
-                $personnage->setAge($age);
-            } else {
-                $personnage->setVivant(false);
-                $anneeGN = 0;
-                foreach ($personnage->getParticipants() as $participant) {
-                    if (null == $participant->getGn()) {
-                        continue;
-                    }
-
-                    $anneeGN = $participant->getGn()->getDateJeu() + random_int(1, 4);
-                }
-
-                $evenement = 'Mort de vieillesse';
-                $personnageChronologie = new PersonnageChronologie();
-                $personnageChronologie->setAnnee($anneeGN);
-                $personnageChronologie->setEvenement($evenement);
-                $personnageChronologie->setPersonnage($personnage);
-                $this->entityManager->persist($personnageChronologie);
+            $this->addFlash('success', 'Le jeton ' . $data['token']->getLabel() . ' a été posé.');
+            if ($mort) {
+                $this->addFlash('warning', 'Le personnage est mort de vieillesse.');
             }
+
+            return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
         }
 
-        $this->entityManager->persist($personnage);
-        $this->entityManager->flush();
-        $this->addFlash('success', 'Le jeton ' . $token->getTag() . ' a été ajouté.');
-
-        return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
+        return $this->render('personnage/jeton.twig', [
+            'personnage' => $personnage,
+            'form' => $form->createView(),
+        ]);
     }
 
     /**
-     * Retire un jeton d'un personnage.
+     * Retire un jeton d'un personnage et annule son effet.
      */
-    #[Route('/{personnage}/deleteToken', name: 'token.delete')]
+    #[Route('/{personnage}/deleteToken/{personnageHasToken}', name: 'token.delete', methods: ['POST'])]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
+    #[IsCsrfTokenValid(new Expression('"personnage_token_delete_" ~ args["personnageHasToken"].getId()'))]
     public function adminTokenDeleteAction(
-        Request $request,
         #[MapEntity]
         Personnage $personnage,
+        #[MapEntity]
         #[SensitiveParameter]
         PersonnageHasToken $personnageHasToken,
+        JetonAgeService $jetonAgeService,
     ): RedirectResponse {
-        $personnage->removePersonnageHasToken($personnageHasToken);
-        // $personnage->setAgeReel($personnage->getAgeReel() - 5);
-        if (0 != ($personnage->getPersonnageHasTokens()->count() % 2) && 5 != $personnage->getAge()->getId()) {
-            $age = $this->entityManager->getRepository('\\' . Age::class)->findOneById($personnage->getAge()->getId() - 1);
-            $personnage->setAge($age);
+        if ($personnageHasToken->getPersonnage() !== $personnage) {
+            throw $this->createNotFoundException('Ce jeton appartient à un autre personnage.');
         }
 
-        $this->entityManager->remove($personnageHasToken);
-        $this->entityManager->persist($personnage);
-
-        // Chronologie : Fruits & Légumes
-        $anneeGN = 0;
-        foreach ($personnage->getParticipants() as $participant) {
-            if (null == $participant->getGn()) {
-                continue;
-            }
-
-            $anneeGN = $participant->getGn()->getDateJeu() + random_int(-2, 2);
-        }
-
-        $evenement = 'Consommation de Fruits & Légumes';
-        $personnageChronologie = new PersonnageChronologie();
-        $personnageChronologie->setAnnee($anneeGN);
-        $personnageChronologie->setEvenement($evenement);
-        $personnageChronologie->setPersonnage($personnage);
-        $this->entityManager->persist($personnageChronologie);
-
-        $this->entityManager->flush();
-
+        $jetonAgeService->retirer($personnageHasToken);
         $this->addFlash('success', 'Le jeton a été retiré.');
 
-        return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
+        return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
     }
 
     /**

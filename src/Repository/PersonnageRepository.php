@@ -9,6 +9,7 @@ use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\Participant;
 use App\Entity\Personnage;
+use App\Entity\PersonnageHasToken;
 use App\Entity\PersonnageLignee;
 use App\Entity\Titre;
 use App\Entity\User;
@@ -333,6 +334,8 @@ LEFT JOIN p2.participants pa2
     }
 
     /**
+     * Vivants à vérifier pour la mort de vieillesse : l'âge donné est atteint, ou un jeton réduit leur espérance de vie.
+     *
      * @return array<int, Personnage>
      */
     public function findAllElder(int $age = 60): array
@@ -340,7 +343,11 @@ LEFT JOIN p2.participants pa2
         $qb = $this->getEntityManager()->createQueryBuilder();
         $qb->select($this->alias);
         $qb->from(Personnage::class, $this->alias);
-        $qb->andWhere($this->alias . '.age_reel >= :age');
+        $qb->andWhere(\sprintf(
+            '%1$s.age_reel >= :age OR EXISTS (SELECT jeton.id FROM %2$s jeton WHERE jeton.personnage = %1$s AND jeton.anneesEsperance < 0)',
+            $this->alias,
+            PersonnageHasToken::class,
+        ));
         $qb->andWhere($this->alias . '.vivant = 1');
         $qb->setParameter('age', $age);
 
@@ -351,7 +358,7 @@ LEFT JOIN p2.participants pa2
     {
         $connection = $this->getEntityManager()->getConnection();
 
-        // On ajoute le nombre de nouvelles années et maj la tranche d'age
+        // On ajoute le nombre de nouvelles années et maj la tranche d'age (une tranche immortelle est conservée)
         $sql = <<<SQL
                 UPDATE personnage p
                 JOIN (
@@ -369,8 +376,9 @@ LEFT JOIN p2.participants pa2
                     AND a2.minimumValue > a.minimumValue
                       )
                 ) sub ON p.id = sub.id
+                LEFT JOIN age actuel ON actuel.id = p.age_id
                 SET p.age_reel = sub.new_age,
-                    p.age_id   = sub.new_id_age;
+                    p.age_id   = IF(actuel.immortel = 1, p.age_id, sub.new_id_age);
             SQL;
 
         $statement = $connection->prepare($sql);

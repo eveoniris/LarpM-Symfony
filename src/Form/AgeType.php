@@ -20,21 +20,31 @@ class AgeType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('label', TextType::class, [
-            'required' => true,
-        ])->add('description', TextareaType::class, [
-            'required' => false,
-        ])->add('enableCreation', ChoiceType::class, [
-            'required' => true,
-            'choices' => ['Oui' => true, 'Non' => false],
-            'label' => 'Disponible lors de la création d\'un personnage',
-        ])->add('bonus', IntegerType::class, [
-            'label' => 'XP en bonus',
-            'required' => true,
-        ])->add('minimumValue', IntegerType::class, [
-            'label' => 'Age de départ',
-            'required' => true,
-        ]);
+        $builder
+            ->add('label', TextType::class, [
+                'required' => true,
+            ])
+            ->add('description', TextareaType::class, [
+                'required' => false,
+            ])
+            ->add('enableCreation', ChoiceType::class, [
+                'required' => true,
+                'choices' => ['Oui' => true, 'Non' => false],
+                'label' => 'Disponible lors de la création d\'un personnage',
+            ])
+            ->add('bonus', IntegerType::class, [
+                'label' => 'XP en bonus',
+                'required' => true,
+            ])
+            ->add('minimumValue', IntegerType::class, [
+                'label' => 'Age de départ',
+                'required' => true,
+            ])
+            ->add('immortel', ChoiceType::class, [
+                'required' => true,
+                'choices' => ['Non' => false, 'Oui' => true],
+                'label' => 'Immortel : pas de mort de vieillesse, et la tranche est conservée quel que soit l\'âge réel',
+            ]);
     }
 
     /**
