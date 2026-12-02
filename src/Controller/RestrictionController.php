@@ -16,6 +16,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -107,37 +108,13 @@ class RestrictionController extends AbstractController
      */
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::GESTION))]
     #[Route('/restriction/download', name: 'restriction.download')]
-    public function downloadAction(Request $request, RestrictionRepository $repository): void
+    public function downloadAction(RestrictionRepository $repository): StreamedResponse
     {
-        $restrictions = $repository->findAllOrderedByLabel();
-
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_restrictions_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        // header
-        fputcsv(
-            $output,
-            [
-                'nom',
-                'nombre',
-            ],
-            ';',
-        );
-
-        foreach ($restrictions as $restriction) {
-            $line = [];
-            $line[] = mb_convert_encoding((string) $restriction->getLabel(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $restriction->getUsers()->count(), 'ISO-8859-1');
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        return $this->csvIso('eveoniris_restrictions', ['nom', 'nombre'], static function () use ($repository): iterable {
+            foreach ($repository->findAllOrderedByLabel() as $restriction) {
+                yield [$restriction->getLabel(), $restriction->getUsers()->count()];
+            }
+        });
     }
 
     /**
