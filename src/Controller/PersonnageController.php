@@ -2635,6 +2635,7 @@ class PersonnageController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
     #[IsCsrfTokenValid(new Expression('"personnage_token_delete_" ~ args["personnageHasToken"].getId()'))]
     public function adminTokenDeleteAction(
+        Request $request,
         #[MapEntity]
         Personnage $personnage,
         #[MapEntity]
@@ -2644,6 +2645,10 @@ class PersonnageController extends AbstractController
     ): RedirectResponse {
         if ($personnageHasToken->getPersonnage() !== $personnage) {
             throw $this->createNotFoundException('Ce jeton appartient à un autre personnage.');
+        }
+
+        if ($r = $this->checkPersonnageGroupeLock($personnage, $this->getParticipant($personnage, $request))) {
+            return $r;
         }
 
         $jetonAgeService->retirer($personnageHasToken);
