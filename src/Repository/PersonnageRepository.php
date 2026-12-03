@@ -110,6 +110,36 @@ class PersonnageRepository extends BaseRepository
     }
 
     /**
+     * Personnages reliés à un élément de jeu (classe, compétence, sort...), éventuellement limités aux inscrits d'un GN.
+     *
+     * @param string $association nom de l'association de Personnage : « classe », « competences », « sorts »...
+     */
+    public function findByElement(string $association, object $element, ?Gn $gn = null): QueryBuilder
+    {
+        $query = $this
+            ->createQueryBuilder('p')
+            ->innerJoin('p.' . $association, 'element')
+            ->where('element = :element')
+            ->setParameter('element', $element);
+
+        return $gn instanceof Gn ? $this->inscritsAuGn($query, $gn) : $query;
+    }
+
+    /** Personnages inscrits à un GN. */
+    public function findByGn(Gn $gn): QueryBuilder
+    {
+        return $this->inscritsAuGn($this->createQueryBuilder('p'), $gn);
+    }
+
+    private function inscritsAuGn(QueryBuilder $query, Gn $gn): QueryBuilder
+    {
+        // EXISTS plutôt qu'une jointure : deux inscriptions au même GN ne doublent pas le personnage
+        return $query
+            ->andWhere('EXISTS (SELECT 1 FROM ' . Participant::class . ' inscription WHERE inscription.personnage = p AND inscription.gn = :gn)')
+            ->setParameter('gn', $gn);
+    }
+
+    /**
      * Trouve le nombre de personnages correspondant aux critères de recherche.
      *
      * @param array<string, mixed> $criteria

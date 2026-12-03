@@ -10,7 +10,7 @@ use App\Entity\CompetenceFamily;
 use App\Entity\Gn;
 use App\Entity\Level;
 use App\Entity\Personnage;
-use App\Repository\CompetenceRepository;
+use App\Repository\PersonnageRepository;
 use App\Service\PersonnageService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -21,7 +21,7 @@ class CompetenceFicheService
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly CompetenceRepository $competenceRepository,
+        private readonly PersonnageRepository $personnageRepository,
         private readonly PersonnageService $personnageService,
     ) {
     }
@@ -78,7 +78,7 @@ class CompetenceFicheService
     {
         $lignes = [];
         /** @var Personnage $personnage */
-        foreach ($this->competenceRepository->getPersonnages($competence, $gn)->getQuery()->toIterable() as $personnage) {
+        foreach ($this->personnageRepository->findByElement('competences', $competence, $gn)->getQuery()->toIterable() as $personnage) {
             $lignes[] = [
                 'id' => $personnage->getId(),
                 'personnage' => (string) $personnage->getFullName(),
