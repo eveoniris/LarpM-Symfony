@@ -97,7 +97,7 @@
 </div>
 
 {% if syntheseJoueurs is defined %}
-    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': syntheseJoueurs, 'detail': true} only %}
+    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': syntheseJoueurs} only %}
 {% endif %}
 
 <div class="d-flex gap-2 mb-3">

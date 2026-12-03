@@ -142,7 +142,7 @@
                                 {'path': path('groupe.detail.tab', app.request.query.all|merge({'groupe': groupe.id, 'tab': 'debriefings', 'groupeGn': groupeGnId|default()})), 'label': 'Debriefings', 'active': tab == 'debriefings'},
                             ]},
                         ]) %}
-                        {% if isAdmin %}
+                        {% if voitEnveloppe %}
                             {% set tabGroups = tabGroups|merge([
                                 {'items': [
                                     {'path': path('groupe.detail.tab', app.request.query.all|merge({'groupe': groupe.id, 'tab': 'enveloppe', 'groupeGn': groupeGnId|default()})), 'label': 'Enveloppe', 'active': tab == 'enveloppe'},
@@ -238,7 +238,7 @@
                                 >Debriefings</a>
                             </li>
 
-                            {% if isAdmin %}
+                            {% if voitEnveloppe %}
                                 <li class="nav-item">
                                     <a class="nav-link {% if tab == 'enveloppe' %} active{% endif %}"
                                        href="{{ path('groupe.detail.tab',  app.request.query.all|merge({'groupe': groupe.id,'tab': 'enveloppe', 'groupeGn': groupeGnId|default()})) }}"

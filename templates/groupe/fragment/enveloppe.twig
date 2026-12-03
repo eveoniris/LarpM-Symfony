@@ -1,4 +1,4 @@
-{% if syntheseRessources is defined and syntheseRessources is not empty or syntheseIngredients is defined and syntheseIngredients is not empty or syntheseRichesse is defined and syntheseRichesse is not empty %}
+{% if voitToutesLesEnveloppes and (syntheseRessources is defined and syntheseRessources is not empty or syntheseIngredients is defined and syntheseIngredients is not empty or syntheseRichesse is defined and syntheseRichesse is not empty) %}
     {% include 'groupe/fragment/synthese_enveloppe.twig' %}
 {% endif %}
 
@@ -80,13 +80,12 @@
     {% endif %}
 </h6>
 <div class="card p-2 mb-2">
-    <p>Vous pouvez ajoutez des documents dans l'enveloppe de groupe. Si le document que vous voulez ajouter n'existe pas
+    {% if voitToutesLesEnveloppes %}<p>Vous pouvez ajoutez des documents dans l'enveloppe de groupe. Si le document que vous voulez ajouter n'existe pas
         encore, vous pouvez le créer vous-même. Remarque, il est important que tous les documents que vous voulez
-        ajouter soit défini dans la liste des documents AVANT que l'impression des documents ne soit lancée.</p>
+        ajouter soit défini dans la liste des documents AVANT que l'impression des documents ne soit lancée.</p>{% endif %}
     <ul>
         {% for document in groupe.documents %}
-            <li><a href="{{ path('document.detail', {'document':document.id}) }}"><strong>{{ document.code }}</strong>&nbsp;{{ document.titre }}
-                </a></li>
+            <li>{% if voitToutesLesEnveloppes %}<a href="{{ path('document.detail', {'document':document.id}) }}"><strong>{{ document.code }}</strong>&nbsp;{{ document.titre }}</a>{% else %}<strong>{{ document.code }}</strong>&nbsp;{{ document.titre }}{% endif %}</li>
         {% else %}
             <li>Aucun</li>
         {% endfor %}
@@ -100,15 +99,13 @@
     {% endif %}
 </h6>
 <div class="card p-2 mb-2">
-    <p>Vous pouvez ajoutez des objets dans l'enveloppe de groupe. Si l'objet que vous voulez ajouter n'existe pas
-        encore, vous pouvez le créer vous-même.</p>
+    {% if voitToutesLesEnveloppes %}<p>Vous pouvez ajoutez des objets dans l'enveloppe de groupe. Si l'objet que vous voulez ajouter n'existe pas
+        encore, vous pouvez le créer vous-même.</p>{% endif %}
     <ul>
         {% set allItems = groupeService.allItems(groupe) %}
         {% for item in allItems %}
             <li>
-                <a href="{{ path('item.detail', {'item':item.id}) }}">
-                    <strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}
-                </a></li>
+                {% if voitToutesLesEnveloppes %}<a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}</a>{% else %}<strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}{% endif %}</li>
         {% else %}
             <li>Aucun</li>
         {% endfor %}
@@ -134,10 +131,14 @@
 </div>
 
 {% if groupe.nextSession %}
-    <h5>Enveloppes des personnages pour {{ groupe.nextSession.gn.label }}</h5>
+    <h5>{{ voitToutesLesEnveloppes ? 'Enveloppes des personnages' : 'Votre enveloppe' }} pour {{ groupe.nextSession.gn.label }}</h5>
+
+    {% if not voitToutesLesEnveloppes %}
+        {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': syntheseJoueurs} only %}
+    {% endif %}
 
     <div class="row">
-        {% for participant in groupe.nextSession.participants %}
+        {% for participant in participantsEnveloppe %}
             <div class="col-md-6">
                 {% if participant.personnage %}
                     <h6>
@@ -154,8 +155,7 @@
                         <ul>
                             {% for document in participant.personnage.documents %}
                                 <li>
-                                    <a href="{{ path('document.detail', {'document':document.id}) }}"><strong>{{ document.code }}</strong>&nbsp;{{ document.titre }}
-                                    </a></li>
+                                    {% if voitToutesLesEnveloppes %}<a href="{{ path('document.detail', {'document':document.id}) }}"><strong>{{ document.code }}</strong>&nbsp;{{ document.titre }}</a>{% else %}<strong>{{ document.code }}</strong>&nbsp;{{ document.titre }}{% endif %}</li>
                             {% else %}
                                 <li>Aucun</li>
                             {% endfor %}
@@ -171,9 +171,7 @@
                         <ul>
                             {% for item in items %}
                                 <li>
-                                    <a href="{{ path('item.detail', {'item':item.id}) }}">
-                                        <strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}
-                                    </a>
+                                    {% if voitToutesLesEnveloppes %}<a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}</a>{% else %}<strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}{% endif %}
                                 </li>
                             {% else %}
                                 <li>Aucun</li>
