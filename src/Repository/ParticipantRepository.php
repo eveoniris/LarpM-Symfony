@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Gn;
+use App\Entity\GroupeGn;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageLangues;
@@ -21,6 +22,37 @@ use Doctrine\ORM\UnitOfWork;
 
 class ParticipantRepository extends BaseRepository
 {
+    /**
+     * Participants d'un GN, ou d'une seule de ses sessions de groupe, avec leur personnage et leurs restaurations, en une
+     * requête.
+     *
+     * @return list<Participant>
+     */
+    public function findAvecRestaurations(Gn $gn, ?GroupeGn $session = null): array
+    {
+        $qb = $this
+            ->getEntityManager()
+            ->createQueryBuilder()
+            ->select('pt', 'u', 'ec', 'p', 'phr', 'r')
+            ->from(Participant::class, 'pt')
+            ->leftJoin('pt.user', 'u')
+            ->leftJoin('u.etatCivil', 'ec')
+            ->leftJoin('pt.personnage', 'p')
+            ->leftJoin('pt.participantHasRestaurations', 'phr')
+            ->leftJoin('phr.restauration', 'r')
+            ->andWhere('pt.gn = :gn')
+            ->setParameter('gn', $gn)
+            ->orderBy('ec.nom', 'ASC')
+            ->addOrderBy('ec.prenom', 'ASC')
+            ->addOrderBy('pt.id', 'ASC');
+        if ($session instanceof GroupeGn) {
+            $qb->andWhere('pt.groupeGn = :session')->setParameter('session', $session);
+        }
+
+        /** @var list<Participant> */
+        return $qb->getQuery()->getResult();
+    }
+
     /**
      * @return array<int, Participant>
      */

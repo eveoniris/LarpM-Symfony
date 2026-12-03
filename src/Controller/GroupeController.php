@@ -14,7 +14,6 @@ use App\Entity\GroupeGn;
 use App\Entity\GroupeHasIngredient;
 use App\Entity\GroupeHasRessource;
 use App\Entity\Ingredient;
-use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Ressource;
 use App\Entity\Territoire;
@@ -36,11 +35,10 @@ use App\Repository\FicheRetourGroupeHistoryRepository;
 use App\Repository\FicheRetourGroupeRepository;
 use App\Repository\GroupeRepository;
 use App\Repository\RessourceRepository;
-use App\Repository\RestaurationRepository;
 use App\Repository\TerritoireRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
-use ArrayIterator;
+use App\Service\SyntheseEnveloppesJoueurs;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -961,66 +959,23 @@ class GroupeController extends AbstractController
     }
 
     /**
-     * Gestion de la restauration d'un groupe.
+     * Synthèse des restaurations prises par les participants du groupe, pour une session (le prochain GN par défaut).
      */
     #[IsGranted('ROLE_SCENARISTE')]
-    #[Route('/{groupe}/restauration', name: 'restauration')]
+    #[Route('/{groupe}/restauration', name: 'restauration', methods: ['GET'])]
     public function restaurationAction(
         Request $request,
-        RestaurationRepository $restaurationRepository,
+        #[MapEntity]
         Groupe $groupe,
-    ): RedirectResponse|Response {
-        $availableTaverns = $restaurationRepository->findAll();
-
-        $formBuilder = $this->createFormBuilder();
-
-        $participants = $groupe->getParticipants();
-
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $participants->getIterator();
-        $iterator->uasort(static function ($first, $second): int {
-            if ($first === $second) {
-                return 0;
-            }
-
-            return $first->getUser()->getEtatCivil()->getNom() < $second->getUser()->getEtatCivil()->getNom() ? -1 : 1;
-        });
-        $participants = new ArrayCollection(iterator_to_array($iterator));
-
-        foreach ($participants as $participant) {
-            $formBuilder->add($participant->getId(), 'choice', [
-                'label' => $participant->getUser()->getEtatCivil()->getNom() . ' ' . $participant->getUser()->getEtatCivil()->getPrenom() . ' ' . $participant->getUser()->getEmail(),
-                'choices' => $availableTaverns,
-                'data' => $participant->getTavernId(),
-                'multiple' => false,
-                'expanded' => false,
-            ]);
-        }
-
-        $form = $formBuilder->add('save', SubmitType::class, ['label' => 'Enregistrer'])->getForm();
-
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $result = $form->getData();
-            foreach ($result as $joueur => $tavern) {
-                $j = $this->entityManager->getRepository(Participant::class)->find($joueur);
-                if ($j && $j->getTavernId() != $tavern) {
-                    $j->setTavernId($tavern);
-                    $this->entityManager->persist($j);
-                }
-            }
-
-            $this->entityManager->flush();
-
-            $this->addFlash('success', 'Les options de restauration sont enregistrés.');
-
-            return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()]);
-        }
+        SyntheseEnveloppesJoueurs $synthese,
+    ): Response {
+        $gn = $this->groupeService->getNextSessionGn();
+        $session = $groupe->getGroupeGnById($request->query->getInt('gn')) ?? ($gn instanceof Gn ? $groupe->getSession($gn) : null) ?? $groupe->getNextSession();
 
         return $this->render('groupe/restauration.twig', [
             'groupe' => $groupe,
-            'form' => $form->createView(),
+            'session' => $session,
+            'synthese' => $synthese->restaurations($synthese->participantsDeSession($session)),
         ]);
     }
 
@@ -1412,6 +1367,7 @@ class GroupeController extends AbstractController
     public function detailAction(
         #[MapEntity]
         ?Groupe $groupe,
+        SyntheseEnveloppesJoueurs $synthese,
         #[MapEntity]
         ?Gn $gn = null,
         #[MapEntity]
@@ -1446,6 +1402,10 @@ class GroupeController extends AbstractController
             $templateVars['syntheseRessources'] = $this->computeSyntheseRessources($groupe);
             $templateVars['syntheseIngredients'] = $this->computeSyntheseIngredients($groupe);
             $templateVars['syntheseRichesse'] = $this->computeSyntheseRichesse($groupe);
+            // L'onglet s'ouvre aussi aux membres du groupe : les achats des joueurs restent réservés aux scénaristes
+            if ($this->isGranted(Role::SCENARISTE->value)) {
+                $templateVars['syntheseJoueurs'] = $synthese->enveloppes($synthese->participantsDeSession($groupe->getNextSession()));
+            }
         }
 
         return $this->render('groupe/detail.twig', $templateVars);
@@ -1459,27 +1419,34 @@ class GroupeController extends AbstractController
     public function syntheseEnveloppeAction(
         #[MapEntity]
         Groupe $groupe,
+        SyntheseEnveloppesJoueurs $synthese,
     ): Response {
         return $this->render('groupe/synthese_enveloppe_print.twig', [
             'groupes' => [$groupe],
             'syntheseRessources' => [$groupe->getId() => $this->computeSyntheseRessources($groupe)],
             'syntheseIngredients' => [$groupe->getId() => $this->computeSyntheseIngredients($groupe)],
             'syntheseRichesse' => [$groupe->getId() => $this->computeSyntheseRichesse($groupe)],
+            'syntheseJoueurs' => [$groupe->getId() => $synthese->enveloppes($synthese->participantsDeSession($groupe->getNextSession()))],
         ]);
     }
 
     /**
-     * Impression des synthèses de ressources pour tous les groupes du prochain GN.
+     * Impression des synthèses d'enveloppes de tous les groupes du prochain GN, avec le total des enveloppes joueurs.
      */
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::GESTION), message: 'You are not allowed to access to this.')]
     #[Route('/syntheses-enveloppe', name: 'all.synthese.enveloppe')]
-    public function allSyntheseEnveloppeAction(): Response
+    public function allSyntheseEnveloppeAction(SyntheseEnveloppesJoueurs $synthese): Response
     {
         $gn = $this->groupeService->getNextSessionGn();
         $groupes = [];
         $syntheseRessources = [];
         $syntheseIngredients = [];
         $syntheseRichesse = [];
+        $syntheseJoueurs = [];
+        $participantsParSession = [];
+        foreach ($synthese->participantsDuGn($gn) as $participant) {
+            $participantsParSession[(int) $participant->getGroupeGn()?->getId()][] = $participant;
+        }
 
         if ($gn) {
             foreach ($gn->getGroupeGns() as $groupeGn) {
@@ -1492,14 +1459,21 @@ class GroupeController extends AbstractController
                 $syntheseRessources[$id] = $this->computeSyntheseRessources($groupe);
                 $syntheseIngredients[$id] = $this->computeSyntheseIngredients($groupe);
                 $syntheseRichesse[$id] = $this->computeSyntheseRichesse($groupe);
+                $syntheseJoueurs[$id] = $synthese->enveloppes($participantsParSession[(int) $groupeGn->getId()] ?? []);
             }
         }
+
+        $sansGroupe = $synthese->enveloppes($participantsParSession[0] ?? []);
 
         return $this->render('groupe/synthese_enveloppe_print.twig', [
             'groupes' => $groupes,
             'syntheseRessources' => $syntheseRessources,
             'syntheseIngredients' => $syntheseIngredients,
             'syntheseRichesse' => $syntheseRichesse,
+            'syntheseJoueurs' => $syntheseJoueurs,
+            'gn' => $gn,
+            'totalJoueurs' => $synthese->total([...array_values($syntheseJoueurs), $sansGroupe]),
+            'sansGroupe' => $sansGroupe,
         ]);
     }
 
