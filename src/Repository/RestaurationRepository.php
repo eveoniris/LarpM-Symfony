@@ -25,7 +25,8 @@ class RestaurationRepository extends BaseRepository
     }
 
     /**
-     * Nombre de participants par lieu de restauration et par GN (le plus récent d'abord).
+     * Quantité par restauration et par GN (le plus récent d'abord) : une personne peut en prendre plusieurs, par exemple
+     * des cartes de boissons.
      *
      * @return array<int, list<array{gn: string, total: int}>> indexé par id de restauration
      */
@@ -38,7 +39,7 @@ class RestaurationRepository extends BaseRepository
             ->fetchAllAssociative(<<<SQL
                 SELECT phr.restauration_id              AS restauration,
                        gn.label                         AS gn,
-                       COUNT(DISTINCT phr.participant_id) AS total
+                       COUNT(phr.id)                      AS total
                 FROM participant_has_restauration phr
                          INNER JOIN participant p ON p.id = phr.participant_id
                          INNER JOIN gn ON gn.id = p.gn_id
@@ -96,22 +97,23 @@ class RestaurationRepository extends BaseRepository
     /**
      * Personnes inscrites au lieu de restauration, par GN, avec ou sans restriction alimentaire.
      *
-     * @return array<int, array{gn: array{label: string}, users: array<int, array{id: int, etatCivil: array{nom: string|null, prenom: string|null}, restrictions: list<string>}>}>
+     * @return array<int, array{gn: array{label: string}, users: array<int, array{id: int, etatCivil: array{nom: string|null, prenom: string|null}, restrictions: list<string>, quantite: int}>}>
      */
     public function getUsersByGn(Restauration $restauration): array
     {
-        /** @var list<array{gn_id: int|string, gn: string, user_id: int|string, nom: string|null, prenom: string|null, restriction: string|null}> $lignes */
+        /** @var list<array{gn_id: int|string, gn: string, user_id: int|string, nom: string|null, prenom: string|null, restriction: string|null, quantite: int|string}> $lignes */
         $lignes = $this
             ->getEntityManager()
             ->getConnection()
             ->fetchAllAssociative(
                 <<<SQL
-                    SELECT DISTINCT gn.id    AS gn_id,
-                                    gn.label AS gn,
-                                    u.id     AS user_id,
-                                    ec.nom,
-                                    ec.prenom,
-                                    r.label  AS restriction
+                    SELECT gn.id                  AS gn_id,
+                           gn.label               AS gn,
+                           u.id                   AS user_id,
+                           ec.nom,
+                           ec.prenom,
+                           r.label                AS restriction,
+                           COUNT(DISTINCT phr.id) AS quantite
                     FROM participant_has_restauration phr
                              INNER JOIN participant p ON p.id = phr.participant_id
                              INNER JOIN gn ON gn.id = p.gn_id
@@ -120,6 +122,7 @@ class RestaurationRepository extends BaseRepository
                              LEFT JOIN user_has_restriction uhr ON uhr.user_id = u.id
                              LEFT JOIN restriction r ON r.id = uhr.restriction_id
                     WHERE phr.restauration_id = :restauration
+                    GROUP BY gn.id, gn.label, u.id, ec.nom, ec.prenom, r.id, r.label
                     ORDER BY gn.id DESC, ec.nom, ec.prenom, u.id, r.label
                     SQL,
                 ['restauration' => $restauration->getId()],
@@ -134,6 +137,7 @@ class RestaurationRepository extends BaseRepository
                 'id' => $userId,
                 'etatCivil' => ['nom' => $ligne['nom'], 'prenom' => $ligne['prenom']],
                 'restrictions' => [],
+                'quantite' => (int) $ligne['quantite'],
             ];
             if (null !== $ligne['restriction']) {
                 $parGn[$gnId]['users'][$userId]['restrictions'][] = $ligne['restriction'];

@@ -24,8 +24,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * Pages d'un lieu de restauration : chaque personne compte une fois, avec ou sans restriction alimentaire, et le nombre
- * de requêtes ne dépend pas du nombre d'inscrits.
+ * Pages d'une restauration : chaque personne figure une fois, avec ou sans restriction alimentaire, avec sa quantité, et
+ * le nombre de requêtes ne dépend pas du nombre d'inscrits.
  */
 #[Group('functional')]
 final class RestaurationPagesTest extends WebTestCase
@@ -47,11 +47,11 @@ final class RestaurationPagesTest extends WebTestCase
         $this->em->flush();
     }
 
-    public function testChaquePersonneCompteUneFoisAvecOuSansRestriction(): void
+    public function testChaquePersonneFigureUneFoisAvecSaQuantite(): void
     {
         $arachide = $this->restriction('Arachide');
         $gluten = $this->restriction('Gluten');
-        // Deux restrictions, et inscrite deux fois au même lieu
+        // Deux restrictions, et deux exemplaires (par exemple deux cartes de boissons)
         $this->inscrire('Zoé', [$arachide, $gluten], fois: 2);
         $this->inscrire('Yvon', [$arachide]);
         $this->inscrire('Xavier', []);
@@ -61,12 +61,13 @@ final class RestaurationPagesTest extends WebTestCase
 
         $this->client->request('GET', '/restauration/list');
         static::assertResponseIsSuccessful();
-        static::assertAnySelectorTextContains('td', 'GN du Gué : 3');
+        static::assertAnySelectorTextContains('td', 'GN du Gué : 4');
 
         $this->client->request('GET', '/restauration/' . $id . '/users');
         static::assertResponseIsSuccessful();
         static::assertAnySelectorTextContains('h5', 'GN du Gué - 3 utilisateurs');
         static::assertAnySelectorTextContains('li', 'Xavier');
+        static::assertAnySelectorTextContains('li', 'x 2');
         static::assertAnySelectorTextContains('li', 'Arachide, Gluten');
 
         $this->client->request('GET', '/restauration/' . $id . '/restrictions');
