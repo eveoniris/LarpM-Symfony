@@ -1015,7 +1015,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $ingredient = $this->entityManager->getRepository(Ingredient::class)->findOneBy(['id' => $ingredientData['id']]);
+                $ingredient = $this->entityManager->getRepository(Ingredient::class)->find($ingredientData['id'] ?? 0);
 
                 if (!$ingredient) {
                     // Generate one
@@ -1098,7 +1098,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $item = $this->entityManager->getRepository(Item::class)->findOneBy(['id' => $itemData['id']]);
+                $item = $this->entityManager->getRepository(Item::class)->find($itemData['id'] ?? 0);
 
                 if (!$item) {
                     // Generate one
@@ -1169,7 +1169,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $langue = $this->entityManager->getRepository(Langue::class)->findOneBy(['id' => $id]);
+                $langue = $this->entityManager->getRepository(Langue::class)->find($id);
 
                 if (!$langue) {
                     // Generate one
@@ -1460,7 +1460,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $ressource = $this->entityManager->getRepository(Ressource::class)->findOneBy(['id' => $row['id']]);
+                $ressource = $this->entityManager->getRepository(Ressource::class)->find($row['id'] ?? 0);
 
                 if (!$ressource) {
                     // Generate one
