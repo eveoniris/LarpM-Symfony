@@ -1949,14 +1949,24 @@ class PersonnageService
         return $trigger;
     }
 
+    private function isInsensibleAuxSanctuaires(Personnage $personnage): bool
+    {
+        foreach ($personnage->getPersonnagesReligions() as $personnageReligion) {
+            if ($personnageReligion->getReligion()?->isInsensibleSanctuaire()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function lockGnGiveSanctuaireGnEffect(bool $asGenerator = false): Generator
     {
         // All players in groups attached to territories with a sanctuaire get the first level
         // of that sanctuaire's religion (and so do players in culturally adjacent territories).
-        // Excluded: dead personnages, those already knowing the religion, deistes, fanatiques.
+        // Excluded: dead personnages, those already knowing the religion, fanatiques, and those knowing
+        // a religion flagged "insensible aux sanctuaires" (deistes).
 
-        $deisteId = 36;
-        $deiste = $this->entityManager->getRepository(Religion::class)->find($deisteId);
         /* old configuration until lh8 $config = [
          * // Zath
          * // aucun
@@ -2097,8 +2107,8 @@ class PersonnageService
                         $this->logger->info(\sprintf('Personnage %d already knows this religion', $personnage->getId()));
                         continue;
                     }
-                    if ($deiste && $this->knownReligion($personnage, $deiste)) {
-                        $this->logger->info(\sprintf('Personnage %d is deiste, skipped', $personnage->getId()));
+                    if ($this->isInsensibleAuxSanctuaires($personnage)) {
+                        $this->logger->info(\sprintf('Personnage %d is not affected by sanctuaires, skipped', $personnage->getId()));
                         continue;
                     }
                     if ($personnage->isFanatique()) {
@@ -2363,8 +2373,7 @@ class PersonnageService
 
         $ageLimit = $baseAgeLimit;
 
-        // Rang d'age "immortel"
-        if ($personnage->getAge()->getId() > 6) {
+        if ($personnage->getAge()->isImmortel()) {
             return false;
         }
 
@@ -2379,6 +2388,11 @@ class PersonnageService
         // Max use of Fruits And Vegetables is 2 for now
         $nbFruitsAndVegetables = min($personnage->getNbFruitEtLegumesUsed(), 2);
         $ageLimit += max($nbFruitsAndVegetables, 0) * 5;
+
+        // Jetons : malédiction, potion, bénédiction...
+        foreach ($personnage->getPersonnageHasTokens() as $jeton) {
+            $ageLimit += $jeton->getAnneesEsperance();
+        }
 
         if ($personnage->getAgeReel() < $ageLimit) {
             $this->logger->info(\sprintf(

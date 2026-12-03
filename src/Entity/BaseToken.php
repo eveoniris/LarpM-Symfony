@@ -34,6 +34,14 @@ abstract class BaseToken
     #[Column(type: Types::STRING, length: 45)]
     protected string $tag = '';
 
+    /** Années ajoutées à l'âge réel (négatif : rajeunit). */
+    #[Column(name: 'annees_age', type: Types::INTEGER, options: ['default' => 0])]
+    protected int $anneesAge = 0;
+
+    /** Années ajoutées à l'espérance de vie (négatif : la réduit). */
+    #[Column(name: 'annees_esperance', type: Types::INTEGER, options: ['default' => 0])]
+    protected int $anneesEsperance = 0;
+
     /** @var Collection<int, PersonnageHasToken> */
     #[OneToMany(mappedBy: 'token', targetEntity: PersonnageHasToken::class)]
     #[JoinColumn(name: 'id', referencedColumnName: 'token_id', nullable: false)]
@@ -150,4 +158,28 @@ abstract class BaseToken
      * {
      * return ['id', 'label', 'description', 'tag'];
      * } */
+
+    public function getAnneesAge(): int
+    {
+        return $this->anneesAge;
+    }
+
+    public function setAnneesAge(int $anneesAge): static
+    {
+        $this->anneesAge = $anneesAge;
+
+        return $this;
+    }
+
+    public function getAnneesEsperance(): int
+    {
+        return $this->anneesEsperance;
+    }
+
+    public function setAnneesEsperance(int $anneesEsperance): static
+    {
+        $this->anneesEsperance = $anneesEsperance;
+
+        return $this;
+    }
 }
