@@ -291,4 +291,35 @@ class GroupeDemandeTest extends WebTestCase
 
         static::assertResponseIsSuccessful();
     }
+
+    /** Chaque candidature s'affiche sous sa session ; les invitations envoyées n'y figurent pas. */
+    public function testLaListeDesSessionsRangeLesCandidatures(): void
+    {
+        $client = static::createClient();
+        $chef = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        $groupe = GroupeFactory::createOne(['userRelatedByResponsableId' => $chef]);
+        foreach (['Première', 'Seconde'] as $session) {
+            $gn = GnFactory::createOne(['label' => $session]);
+            $groupeGn = GroupeGnFactory::createOne(['groupe' => $groupe, 'gn' => $gn]);
+            foreach ([GroupeGnDemandeType::CANDIDATURE, GroupeGnDemandeType::INVITATION] as $type) {
+                GroupeGnDemandeFactory::createOne([
+                    'groupeGn' => $groupeGn,
+                    'participant' => ParticipantFactory::createOne(['gn' => $gn, 'user' => UserFactory::new()]),
+                    'type' => $type,
+                    'message' => $type->value . ' ' . $session,
+                ]);
+            }
+        }
+
+        $client->loginUser($chef);
+        $client->request('GET', '/groupeGn/' . (string) $groupe->getId() . '/list/');
+
+        static::assertResponseIsSuccessful();
+        $contenu = (string) $client->getResponse()->getContent();
+        foreach (['Première', 'Seconde'] as $session) {
+            static::assertSame(1, substr_count($contenu, needle: GroupeGnDemandeType::CANDIDATURE->value . ' ' . $session));
+            static::assertStringNotContainsString(GroupeGnDemandeType::INVITATION->value . ' ' . $session, $contenu);
+        }
+        static::assertSame(2, substr_count($contenu, needle: 'Candidatures (1)'));
+    }
 }
