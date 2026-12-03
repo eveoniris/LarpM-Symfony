@@ -110,7 +110,7 @@ final readonly class SyntheseEnveloppesJoueurs
     public function enveloppes(array $participants): array
     {
         return [
-            'bons' => $this->restaurations($participants, static fn (Restauration $r): bool => $r->isVisibleOnMaterielEnveloppe()),
+            'bons' => $this->restaurations($participants, static fn (Restauration $r): bool => $r->isBonEnveloppe()),
             'materiel' => $this->petitMateriel($participants),
         ];
     }

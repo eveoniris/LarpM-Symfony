@@ -14,6 +14,7 @@ use App\Entity\GroupeGn;
 use App\Entity\GroupeHasIngredient;
 use App\Entity\GroupeHasRessource;
 use App\Entity\Ingredient;
+use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Ressource;
 use App\Entity\Territoire;
@@ -56,6 +57,8 @@ use Symfony\Component\Serializer\SerializerInterface;
 #[Route('/groupe', name: 'groupe.')]
 class GroupeController extends AbstractController
 {
+    private const array ONGLETS = ['detail', 'membres', 'domaine', 'fiche_retour', 'backgrounds', 'debriefings', 'enveloppe'];
+
     /**
      * Ajout d'un groupe.
      */
@@ -1384,7 +1387,24 @@ class GroupeController extends AbstractController
             return $this->redirectToRoute('groupe.list');
         }
 
-        $this->hasAccess($groupe, $gn, $groupeGn, [Role::WARGAME]);
+        // Les autres gabarits du dossier (impressions, morceaux de page) ne sont pas des onglets
+        if (!\in_array($tab, self::ONGLETS, strict: true)) {
+            $tab = 'detail';
+        }
+
+        // La session fait les droits : celle d'un autre groupe n'en donne aucun ici
+        if ($groupeGn && $groupeGn->getGroupe() !== $groupe) {
+            throw $this->createNotFoundException();
+        }
+
+        // L'onglet des membres choisit sa session dans l'adresse (?gn= ou ?groupeGn=) : les droits sont ceux de cette session
+        $sessionMembres = $groupeGn ?? $this->sessionDemandee($groupe);
+        $this->hasAccess($groupe, $gn, 'membres' === $tab ? $sessionMembres : $groupeGn, [Role::WARGAME]);
+
+        $voitEnveloppe = $this->voitEnveloppe($groupe);
+        if ('enveloppe' === $tab && !$voitEnveloppe) {
+            throw $this->createAccessDeniedException();
+        }
 
         if ('domaine' === $tab && $groupeGn && $this->groupeService->isUserSuzerain($groupeGn)) {
             $this->setCan(self::CAN_WRITE, true);
@@ -1396,19 +1416,70 @@ class GroupeController extends AbstractController
             'groupeGn' => $groupeGn,
             'tab' => $tab,
             'userGroupeGns' => $this->groupeService->getUserGroupeGns($groupe),
+            'sessionMembres' => $sessionMembres,
+            'voitEnveloppe' => $voitEnveloppe,
         ];
 
         if ('enveloppe' === $tab) {
-            $templateVars['syntheseRessources'] = $this->computeSyntheseRessources($groupe);
-            $templateVars['syntheseIngredients'] = $this->computeSyntheseIngredients($groupe);
-            $templateVars['syntheseRichesse'] = $this->computeSyntheseRichesse($groupe);
-            // L'onglet s'ouvre aussi aux membres du groupe : les achats des joueurs restent réservés aux scénaristes
-            if ($this->isGranted(Role::SCENARISTE->value)) {
-                $templateVars['syntheseJoueurs'] = $synthese->enveloppes($synthese->participantsDeSession($groupe->getNextSession()));
-            }
+            $templateVars = [...$templateVars, ...$this->variablesEnveloppe($groupe, $synthese)];
         }
 
         return $this->render('groupe/detail.twig', $templateVars);
+    }
+
+    /** L'équipe, et les joueurs inscrits avec le groupe sur sa session en cours. */
+    private function voitEnveloppe(Groupe $groupe): bool
+    {
+        if ($this->isGranted(Role::WARGAME->value)) {
+            return true;
+        }
+
+        $session = $groupe->getNextSession();
+
+        return $session instanceof GroupeGn && true === $session->getGn()?->getActif() && $this->groupeService->isUserIsGroupeGnMember($session);
+    }
+
+    /**
+     * L'équipe voit toutes les enveloppes et leur cumul ; un joueur voit celle du groupe et la sienne.
+     *
+     * @return array<string, mixed>
+     */
+    private function variablesEnveloppe(Groupe $groupe, SyntheseEnveloppesJoueurs $synthese): array
+    {
+        $participants = $synthese->participantsDeSession($groupe->getNextSession());
+        if (!$this->isGranted(Role::WARGAME->value)) {
+            $userId = $this->getUser()?->getId();
+            $participants = array_values(array_filter($participants, static fn (Participant $p): bool => $p->getUser()?->getId() === $userId));
+
+            return [
+                'voitToutesLesEnveloppes' => false,
+                'participantsEnveloppe' => $participants,
+                'syntheseJoueurs' => $synthese->enveloppes($participants),
+            ];
+        }
+
+        return [
+            'voitToutesLesEnveloppes' => true,
+            'participantsEnveloppe' => $participants,
+            'syntheseJoueurs' => $synthese->enveloppes($participants),
+            'syntheseRessources' => $this->computeSyntheseRessources($groupe),
+            'syntheseIngredients' => $this->computeSyntheseIngredients($groupe),
+            'syntheseRichesse' => $this->computeSyntheseRichesse($groupe),
+        ];
+    }
+
+    /** Session du groupe désignée par ?gn= ou, à défaut, par ?groupeGn=. */
+    private function sessionDemandee(Groupe $groupe): ?GroupeGn
+    {
+        $query = $this->requestStack->getCurrentRequest()?->query;
+        $gnId = (int) $query?->get('gn');
+        if ($gnId) {
+            return $groupe->getGroupeGnById($gnId);
+        }
+
+        $groupeGnId = (int) $query?->get('groupeGn');
+
+        return $groupe->getGroupeGns()->findFirst(static fn (int $_, GroupeGn $session): bool => $session->getId() === $groupeGnId);
     }
 
     /**

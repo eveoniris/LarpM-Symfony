@@ -30,9 +30,9 @@
 {% if totalJoueurs is defined %}
 <div class="groupe-block">
     <h2>Total des enveloppes joueurs{% if gn %} - {{ gn.label }}{% endif %}</h2>
-    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': totalJoueurs, 'detail': false} only %}
+    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': totalJoueurs} only %}
     <h3>Participants sans groupe</h3>
-    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': sansGroupe, 'detail': true} only %}
+    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': sansGroupe} only %}
 </div>
 {% endif %}
 {% for groupe in groupes %}
@@ -97,7 +97,7 @@
         </div>
     </div>
 
-    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': syntheseJoueurs[groupe.id], 'detail': true} only %}
+    {% include 'groupe/fragment/synthese_joueurs.twig' with {'joueurs': syntheseJoueurs[groupe.id]} only %}
 </div>
 {% else %}
 <p>Aucun groupe inscrit pour le prochain GN.</p>

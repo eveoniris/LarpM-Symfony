@@ -12,6 +12,7 @@ use App\Entity\Participant;
 use App\Entity\ParticipantHasRestauration;
 use App\Entity\PersonnageLangues;
 use App\Entity\Restauration;
+use App\Entity\User;
 use App\Enum\CompetenceFamilyType;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\EspeceFactory;
@@ -110,7 +111,7 @@ final class RestaurationGroupeTest extends WebTestCase
         static::assertAnySelectorTextContains('div', 'aucune session de jeu');
     }
 
-    /** Les repas pris hors bon (végétarien ici) ne vont pas dans l'enveloppe, comme sur la fiche d'enveloppe. */
+    /** Seules les restaurations cochées « bon » vont dans l'enveloppe. */
     public function testLaSyntheseDuGroupeListeLesBonsEtLePetitMateriel(): void
     {
         $this->preparerLesEnveloppes();
@@ -119,7 +120,7 @@ final class RestaurationGroupeTest extends WebTestCase
         $crawler = $this->client->request('GET', $this->url('synthese-enveloppe'));
 
         static::assertResponseIsSuccessful();
-        static::assertSame(['Carte de boissons' => '4'], $this->bloc($crawler, 'Bons (enveloppes joueurs)'));
+        static::assertSame(['Carte de boissons' => '4', 'REPAS Végétarien' => '1'], $this->bloc($crawler, 'Bons (enveloppes joueurs)'));
         static::assertSame(
             [
                 'Bandeau blanc' => '2',
@@ -131,7 +132,7 @@ final class RestaurationGroupeTest extends WebTestCase
         );
     }
 
-    /** Le total du GN compte aussi les participants sans groupe, détaillés à part. */
+    /** Le total du GN compte aussi les participants sans groupe, additionnés à part. */
     public function testLaSyntheseGeneraleTotaliseToutLeGn(): void
     {
         $this->preparerLesEnveloppes();
@@ -143,31 +144,118 @@ final class RestaurationGroupeTest extends WebTestCase
         static::assertResponseIsSuccessful();
         $blocs = $crawler->filter('.groupe-block');
         static::assertStringContainsString('Total des enveloppes joueurs - GN du Gué', $blocs->eq(0)->text());
-        static::assertSame(['Carte de boissons' => '6'], $this->bloc($blocs->eq(0), 'Bons (enveloppes joueurs)'));
+        static::assertSame(['Carte de boissons' => '6', 'REPAS Végétarien' => '1'], $this->bloc($blocs->eq(0), 'Bons (enveloppes joueurs)'));
         static::assertSame('3', $this->bloc($blocs->eq(0), 'Petit matériel (enveloppes joueurs)')['Bandeau blanc']);
-        static::assertStringContainsString('Solitaire', $blocs->eq(0)->text());
-        static::assertStringNotContainsString('Zoé', $blocs->eq(0)->text());
-        static::assertSame(['Carte de boissons' => '4'], $this->bloc($blocs->eq(1), 'Bons (enveloppes joueurs)'));
+        static::assertSame(['Carte de boissons' => '4', 'REPAS Végétarien' => '1'], $this->bloc($blocs->eq(1), 'Bons (enveloppes joueurs)'));
     }
 
-    /** L'onglet enveloppe s'ouvre aux membres du groupe : ils n'y voient pas les achats des autres joueurs. */
-    public function testLOngletEnveloppeNeMontreLesBonsQuAuxScenaristes(): void
+    public function testLaCaseBonSeCocheSurLaRestauration(): void
+    {
+        $this->inscrire('Zoé', ['Petit-déjeuner' => 1]);
+        $id = $this->restaurations['Petit-déjeuner']->getId();
+
+        $this->connecter('ROLE_ADMIN');
+        $this->client->request('GET', '/restauration/' . $id . '/update');
+        static::assertResponseIsSuccessful();
+        $this->client->submitForm('Sauvegarder', ['restauration[bonEnveloppe]' => true]);
+        static::assertResponseRedirects('/restauration/list');
+
+        $this->em->clear();
+        static::assertTrue($this->em->find(Restauration::class, $id)?->isBonEnveloppe());
+    }
+
+    /** Un joueur voit l'enveloppe du groupe et la sienne, jamais celle d'un autre joueur ni le cumul des personnages. */
+    public function testUnJoueurDeLaSessionNeVoitQueLEnveloppeDuGroupeEtLaSienne(): void
     {
         $zoe = $this->inscrire('Zoé', ['Carte de boissons' => 3]);
+        $this->inscrire('Yvon', ['Carte de boissons' => 1]);
 
         $this->connecter('ROLE_SCENARISTE');
         $this->client->request('GET', $this->url('detail/enveloppe'));
         static::assertResponseIsSuccessful();
-        static::assertSelectorTextContains('body', 'Bons par joueur');
+        static::assertSelectorTextContains('body', 'Perso de Zoé');
+        static::assertSelectorTextContains('body', 'Perso de Yvon');
+        static::assertSelectorTextContains('body', 'Cumul groupe + PJ');
 
-        $this->client->loginUser($zoe->getUser() ?? static::fail('Participant sans utilisateur'));
-        $this->client->request('GET', $this->url('detail/enveloppe'));
-        static::assertSelectorTextNotContains('body', 'Bons par joueur');
+        $this->connecterJoueur($zoe);
+        $crawler = $this->client->request('GET', $this->url('detail/enveloppe'));
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextContains('body', 'Votre enveloppe');
+        static::assertSelectorTextContains('body', 'Perso de Zoé');
+        static::assertSame(['Carte de boissons' => '3'], $this->bloc($crawler, 'Bons (enveloppes joueurs)'));
+        static::assertSelectorTextNotContains('body', 'Perso de Yvon');
+        static::assertSelectorTextNotContains('body', 'Cumul groupe + PJ');
+    }
+
+    public function testLOngletEnveloppeEstFermeAuxAnciensMembres(): void
+    {
+        $ancien = GnFactory::createOne(['label' => 'Ancien GN', 'actif' => false]);
+        $groupe = GroupeFactory::createOne();
+        $veteran = $this->inscrire('Vétéran', [], GroupeGnFactory::createOne(['groupe' => $groupe, 'gn' => $ancien]));
+        $url = '/groupe/' . (string) $groupe->getId() . '/detail/';
+
+        // Dernière session du groupe, mais sur un GN qui n'est plus actif
+        $this->connecterJoueur($veteran);
+        $this->client->request('GET', $url . 'enveloppe');
+        static::assertResponseRedirects('/access_denied');
+
+        // Puis le groupe repart sans ce joueur : il garde la page du groupe, pas l'enveloppe
+        GroupeGnFactory::createOne(['groupe' => $this->em->find(Groupe::class, $groupe->getId()), 'gn' => $this->em->find(Gn::class, $this->gn->getId())]);
+        $this->connecterJoueur($veteran);
+        $this->client->request('GET', $url . 'enveloppe');
+        static::assertResponseRedirects('/access_denied');
+        $this->client->request('GET', $url . 'detail');
+        static::assertResponseIsSuccessful();
+        static::assertSelectorNotExists('a[href*="/detail/enveloppe"]');
+    }
+
+    /** Les gabarits d'impression du même dossier ne s'ouvrent pas comme un onglet. */
+    public function testUnOngletInconnuRameneAuDetail(): void
+    {
+        $zoe = $this->inscrire('Zoé', []);
+
+        $this->connecterJoueur($zoe);
+        $this->client->request('GET', $this->url('detail/printAllGroupe'));
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextContains('.nav-tabs .nav-link.active', 'Détail');
+    }
+
+    /** Être membre d'un groupe n'ouvre pas les pages d'un autre, même en passant sa propre session dans l'adresse. */
+    public function testLaSessionDUnAutreGroupeNeDonneAucunDroit(): void
+    {
+        $autre = GroupeGnFactory::createOne(['groupe' => GroupeFactory::createOne(), 'gn' => $this->gn]);
+        $intrus = $this->inscrire('Intrus', [], $autre);
+
+        $this->connecterJoueur($intrus);
+        $this->client->request('GET', $this->url(\sprintf('detail/detail/gn/%d/groupeGn/%d', $this->gn->getId(), $autre->getId())));
+        static::assertResponseStatusCodeSame(404);
+    }
+
+    /** Le code et les adresses d'une session sont réservés à ses participants. */
+    public function testUnAncienMembreNeVoitPasLesContactsDeLaSessionEnCours(): void
+    {
+        $this->session->setCode('GUE42');
+        $ancien = GnFactory::createOne(['label' => 'Ancien GN', 'actif' => false]);
+        $veteran = $this->inscrire('Vétéran', [], GroupeGnFactory::createOne(['groupe' => $this->groupe, 'gn' => $ancien]));
+        $zoe = $this->inscrire('Zoé', []);
+        $email = (string) $zoe->getUser()?->getEmail();
+        $url = $this->url('detail/membres?gn=' . (string) $this->gn->getId());
+
+        $this->connecterJoueur($zoe);
+        $this->client->request('GET', $url);
+        static::assertSelectorTextContains('body', 'GUE42');
+        static::assertSelectorTextContains('body', $email);
+
+        $this->connecterJoueur($veteran);
+        $this->client->request('GET', $url);
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextNotContains('body', 'GUE42');
+        static::assertSelectorTextNotContains('body', $email);
     }
 
     private function preparerLesEnveloppes(): void
     {
-        $zoe = $this->inscrire('Zoé', ['Carte de boissons' => 3, 'REPAS Végétarien' => 1]);
+        $zoe = $this->inscrire('Zoé', ['Carte de boissons' => 3, 'REPAS Végétarien' => 1, 'Petit-déjeuner' => 1]);
         $this->inscrire('Yvon', ['Carte de boissons' => 1]);
 
         // Deux langues de la même couleur : un seul bracelet ; une langue secrète : aucun
@@ -209,6 +297,7 @@ final class RestaurationGroupeTest extends WebTestCase
         foreach ($prises as $label => $quantite) {
             $this->restaurations[$label] ??= (new Restauration())
                 ->setLabel($label)
+                ->setBonEnveloppe('Petit-déjeuner' !== $label)
                 ->setDescription('');
             $this->em->persist($this->restaurations[$label]);
             foreach (range(1, $quantite) as $_) {
@@ -229,6 +318,13 @@ final class RestaurationGroupeTest extends WebTestCase
     {
         $this->em->clear();
         $this->client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+    }
+
+    private function connecterJoueur(Participant $participant): void
+    {
+        $id = $participant->getUser()?->getId();
+        $this->em->clear();
+        $this->client->loginUser($this->em->find(User::class, $id) ?? static::fail('Participant sans utilisateur'));
     }
 
     private function url(string $page): string
