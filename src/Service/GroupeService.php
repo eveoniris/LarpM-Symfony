@@ -403,7 +403,7 @@ readonly class GroupeService
                 }
 
                 // Attribution
-                $ingredient = $this->entityManager->getRepository(Ingredient::class)->findOneBy(['id' => $ingredientData['id']]);
+                $ingredient = $this->entityManager->getRepository(Ingredient::class)->find($ingredientData['id'] ?? 0);
 
                 if (!$ingredient) {
                     // Generate one
@@ -512,7 +512,7 @@ readonly class GroupeService
                 }
 
                 // Attribution
-                $ressource = $this->entityManager->getRepository(Ressource::class)->findOneBy(['id' => $row['id']]);
+                $ressource = $this->entityManager->getRepository(Ressource::class)->find($row['id'] ?? 0);
 
                 if (!$ressource) {
                     // Generate one
@@ -609,7 +609,7 @@ readonly class GroupeService
                 }
 
                 // Attribution
-                $item = $this->entityManager->getRepository(Item::class)->findOneBy(['id' => $itemData['id']]);
+                $item = $this->entityManager->getRepository(Item::class)->find($itemData['id'] ?? 0);
 
                 if (!$item) {
                     // Generate one
