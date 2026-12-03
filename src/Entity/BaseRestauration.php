@@ -29,6 +29,10 @@ abstract class BaseRestauration
     #[Column(type: \Doctrine\DBAL\Types\Types::STRING, nullable: true)]
     protected ?string $description = null;
 
+    /** Le participant reçoit un bon (ou une carte) à glisser dans son enveloppe. */
+    #[Column(name: 'bon_enveloppe', type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => false])]
+    protected bool $bonEnveloppe = false;
+
     /** @var Collection<int, ParticipantHasRestauration> */
     #[OneToMany(mappedBy: 'restauration', targetEntity: ParticipantHasRestauration::class, cascade: ['remove'])]
     #[JoinColumn(name: 'id', referencedColumnName: 'restauration_id', nullable: false)]
@@ -91,6 +95,18 @@ abstract class BaseRestauration
     public function getDescription(): string
     {
         return $this->description ?? '';
+    }
+
+    public function setBonEnveloppe(bool $bonEnveloppe): static
+    {
+        $this->bonEnveloppe = $bonEnveloppe;
+
+        return $this;
+    }
+
+    public function isBonEnveloppe(): bool
+    {
+        return $this->bonEnveloppe;
     }
 
     /**

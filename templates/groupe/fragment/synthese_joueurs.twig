@@ -1,0 +1,27 @@
+{# Bons et petit matériel des enveloppes joueurs : `joueurs` vient de SyntheseEnveloppesJoueurs::enveloppes() #}
+<div class="cols row">
+    <div class="col col-md-4">
+        <div class="section-title card-header"><strong>Bons (enveloppes joueurs)</strong></div>
+        {% if joueurs.bons.totaux is empty %}
+            <p>Aucun</p>
+        {% else %}
+            <table class="table table-sm">
+                {% for label, quantite in joueurs.bons.totaux %}
+                    <tr><td>{{ label }}</td><td class="text-end"><strong>{{ quantite }}</strong></td></tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </div>
+    <div class="col col-md-4">
+        <div class="section-title card-header"><strong>Petit matériel (enveloppes joueurs)</strong></div>
+        {% if joueurs.materiel is empty %}
+            <p>Aucun</p>
+        {% else %}
+            <table class="table table-sm">
+                {% for label, quantite in joueurs.materiel %}
+                    <tr><td>{{ label }}</td><td class="text-end"><strong>{{ quantite }}</strong></td></tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </div>
+</div>
