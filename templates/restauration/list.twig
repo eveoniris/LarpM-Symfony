@@ -40,8 +40,8 @@
 						<td>{{ restauration.label }}</td>
 						<td>{{ restauration.description|markdown_to_html }}</td>
 						<td>
-							{% for userByGn in restauration.userByGn %}
-								{{ userByGn.gn.label }} : {{ userByGn.count }}<br />
+							{% for nombre in nombres[restauration.id]|default([]) %}
+								{{ nombre.gn }} : {{ nombre.total }}<br />
 							{% endfor %}
 						</td>
 						<td>

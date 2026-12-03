@@ -29,10 +29,16 @@ final readonly class InterJeuImportService
 
         $inconnus = array_filter($saisies, static fn (string $saisie): bool => '' !== $saisie && null === InterJeuParticipantStatut::fromSaisie($saisie));
         $bilan = ['ajoutes' => 0, 'misAJour' => 0, 'introuvables' => [], 'statutsInconnus' => array_keys($inconnus), 'propositionsTranchees' => 0];
+        // Tous les personnages en une requête, indexés par id
+        $personnages = [];
+        foreach ([] === $saisies ? [] : $this->personnageRepository->findByIds(array_keys($saisies)) as $personnage) {
+            $personnages[(int) $personnage->getId()] = $personnage;
+        }
+
         foreach ($saisies as $id => $saisie) {
             $statut = InterJeuParticipantStatut::fromSaisie($saisie);
 
-            $personnage = $this->personnageRepository->find($id);
+            $personnage = $personnages[$id] ?? null;
             if (null === $personnage) {
                 $bilan['introuvables'][] = $id;
                 continue;

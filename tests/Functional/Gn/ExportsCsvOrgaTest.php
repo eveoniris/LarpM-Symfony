@@ -140,11 +140,11 @@ final class ExportsCsvOrgaTest extends WebTestCase
 
         $this->em->clear();
         $lignes = $this->exporter('/restauration/' . $id . '/users-export', 'ROLE_ORGA', 'eveoniris_restaurations_' . $id);
-        static::assertSame(['nom', 'prenom', 'restriction'], $lignes[0]);
+        static::assertSame(['nom', 'prenom', 'restriction', 'quantite'], $lignes[0]);
         static::assertCount(3, $lignes);
         $zoe = self::indexer($lignes, colonne: 0)['Zoé'];
         static::assertEqualsCanonicalizing(['Végétarien', 'Sans gluten'], explode(' - ', (string) $zoe[2]));
-        static::assertContains(['', '', ''], $lignes, 'Un utilisateur sans état civil ne bloque pas l\'export');
+        static::assertContains(['', '', '', '1'], $lignes, 'Un utilisateur sans état civil ne bloque pas l\'export');
     }
 
     public function testLExportDesRestrictions(): void

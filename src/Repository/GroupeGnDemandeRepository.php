@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Groupe;
 use App\Entity\GroupeGn;
 use App\Entity\GroupeGnDemande;
 use App\Entity\Participant;
@@ -23,14 +24,34 @@ class GroupeGnDemandeRepository extends BaseRepository
     }
 
     /**
-     * Les candidatures en attente pour une session (émises par des joueurs).
+     * Les candidatures en attente (émises par des joueurs) de toutes les sessions d'un groupe, avec leur joueur.
      *
-     * @return array<int, GroupeGnDemande>
+     * @return array<int, list<GroupeGnDemande>> indexées par id de session
      */
-    public function findCandidaturesByGroupeGn(GroupeGn $groupeGn): array
+    public function findCandidaturesByGroupe(Groupe $groupe): array
     {
-        /** @var array<int, GroupeGnDemande> */
-        return $this->findBy(['groupeGn' => $groupeGn, 'type' => GroupeGnDemandeType::CANDIDATURE], ['date' => 'ASC']);
+        /** @var list<GroupeGnDemande> $demandes */
+        $demandes = $this
+            ->createQueryBuilder('d')
+            ->addSelect('p', 'u', 'ec')
+            ->innerJoin('d.groupeGn', 'gg')
+            ->innerJoin('d.participant', 'p')
+            ->leftJoin('p.user', 'u')
+            ->leftJoin('u.etatCivil', 'ec')
+            ->andWhere('gg.groupe = :groupe')
+            ->andWhere('d.type = :type')
+            ->setParameter('groupe', $groupe)
+            ->setParameter('type', GroupeGnDemandeType::CANDIDATURE)
+            ->orderBy('d.date', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $candidatures = [];
+        foreach ($demandes as $demande) {
+            $candidatures[(int) $demande->getGroupeGn()->getId()][] = $demande;
+        }
+
+        return $candidatures;
     }
 
     /**
