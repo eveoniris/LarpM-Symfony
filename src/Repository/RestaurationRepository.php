@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Restauration;
-use Doctrine\ORM\Query\ResultSetMapping;
 
 /**
  * LarpManager\Repository\RestaurationRepository.
@@ -25,101 +24,122 @@ class RestaurationRepository extends BaseRepository
         return $query->getResult();
     }
 
-    /** @return array<int, array<string, mixed>> */
-    public function gerRestrictionByGn(Restauration $restauration): array
+    /**
+     * Nombre de participants par lieu de restauration et par GN (le plus récent d'abord).
+     *
+     * @return array<int, list<array{gn: string, total: int}>> indexé par id de restauration
+     */
+    public function getNombreParGn(): array
     {
-        $results = [];
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'gn_id', 'integer');
-        $rsm->addScalarResult('label', 'label', 'string');
-        $rsm->addScalarResult('restriction', 'restriction', 'string');
-        $rsm->addScalarResult('restriction_id', 'restriction_id', 'integer');
-        $rsm->addScalarResult('total', 'total', 'integer');
+        /** @var list<array{restauration: int|string, gn: string, total: int|string}> $lignes */
+        $lignes = $this
+            ->getEntityManager()
+            ->getConnection()
+            ->fetchAllAssociative(<<<SQL
+                SELECT phr.restauration_id              AS restauration,
+                       gn.label                         AS gn,
+                       COUNT(DISTINCT phr.participant_id) AS total
+                FROM participant_has_restauration phr
+                         INNER JOIN participant p ON p.id = phr.participant_id
+                         INNER JOIN gn ON gn.id = p.gn_id
+                GROUP BY phr.restauration_id, gn.id, gn.label
+                ORDER BY gn.id DESC
+                SQL);
 
-        $query = $this->getEntityManager()->createNativeQuery(<<<SQL
-            SELECT gn.id,
-                   gn.label,
-                   r.label                   as restriction,
-                   uhr.restriction_id        as restriction_id,
-                   COUNT(phr.participant_id) as total
-            FROM participant_has_restauration phr
-                     INNER JOIN participant p ON p.id = phr.participant_id
-                     INNER JOIN gn ON p.gn_id = gn.id
-                     INNER JOIN user u ON p.user_id = u.id
-                     LEFT JOIN user_has_restriction uhr ON uhr.user_id = u.id
-                     INNER JOIN restriction r ON uhr.restriction_id = r.id
-            WHERE restauration_id = :restaurationId
-            SQL, $rsm);
-
-        $query->setParameter('restaurationId', $restauration->getId());
-
-        foreach ($query->getResult() as $result) {
-            $results[$result['gn_id']] ??= [
-                'gn' => ['label' => $result['label']],
-                'total' => $result['total'],
-                'restrictions' => [],
-            ];
-
-            $results[$result['gn_id']]['restrictions'][$result['restriction_id']] ??= [
-                'label' => $result['restriction'],
-            ];
+        $nombres = [];
+        foreach ($lignes as $ligne) {
+            $nombres[(int) $ligne['restauration']][] = ['gn' => $ligne['gn'], 'total' => (int) $ligne['total']];
         }
 
-        return $results;
+        return $nombres;
     }
 
-    /** @return array<int, array<string, mixed>> */
-    public function getUsersByGn(Restauration $restauration): array
+    /**
+     * Restrictions alimentaires des personnes inscrites au lieu de restauration, par GN, avec le nombre de personnes.
+     *
+     * @return array<int, array{gn: array{label: string}, restrictions: list<array{label: string, total: int}>}>
+     */
+    public function getRestrictionsByGn(Restauration $restauration): array
     {
-        $results = [];
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'gn_id', 'integer');
-        $rsm->addScalarResult('label', 'label', 'string');
-        $rsm->addScalarResult('prenom', 'prenom', 'string');
-        $rsm->addScalarResult('nom', 'nom', 'string');
-        $rsm->addScalarResult('restriction_id', 'restriction_id', 'integer');
-        $rsm->addScalarResult('user_id', 'user_id', 'integer');
-        $rsm->addScalarResult('restriction', 'restriction', 'string');
+        /** @var list<array{gn_id: int|string, gn: string, restriction: string, total: int|string}> $lignes */
+        $lignes = $this
+            ->getEntityManager()
+            ->getConnection()
+            ->fetchAllAssociative(
+                <<<SQL
+                    SELECT gn.id                     AS gn_id,
+                           gn.label                  AS gn,
+                           r.label                   AS restriction,
+                           COUNT(DISTINCT p.user_id) AS total
+                    FROM participant_has_restauration phr
+                             INNER JOIN participant p ON p.id = phr.participant_id
+                             INNER JOIN gn ON gn.id = p.gn_id
+                             INNER JOIN user_has_restriction uhr ON uhr.user_id = p.user_id
+                             INNER JOIN restriction r ON r.id = uhr.restriction_id
+                    WHERE phr.restauration_id = :restauration
+                    GROUP BY gn.id, gn.label, r.id, r.label
+                    ORDER BY gn.id DESC, r.label
+                    SQL,
+                ['restauration' => $restauration->getId()],
+            );
 
-        $query = $this->getEntityManager()->createNativeQuery(<<<SQL
-            SELECT gn.id, 
-                   gn.label,
-                   ec.prenom,
-                   ec.nom,
-                   uhr.restriction_id,
-                   uhr.user_id,
-                   r.label as restriction
-            FROM participant_has_restauration phr
-                     INNER JOIN participant p ON p.id = phr.participant_id
-                     INNER JOIN gn ON p.gn_id = gn.id
-                     INNER JOIN user u ON p.user_id = u.id
-                     LEFT JOIN etat_civil ec ON u.etat_civil_id = ec.id
-                     LEFT JOIN user_has_restriction uhr ON uhr.user_id = u.id
-                     INNER JOIN restriction r ON uhr.restriction_id = r.id
-            WHERE restauration_id = :restaurationId
-            SQL, $rsm);
-
-        $query->setParameter('restaurationId', $restauration->getId());
-
-        foreach ($query->getResult() as $result) {
-            $results[$result['gn_id']] ??= [
-                'gn' => ['label' => $result['label']],
-                'count' => 0,
-                'users' => [],
-            ];
-            ++$results[$result['gn_id']]['count'];
-            $results[$result['gn_id']]['users'][$result['user_id']] ??= [
-                'id' => $result['user_id'],
-                'etatCivil' => [
-                    'nom' => $result['nom'],
-                    'prenom' => $result['prenom'],
-                ],
-                'restrictions' => [],
-            ];
-
-            $results[$result['gn_id']]['users'][$result['user_id']]['restrictions'][] = $result['restriction'];
+        $parGn = [];
+        foreach ($lignes as $ligne) {
+            $gnId = (int) $ligne['gn_id'];
+            $parGn[$gnId] ??= ['gn' => ['label' => $ligne['gn']], 'restrictions' => []];
+            $parGn[$gnId]['restrictions'][] = ['label' => $ligne['restriction'], 'total' => (int) $ligne['total']];
         }
 
-        return $results;
+        return $parGn;
+    }
+
+    /**
+     * Personnes inscrites au lieu de restauration, par GN, avec ou sans restriction alimentaire.
+     *
+     * @return array<int, array{gn: array{label: string}, users: array<int, array{id: int, etatCivil: array{nom: string|null, prenom: string|null}, restrictions: list<string>}>}>
+     */
+    public function getUsersByGn(Restauration $restauration): array
+    {
+        /** @var list<array{gn_id: int|string, gn: string, user_id: int|string, nom: string|null, prenom: string|null, restriction: string|null}> $lignes */
+        $lignes = $this
+            ->getEntityManager()
+            ->getConnection()
+            ->fetchAllAssociative(
+                <<<SQL
+                    SELECT DISTINCT gn.id    AS gn_id,
+                                    gn.label AS gn,
+                                    u.id     AS user_id,
+                                    ec.nom,
+                                    ec.prenom,
+                                    r.label  AS restriction
+                    FROM participant_has_restauration phr
+                             INNER JOIN participant p ON p.id = phr.participant_id
+                             INNER JOIN gn ON gn.id = p.gn_id
+                             INNER JOIN user u ON u.id = p.user_id
+                             LEFT JOIN etat_civil ec ON ec.id = u.etat_civil_id
+                             LEFT JOIN user_has_restriction uhr ON uhr.user_id = u.id
+                             LEFT JOIN restriction r ON r.id = uhr.restriction_id
+                    WHERE phr.restauration_id = :restauration
+                    ORDER BY gn.id DESC, ec.nom, ec.prenom, u.id, r.label
+                    SQL,
+                ['restauration' => $restauration->getId()],
+            );
+
+        $parGn = [];
+        foreach ($lignes as $ligne) {
+            $gnId = (int) $ligne['gn_id'];
+            $userId = (int) $ligne['user_id'];
+            $parGn[$gnId] ??= ['gn' => ['label' => $ligne['gn']], 'users' => []];
+            $parGn[$gnId]['users'][$userId] ??= [
+                'id' => $userId,
+                'etatCivil' => ['nom' => $ligne['nom'], 'prenom' => $ligne['prenom']],
+                'restrictions' => [],
+            ];
+            if (null !== $ligne['restriction']) {
+                $parGn[$gnId]['users'][$userId]['restrictions'][] = $ligne['restriction'];
+            }
+        }
+
+        return $parGn;
     }
 }

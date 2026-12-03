@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Restauration;
-use App\Entity\User;
 use App\Enum\Role;
 use App\Form\RestaurationDeleteType;
 use App\Form\RestaurationType;
@@ -109,8 +108,9 @@ class RestaurationController extends AbstractController
     public function downloadAction(RestaurationRepository $repository): StreamedResponse
     {
         return $this->csvIso('eveoniris_restaurations', ['nom', 'nombre'], static function () use ($repository): iterable {
+            $nombres = $repository->getNombreParGn();
             foreach ($repository->findAllOrderedByLabel() as $restauration) {
-                yield [$restauration->getLabel(), $restauration->getParticipantHasRestaurations()->count()];
+                yield [$restauration->getLabel(), array_sum(array_column($nombres[(int) $restauration->getId()] ?? [], column_key: 'total'))];
             }
         });
     }
@@ -128,7 +128,7 @@ class RestaurationController extends AbstractController
 
         $paginator = $repository->getPaginator(limit: $this->getRequestLimit(25), page: $this->getRequestPage(), orderBy: $orderBy, alias: $alias);
 
-        return $this->render('restauration/list.twig', ['paginator' => $paginator]);
+        return $this->render('restauration/list.twig', ['paginator' => $paginator, 'nombres' => $repository->getNombreParGn()]);
     }
 
     /**
@@ -156,7 +156,7 @@ class RestaurationController extends AbstractController
     ): Response {
         return $this->render('restauration/restrictions.twig', [
             'restauration' => $restauration,
-            'restrictions' => $repository->gerRestrictionByGn($restauration),
+            'restrictions' => $repository->getRestrictionsByGn($restauration),
         ]);
     }
 
@@ -212,30 +212,18 @@ class RestaurationController extends AbstractController
     }
 
     /**
-     * Liste des utilisateurs ayant ce lieu de restauration.
-     * TODO optimize.
+     * Export des utilisateurs ayant ce lieu de restauration.
      */
     #[Route('/restauration/{id}/users-export', name: 'restauration.users.export')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA))]
-    public function usersExportAction(#[MapEntity] Restauration $restauration): StreamedResponse
+    public function usersExportAction(#[MapEntity] Restauration $restauration, RestaurationRepository $repository): StreamedResponse
     {
         $entete = ['nom', 'prenom', 'restriction'];
 
-        return $this->csvIso('eveoniris_restaurations_' . (string) $restauration->getId(), $entete, static function () use ($restauration): iterable {
-            foreach ($restauration->getUserByGn() as $usersDuGn) {
-                /** @var list<User|null> $users */
-                $users = $usersDuGn['users'];
-                foreach ($users as $user) {
-                    $restrictions = [];
-                    foreach ($user?->getRestrictions() ?? [] as $restriction) {
-                        $restrictions[] = $restriction->getLabel();
-                    }
-
-                    yield [
-                        $user?->getEtatCivil()?->getNom(),
-                        $user?->getEtatCivil()?->getPrenom(),
-                        implode(' - ', $restrictions),
-                    ];
+        return $this->csvIso('eveoniris_restaurations_' . (string) $restauration->getId(), $entete, static function () use ($restauration, $repository): iterable {
+            foreach ($repository->getUsersByGn($restauration) as $usersDuGn) {
+                foreach ($usersDuGn['users'] as $user) {
+                    yield [$user['etatCivil']['nom'], $user['etatCivil']['prenom'], implode(' - ', $user['restrictions'])];
                 }
             }
         });

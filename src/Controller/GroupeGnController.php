@@ -281,15 +281,10 @@ class GroupeGnController extends AbstractController
         /** @var GroupeGnDemandeRepository $demandeRepository */
         $demandeRepository = $this->entityManager->getRepository(GroupeGnDemande::class);
 
-        $candidatures = [];
-        foreach ($groupe->getGroupeGns() as $groupeGn) {
-            $candidatures[$groupeGn->getId()] = $demandeRepository->findCandidaturesByGroupeGn($groupeGn);
-        }
-
         return $this->render('groupeGn/list.twig', [
             'groupe' => $groupe,
             'canManage' => $canManage,
-            'candidatures' => $candidatures,
+            'candidatures' => $demandeRepository->findCandidaturesByGroupe($groupe),
         ]);
     }
 
