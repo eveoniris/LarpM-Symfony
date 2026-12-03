@@ -257,49 +257,24 @@ class GnController extends AbstractController
      */
     #[Route('/{gn}/fedegn', name: 'fedegn')]
     #[IsGranted('ROLE_ORGA', message: 'You are not allowed to access tho this page.')]
-    public function fedegnAction(Request $request, EntityManagerInterface $entityManager, #[MapEntity] Gn $gn): void
+    public function fedegnAction(#[MapEntity] Gn $gn): StreamedResponse
     {
-        $participants = $gn->getParticipantsFedeGn();
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_fedegn_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-        // header
-        fputcsv(
-            $output,
-            [
-                'Nom',
-                'Prénom',
-                'Email',
-                'Date de naissance',
-                'fedegn',
-            ],
-            ';',
-        );
-        foreach ($participants as $participant) {
-            $line = [];
-            $line[] = mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getNom(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getPrenom(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $participant->getUser()->getEmail(), 'ISO-8859-1');
-            if ($participant->getUser()->getEtatCivil()->getDateNaissance()) {
-                $line[] = mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getDateNaissance()->format('Y-m-d'), 'ISO-8859-1');
-            } else {
-                $line[] = '?';
+        $entete = ['Nom', 'Prénom', 'Email', 'Date de naissance', 'fedegn'];
+
+        return $this->csvIso('eveoniris_fedegn', $entete, static function () use ($gn): iterable {
+            foreach ($gn->getParticipantsFedeGn() as $participant) {
+                $etatCivil = $participant->getUser()?->getEtatCivil();
+                $fedeGn = (string) $etatCivil?->getFedeGn();
+
+                yield [
+                    $etatCivil?->getNom(),
+                    $etatCivil?->getPrenom(),
+                    $participant->getUser()?->getEmail(),
+                    $etatCivil?->getDateNaissance()?->format('Y-m-d') ?? '?',
+                    '' === $fedeGn ? '?' : $fedeGn,
+                ];
             }
-
-            if ($participant->getUser()->getEtatCivil()->getFedeGn()) {
-                $line[] = mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getFedeGn(), 'ISO-8859-1');
-            } else {
-                $line[] = '?';
-            }
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        });
     }
 
     #[Route('/{gn}/participants/withoutEtatCivil', name: 'participants.withoutEtatCivil')]
@@ -699,46 +674,9 @@ class GnController extends AbstractController
      */
     #[Route('/{gn}/participants/withoutbillet/csv', name: 'participants.withoutbillet.csv')]
     #[IsGranted('ROLE_ORGA', message: 'You are not allowed to access tho this page.')]
-    public function participantsWithoutBilletCSVAction(
-        Request $request,
-        EntityManagerInterface $entityManager,
-        #[MapEntity]
-        Gn $gn,
-    ): void {
-        $participants = $gn->getParticipantsWithoutBillet();
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_participants_sans_billet_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-        // header
-        fputcsv(
-            $output,
-            [
-                'Nom',
-                'Prénom',
-                'Email',
-            ],
-            ';',
-        );
-        foreach ($participants as $participant) {
-            $line = [];
-            $line[] = $participant->getUser() && $participant->getUser()->getEtatCivil()
-                ? mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getNom(), 'ISO-8859-1')
-                : '';
-            $line[] = $participant->getUser() && $participant->getUser()->getEtatCivil()
-                ? mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getPrenom(), 'ISO-8859-1')
-                : '';
-            $line[] = $participant->getUser()
-                ? mb_convert_encoding((string) $participant->getUser()->getEmail(), 'ISO-8859-1')
-                : '';
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+    public function participantsWithoutBilletCSVAction(#[MapEntity] Gn $gn): StreamedResponse
+    {
+        return $this->csvContacts('eveoniris_participants_sans_billet', $gn->getParticipantsWithoutBillet());
     }
 
     /**
@@ -761,42 +699,9 @@ class GnController extends AbstractController
      */
     #[Route('/{gn}/participants/withoutgroup/csv', name: 'participants.withoutgroup.csv')]
     #[IsGranted('ROLE_ORGA', message: 'You are not allowed to access tho this page.')]
-    public function participantsWithoutGroupCSVAction(#[MapEntity] Gn $gn): void
+    public function participantsWithoutGroupCSVAction(#[MapEntity] Gn $gn): StreamedResponse
     {
-        $participants = $gn->getParticipantsWithoutGroup();
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_participants_sans_groupe_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-        // header
-        fputcsv(
-            $output,
-            [
-                'Nom',
-                'Prénom',
-                'Email',
-            ],
-            ';',
-        );
-        foreach ($participants as $participant) {
-            $line = [];
-            $line[] = $participant->getUser() && $participant->getUser()->getEtatCivil()
-                ? mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getNom(), 'ISO-8859-1')
-                : '';
-            $line[] = $participant->getUser() && $participant->getUser()->getEtatCivil()
-                ? mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getPrenom(), 'ISO-8859-1')
-                : '';
-            $line[] = $participant->getUser()
-                ? mb_convert_encoding((string) $participant->getUser()->getEmail(), 'ISO-8859-1')
-                : '';
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        return $this->csvContacts('eveoniris_participants_sans_groupe', $gn->getParticipantsWithoutGroup());
     }
 
     /**
@@ -819,50 +724,9 @@ class GnController extends AbstractController
      */
     #[Route('/{gn}/participants/withoutperso/csv', name: 'participants.withoutperso.csv')]
     #[IsGranted('ROLE_ORGA', message: 'You are not allowed to access tho this page.')]
-    public function participantsWithoutPersoCSVAction(
-        Request $request,
-        EntityManagerInterface $entityManager,
-        Gn $gn,
-    ): void {
-        $participants = $gn->getParticipantsWithoutPerso();
-
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_participants_sans_perso_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        // header
-        fputcsv(
-            $output,
-            [
-                'Nom',
-                'Prénom',
-                'Email',
-            ],
-            ';',
-        );
-
-        foreach ($participants as $participant) {
-            $line = [];
-
-            $line[] = $participant->getUser() && $participant->getUser()->getEtatCivil()
-                ? mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getNom(), 'ISO-8859-1')
-                : '';
-            $line[] = $participant->getUser() && $participant->getUser()->getEtatCivil()
-                ? mb_convert_encoding((string) $participant->getUser()->getEtatCivil()->getPrenom(), 'ISO-8859-1')
-                : '';
-            $line[] = $participant->getUser()
-                ? mb_convert_encoding((string) $participant->getUser()->getEmail(), 'ISO-8859-1')
-                : '';
-
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+    public function participantsWithoutPersoCSVAction(#[MapEntity] Gn $gn): StreamedResponse
+    {
+        return $this->csvContacts('eveoniris_participants_sans_perso', $gn->getParticipantsWithoutPerso());
     }
 
     /**
@@ -1250,5 +1114,21 @@ class GnController extends AbstractController
     {
         $gnLockService->verrouillerSouple($gn);
         $gnLockService->assouplir($gn);
+    }
+
+    /**
+     * Nom, prénom et email de participants ; les cellules restent vides sans utilisateur ou sans état civil.
+     *
+     * @param iterable<Participant> $participants
+     */
+    private function csvContacts(string $nomFichier, iterable $participants): StreamedResponse
+    {
+        return $this->csvIso($nomFichier, ['Nom', 'Prénom', 'Email'], static function () use ($participants): iterable {
+            foreach ($participants as $participant) {
+                $user = $participant->getUser();
+
+                yield [$user?->getEtatCivil()?->getNom(), $user?->getEtatCivil()?->getPrenom(), $user?->getEmail()];
+            }
+        });
     }
 }

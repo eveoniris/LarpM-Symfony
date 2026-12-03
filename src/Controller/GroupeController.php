@@ -831,39 +831,28 @@ class GroupeController extends AbstractController
                 'description',
             ];
 
-            header('Content-Type: text/csv');
-            header('Content-Disposition: attachment; filename=eveoniris_quetes_' . date('Ymd') . '.csv');
-            header('Pragma: no-cache');
-            header('Expires: 0');
+            return $this->csvIso('eveoniris_quetes', $header, static function () use ($quetes): iterable {
+                foreach ($quetes as $quete) {
+                    $groupe = $quete['groupe'];
+                    /** @var array{needs: iterable<int, Ressource>, recompenses: iterable<int, string>} $contenu */
+                    $contenu = $quete['quete'];
+                    $ressources = [];
+                    foreach ($contenu['needs'] as $ressource) {
+                        $ressources[] = $ressource->getLabel();
+                    }
 
-            $output = fopen('php://output', 'w');
-            \assert(false !== $output);
-
-            fputcsv($output, $header, ';');
-
-            foreach ($quetes as $quete) {
-                $line = [];
-                $line[] = mb_convert_encoding('#' . $quete['groupe']->getNumero() . ' ' . $quete['groupe']->getNom(), 'ISO-8859-1');
-                $line[] = $quete['groupe']->getTerritoire()
-                    ? mb_convert_encoding((string) $quete['groupe']->getTerritoire()->getNom(), 'ISO-8859-1')
-                    : '';
-
-                foreach ($quete['quete']['needs'] as $ressources) {
-                    $line[] = mb_convert_encoding((string) $ressources->getLabel(), 'ISO-8859-1');
+                    yield [
+                        '#' . $groupe->getNumero() . ' ' . $groupe->getNom(),
+                        $groupe->getTerritoire()?->getNom(),
+                        // Toujours 7 colonnes de ressources, même s'il en manque : les récompenses restent sous leur titre
+                        ...array_pad($ressources, length: 7, value: ''),
+                        '',
+                        '',
+                        ...$contenu['recompenses'],
+                        '',
+                    ];
                 }
-
-                $line[] = '';
-                $line[] = '';
-                foreach ($quete['quete']['recompenses'] as $recompense) {
-                    $line[] = mb_convert_encoding((string) $recompense, 'ISO-8859-1');
-                }
-
-                $line[] = '';
-                fputcsv($output, $line, ';');
-            }
-
-            fclose($output);
-            exit;
+            });
         }
 
         return $this->render('groupe/quetes.twig', [
