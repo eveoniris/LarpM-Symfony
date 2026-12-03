@@ -16,6 +16,7 @@ use App\Form\PriereType;
 use App\Form\SortType;
 use App\Form\SphereType;
 use App\Repository\DomaineRepository;
+use App\Repository\PersonnageRepository;
 use App\Repository\PotionRepository;
 use App\Repository\PriereRepository;
 use App\Repository\SortRepository;
@@ -292,7 +293,7 @@ class MagieController extends AbstractController
         #[MapEntity]
         Potion $potion,
         PersonnageService $personnageService,
-        PotionRepository $potionRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'magie.potion.personnages';
         $routeParams = ['potion' => $potion->getId()];
@@ -305,12 +306,11 @@ class MagieController extends AbstractController
             'colGroupe',
             'colUser',
         ];
-        $personnages = $potion->getPersonnages();
         $additionalViewParams = [
             'potion' => $potion,
         ];
 
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnages, $potionRepository->getPersonnages($potion));
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnageRepository->findByElement('potions', $potion));
 
         return $this->render($twigFilePath, $viewParams);
     }
@@ -420,7 +420,7 @@ class MagieController extends AbstractController
         #[MapEntity]
         Priere $priere,
         PersonnageService $personnageService,
-        PriereRepository $priereRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'magie.priere.personnages';
         $routeParams = ['priere' => $priere->getId()];
@@ -433,12 +433,11 @@ class MagieController extends AbstractController
             'colGroupe',
             'colUser',
         ];
-        $personnages = $priere->getPersonnages();
         $additionalViewParams = [
             'priere' => $priere,
         ];
 
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnages, $priereRepository->getPersonnages($priere));
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnageRepository->findByElement('prieres', $priere));
 
         return $this->render($twigFilePath, $viewParams);
     }
@@ -548,7 +547,7 @@ class MagieController extends AbstractController
         #[MapEntity]
         Sort $sort,
         PersonnageService $personnageService,
-        SortRepository $sortRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'magie.sort.personnages';
         $routeParams = ['sort' => $sort->getId()];
@@ -561,12 +560,11 @@ class MagieController extends AbstractController
             'colGroupe',
             'colUser',
         ];
-        $personnages = $sort->getPersonnages();
         $additionalViewParams = [
             'sort' => $sort,
         ];
 
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnages, $sortRepository->getPersonnages($sort));
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnageRepository->findByElement('sorts', $sort));
 
         return $this->render($twigFilePath, $viewParams);
     }

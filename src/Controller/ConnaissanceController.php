@@ -8,6 +8,7 @@ use App\Entity\Connaissance;
 use App\Enum\Role;
 use App\Form\ConnaissanceType;
 use App\Repository\ConnaissanceRepository;
+use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -149,7 +150,7 @@ class ConnaissanceController extends AbstractController
         #[MapEntity]
         Connaissance $connaissance,
         PersonnageService $personnageService,
-        ConnaissanceRepository $connaissanceRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'connaissance.personnages';
         $routeParams = ['connaissance' => $connaissance->getId()];
@@ -162,7 +163,6 @@ class ConnaissanceController extends AbstractController
             'colGroupe',
             'colUser',
         ]; // check if it's better in PersonnageService
-        $personnages = $connaissance->getPersonnages();
         $additionalViewParams = [
             'connaissance' => $connaissance,
         ];
@@ -174,8 +174,7 @@ class ConnaissanceController extends AbstractController
             $routeParams,
             $columnKeys,
             $additionalViewParams,
-            $personnages,
-            $connaissanceRepository->getPersonnages($connaissance),
+            $personnageRepository->findByElement('connaissances', $connaissance),
         );
 
         return $this->render($twigFilePath, $viewParams);

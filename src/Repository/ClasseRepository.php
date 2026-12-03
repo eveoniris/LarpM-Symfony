@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Classe;
-use App\Entity\Personnage;
 use App\Service\OrderBy;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
@@ -107,14 +106,6 @@ class ClasseRepository extends BaseRepository
     public function findAllOrderedByLabel()
     {
         return $this->getEntityManager()->createQuery('SELECT c FROM App\Entity\Classe c ORDER BY c.label_masculin ASC')->getResult();
-    }
-
-    public function getPersonnages(Classe $classe): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('p')->innerJoin('p.classe', 'c')->where('c.id = :cid')->setParameter('cid', $classe->getId());
     }
 
     /**

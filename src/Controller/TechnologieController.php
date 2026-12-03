@@ -10,6 +10,7 @@ use App\Entity\TechnologiesRessources;
 use App\Enum\Role;
 use App\Form\Technologie\TechnologiesRessourcesType;
 use App\Form\Technologie\TechnologieType;
+use App\Repository\PersonnageRepository;
 use App\Repository\TechnologieRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\OrderBy;
@@ -205,7 +206,7 @@ class TechnologieController extends AbstractController
         #[MapEntity]
         Technologie $technologie,
         PersonnageService $personnageService,
-        TechnologieRepository $technologieRepository,
+        PersonnageRepository $personnageRepository,
         #[MapEntity]
         ?Gn $gn = null,
     ): Response {
@@ -213,7 +214,6 @@ class TechnologieController extends AbstractController
         $routeParams = ['technologie' => $technologie->getId()] + ($gn ? ['gn' => $gn->getId()] : []);
         $twigFilePath = 'technologie/personnages.twig';
         $columnKeys = ['colId', 'colStatut', 'colNom', 'colClasse', 'colGroupe', 'colUser'];
-        $personnages = $technologie->getPersonnages();
         $additionalViewParams = [
             'technologie' => $technologie,
             'gn' => $gn,
@@ -226,8 +226,7 @@ class TechnologieController extends AbstractController
             $routeParams,
             $columnKeys,
             $additionalViewParams,
-            $personnages,
-            $technologieRepository->getPersonnages($technologie, $gn),
+            $personnageRepository->findByElement('technologies', $technologie, $gn),
         );
 
         return $this->render($twigFilePath, $viewParams);

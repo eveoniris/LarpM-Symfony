@@ -54,7 +54,6 @@ use App\Enum\LogActionType;
 use App\Enum\PersonnageBonusSource;
 use App\Enum\Role;
 use App\Enum\TriggerType;
-use App\Form\PersonnageFindType;
 use App\Repository\ParticipantRepository;
 use App\Service\Competence\LitteratureService;
 use App\Repository\PersonnageRepository;
@@ -72,7 +71,6 @@ use Generator;
 use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -170,7 +168,6 @@ class PersonnageService
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
         protected readonly ValidatorInterface $validator,
-        protected readonly FormFactoryInterface $formFactory,
         protected readonly UrlGeneratorInterface $urlGenerator,
         protected readonly CompetenceService $competenceService,
         protected readonly GroupeService $groupeService,
@@ -2430,139 +2427,31 @@ class PersonnageService
     }
 
     /**
-     * Retourne le tableau de paramètres à utiliser pour l'affichage de la recherche des personnages.
+     * Paramètres d'affichage d'une liste de personnages (personnage/search.twig, sans le filtre), triée et paginée selon l'adresse.
      *
-     * @param array<string, mixed>             $routeParams
-     * @param array<int, string>               $columnKeys
-     * @param array<string, mixed>             $additionalViewParams
-     * @param Collection<int, Personnage>|null $sourcePersonnages
+     * @param array<string, mixed> $routeParams
+     * @param array<int, string>   $columnKeys
+     * @param array<string, mixed> $additionalViewParams
      *
      * @return array<string, mixed>
      */
     public function getSearchViewParameters(
         Request $request,
         string $routeName,
-        array $routeParams = [],
-        array $columnKeys = [],
-        array $additionalViewParams = [],
-        ?Collection $sourcePersonnages = null,
-        ?QueryBuilder $query = null,
+        array $routeParams,
+        array $columnKeys,
+        array $additionalViewParams,
+        QueryBuilder $query,
     ): array {
-        // récupère les filtres et tris de recherche + pagination renseignés dans le formulaire
-        $orderBy = $request->query->get('order_by') ?: 'id';
-        $orderDir = 'DESC' == $request->query->get('order_dir') ? 'DESC' : 'ASC';
-        $isAsc = 'ASC' === $orderDir;
-        $limit = (int) ($request->query->get('limit') ?: 50);
-        $page = (int) ($request->query->get('page') ?: 1);
-        $offset = ($page - 1) * $limit;
-        $criteria = [];
-        $alias = $query?->getRootAliases()[0] ?? 'p';
+        $orderBy = $request->query->getString('order_by');
+        $orderDir = 'DESC' === $request->query->get('order_dir') ? 'DESC' : 'ASC';
+        // Tri SQL limité aux colonnes de Personnage : un champ calculé (statut, héroïsme...) ou inconnu faisait planter la requête
+        $champTri = $this->entityManager->getClassMetadata(Personnage::class)->hasField($orderBy) ? $orderBy : 'id';
 
-        $formData = $request->query->all('personnageFind');
-        $religion = isset($formData['religion'])
-            ? $this->entityManager->find('App\Entity\Religion', $formData['religion'])
-            : null;
-        $competence = isset($formData['competence'])
-            ? $this->entityManager->find('App\Entity\Competence', $formData['competence'])
-            : null;
-        $classe = isset($formData['classe'])
-            ? $this->entityManager->find('App\Entity\Classe', $formData['classe'])
-            : null;
-        $groupe = isset($formData['groupe'])
-            ? $this->entityManager->find('App\Entity\Groupe', $formData['groupe'])
-            : null;
-        $optionalParameters = '';
-
-        // construit le formulaire contenant les filtres de recherche
-
-        $form = $this->formFactory->create(PersonnageFindType::class, null, [
-            'data' => [
-                'religion' => $religion,
-                'classe' => $classe,
-                'competence' => $competence,
-                'groupe' => $groupe,
-            ],
-            'method' => 'get',
-            'csrf_protection' => false,
-        ]);
-
-        $form->handleRequest($request);
-
-        // récupère les nouveaux filtres de recherche
-        if ($form->isSubmitted() && $form->isValid()) {
-            $data = $form->getData();
-            $type = $data['type'];
-            $value = $data['value'];
-            $criteria[$type] = $value;
-        }
-        if ($religion) {
-            $criteria['religion'] = $religion->getId();
-            $optionalParameters .= "&personnageFind[religion]={$religion->getId()}";
-        }
-        if ($competence) {
-            $criteria['competence'] = $competence->getId();
-            $optionalParameters .= "&personnageFind[competence]={$competence->getId()}";
-        }
-        if ($classe) {
-            $criteria['classe'] = $classe->getId();
-            $optionalParameters .= "&personnageFind[classe]={$classe->getId()}";
-        }
-        if ($groupe) {
-            $criteria['groupe'] = $groupe->getId();
-            $optionalParameters .= "&personnageFind[groupe]={$groupe->getId()}";
-        }
-
-        // récupère la liste des personnages, filtrée, ordonnée et paginée
-        // 2 choix possibles :
-        // - on a déjà fourni la valeur de sourcePersonnages, dans ce cas, on effectue les filtre/tri dessus direct
-        // - sourcePersonnages est vide, dans ce cas, on effectue la recherche en base, via le repository
-        $repo = $this->entityManager->getRepository(Personnage::class);
-        if (null === $sourcePersonnages) {
-            // attention, il y a des propriétés sur lesquelles on ne peut pas appliquer le order by
-            // car elles ne sont pas en base mais calculées, ça compliquerait trop le sql
-            $orderByCalculatedFields = new ArrayCollection(['pugilat', 'heroisme', 'user', 'hasAnomalie', 'status']);
-            if ($orderByCalculatedFields->contains($orderBy)) {
-                // recherche basée uniquement sur les filtres
-                $filteredPersonnages = $repo->findList($criteria);
-                // pour le nombre de résultats, pas besoin de refaire de requête, on l'a déjà
-                $numResults = \count($filteredPersonnages);
-                // on applique le tri
-                // TODO PersonnageSorter::sort($filteredPersonnages, $orderBy, $isAsc); voir PersonnageManager::sort()
-                $personnagesCollection = new ArrayCollection($filteredPersonnages);
-                // on découpe suivant la pagination demandée
-                $personnages = $personnagesCollection->slice($offset, $limit);
-            } else {
-                // recherche et applique directement en sql filtres + tri + pagination
-                $personnages = $repo->findList($criteria, ['by' => $orderBy, 'dir' => $orderDir], $limit, $offset);
-                // refait une requete pour récupérer le nombre de résultats suivant les critères
-                $numResults = $repo->findCount($criteria);
-            }
-        } elseif ($query) {
-            // Tri SQL limité aux colonnes de Personnage : un champ calculé (statut, héroïsme...) ou inconnu faisait planter la requête
-            $champTri = $this->entityManager->getClassMetadata(Personnage::class)->hasField($orderBy) ? $orderBy : 'id';
-            $personnages = $query->orderBy($alias . '.' . $champTri, $orderDir)->getQuery();
-        } else {
-            // on effectue d'abord le filtre
-            // TODO: pour le moment, finalement il n'y a plus besoin de filtre car le composant n'est plus affiché
-            // il faudra cependant le mettre en place si un jour on souhaite l'activer hors de la page d'admin de liste perso
-            // l'idée ce serait d'utiliser la méthode filter sur la collection et pour chaque champ, de réappliquer la bonne règle
-            $filteredPersonnages = $sourcePersonnages;
-            $numResults = $filteredPersonnages->count();
-            $filteredPersonnagesArray = $filteredPersonnages->toArray();
-            // puis le tri
-            // TODO PersonnageSorter::sort($filteredPersonnagesArray, $orderBy, $isAsc);
-            // puis la pagination
-            $personnagesCollection = new ArrayCollection($filteredPersonnagesArray);
-            // on découpe suivant la pagination demandée
-            $personnages = $offset && $limit
-                ? $personnagesCollection->slice($offset, $limit)
-                : $personnagesCollection->toArray();
-        }
-
-        $paginator = $repo->findPaginatedQuery(
-            $personnages,
-            $limit, // $this->getRequestLimit(),
-            $page, // $this->getRequestPage()
+        $paginator = $this->entityManager->getRepository(Personnage::class)->findPaginatedQuery(
+            $query->orderBy($query->getRootAliases()[0] . '.' . $champTri, $orderDir)->getQuery(),
+            (int) ($request->query->get('limit') ?: 50),
+            (int) ($request->query->get('page') ?: 1),
         );
 
         // récupère les colonnes à afficher
@@ -2582,10 +2471,7 @@ class PersonnageService
         }
 
         return array_merge($additionalViewParams, [
-            'personnages' => $personnages,
             'paginator' => $paginator,
-            'form' => $form->createView(),
-            'optionalParameters' => $optionalParameters,
             'columnDefinitions' => $columnDefinitions,
             'formPath' => $routeName,
             'formParams' => $routeParams,

@@ -13,6 +13,7 @@ use App\Enum\Status;
 use App\Form\Espece\EspeceType;
 use App\Repository\BonusRepository;
 use App\Repository\EspeceRepository;
+use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -105,13 +106,12 @@ class EspeceController extends AbstractController
         #[MapEntity]
         Espece $espece,
         PersonnageService $personnageService,
-        EspeceRepository $especeRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'espece.personnages';
         $routeParams = ['espece' => $espece->getId()];
         $twigFilePath = 'personnage/sub_personnages.twig';
         $columnKeys = ['colId', 'colStatut', 'colNom', 'colClasse', 'colGroupe', 'colUser'];
-        $personnages = $espece->getPersonnages();
         $additionalViewParams = [
             'espece' => $espece,
             'title' => 'Espèces',
@@ -130,7 +130,7 @@ class EspeceController extends AbstractController
             ],
         ];
 
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnages, $especeRepository->getPersonnages($espece));
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnageRepository->findByElement('especes', $espece));
 
         return $this->render($twigFilePath, $viewParams);
     }
