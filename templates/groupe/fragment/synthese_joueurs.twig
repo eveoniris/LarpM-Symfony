@@ -1,0 +1,42 @@
+{# Bons et petit matériel des enveloppes joueurs : `joueurs` vient de SyntheseEnveloppesJoueurs::enveloppes() #}
+<div class="cols row">
+    <div class="col col-md-4">
+        <div class="section-title card-header"><strong>Bons (enveloppes joueurs)</strong></div>
+        {% if joueurs.bons.totaux is empty %}
+            <p>Aucun</p>
+        {% else %}
+            <table class="table table-sm">
+                {% for label, quantite in joueurs.bons.totaux %}
+                    <tr><td>{{ label }}</td><td class="text-end"><strong>{{ quantite }}</strong></td></tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </div>
+    {% if detail %}
+        <div class="col col-md-4">
+            <div class="section-title card-header"><strong>Bons par joueur</strong></div>
+            <table class="table table-sm">
+                {% for ligne in joueurs.bons.lignes|filter(l => l.restaurations is not empty) %}
+                    <tr>
+                        <td>{{ ligne.participant.personnage.nom|default('Sans personnage') }} <small>({{ ligne.participant.user.etatCivil|default('Sans état civil') }})</small></td>
+                        <td class="text-end">{% for label, quantite in ligne.restaurations %}{{ quantite }} {{ label }}{% if not loop.last %}<br/>{% endif %}{% endfor %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td>Aucun</td><td></td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% endif %}
+    <div class="col col-md-4">
+        <div class="section-title card-header"><strong>Petit matériel (enveloppes joueurs)</strong></div>
+        {% if joueurs.materiel is empty %}
+            <p>Aucun</p>
+        {% else %}
+            <table class="table table-sm">
+                {% for label, quantite in joueurs.materiel %}
+                    <tr><td>{{ label }}</td><td class="text-end"><strong>{{ quantite }}</strong></td></tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </div>
+</div>
