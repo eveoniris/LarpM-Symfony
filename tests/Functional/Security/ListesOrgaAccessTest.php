@@ -28,7 +28,7 @@ class ListesOrgaAccessTest extends WebTestCase
     }
 
     /**
-     * L'export CSV termine le processus (exit) : il n'est testé que côté refus.
+     * L'export CSV est testé dans ExportsCsvOrgaTest côté accès autorisé.
      *
      * @return iterable<string, array{string}>
      */
