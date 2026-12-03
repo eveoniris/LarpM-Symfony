@@ -10,8 +10,10 @@ use App\Entity\Restauration;
 use App\Entity\Restriction;
 use App\Entity\User;
 use App\Tests\Factory\EtatCivilFactory;
+use App\Tests\Factory\EspeceFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\ParticipantFactory;
+use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
@@ -97,6 +99,35 @@ final class RestaurationPagesTest extends WebTestCase
         }
 
         static::assertSame($avant, $this->compterRequetes($url));
+    }
+
+    /** L'enveloppe d'un personnage ne liste que les bons à y glisser (carte de boissons, repas...). */
+    public function testLEnveloppeDuPersonnageListeSesBons(): void
+    {
+        EspeceFactory::createOne(['nom' => 'Humain']);
+        $personnage = PersonnageFactory::createOne();
+        $participant = ParticipantFactory::createOne(['gn' => $this->gn, 'personnage' => $personnage, 'user' => UserFactory::new()]);
+        $carte = (new Restauration())
+            ->setLabel('Carte de boissons')
+            ->setDescription('');
+        $this->em->persist($carte);
+        foreach ([$carte, $this->auberge] as $restauration) {
+            $this->em->persist(
+                (new ParticipantHasRestauration())
+                    ->setDate(new DateTime())
+                    ->setParticipant($participant)
+                    ->setRestauration($restauration),
+            );
+        }
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]));
+        $this->client->request('GET', '/personnage/' . (string) $personnage->getId() . '/enveloppe/print');
+
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextContains('body', 'Carte de boissons');
+        static::assertSelectorTextNotContains('body', 'Auberge du Gué');
     }
 
     private function compterRequetes(string $url): int
