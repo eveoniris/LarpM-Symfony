@@ -110,7 +110,8 @@ final class RestaurationPagesTest extends WebTestCase
         $participant = ParticipantFactory::createOne(['gn' => $this->gn, 'personnage' => $personnage, 'user' => UserFactory::new()]);
         $carte = (new Restauration())
             ->setLabel('Carte de boissons')
-            ->setDescription('');
+            ->setDescription('')
+            ->setBonEnveloppe(true);
         $this->em->persist($carte);
         foreach ([$carte, $this->auberge] as $restauration) {
             $this->em->persist(

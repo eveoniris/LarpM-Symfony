@@ -26,7 +26,7 @@
     <strong>Restauration</strong>
     <ul>
         {% for participantHasRestauration in participantHasRestaurations %}
-            {% if participantHasRestauration.restauration.isVisibleOnMaterielEnveloppe %}
+            {% if participantHasRestauration.restauration.bonEnveloppe %}
                 <li class="list-group-item">
                     <i class="fa fa-coffee" aria-hidden="true"></i>&nbsp;
                     <strong>{{ participantHasRestauration.restauration.label }}</strong> obtenu
