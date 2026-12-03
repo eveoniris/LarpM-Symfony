@@ -10,10 +10,13 @@ use App\Entity\GnTimelineStep;
 use App\Entity\LogAction;
 use App\Entity\Personnage;
 use App\Entity\PersonnageChronologie;
+use App\Entity\PersonnageHasToken;
+use App\Entity\Token;
 use App\Enum\ChronologyType;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\GnTimelineType;
 use App\Enum\LogActionType;
+use App\Repository\PersonnageRepository;
 use App\Service\GnTimeline\VieillissementHandler;
 use App\Service\PersonnageService;
 use App\Tests\Factory\CompetenceFactory;
@@ -30,7 +33,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  * docs/rulebook-brouillons/vieillissement-verrouillage.md).
  *
  * Seuil de base 60 ans, +10 avec Survie maître, +20 avec Survie grand maître, +5 par consommation de fruits et légumes
- * (2 au plus). Les tranches d'âge d'id supérieur à 6 sont immortelles : le test crée donc ses tranches avec des id fixes.
+ * (2 au plus), plus ou moins l'effet des jetons. Les tranches marquées immortelles ne meurent pas et sont conservées.
  */
 // @mago-expect lint:too-many-methods
 #[Group('integration')]
@@ -49,10 +52,10 @@ final class VieillissementTest extends KernelTestCase
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $this->service = static::getContainer()->get(PersonnageService::class);
 
-        // Tranches d'âge à id fixe : la règle d'immortalité porte sur l'id (> 6).
+        // Tranches d'âge à id fixe, reprises par personnage()
         $connexion = $this->em->getConnection();
         foreach ([[3, 'Adulte', 15], [5, 'Vieux', 55], [7, 'Immortel', 500]] as [$id, $label, $minimum]) {
-            $connexion->insert('age', ['id' => $id, 'label' => $label, 'enableCreation' => 0, 'minimumValue' => $minimum, 'discr' => 'extended']);
+            $connexion->insert('age', ['id' => $id, 'label' => $label, 'enableCreation' => 0, 'minimumValue' => $minimum, 'immortel' => (int) ($minimum >= 500), 'discr' => 'extended']);
         }
 
         GnFactory::createOne(['date_jeu' => self::DATE_JEU, 'date_fin' => new \DateTime('-1 month')]);
@@ -168,6 +171,59 @@ final class VieillissementTest extends KernelTestCase
         // Avec force, les années sont ajoutées de nouveau.
         iterator_to_array($this->service->vieillirTous(5, 60, force: true));
         static::assertSame([40, true], $this->etat($jeune));
+    }
+
+    /** Un personnage rangé parmi les immortels malgré un âge réel ordinaire (bénédiction) y reste en vieillissant. */
+    public function testVieillirConserveLaTrancheImmortelleEtDeduitLesAutres(): void
+    {
+        $beni = $this->personnage(58, ageId: 7);
+        $jeune = $this->personnage(52, ageId: 3);
+
+        iterator_to_array($this->service->vieillirTous(5, 70));
+
+        static::assertSame([63, true], $this->etat($beni));
+        static::assertSame(7, $this->em->find(Personnage::class, $beni->getId())?->getAge()->getId());
+        static::assertSame([57, true], $this->etat($jeune));
+        static::assertSame(5, $this->em->find(Personnage::class, $jeune->getId())?->getAge()->getId());
+    }
+
+    /** Les morts ne sont pas revérifiés, même très âgés. */
+    public function testLesMortsNeSontPasRevus(): void
+    {
+        $mort = $this->personnage(80);
+        $mort->setVivant(false);
+        $vivant = $this->personnage(80);
+        $this->em->flush();
+
+        $ids = array_map(static fn (Personnage $p): ?int => $p->getId(), static::getContainer()->get(PersonnageRepository::class)->findAllElder(60));
+
+        static::assertContains($vivant->getId(), $ids);
+        static::assertNotContains($mort->getId(), $ids);
+    }
+
+    /** Une espérance de vie réduite fait vérifier la mort avant l'âge de base. */
+    public function testVieillirVerifieLesEsperancesDeVieReduites(): void
+    {
+        $maudit = $this->personnage(40, ageId: 3);
+        $sauf = $this->personnage(40, ageId: 3);
+        $token = (new Token())
+            ->setLabel('Malédiction')
+            ->setTag('MALEDICTION');
+        $this->em->persist($token);
+        foreach ([[$maudit, -15], [$sauf, -14]] as [$personnage, $annees]) {
+            $this->em->persist(
+                (new PersonnageHasToken())
+                    ->setPersonnage($personnage)
+                    ->setToken($token)
+                    ->setAnneesEsperance($annees),
+            );
+        }
+        $this->em->flush();
+
+        iterator_to_array($this->service->vieillirTous(5, 60));
+
+        static::assertSame([45, false], $this->etat($maudit));
+        static::assertSame([45, true], $this->etat($sauf));
     }
 
     public function testLEtapeDeTimelineUtiliseSesValeursOuLesDefauts(): void

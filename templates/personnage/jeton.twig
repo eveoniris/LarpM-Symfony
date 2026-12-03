@@ -1,0 +1,22 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Poser un jeton{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' :
+        [
+            {'name' : personnage.nom, 'route': path('personnage.detail', {'personnage': personnage.id}) },
+            {'name' : 'Poser un jeton' },
+        ]
+    } %}
+
+    <div class="well">
+        <div class="header">
+            <h5>Poser un jeton sur {{ personnage.nom }}</h5>
+        </div>
+        <p>Âge réel : {{ personnage.ageReel }} ans ({{ personnage.age.label }}). Un jeton peut entraîner la mort de vieillesse.</p>
+        {{ form(form) }}
+    </div>
+
+{% endblock body %}

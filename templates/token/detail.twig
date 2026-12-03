@@ -30,6 +30,10 @@
                 <th>Description</th>
                 <td>{{ token.description|markdown_to_html }}</td>
             </tr>
+            <tr>
+                <th>Effet par défaut</th>
+                <td>{% include 'token/_effet.twig' with {'jeton': token} only %}</td>
+            </tr>
         </table>
         </div>
 

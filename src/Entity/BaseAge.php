@@ -39,6 +39,10 @@ abstract class BaseAge
     #[Column(name: 'minimumValue', type: Types::INTEGER, options: ['default' => 0])]
     protected int $minimumValue = 0;
 
+    /** Tranche des êtres qui ne meurent pas de vieillesse ; on n'en sort pas en vieillissant. */
+    #[Column(type: Types::BOOLEAN, options: ['default' => 0])]
+    protected bool $immortel = false;
+
     /**
      * @var Collection<int, Personnage>|Personnage[]
      */
@@ -142,5 +146,17 @@ abstract class BaseAge
     public function getPersonnages(): Collection
     {
         return $this->personnages;
+    }
+
+    public function isImmortel(): bool
+    {
+        return $this->immortel;
+    }
+
+    public function setImmortel(bool $immortel): static
+    {
+        $this->immortel = $immortel;
+
+        return $this;
     }
 }
