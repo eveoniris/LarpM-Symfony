@@ -61,14 +61,6 @@ class SecondaryGroupRepository extends BaseRepository
         return $qb->getQuery();
     }
 
-    public function getPersonnages(SecondaryGroup $secondaryGroup): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('perso')->innerJoin('perso.secondaryGroups', 'sg')->where('sg.id = :sgid')->setParameter('sgid', $secondaryGroup->getId());
-    }
-
     // TODO inner join personnage from member
     public function isMember(
         SecondaryGroup $secondaryGroup,

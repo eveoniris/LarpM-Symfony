@@ -339,16 +339,6 @@ class ParticipantRepository extends BaseRepository
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
-    public function getPersonnages(Participant $participant): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        $queryBuilder = $personnageRepository->createQueryBuilder('perso');
-
-        return $personnageRepository->user($queryBuilder, $participant->getUser());
-    }
-
     public function gn(QueryBuilder $query, Gn $gn): QueryBuilder
     {
         $query->andWhere($this->alias . '.gn = :gnId');

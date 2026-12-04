@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Espece;
-use App\Entity\Personnage;
 use App\Service\OrderBy;
-use Doctrine\ORM\QueryBuilder;
 
 class EspeceRepository extends BaseRepository
 {
@@ -55,13 +53,5 @@ class EspeceRepository extends BaseRepository
             'nom' => $this->translator->trans('Nom', domain: 'repository'),
             'type' => $this->translator->trans('Type', domain: 'repository'),
         ];
-    }
-
-    public function getPersonnages(Espece $espece): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('perso')->innerJoin('perso.especes', 'esp')->where('esp.id = :espid')->setParameter('espid', $espece->getId());
     }
 }

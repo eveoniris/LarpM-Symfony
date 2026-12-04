@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Connaissance;
-use App\Entity\Personnage;
 use App\Service\OrderBy;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
@@ -37,14 +36,6 @@ class ConnaissanceRepository extends BaseRepository
             ->createQuery('SELECT c FROM App\Entity\Connaissance c Where c.niveau = ?1 AND (c.secret = 0 OR c.secret IS NULL) ORDER BY c.label ASC')
             ->setParameter(1, $niveau)
             ->getResult();
-    }
-
-    public function getPersonnages(Connaissance $connaissance): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('p')->innerJoin('p.connaissances', 'c')->where('c.id = :cid')->setParameter('cid', $connaissance->getId());
     }
 
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

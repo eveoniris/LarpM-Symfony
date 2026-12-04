@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Entity\Personnage;
 use App\Entity\Potion;
 use App\Service\OrderBy;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -88,14 +87,6 @@ class PotionRepository extends BaseRepository
         $qb->orderBy('p.' . $order['by'], $order['dir']);
 
         return $qb->getQuery()->getResult();
-    }
-
-    public function getPersonnages(Potion $potion): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('perso')->innerJoin('perso.potions', 'p')->where('p.id = :pid')->setParameter('pid', $potion->getId());
     }
 
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

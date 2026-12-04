@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Entity\Personnage;
 use App\Entity\Priere;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
@@ -77,14 +76,6 @@ class PriereRepository extends BaseRepository
         $qb->orderBy('p.' . $order['by'], $order['dir']);
 
         return $qb->getQuery()->getResult();
-    }
-
-    public function getPersonnages(Priere $priere): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('perso')->innerJoin('perso.prieres', 'p')->where('p.id = :pid')->setParameter('pid', $priere->getId());
     }
 
     // TODO Sphere as ENUM ?

@@ -17,7 +17,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -41,7 +40,6 @@ class PersonnageServiceStaffTest extends TestCase
         return new PersonnageService(
             $entityManager ?? $this->createStub(EntityManagerInterface::class),
             $this->createStub(ValidatorInterface::class),
-            $this->createStub(FormFactoryInterface::class),
             $this->createStub(UrlGeneratorInterface::class),
             $this->createStub(CompetenceService::class),
             $this->createStub(GroupeService::class),

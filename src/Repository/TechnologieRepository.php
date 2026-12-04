@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Entity\Gn;
-use App\Entity\Personnage;
 use App\Entity\Technologie;
 use App\Enum\CompetenceFamilyType;
 use App\Service\OrderBy;
@@ -107,19 +105,5 @@ class TechnologieRepository extends BaseRepository
             'description' => $this->translator->trans('Description', domain: 'repository'),
             'label' => $this->translator->trans('Nom', domain: 'repository'),
         ];
-    }
-
-    public function getPersonnages(Technologie $technologie, ?Gn $gn = null): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        $q = $personnageRepository->createQueryBuilder('perso')->innerJoin('perso.technologies', 't')->where('t.id = :tid')->setParameter('tid', $technologie->getId());
-
-        if ($gn) {
-            $q->innerJoin('perso.participants', 'pt')->andWhere('pt.gn = :gnid')->setParameter('gnid', $gn->getId());
-        }
-
-        return $q;
     }
 }
