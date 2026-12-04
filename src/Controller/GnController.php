@@ -138,7 +138,8 @@ class GnController extends AbstractController
     /**
      * Gestion des billets d'un GN.
      */
-    #[Route('/{gn}/personnages', name: 'billet')]
+    // Adresse propre : elle était la même que celle de la liste des personnages, qui n'était plus joignable
+    #[Route('/{gn}/billets', name: 'billet')]
     #[IsGranted('ROLE_ORGA', message: 'You are not allowed to access tho this page.')]
     public function billetAction(Request $request, EntityManagerInterface $entityManager, Gn $gn): Response
     {
@@ -785,7 +786,7 @@ class GnController extends AbstractController
         #[MapEntity]
         Gn $gn,
         PersonnageService $personnageService,
-        GnRepository $gnRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         return $this->render('personnage/list.twig', $personnageService->getSearchViewParameters(
             $request,
@@ -805,6 +806,7 @@ class GnController extends AbstractController
             ],
             [
                 'displayAdminToolbar' => false,
+                'displaySearchFilter' => false,
                 'breadcrumb' => [
                     [
                         'name' => 'Liste des grandeurs natures',
@@ -819,8 +821,7 @@ class GnController extends AbstractController
                     ],
                 ],
             ],
-            null,
-            $gnRepository->getPersonnages($gn),
+            $personnageRepository->findByGn($gn),
         ));
     }
 

@@ -11,6 +11,7 @@ use App\Enum\Role;
 use App\Form\CompetenceType;
 use App\Repository\CompetenceRepository;
 use App\Repository\LevelRepository;
+use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\Competence\CompetenceFicheService;
 use App\Service\PagerService;
@@ -223,7 +224,7 @@ class CompetenceController extends AbstractController
         #[MapEntity]
         Competence $competence,
         PersonnageService $personnageService,
-        CompetenceRepository $competenceRepository,
+        PersonnageRepository $personnageRepository,
         #[MapEntity]
         ?Gn $gn = null,
     ): Response {
@@ -236,7 +237,6 @@ class CompetenceController extends AbstractController
             'colNom',
             'colGroupe',
         ]; // check if it's better in PersonnageService
-        $personnages = $competence->getPersonnages();
         $competenceFamily = $competence->getCompetenceFamily();
         $exportParams = ['competence' => $competence->getId()] + ($gn ? ['gn' => $gn->getId()] : []);
         $additionalViewParams = [
@@ -268,8 +268,7 @@ class CompetenceController extends AbstractController
             $routeParams,
             $columnKeys,
             $additionalViewParams,
-            $personnages,
-            $competenceRepository->getPersonnages($competence, $gn),
+            $personnageRepository->findByElement('competences', $competence, $gn),
         );
 
         return $this->render($twigFilePath, $viewParams);

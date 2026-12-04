@@ -14,7 +14,6 @@ use App\Form\LangueType;
 use App\Security\MultiRolesExpression;
 use App\Service\LangueJoueursService;
 use App\Service\PersonnageService;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -111,7 +110,6 @@ class LangueController extends AbstractController
                 'exportRoute' => $gn ? 'langue.personnages.gn.export' : 'langue.personnages.export',
                 'exportParams' => $exportParams,
             ],
-            new ArrayCollection(),
             $langueJoueursService->getQueryBuilder($langue, $gn),
         );
 
