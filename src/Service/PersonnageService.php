@@ -71,9 +71,7 @@ use Generator;
 use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class PersonnageService
@@ -168,7 +166,6 @@ class PersonnageService
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
         protected readonly ValidatorInterface $validator,
-        protected readonly UrlGeneratorInterface $urlGenerator,
         protected readonly CompetenceService $competenceService,
         protected readonly GroupeService $groupeService,
         protected readonly Security $security,
