@@ -456,7 +456,9 @@ class PersonnageController extends AbstractController
             /** @var Personnage $personnage */
             $personnage = $form->getData();
             $participant = $participant instanceof Participant ? $participant : null;
-            $erreur = $creationPersonnage->initialiser($personnage, null, $participant, PersonnageRoleType::PRINCIPAL, null, $participant?->getGn() ?? $gnActif);
+            // XP et événements du GN actif ; une participation à un autre GN ne sert qu'à ranger le personnage
+            $participationActive = null !== $participant && (null === $gnActif || $participant->getGn()->getId() === $gnActif->getId()) ? $participant : null;
+            $erreur = $creationPersonnage->initialiser($personnage, $participant?->getUser(), $participationActive, PersonnageRoleType::PRINCIPAL, null, $gnActif ?? $participant?->getGn());
             if (null !== $erreur) {
                 $this->addFlash('error', $erreur);
 
