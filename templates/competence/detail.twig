@@ -35,7 +35,7 @@
                                 class="fa fa-users"></i>
                             (Personnages
                             {{ groupeService.nextSessionGn.label }}
-                            {{ personnageService.PersonnagesCompetenceGn(competence, groupeService.nextSessionGn, true) }}
+                            {{ personnageService.nombrePersonnagesCompetenceGn(competence, groupeService.nextSessionGn) }}
                             )
                         </a>
                         {% if competence.documentUrl %}
