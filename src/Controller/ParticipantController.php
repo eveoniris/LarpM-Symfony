@@ -62,6 +62,7 @@ use App\Security\MultiRolesExpression;
 use App\Service\ChangementPrincipalService;
 use App\Service\CarteAlchimisteService;
 use App\Service\PagerService;
+use App\Service\CreationPersonnageService;
 use App\Service\PersonnageService;
 use App\Service\XpReportCalculateur;
 use App\Service\XpReportEligibilite;
@@ -77,6 +78,7 @@ use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\File;
@@ -181,25 +183,15 @@ class ParticipantController extends AbstractController
     public function adminPersonnageNewAction(
         Request $request,
         Participant $participant,
-        PersonnageService $personnageService,
+        CreationPersonnageService $creationPersonnage,
         XpReportEligibilite $xpReportEligibilite,
         XpReportService $xpReportService,
     ): RedirectResponse|Response {
-        $groupeGn = $participant->getGroupeGn();
-        $groupe = $groupeGn->getGroupe();
+        $groupe = $participant->getGroupeGn()?->getGroupe();
 
         $personnage = new Personnage();
-        $classes = $this->entityManager->getRepository(Classe::class)->findAllCreation();
-
-        // j'ajoute içi certain champs du formulaires (les classes)
-        // car j'ai besoin des informations du groupe pour les alimenter
-        $form = $this->createForm(PersonnageType::class, $personnage)->add('classe', EntityType::class, [
-            'label' => 'Classes disponibles',
-            'choice_label' => 'label',
-            'class' => Classe::class,
-            'choices' => array_unique($classes),
-            'placeholder' => '— Choisir une classe —',
-            'constraints' => [new NotBlank(message: 'Veuillez choisir une classe.')],
+        $form = $this->createForm(PersonnageType::class, $personnage, [
+            'annee_naissance' => $creationPersonnage->aideAnneeNaissance($participant->getGn()),
         ]);
         $this->ajouterChampBonusMort($form, $participant->getUser(), $xpReportEligibilite);
         $form->add('save', SubmitType::class, ['label' => 'Valider le personnage']);
@@ -207,71 +199,22 @@ class ParticipantController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Personnage $personnage */
             $personnage = $form->getData();
-            $personnage->setUser($participant->getUser());
-            $personnage->setGroupe($participant->getGroupeGn()->getGroupe());
+            $erreur = $creationPersonnage->initialiser($personnage, $participant->getUser(), $participant, PersonnageRoleType::PRINCIPAL, $this->anneeNaissance($form));
+            if (null !== $erreur) {
+                $form->addError(new FormError($erreur));
+
+                return $this->render('participant/personnage_new.twig', $this->vueCreation($form, $participant));
+            }
+
+            // L'équipe range d'emblée le personnage dans le groupe de la participation
+            if (null !== $groupe) {
+                $personnage->setGroupe($groupe);
+            }
             $avantPrincipal = $participant->getPersonnage()?->getId();
             $participant->setPersonnage($personnage);
 
-            // Ajout des points d'expérience gagné à la création d'un personnage
-            $personnage->setXp($participant->getGn()->getXpCreation());
-
-            // historique
-            $historique = new ExperienceGain();
-            $historique->setExplanation('Création de votre personnage');
-            $historique->setOperationDate(new DateTime('NOW'));
-            $historique->setPersonnage($personnage);
-            $historique->setXpGain($participant->getGn()->getXpCreation());
-            $this->entityManager->persist($historique);
-
-            // ajout des compétences acquises à la création
-            $competenceHandler = $personnageService->addClasseCompetencesFamilyCreation($personnage);
-            if ($competenceHandler?->hasErrors()) {
-                $this->addFlash('success', $competenceHandler->getErrorsAsString());
-
-                return $this->redirectToRoute('homepage', [], 303);
-            }
-
-            // Ajout des points d'expérience gagné grace à l'age
-            $xpAgeBonus = $personnage->getAge()->getBonus();
-            if ($xpAgeBonus) {
-                $personnage->addXp($xpAgeBonus);
-                $historique = new ExperienceGain();
-                $historique->setExplanation("Bonus lié à l'age");
-                $historique->setOperationDate(new DateTime('NOW'));
-                $historique->setPersonnage($personnage);
-                $historique->setXpGain($xpAgeBonus);
-                $this->entityManager->persist($historique);
-            }
-
-            // Ajout des langues en fonction de l'origine du personnage
-            $langue = $personnage->getOrigine()?->getLangue();
-            if ($langue) {
-                $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::ORIGINE);
-                if (null !== $personnageLangue) {
-                    $this->entityManager->persist($personnageLangue);
-                }
-            }
-
-            // Ajout des langues secondaires lié à l'origine du personnage
-            foreach ($personnage->getOrigine()?->getLangues() ?? [] as $langue) {
-                if ($personnage->isKnownLanguage($langue)) {
-                    continue;
-                }
-
-                $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::ORIGINE_SECONDAIRE);
-                if (null !== $personnageLangue) {
-                    $this->entityManager->persist($personnageLangue);
-                }
-            }
-
-            // Ajout de la langue du groupe
-            $personnageLangue = $personnage->addLangueGroupe($groupe);
-            if (null !== $personnageLangue) {
-                $this->entityManager->persist($personnageLangue);
-            }
-
-            $this->entityManager->persist($personnage);
             $this->entityManager->persist($participant);
             $this->entityManager->flush();
 
@@ -281,24 +224,44 @@ class ParticipantController extends AbstractController
             $this->entityManager->flush();
 
             $this->addFlash('success', 'Votre personnage a été sauvegardé.');
-            if ($participant->getUser() instanceof User) {
-                $this->recupererBonusMort($form, $personnage, $participant->getUser(), $xpReportService);
+            $joueur = $participant->getUser();
+            if ($joueur instanceof User) {
+                $this->recupererBonusMort($form, $personnage, $joueur, $xpReportService);
             }
 
-            return $this->redirectToRoute('gn.participants.withoutperso', ['gn' => $groupeGn->getGn()->getId()], 303);
+            return $this->redirectToRoute('gn.participants.withoutperso', ['gn' => $participant->getGn()->getId()], 303);
         }
 
-        $ages = $this->entityManager->getRepository(Age::class)->findAllOnCreation();
-        $territoires = $this->entityManager->getRepository(Territoire::class)->findRoot();
+        return $this->render('participant/personnage_new.twig', $this->vueCreation($form, $participant));
+    }
 
-        return $this->render('participant/personnage_new.twig', [
+    /**
+     * Variables de la page de création d'un personnage depuis une participation.
+     *
+     * @return array<string, mixed>
+     */
+    private function vueCreation(FormInterface $form, Participant $participant, ?PersonnageRoleType $role = null): array
+    {
+        return [
             'form' => $form->createView(),
-            'classes' => array_unique($classes),
-            'groupe' => $groupe,
+            'classes' => array_unique($this->entityManager->getRepository(Classe::class)->findAllCreation()),
+            'groupe' => $participant->getGroupeGn()?->getGroupe(),
             'participant' => $participant,
-            'ages' => $ages,
-            'territoires' => $territoires,
-        ]);
+            'ages' => $this->entityManager->getRepository(Age::class)->findAllOnCreation(),
+            'territoires' => $this->entityManager->getRepository(Territoire::class)->findRoot(),
+            'role' => $role,
+        ];
+    }
+
+    /** Année de naissance saisie (champ facultatif du formulaire de création). */
+    private function anneeNaissance(FormInterface $form): ?int
+    {
+        if (!$form->has('anneeNaissance')) {
+            return null;
+        }
+        $annee = $form->get('anneeNaissance')->getData();
+
+        return \is_int($annee) ? $annee : null;
     }
 
     /**
@@ -1264,7 +1227,7 @@ class ParticipantController extends AbstractController
     public function personnageNewAction(
         Request $request,
         Participant $participant,
-        PersonnageService $personnageService,
+        CreationPersonnageService $creationPersonnage,
         XpReportEligibilite $xpReportEligibilite,
         XpReportService $xpReportService,
     ): RedirectResponse|Response {
@@ -1281,57 +1244,34 @@ class ParticipantController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        // Décision commune (groupe, billet, principal déjà créé, substitution, limite de vivants)
+        if ($refus = $creationPersonnage->refusParticipation($participant, $role)) {
+            if ($refus->alerte) {
+                return $this->creationPersonnageImpossible($refus->motif, $participant);
+            }
+            $this->addFlash('error', $refus->motif);
+
+            return (
+                PersonnageRoleType::SUBSTITUTION === $role
+                    ? $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303)
+                    : $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303)
+            );
+        }
+
+        /** @var GroupeGn $groupeGn le refus écarte une participation sans groupe */
         $groupeGn = $participant->getGroupeGn();
-
-        if (!$groupeGn) {
-            return $this->creationPersonnageImpossible('Vous devez rejoindre un groupe sur ce GN avant de pouvoir créer votre personnage.', $participant);
-        }
-
-        if (!$participant->getBillet()) {
-            return $this->creationPersonnageImpossible('Vous devez avoir un billet pour ce GN avant de pouvoir créer votre personnage.', $participant);
-        }
 
         if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $groupeGn->getGn()->getId()])) {
             return $r;
         }
 
-        if (PersonnageRoleType::PRINCIPAL === $role && $participant->getPersonnage()) {
-            $this->addFlash('error', 'Désolé, vous disposez déjà d\'un personnage.');
-
-            return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+        if (PersonnageRoleType::PRINCIPAL !== $role && ($refus = $this->refuserChoixPersonnageAlternatif($participant))) {
+            return $refus;
         }
-
-        if (PersonnageRoleType::PRINCIPAL !== $role) {
-            if ($refus = $this->refuserChoixPersonnageAlternatif($participant)) {
-                return $refus;
-            }
-
-            if (PersonnageRoleType::SUBSTITUTION === $role && !$participant->getGn()->isSubstitutionActive()) {
-                $this->addFlash('error', 'Cet opus ne propose pas de personnage de substitution.');
-
-                return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
-            }
-        }
-
-        // Limite de personnages vivants par joueur (le staff en est exempté)
-        if (!$personnageService->canCreatePersonnage($participant->getUser())) {
-            return $this->creationPersonnageImpossible(sprintf('Vous avez déjà %d personnages vivants, le maximum autorisé.', PersonnageService::MAX_PER_USER), $participant);
-        }
-
-        $groupe = $groupeGn->getGroupe();
 
         $personnage = new Personnage();
-        $classes = $this->entityManager->getRepository(Classe::class)->findAllCreation();
-
-        // j'ajoute ici certains champs du formulaires (les classes)
-        // car j'ai besoin des informations du groupe pour les alimenter
-        $form = $this->createForm(PersonnageType::class, $personnage)->add('classe', EntityType::class, [
-            'label' => 'Classes disponibles',
-            'choice_label' => 'label',
-            'class' => Classe::class,
-            'choices' => array_unique($classes),
-            'placeholder' => '— Choisir une classe —',
-            'constraints' => [new NotBlank(message: 'Veuillez choisir une classe.')],
+        $form = $this->createForm(PersonnageType::class, $personnage, [
+            'annee_naissance' => $creationPersonnage->aideAnneeNaissance($participant->getGn()),
         ]);
 
         // Bonus d'XP d'un personnage mort du même joueur : proposé tant qu'il en reste un à récupérer.
@@ -1351,12 +1291,15 @@ class ParticipantController extends AbstractController
             // use the one attached user to the participation and not the logged (could be an admin)
             /** @var User $user */
             $user = $participant->getUser();
-            // On ne renseigne le détenteur que s'il est vide : on ne « vole »
-            // jamais un personnage à son détenteur d'origine.
-            if (null === $personnage->getUser()) {
-                $personnage->setUser($user);
+
+            $erreur = $creationPersonnage->initialiser($personnage, $user, $participant, $role, $this->anneeNaissance($form));
+            if (null !== $erreur) {
+                $form->addError(new FormError($erreur));
+
+                return $this->render('participant/personnage_new.twig', $this->vueCreation($form, $participant, $role));
             }
-            // Pour le rôle principal, l'action refuse plus haut une participation qui a
+
+            // Pour le rôle principal, le refus plus haut écarte une participation qui a
             // déjà un personnage. Pour la relève ou la substitution, le nouveau
             // personnage remplace l'éventuel précédent, qui reste au joueur.
             $avantRole = $this->personnageIdDuRole($participant, $role);
@@ -1365,103 +1308,6 @@ class ParticipantController extends AbstractController
                 PersonnageRoleType::SUBSTITUTION => $participant->setPersonnageSubstitution($personnage),
                 default => $participant->setPersonnage($personnage),
             };
-            if (!$user->getPersonnage()) {
-                $user->setPersonnage($personnage);
-                $this->entityManager->persist($user);
-            }
-
-            // Ajout des points d'expérience gagné à la création d'un personnage
-            $personnage->setXp($participant->getGn()->getXpCreation());
-
-            // Set basic age
-            $age = $personnage->getAge()->getMinimumValue();
-            $age += random_int(0, 4);
-            $personnage->setAgeReel($age);
-
-            // Chronologie : Naissance
-            $anneeGN = $participant->getGn()->getDateJeu() - $age;
-            $evenement = 'Naissance';
-            $personnageChronologie = new PersonnageChronologie();
-            $personnageChronologie->setAnnee($anneeGN);
-            $personnageChronologie->setEvenement($evenement);
-            $personnageChronologie->setPersonnage($personnage);
-            $this->entityManager->persist($personnageChronologie);
-
-            // Chronologie : Participation au GN courant (seul le principal joue d'emblée)
-            $anneeGN2 = $participant->getGn()->getDateJeu();
-            if (null !== $anneeGN2 && PersonnageRoleType::PRINCIPAL === $role) {
-                $evenement2 = 'Participation ' . $participant->getGn()->getLabel();
-                $personnageChronologie2 = new PersonnageChronologie();
-                $personnageChronologie2->setAnnee($anneeGN2);
-                $personnageChronologie2->setEvenement($evenement2);
-                $personnageChronologie2->setPersonnage($personnage);
-                $this->entityManager->persist($personnageChronologie2);
-            }
-
-            // historique
-            $historique = new ExperienceGain();
-            $historique->setExplanation('Création de votre personnage');
-            $historique->setOperationDate(new DateTime('NOW'));
-            $historique->setPersonnage($personnage);
-            $historique->setXpGain($participant->getGn()->getXpCreation());
-            $this->entityManager->persist($historique);
-
-            // ajout des compétences acquises à la création
-            $competenceHandler = $personnageService->addClasseCompetencesFamilyCreation($personnage);
-            if ($competenceHandler?->hasErrors()) {
-                $this->addFlash('success', $competenceHandler->getErrorsAsString());
-
-                return $this->redirectToRoute('homepage', [], 303);
-            }
-
-            // Ajout des points d'expérience gagné grace à l'age du personnage ou perdu à cause de l'age du joueur
-            $age_joueur = $participant->getAgeJoueur();
-            if ($age_joueur >= 16) {
-                $xpAgeBonus = $personnage->getAge()->getBonus();
-            } elseif ($age_joueur >= 12) {
-                $xpAgeBonus = -3;
-            } elseif ($age_joueur >= 9) {
-                $xpAgeBonus = -6;
-            } else {
-                $xpAgeBonus = -10;
-            }
-
-            if ($xpAgeBonus) {
-                $personnage->addXp($xpAgeBonus);
-                $historique = new ExperienceGain();
-                $historique->setExplanation("Modification liée à l'age");
-                $historique->setOperationDate(new DateTime('NOW'));
-                $historique->setPersonnage($personnage);
-                $historique->setXpGain($xpAgeBonus);
-                $this->entityManager->persist($historique);
-            }
-
-            // Ajout des langues en fonction de l'origine du personnage
-            $langue = $personnage->getOrigine()?->getLangue();
-            if ($langue) {
-                $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::ORIGINE);
-                if (null !== $personnageLangue) {
-                    $this->entityManager->persist($personnageLangue);
-                }
-            }
-
-            // Ajout des langues secondaires lié à l'origine du personnage
-            foreach ($personnage->getOrigine()?->getLangues() ?? [] as $langue) {
-                if ($personnage->isKnownLanguage($langue)) {
-                    continue;
-                }
-
-                $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::ORIGINE_SECONDAIRE);
-                if (null !== $personnageLangue) {
-                    $this->entityManager->persist($personnageLangue);
-                }
-            }
-
-            // Ajout de la langue du groupe
-            $personnageLangue = $personnage->addLangueGroupe($groupe);
-            if (null !== $personnageLangue) {
-                $this->entityManager->persist($personnageLangue);
-            }
 
             $this->entityManager->persist($personnage);
             $this->entityManager->persist($participant);
@@ -1487,18 +1333,7 @@ class ParticipantController extends AbstractController
             return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
         }
 
-        $ages = $this->entityManager->getRepository(Age::class)->findAllOnCreation();
-        $territoires = $this->entityManager->getRepository(Territoire::class)->findRoot();
-
-        return $this->render('participant/personnage_new.twig', [
-            'form' => $form->createView(),
-            'classes' => array_unique($classes),
-            'groupe' => $groupe,
-            'participant' => $participant,
-            'ages' => $ages,
-            'territoires' => $territoires,
-            'role' => $role,
-        ]);
+        return $this->render('participant/personnage_new.twig', $this->vueCreation($form, $participant, $role));
     }
 
     /** Transmission du bonus d'XP d'un mort : équipe uniquement (scénariste, orga). */
