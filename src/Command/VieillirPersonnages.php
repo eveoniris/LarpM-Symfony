@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Entity\Personnage;
-use App\Service\PersonnageService;
+use App\Service\PersonnageVieillissementService;
 use Doctrine\DBAL\Result;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -20,7 +20,7 @@ class VieillirPersonnages extends Command
     use GnArgumentTrait;
 
     public function __construct(
-        private readonly PersonnageService $personnageService,
+        private readonly PersonnageVieillissementService $vieillissementService,
     ) {
         parent::__construct();
     }
@@ -49,7 +49,7 @@ class VieillirPersonnages extends Command
 
         $vieillis = null;
         $morts = 0;
-        foreach ($this->personnageService->vieillirTous($annees, $ageMort, $force) as $result) {
+        foreach ($this->vieillissementService->vieillirTous($annees, $ageMort, $force) as $result) {
             if ($result instanceof Result) {
                 $vieillis = $result->rowCount();
                 $output->writeln(\sprintf('%d personnage(s) vieilli(s) de %d ans', $vieillis, $annees));

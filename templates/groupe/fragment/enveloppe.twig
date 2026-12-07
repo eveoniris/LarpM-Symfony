@@ -167,7 +167,7 @@
                                 Modifier la liste des objets</a>
                         {% endif %}
 
-                        {% set items = personnageService.allItems(participant.personnage) %}
+                        {% set items = personnageRessourceService.allItems(participant.personnage) %}
                         <ul>
                             {% for item in items %}
                                 <li>
@@ -224,7 +224,7 @@
                         {% endif %}
 
                         <ul>
-                            {% for personnageIngredient in personnageService.allIngredient(participant.personnage) %}
+                            {% for personnageIngredient in personnageRessourceService.allIngredient(participant.personnage) %}
                                 <li>{{ personnageIngredient.nombre }} {{ personnageIngredient.ingredient }}
                                     - {{ personnageIngredient.ingredient.color }}
                                     : {{ personnageIngredient.ingredient.dose }}</li>
@@ -239,7 +239,7 @@
                                 la liste des ressources</a>
                         {% endif %}
                         <ul>
-                            {% for personnageRessource in personnageService.allRessource(participant.personnage) %}
+                            {% for personnageRessource in personnageRessourceService.allRessource(participant.personnage) %}
                                 <li>{{ personnageRessource.nombre }} {{ personnageRessource.ressource }}</li>
                             {% else %}
                                 <li>Aucun</li>
@@ -252,7 +252,7 @@
                                 la richesse</a>
                         {% endif %}
                         <ul>
-                            <li>{{ personnageService.allRichesse(participant.personnage)|default(0) }} PA</li>
+                            <li>{{ personnageRessourceService.allRichesse(participant.personnage)|default(0) }} PA</li>
                         </ul>
 
                         Technologies :

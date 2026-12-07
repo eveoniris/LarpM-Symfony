@@ -5,6 +5,7 @@ twig:
   globals:
     groupeService: '@App\Service\GroupeService'
     personnageService: '@App\Service\PersonnageService'
+    personnageRessourceService: '@App\Service\PersonnageRessourceService'
     competenceService: '@App\Service\CompetenceService'
 
 when@test:
