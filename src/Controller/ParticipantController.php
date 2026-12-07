@@ -25,7 +25,6 @@ use App\Entity\Rule;
 use App\Entity\SecondaryGroup;
 use App\Entity\Territoire;
 use App\Entity\User;
-use App\Enum\LangueSourceType;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\GroupeGnDemandeType;
 use App\Enum\LevelType;
@@ -63,7 +62,6 @@ use App\Service\ChangementPrincipalService;
 use App\Service\CarteAlchimisteService;
 use App\Service\PagerService;
 use App\Service\CreationPersonnageService;
-use App\Service\PersonnageService;
 use App\Service\XpReportCalculateur;
 use App\Service\XpReportEligibilite;
 use App\Service\XpReportException;
@@ -88,7 +86,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[IsGranted('ROLE_USER')]
 class ParticipantController extends AbstractController
@@ -1244,6 +1241,10 @@ class ParticipantController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $participant->getGn()->getId()])) {
+            return $r;
+        }
+
         // Décision commune (groupe, billet, principal déjà créé, substitution, limite de vivants)
         if ($refus = $creationPersonnage->refusParticipation($participant, $role)) {
             if ($refus->alerte) {
@@ -1256,13 +1257,6 @@ class ParticipantController extends AbstractController
                     ? $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303)
                     : $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303)
             );
-        }
-
-        /** @var GroupeGn $groupeGn le refus écarte une participation sans groupe */
-        $groupeGn = $participant->getGroupeGn();
-
-        if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $groupeGn->getGn()->getId()])) {
-            return $r;
         }
 
         if (PersonnageRoleType::PRINCIPAL !== $role && ($refus = $this->refuserChoixPersonnageAlternatif($participant))) {
@@ -1330,7 +1324,7 @@ class ParticipantController extends AbstractController
                 return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
             }
 
-            return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+            return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
         }
 
         return $this->render('participant/personnage_new.twig', $this->vueCreation($form, $participant, $role));

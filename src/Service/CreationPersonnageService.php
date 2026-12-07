@@ -141,7 +141,9 @@ final readonly class CreationPersonnageService
      * Initialise un personnage saisi : XP de création et bonus de tranche, âge réel et chronologie, compétences de classe,
      * langues, personnage principal du joueur. Le rôle sur la participation reste posé par l'appelant.
      *
-     * Rien n'est enregistré (pas de flush) : l'appelant enregistre si aucune erreur n'est renvoyée.
+     * L'appelant enregistre (flush) si aucune erreur n'est renvoyée. Les compétences de classe sont enregistrées
+     * au fil de l'eau par CompetenceService : en cas d'échec elles sont annulées et le personnage est détaché,
+     * pour ne laisser aucun personnage incomplet en base.
      *
      * @return string|null erreur à afficher, null si le personnage est prêt
      */
@@ -177,10 +179,22 @@ final readonly class CreationPersonnageService
         }
 
         // Compétences de classe gratuites : seule étape qui peut échouer, avant toute autre modification
-        $competenceHandler = $this->personnageService->addClasseCompetencesFamilyCreation($personnage);
+        $connexion = $this->entityManager->getConnection();
+        $connexion->beginTransaction();
+        try {
+            $competenceHandler = $this->personnageService->addClasseCompetencesFamilyCreation($personnage);
+        } catch (\Throwable $erreur) {
+            $connexion->rollBack();
+
+            throw $erreur;
+        }
         if ($competenceHandler?->hasErrors()) {
+            $connexion->rollBack();
+            $this->entityManager->detach($personnage);
+
             return $competenceHandler->getErrorsAsString();
         }
+        $connexion->commit();
 
         $xpCreation = $gn?->getXpCreation() ?? 0;
         $personnage->setXp($xpCreation);
