@@ -18,7 +18,7 @@ final readonly class GnLockService
 {
     public function __construct(
         private GnRepository $gnRepository,
-        private PersonnageService $personnageService,
+        private PersonnageVerrouillageGnService $verrouillageGnService,
         private MailService $mailService,
     ) {
     }
@@ -27,17 +27,17 @@ final readonly class GnLockService
     {
         $this->gnRepository->lockAllGroup($gn);
 
-        $this->personnageService->lockGnSetDefaultCharacter($gn);
-        $this->personnageService->lockGnSetDefaultLangue($gn);
-        $this->personnageService->lockGnSetDefaultSecondCharacter($gn);
+        $this->verrouillageGnService->lockGnSetDefaultCharacter($gn);
+        $this->verrouillageGnService->lockGnSetDefaultLangue($gn);
+        $this->verrouillageGnService->lockGnSetDefaultSecondCharacter($gn);
 
         // Ces méthodes sont des générateurs : sans itération leur corps ne s'exécute pas
         $prevenir = $this->prevenirDuGain($gn);
-        foreach ($this->personnageService->lockGnGiveNoblityGnRenomme($gn, onGain: $prevenir) as $_) {
+        foreach ($this->verrouillageGnService->lockGnGiveNoblityGnRenomme($gn, onGain: $prevenir) as $_) {
         }
-        foreach ($this->personnageService->lockGnGiveLiteratureGnBonus($gn, onGain: $prevenir) as $_) {
+        foreach ($this->verrouillageGnService->lockGnGiveLiteratureGnBonus($gn, onGain: $prevenir) as $_) {
         }
-        foreach ($this->personnageService->lockGnGiveSanctuaireGnEffect() as $_) {
+        foreach ($this->verrouillageGnService->lockGnGiveSanctuaireGnEffect() as $_) {
         }
     }
 
