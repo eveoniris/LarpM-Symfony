@@ -32,7 +32,6 @@ use App\Enum\LogActionType;
 use App\Enum\PersonnageRoleType;
 use App\Enum\Role;
 use App\Form\DeleteType;
-use App\Form\FindJoueurType;
 use App\Form\Groupe\GroupeInscriptionType;
 use App\Form\Groupe\GroupeSecondairePostulerType;
 use App\Form\JoueurType;
@@ -2351,66 +2350,6 @@ class ParticipantController extends AbstractController
 
         return $this->render('participant/restauration.twig', [
             'participant' => $participant,
-            'form' => $form->createView(),
-        ]);
-    }
-
-    /**
-     * Recherche d'un joueur.
-     */
-    #[Route('/participant/search', name: 'participant.search')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::SCENARISTE))]
-    public function searchAction(
-        Request $request,
-        ParticipantRepository $participantRepository,
-    ): RedirectResponse|Response {
-        $form = $this->createForm(FindJoueurType::class, [])->add('submit', SubmitType::class, [
-            'label' => 'Rechercher',
-        ]);
-
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $data = $form->getData();
-
-            $type = $data['type'];
-            $search = $data['search'];
-
-            $joueurs = null;
-
-            switch ($type) {
-                case 'lastName':
-                    $joueurs = $participantRepository->findByLastName($search);
-                    break;
-                case 'firstName':
-                    $joueurs = $participantRepository->findByFirstName($search);
-                    break;
-                case 'numero':
-                    // TODO
-                    break;
-            }
-
-            if (null != $joueurs) {
-                if (0 == $joueurs->count()) {
-                    $this->addFlash('error', 'Le joueur n\'a pas été trouvé.');
-
-                    return $this->redirectToRoute('homepage', [], 303);
-                } elseif (1 == $joueurs->count()) {
-                    $this->addFlash('success', 'Le joueur a été trouvé.');
-
-                    return $this->redirectToRoute('joueur.detail.orga', ['index' => $joueurs->first()->getId()], 303);
-                }
-                $this->addFlash('success', 'Il y a plusieurs résultats à votre recherche.');
-
-                return $this->render('joueur/search_result.twig', [
-                    'joueurs' => $joueurs,
-                ]);
-            }
-
-            $this->addFlash('error', 'Désolé, le joueur n\'a pas été trouvé.');
-        }
-
-        return $this->render('joueur/search.twig', [
             'form' => $form->createView(),
         ]);
     }

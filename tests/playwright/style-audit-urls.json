@@ -106,7 +106,6 @@
  "/originebonus",
  "/participant/add",
  "/participant/list",
- "/participant/search",
  "/personnage/admin/add",
  "/personnage/list",
  "/personnageSecondaire",
