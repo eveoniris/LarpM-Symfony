@@ -486,6 +486,20 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
     }
 
     /**
+     * Tri demandé dans l'adresse, au format des anciens findList : un champ hors liste revient au tri par défaut.
+     *
+     * @param array<int, string> $champsAutorises
+     *
+     * @return array{by: string, dir: string}
+     */
+    protected function getRequestTri(array $champsAutorises, string $defaut = 'id'): array
+    {
+        $tri = $this->getRequestOrder(defOrderBy: $defaut, allowedFields: $champsAutorises);
+
+        return ['by' => (string) array_key_first($tri), 'dir' => (string) reset($tri)];
+    }
+
+    /**
      * @param array<int, array<string, string|null>> $breadcrumb
      * @param array<string, string>                  $routes
      * @param array<string, string>                  $msg

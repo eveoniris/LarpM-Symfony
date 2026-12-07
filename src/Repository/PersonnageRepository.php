@@ -171,7 +171,7 @@ LEFT JOIN p2.participants pa2
         }
 
         if (\array_key_exists('classe', $criteria) || null !== $orderBy && '' !== $orderBy && 'classe' == $orderBy) {
-            $qb->join('p.classe', 'cl');
+            $qb->leftJoin('p.classe', 'cl');
         }
 
         if (\array_key_exists('competence', $criteria)) {
@@ -180,8 +180,9 @@ LEFT JOIN p2.participants pa2
 
         if (\array_key_exists('groupe', $criteria) || \array_key_exists('scenariste', $criteria) || null !== $orderBy && '' !== $orderBy && 'groupe' == $orderBy) {
             // on rajoute la jointure sur le groupeGn -> groupe à partir du dernier participant
-            $qb->join('pa.groupeGn', 'grgn');
-            $qb->join('grgn.groupe', 'gr');
+            // Jointures externes : trier par groupe ne doit pas écarter les personnages sans groupe
+            $qb->leftJoin('pa.groupeGn', 'grgn');
+            $qb->leftJoin('grgn.groupe', 'gr');
         }
 
         if (\array_key_exists('pseudo', $criteria) || \array_key_exists('all', $criteria)) {
@@ -305,12 +306,12 @@ LEFT JOIN p2.participants pa2
         if (!empty($orderBy)) {
             switch ($orderBy) {
                 case 'groupe':
-                    $qb->addOrderBy('gr.nom', $orderDir);
+                    // Colonne de tri ajoutée au SELECT : MySQL refuse un ORDER BY hors SELECT avec DISTINCT
+                    $qb->addSelect('gr.nom AS HIDDEN triGroupe')->addOrderBy('triGroupe', $orderDir);
                     break;
                 case 'classe':
-                    $qb->addOrderBy('cl.label_feminin', $orderDir);
-                    $qb->addOrderBy('cl.label_masculin', $orderDir);
-                    // $qb->addOrderBy('p.genre', $orderDir);
+                    $qb->addSelect('cl.label_feminin AS HIDDEN triClasseF', 'cl.label_masculin AS HIDDEN triClasseM');
+                    $qb->addOrderBy('triClasseF', $orderDir)->addOrderBy('triClasseM', $orderDir);
                     break;
                 default:
                     $qb->orderBy('p.' . $orderBy, $orderDir);
