@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Participant;
 
+use App\Entity\User;
+use App\Tests\Factory\GroupeFactory;
+use App\Tests\Factory\GroupeGnFactory;
+use App\Tests\Factory\EtatCivilFactory;
 use App\Entity\Personnage;
 use App\Tests\Factory\AgeFactory;
 use App\Tests\Factory\ClasseFactory;
@@ -20,8 +24,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * Création d'un personnage hors GN (par exemple pour un inter-jeu), sans rôle de
- * relève ni de substitution : ouverte au joueur qui a déjà au moins une
- * participation à un GN, dans la limite de 3 personnages vivants.
+ * relève ni de substitution : ouverte au joueur qui a un état civil et au moins une
+ * participation dans un groupe (passée ou à venir), dans la limite de 3 personnages vivants.
  */
 #[Group('functional')]
 final class CreationPersonnageVeteranTest extends WebTestCase
@@ -29,15 +33,14 @@ final class CreationPersonnageVeteranTest extends WebTestCase
     private const string ALERTE = 'Les conditions pour créer un personnage ne sont pas réunies.';
 
     /**
-     * Une participation suffit, même sans groupe ni billet ; les morts ne comptent pas.
+     * Une participation dans un groupe suffit, même sans billet ; les morts ne comptent pas.
      */
     #[TestWith([0, 0])]
     #[TestWith([2, 3])]
     public function testUnJoueurAyantDejaParticipeVoitLeFormulaire(int $vivants, int $morts): void
     {
         $client = static::createClient();
-        $user = UserFactory::createOne();
-        ParticipantFactory::createOne(['user' => $user, 'gn' => GnFactory::createOne()]);
+        $user = $this->veteran();
         if ($vivants > 0) {
             PersonnageFactory::createMany($vivants, ['user' => $user, 'vivant' => true]);
         }
@@ -53,10 +56,17 @@ final class CreationPersonnageVeteranTest extends WebTestCase
         static::assertSelectorExists('form[name="personnage"]');
     }
 
-    public function testSansParticipationLaCreationEstRefusee(): void
+    /** Sans état civil, ou sans participation dans un groupe (une inscription sans groupe ne compte pas). */
+    #[TestWith([false, false, 'état civil'])]
+    #[TestWith([true, false, 'dans un groupe'])]
+    #[TestWith([true, true, 'dans un groupe'])]
+    public function testSansEtatCivilOuSansGroupeLaCreationEstRefusee(bool $etatCivil, bool $participationSansGroupe, string $motif): void
     {
         $client = static::createClient();
-        $user = UserFactory::createOne();
+        $user = UserFactory::createOne($etatCivil ? ['etatCivil' => EtatCivilFactory::createOne()] : []);
+        if ($participationSansGroupe) {
+            ParticipantFactory::createOne(['user' => $user, 'gn' => GnFactory::createOne()]);
+        }
         PersonnageFactory::createOne(['user' => $user, 'vivant' => true]);
         $client->loginUser($user);
 
@@ -64,15 +74,14 @@ final class CreationPersonnageVeteranTest extends WebTestCase
 
         static::assertResponseIsSuccessful();
         static::assertSelectorTextContains('[role="alert"]', self::ALERTE);
-        static::assertSelectorTextContains('[role="alert"]', 'avoir déjà participé à un GN');
+        static::assertSelectorTextContains('[role="alert"]', $motif);
         static::assertSelectorNotExists('form[name="personnage"]');
     }
 
     public function testUnQuatriemeVivantEstRefuse(): void
     {
         $client = static::createClient();
-        $user = UserFactory::createOne();
-        ParticipantFactory::createOne(['user' => $user, 'gn' => GnFactory::createOne()]);
+        $user = $this->veteran();
         PersonnageFactory::createMany(3, ['user' => $user, 'vivant' => true]);
         $client->loginUser($user);
 
@@ -86,10 +95,8 @@ final class CreationPersonnageVeteranTest extends WebTestCase
     public function testUnJoueurNePeutPasCreerPourUnAutre(): void
     {
         $client = static::createClient();
-        $autre = UserFactory::createOne();
-        ParticipantFactory::createOne(['user' => $autre, 'gn' => GnFactory::createOne()]);
-        $user = UserFactory::createOne();
-        ParticipantFactory::createOne(['user' => $user, 'gn' => GnFactory::createOne()]);
+        $autre = $this->veteran();
+        $user = $this->veteran();
         $client->loginUser($user);
 
         $client->request('GET', \sprintf('/user/%d/personnage/add', $autre->getId()));
@@ -100,8 +107,7 @@ final class CreationPersonnageVeteranTest extends WebTestCase
     public function testLaCreationEnregistreUnPersonnageAuJoueur(): void
     {
         $client = static::createClient();
-        $user = UserFactory::createOne();
-        ParticipantFactory::createOne(['user' => $user, 'gn' => GnFactory::createOne()]);
+        $user = $this->veteran();
         $age = AgeFactory::createOne(['enableCreation' => true]);
         $genre = GenreFactory::createOne();
         $territoire = TerritoireFactory::createOne(['allowed_in_character_creation' => true]);
@@ -129,13 +135,26 @@ final class CreationPersonnageVeteranTest extends WebTestCase
     public function testLeBoutonApparaitSurLaPageDeSesPersonnages(): void
     {
         $client = static::createClient();
-        $user = UserFactory::createOne();
-        ParticipantFactory::createOne(['user' => $user, 'gn' => GnFactory::createOne()]);
+        $user = $this->veteran();
         $client->loginUser($user);
 
         $crawler = $client->request('GET', \sprintf('/user/%d/personage/list', $user->getId()));
 
         static::assertResponseIsSuccessful();
         static::assertCount(1, $crawler->filter(\sprintf('a[href="/user/%d/personnage/add"]', $user->getId())));
+    }
+
+    /** Joueur avec état civil et une participation dans un groupe. */
+    private function veteran(): User
+    {
+        $gn = GnFactory::createOne();
+        $user = UserFactory::createOne(['etatCivil' => EtatCivilFactory::createOne()]);
+        ParticipantFactory::createOne([
+            'user' => $user,
+            'gn' => $gn,
+            'groupeGn' => GroupeGnFactory::createOne(['gn' => $gn, 'groupe' => GroupeFactory::createOne()]),
+        ]);
+
+        return $user;
     }
 }

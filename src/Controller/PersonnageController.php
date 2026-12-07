@@ -47,6 +47,7 @@ use App\Entity\Territoire;
 use App\Entity\Token;
 use App\Entity\User;
 use App\Entity\XpReport;
+use App\Enum\PersonnageRoleType;
 use App\Enum\ChronologyType;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\DocumentType;
@@ -100,6 +101,7 @@ use App\Service\EspeceBonusService;
 use App\Service\JetonAgeService;
 use App\Service\PersonnageVisibilityService;
 use App\Service\PagerService;
+use App\Service\CreationPersonnageService;
 use App\Service\PersonnageService;
 use App\Service\XpReportCalculateur;
 use App\Service\XpReportException;
@@ -418,7 +420,7 @@ class PersonnageController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::SCENARISTE))]
     public function adminAddAction(
         Request $request,
-        PersonnageService $personnageService,
+        CreationPersonnageService $creationPersonnage,
     ): Response {
         $this->denyAccessUnlessGranted('PERSONNAGE_CREATE');
         $personnage = new Personnage();
@@ -451,43 +453,24 @@ class PersonnageController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Personnage $personnage */
             $personnage = $form->getData();
+            $participant = $participant instanceof Participant ? $participant : null;
+            // XP et événements du GN actif ; une participation à un autre GN ne sert qu'à ranger le personnage
+            $participationActive = null !== $participant && (null === $gnActif || $participant->getGn()->getId() === $gnActif->getId()) ? $participant : null;
+            $erreur = $creationPersonnage->initialiser($personnage, $participant?->getUser(), $participationActive, PersonnageRoleType::PRINCIPAL, null, $gnActif ?? $participant?->getGn());
+            if (null !== $erreur) {
+                $this->addFlash('error', $erreur);
+
+                return $this->redirectToRoute('homepage', [], 303);
+            }
+
             if ($participant) {
                 $participant->setPersonnage($personnage);
 
                 if ($participant->getGroupe()) {
                     $personnage->setGroupe($participant->getGroupe());
                 }
-            }
-
-            $personnage->setXp($gnActif->getXpCreation());
-
-            // historique
-            $historique = new ExperienceGain();
-            $historique->setExplanation('Création de votre personnage');
-            $historique->setOperationDate(new DateTime('NOW'));
-            $historique->setPersonnage($personnage);
-            $historique->setXpGain($gnActif->getXpCreation());
-            $this->entityManager->persist($historique);
-
-            // ajout des compétences acquises à la création
-            $competenceHandler = $personnageService->addClasseCompetencesFamilyCreation($personnage);
-            if ($competenceHandler?->hasErrors()) {
-                $this->addFlash('success', $competenceHandler->getErrorsAsString());
-
-                return $this->redirectToRoute('gn.personnage', ['gn' => $participant->getGn()->getId()], 303);
-            }
-
-            // Ajout des points d'expérience gagné grace à l'age
-            $xpAgeBonus = $personnage->getAge()->getBonus();
-            if ($xpAgeBonus) {
-                $personnage->addXp($xpAgeBonus);
-                $historique = new ExperienceGain();
-                $historique->setExplanation("Bonus lié à l'age");
-                $historique->setOperationDate(new DateTime('NOW'));
-                $historique->setPersonnage($personnage);
-                $historique->setXpGain($xpAgeBonus);
-                $this->entityManager->persist($historique);
             }
 
             $this->entityManager->persist($personnage);

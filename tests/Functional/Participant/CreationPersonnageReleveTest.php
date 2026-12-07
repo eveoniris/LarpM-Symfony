@@ -82,6 +82,56 @@ final class CreationPersonnageReleveTest extends WebTestCase
         static::assertSame(!$releve, \in_array('Participation ' . $recharge->getGn()->getLabel(), $evenements, strict: true));
     }
 
+    /**
+     * Le joueur peut fixer l'année de naissance dans la tranche choisie (GN en 800, Jeune de 15 à 24 ans : 776 à 785).
+     * Sans date de naissance du joueur, aucun malus : XP de création du GN seule (tranche sans bonus).
+     */
+    #[TestWith(['780', true])]
+    #[TestWith(['790', false])]
+    public function testLAnneeDeNaissanceSeChoisitDansLaTranche(string $annee, bool $acceptee): void
+    {
+        $client = static::createClient();
+        [$participant] = $this->contexte($client, avecPrincipal: false);
+        $jeune = AgeFactory::createOne(['enableCreation' => true, 'minimumValue' => 15, 'label' => 'Jeune']);
+        AgeFactory::createOne(['enableCreation' => true, 'minimumValue' => 25]);
+        $genre = GenreFactory::createOne();
+        $territoire = TerritoireFactory::createOne(['allowed_in_character_creation' => true]);
+        $classe = ClasseFactory::createOne(['creation' => true]);
+
+        $crawler = $client->request('GET', \sprintf('/participant/%d/personnageNew', $participant->getId()));
+        static::assertSelectorTextContains('body', 'Jeune : de 776 à 785');
+
+        $form = $crawler->selectButton('Valider mon personnage')->form();
+        $nom = $form->getFormNode()->getAttribute('name');
+        $form[$nom . '[nom]'] = 'Né en ' . $annee;
+        $form[$nom . '[age]']->select((string) $jeune->getId());
+        $form[$nom . '[anneeNaissance]'] = $annee;
+        $form[$nom . '[genre]']->select((string) $genre->getId());
+        $form[$nom . '[territoire]']->select((string) $territoire->getId());
+        $form[$nom . '[classe]']->select((string) $classe->getId());
+        $client->submit($form);
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $cree = $em->find(Participant::class, $participant->getId())?->getPersonnage();
+
+        if (!$acceptee) {
+            static::assertResponseIsSuccessful();
+            static::assertSelectorTextContains('body', 'comprise entre 776 et 785');
+            static::assertNull($cree);
+
+            return;
+        }
+
+        static::assertResponseRedirects(\sprintf('/gn/%d', $participant->getGn()->getId()));
+        static::assertSame(20, $cree?->getAgeReel());
+        static::assertSame(20, $cree->getXp());
+        static::assertSame(
+            [780],
+            array_map(intval(...), $em->getConnection()->fetchFirstColumn("SELECT annee FROM personnages_chronologie WHERE personnage_id = ? AND evenement = 'Naissance'", [$cree->getId()])),
+        );
+    }
+
     public function testLaCreationDuPrincipalResteRefuseeQuandIlExiste(): void
     {
         $client = static::createClient();
