@@ -15,6 +15,7 @@ use App\Entity\Personnage;
 use App\Entity\Restriction;
 use App\Entity\Territoire;
 use App\Entity\User;
+use App\Enum\PersonnageRoleType;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Form\EtatCivilType;
@@ -26,11 +27,10 @@ use App\Form\User\UserPersonnageDefaultType;
 use App\Form\UserRegisterType;
 use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
-use App\Manager\GroupeManager;
 use App\Repository\PersonnageRepository;
 use App\Repository\UserRepository;
 use App\Service\PagerService;
-use App\Service\PersonnageService;
+use App\Service\CreationPersonnageService;
 use Carbon\Carbon;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -1028,9 +1028,9 @@ class UserController extends AbstractController
      * (par exemple pour un inter-jeu).
      *
      * - Staff (orga, scénariste) : création libre, pour n'importe quel utilisateur.
-     * - Joueur : pour lui-même uniquement, s'il a déjà au moins une participation à
-     *   un GN (passée, en cours ou à venir), dans la limite de 3 personnages vivants.
-     *   Sinon il voit une page d'alerte plutôt qu'un refus sec.
+     * - Joueur : pour lui-même uniquement, avec un état civil et au moins une participation
+     *   dans un groupe (passée, en cours ou à venir), dans la limite de 3 personnages vivants.
+     *   Sinon il voit une page d'alerte plutôt qu'un refus sec (règles : CreationPersonnageService).
      */
     #[Route('/user/{user}/personnage/add', name: 'user.personnage.add')]
     #[IsGranted(Role::USER->value)]
@@ -1038,52 +1038,50 @@ class UserController extends AbstractController
         Request $request,
         #[MapEntity]
         User $user,
-        PersonnageService $personnageService,
+        CreationPersonnageService $creationPersonnage,
     ): RedirectResponse|Response {
         $isStaff = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::SCENARISTE->value);
-
-        if (!$isStaff) {
-            if ($user->getId() !== $this->getUser()?->getId()) {
-                throw $this->createAccessDeniedException();
-            }
-
-            $motif = match (true) {
-                $user->getParticipants()->isEmpty() => 'Pour créer un personnage hors d\'un GN, il faut avoir déjà participé à un GN.'
-                    . ' Pour un premier personnage, inscrivez-vous à un GN : il faut être dans un groupe et avoir un billet.',
-                !$personnageService->canCreatePersonnage($user) => \sprintf('Vous avez déjà %d personnages vivants, le maximum autorisé.', PersonnageService::MAX_PER_USER),
-                default => null,
-            };
-
-            if (null !== $motif) {
-                return $this->render('personnage/creation_impossible.twig', [
-                    'motif' => $motif,
-                    'groupe' => null,
-                    'scenariste' => null,
-                    'retour' => $this->generateUrl('user.personnage.list', ['user' => $user->getId()]),
-                ]);
-            }
+        if (!$isStaff && $user->getId() !== $this->getUser()?->getId()) {
+            throw $this->createAccessDeniedException();
         }
 
-        $form = $this->createForm(PersonnageType::class, new Personnage());
+        // Décision commune : état civil, participation dans un groupe, limite de vivants (staff exempté)
+        if (null !== ($motif = $creationPersonnage->refusHorsGn($user))) {
+            return $this->render('personnage/creation_impossible.twig', [
+                'motif' => $motif,
+                'groupe' => null,
+                'scenariste' => null,
+                'retour' => $this->generateUrl('user.personnage.list', ['user' => $user->getId()]),
+            ]);
+        }
+
+        $gn = $creationPersonnage->gnDeReference();
+        $classes = $this->entityManager->getRepository(Classe::class)->findAllCreation();
+        $form = $this->createForm(PersonnageType::class, new Personnage(), [
+            'annee_naissance' => $creationPersonnage->aideAnneeNaissance($gn),
+        ]);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $personnage = $personnageService->createNewPersonnage($form, $user);
-            if ($personnage->getId() > 0) {
+            /** @var Personnage $personnage */
+            $personnage = $form->getData();
+            $annee = $form->has('anneeNaissance') ? $form->get('anneeNaissance')->getData() : null;
+            $erreur = $creationPersonnage->initialiser($personnage, $user, null, PersonnageRoleType::PRINCIPAL, \is_int($annee) ? $annee : null, $gn);
+            if (null === $erreur) {
+                $this->entityManager->flush();
+
                 return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
             }
-            $this->addFlash('error', (string) $form->getErrors(true));
+            $form->addError(new FormError($erreur));
         }
-
-        $classes = $this->entityManager->getRepository(Classe::class)->findAllCreation();
 
         return $this->render('personnage/add.twig', [
             'form' => $form->createView(),
             'ages' => $this->entityManager->getRepository(Age::class)->findAllOnCreation(),
             'classes' => array_unique($classes),
             'territoires' => $this->entityManager->getRepository(Territoire::class)->findRoot(),
-            'gn' => GroupeManager::getGnActif($this->entityManager),
+            'gn' => $gn,
         ]);
     }
 
