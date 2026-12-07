@@ -4021,12 +4021,9 @@ class PersonnageController extends AbstractController
     public function getSearchViewParameters(Request $request, string $routeName, array $columnKeys = []): array
     {
         // récupère les filtres et tris de recherche + pagination renseignés dans le formulaire
-        $orderBy = $request->query->get('order_by') ?: 'id';
-        $orderDir = 'DESC' == $request->query->get('order_dir') ? 'DESC' : 'ASC';
-        $isAsc = 'ASC' == $orderDir;
-        $limit = (int) ($request->query->get('limit') ?: 50);
-        $page = (int) ($request->query->get('page') ?: 1);
-        $offset = ($page - 1) * $limit;
+        $tri = $this->getRequestTri([...$this->entityManager->getClassMetadata(Personnage::class)->getFieldNames(), 'groupe', 'classe']);
+        $limit = $this->getRequestLimit();
+        $offset = ($this->getRequestPage() - 1) * $limit;
         $criteria = [];
 
         $formData = $request->query->all('personnage_find');
@@ -4114,16 +4111,10 @@ class PersonnageController extends AbstractController
 
         $repo = $this->entityManager->getRepository(Personnage::class);
 
-        // attention, il y a des propriétés sur lesquelles on ne peut pas appliquer le order by
-        // car elles ne sont pas en base mais calculées, ça compliquerait trop le sql
-        $orderByCalculatedFields = new ArrayCollection(['pugilat', 'heroisme', 'user', 'hasAnomalie', 'status']);
-        // TODO ?
-        // else {
-        // recherche et applique directement en sql filtres + tri + pagination
-        $personnages = $repo->findList($criteria, ['by' => $orderBy, 'dir' => $orderDir], $limit, $offset);
+        // Tri hors liste (champ calculé comme le statut, ou inconnu) ramené à l'id par getRequestTri
+        $personnages = $repo->findList($criteria, $tri, $limit, $offset);
 
-        $paginator = $repo->findPaginatedQuery($personnages, $this->getRequestLimit(), $this->getRequestPage());
-        //  }
+        $paginator = $repo->findPaginatedQuery($personnages, $limit, $this->getRequestPage());
 
         // récupère les colonnes à afficher
         if (empty($columnKeys)) {

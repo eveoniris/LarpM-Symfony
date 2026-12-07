@@ -403,11 +403,9 @@ class TerritoireController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::SCENARISTE, Role::CARTOGRAPHE))]
     public function fiefAction(Request $request): Response
     {
-        $order_by = $request->query->get('order_by') ?: 'id';
-        $order_dir = 'DESC' === $request->query->get('order_dir') ? 'DESC' : 'ASC';
-        $limit = (int) ($request->query->get('limit') ?: 50);
-        $page = (int) ($request->query->get('page') ?: 1);
-        $offset = ($page - 1) * $limit;
+        $tri = $this->getRequestTri([...$this->entityManager->getClassMetadata(Territoire::class)->getFieldNames(), 'tgr.nom']);
+        $limit = $this->getRequestLimit(50);
+        $offset = ($this->getRequestPage() - 1) * $limit;
         $criteria = [];
 
         $formData = $request->query->all('personnageFind');
@@ -482,15 +480,9 @@ class TerritoireController extends AbstractController
 
         /* @var TerritoireRepository $repo */
         $repo = $this->entityManager->getRepository(Territoire::class);
-        $fiefs = $repo->findFiefsList($limit, $offset, $criteria, ['by' => $order_by, 'dir' => $order_dir]);
+        $fiefs = $repo->findFiefsList($limit, $offset, $criteria, $tri);
 
-        // $numResults = count($fiefs);
-
-        // $paginator = new Paginator($numResults, $limit, $page,
-        //    $app['url_generator']->generate('territoire.fief').'?page=(:num)&limit='.$limit.'&order_by='.$order_by.'&order_dir='.$order_dir.$optionalParameters
-        // );
-
-        $paginator = $repo->findPaginatedQuery($fiefs, $this->getRequestLimit(50), $this->getRequestPage());
+        $paginator = $repo->findPaginatedQuery($fiefs, $limit, $this->getRequestPage());
 
         $isAdmin = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::CARTOGRAPHE->value);
 
