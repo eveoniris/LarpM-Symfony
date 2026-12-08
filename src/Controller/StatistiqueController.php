@@ -17,6 +17,7 @@ use App\Security\MultiRolesExpression;
 use App\Service\LangueJoueursService;
 use App\Service\OrderBy;
 use App\Service\PagerService;
+use App\Service\PersonnageRessourceService;
 use App\Service\StatistiqueDashboardService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\ResultSetMapping;
@@ -332,9 +333,9 @@ class StatistiqueController extends AbstractController
     #[Route('/stats/{gn}/sumAll/csv', name: 'stats.sumAll.gn.csv')]
     #[Route('/stats/{gn}/sumAll/json', name: 'stats.sumAll.gn.json')]
     #[IsGranted(new MultiRolesExpression(Role::ADMIN))]
-    public function sumAll(#[MapEntity] Gn $gn, string $_route): Response|JsonResponse|StreamedResponse
+    public function sumAll(#[MapEntity] Gn $gn, string $_route, PersonnageRessourceService $personnageRessourceService): Response|JsonResponse|StreamedResponse
     {
-        $all = $this->groupeService->sumAll($gn, $this->personnageService);
+        $all = $this->groupeService->sumAll($gn, $this->personnageService, $personnageRessourceService);
 
         foreach ($all as $id => $groupe) {
             $ingredients = '';

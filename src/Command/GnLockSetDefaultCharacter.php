@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
-use App\Service\PersonnageService;
+use App\Service\PersonnageVerrouillageGnService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class GnLockSetDefaultCharacter extends Command
 {
     public function __construct(
-        protected readonly PersonnageService $personnageService,
+        protected readonly PersonnageVerrouillageGnService $verrouillageGnService,
     ) {
         parent::__construct();
     }
@@ -25,8 +25,8 @@ class GnLockSetDefaultCharacter extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('Attribution des personnages par défaut');
 
-        $this->personnageService->lockGnSetDefaultCharacter();
-        $this->personnageService->lockGnSetDefaultSecondCharacter();
+        $this->verrouillageGnService->lockGnSetDefaultCharacter();
+        $this->verrouillageGnService->lockGnSetDefaultSecondCharacter();
 
         return Command::SUCCESS;
     }

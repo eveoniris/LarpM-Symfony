@@ -37,14 +37,14 @@
     </ul>
 {% endif %}
 
-{% set renommeScore = personnageService.allRenomme(personnage)|default(0) %}
+{% set renommeScore = personnageRessourceService.allRenomme(personnage)|default(0) %}
 {% if renommeScore > 0 %}
     <strong>Renommée :</strong> {{ renommeScore }}
     ({{ renomme_broche(renommeScore) }})<br/>
 {% endif %}
 
     {% if personnage.richesse|default(0) > 0 %}
-        <strong>Richesse :</strong> {{ personnageService.allRichesse(personnage)|default(0) }} pièces d'argent<br/>
+        <strong>Richesse :</strong> {{ personnageRessourceService.allRichesse(personnage)|default(0) }} pièces d'argent<br/>
     {% endif %}
 
     {% set materielHtml %}
@@ -101,10 +101,10 @@
     {% endif %}
 
     {# ingredients #}
-    {% if personnageService.allIngredient(personnage)|length > 0 %}
+    {% if personnageRessourceService.allIngredient(personnage)|length > 0 %}
         <strong>Ingrédients</strong>
         <ul>
-            {% for personnageIngredient in personnageService.allIngredient(personnage) %}
+            {% for personnageIngredient in personnageRessourceService.allIngredient(personnage) %}
                 <li>{{ personnageIngredient.nombre }} {{ personnageIngredient.ingredient }}
                     - {{ personnageIngredient.ingredient.color }} : {{ personnageIngredient.ingredient.dose }}</li>
             {% endfor %}
@@ -112,10 +112,10 @@
     {% endif %}
 
     {# ressources #}
-    {% if personnageService.allRessource(personnage)|length > 0 %}
+    {% if personnageRessourceService.allRessource(personnage)|length > 0 %}
         <strong>Ressources</strong>
         <ul>
-            {% for personnageRessource in personnageService.allRessource(personnage) %}
+            {% for personnageRessource in personnageRessourceService.allRessource(personnage) %}
                 <li>{{ personnageRessource.nombre }} {{ personnageRessource.ressource }}</li>
             {% endfor %}
         </ul>
@@ -137,7 +137,7 @@
     <li>1 Bandeau rougeâtre (ou blanc tâché de rouge)</li>
     <li>1 Fiche de personnage (dans une pochette plastifiée)</li>
     <li>1 Fiche retour de personnage</li>
-    {% for materiel in personnageService.allMateriel(personnage) %}
+    {% for materiel in personnageRessourceService.allMateriel(personnage) %}
         <li>{{ materiel|striptags }}</li>
     {% endfor %}
 </ul>
@@ -160,7 +160,7 @@
 {% endif %}
 
 {# objets #}
-    {% set items = personnageService.allItems(personnage) %}
+    {% set items = personnageRessourceService.allItems(personnage) %}
     {% if items|length > 0 %}
         <strong>Objets de jeu</strong> ou étiquette à récupérer au PC Joueur sur présentation de cette feuille.
         <ul>

@@ -68,7 +68,7 @@ enum GnTimelineType: string
 
     /**
      * Le cron ne lance que les actions idempotentes. Le vieillissement l'est aussi (garde-fou sur la date de jeu dans
-     * PersonnageService::vieillirTous), mais il est global et définitif : à n'activer qu'en connaissance de cause.
+     * PersonnageVieillissementService::vieillirTous), mais il est global et définitif : à n'activer qu'en connaissance de cause.
      */
     public function autoAutorise(): bool
     {

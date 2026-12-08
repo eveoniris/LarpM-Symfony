@@ -21,7 +21,7 @@ final readonly class JetonAgeService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private AgeRepository $ageRepository,
-        private PersonnageService $personnageService,
+        private PersonnageVieillissementService $vieillissementService,
     ) {
     }
 
@@ -48,7 +48,7 @@ final readonly class JetonAgeService
         $this->entityManager->persist($jeton);
         $this->entityManager->flush();
 
-        return $this->personnageService->checkDieOfOldAge($personnage);
+        return $this->vieillissementService->checkDieOfOldAge($personnage);
     }
 
     /** Annule un jeton : l'âge réel retrouve les années données ou prises. Un mort n'est pas ramené à la vie. */
