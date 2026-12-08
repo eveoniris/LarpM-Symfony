@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
-use App\Service\PersonnageService;
+use App\Service\PersonnageVerrouillageGnService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class GnLockGiveSanctuaireEffect extends Command
 {
     public function __construct(
-        protected readonly PersonnageService $personnageService,
+        protected readonly PersonnageVerrouillageGnService $verrouillageGnService,
         protected readonly EntityManagerInterface $entityManager,
     ) {
         parent::__construct();
@@ -31,7 +31,7 @@ class GnLockGiveSanctuaireEffect extends Command
         $progressBar = new ProgressBar($output);
         $progressBar->start();
         $i = 0;
-        foreach ($this->personnageService->lockGnGiveSanctuaireGnEffect(true) as $i) {
+        foreach ($this->verrouillageGnService->lockGnGiveSanctuaireGnEffect(true) as $i) {
             $progressBar->advance();
         }
         $progressBar->finish();
