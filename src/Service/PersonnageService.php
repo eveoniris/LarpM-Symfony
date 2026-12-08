@@ -407,6 +407,23 @@ class PersonnageService
         return false;
     }
 
+    /** Nombre de personnages inscrits au GN qui possèdent la compétence (compteur des pages de compétence). */
+    public function getNombrePersonnagesCompetenceGn(Competence $competence, ?Gn $gn): int
+    {
+        if (!$gn instanceof Gn) {
+            return 0;
+        }
+
+        /** @var PersonnageRepository $personnageRepository */
+        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
+
+        return (int) $personnageRepository
+            ->findByElement('competences', $competence, $gn)
+            ->select('COUNT(DISTINCT p.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     /**
      * @return Collection<int, Personnage>
      */
