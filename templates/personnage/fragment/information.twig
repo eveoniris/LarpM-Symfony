@@ -224,11 +224,11 @@
         propositions d'alcool, etc.
     {% endset %}
 
-    {% set renomme = personnageService.allRenomme(personnage)|default(0) %}
+    {% set renomme = personnageRessourceService.allRenomme(personnage)|default(0) %}
     {% set renommeCollapse = false %}
     {% if canSeeDetail and renomme > 0 %}
         {% set renommeCollapseHtml %}
-            {% for historique in personnageService.getAllRenommeDisplay(personnage) %}
+            {% for historique in personnageRessourceService.getAllRenommeDisplay(personnage) %}
                 <div class="list-group-item">{{ historique.date|date("Y-m-d H:i:s") }}
                     : {% if historique.renomme > 0 %}+{% endif %}{{ historique.renomme }}  {% if historique.explication %} pour la raison suivante : "{{ historique.explication }}"{% endif %}
                     .
@@ -319,7 +319,7 @@
         {% set experienceCollapse = {'id':'experienceHistory1', 'icon': 'fa-history', 'text': experienceCollapseHtml} %}
     {% endif %}
 
-    {% set pugilat = personnageService.allPugilat(personnage)|default(-1) %}
+    {% set pugilat = personnageRessourceService.allPugilat(personnage)|default(-1) %}
     {% set pugilatCollapse = false %}
     {% if canSeeDetail and pugilat >= 0 %}
         {% set pugilatCollapseHtml %}
@@ -334,7 +334,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    {% for historique in personnageService.allPugilatDisplay(personnage) %}
+                    {% for historique in personnageRessourceService.allPugilatDisplay(personnage) %}
                         <tr>
                             <td>{{ historique.date|date("Y-m-d H:i:s") }}</td>
                             <td>{% if historique.pugilat > 0 %}+{% endif %}{{ historique.pugilat }}</td>
@@ -351,13 +351,13 @@
         {% set pugilatCollapse = {'id':'pugilatHistory1', 'icon': 'fa-history', 'text': pugilatCollapseHtml} %}
     {% endif %}
 
-    {% set heroisme = personnageService.allHeroisme(personnage)|default(-1) %}
+    {% set heroisme = personnageRessourceService.allHeroisme(personnage)|default(-1) %}
 
     {% set heroismeCollapse = false %}
     {% if canSeeDetail and heroisme >= 0 %}
         {% set heroismeCollapseHtml %}
             <div class="list-group">
-                {% for historique in personnageService.allHeroismeDisplay(personnage) %}
+                {% for historique in personnageRessourceService.allHeroismeDisplay(personnage) %}
                     <div class="list-group-item">{{ historique.date|date("Y-m-d H:i:s") }}
                         : {% if historique.heroisme > 0 %}+{% endif %}{{ historique.heroisme }}  {% if historique.explication %} pour la raison suivante : "{{ historique.explication }}"{% endif %}
                         .

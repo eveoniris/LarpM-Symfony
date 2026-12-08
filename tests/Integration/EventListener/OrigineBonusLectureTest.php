@@ -7,6 +7,7 @@ namespace App\Tests\Integration\EventListener;
 use App\Entity\Competence;
 use App\Entity\Personnage;
 use App\Enum\BonusType;
+use App\Service\PersonnageRessourceService;
 use App\Service\PersonnageService;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\PersonnageFactory;
@@ -21,7 +22,7 @@ class OrigineBonusLectureTest extends OrigineBonusIntegrationTestCase
 {
     private function titres(Personnage $personnage): array
     {
-        $service = static::getContainer()->get(PersonnageService::class);
+        $service = static::getContainer()->get(PersonnageRessourceService::class);
 
         return array_map(static fn ($bonus): ?string => $bonus->getTitre(), $service->getAllBonus($personnage)->toArray());
     }
@@ -50,7 +51,7 @@ class OrigineBonusLectureTest extends OrigineBonusIntegrationTestCase
         $this->participant($personnage, $this->groupeGn([TerritoireFactory::createOne()]));
 
         static::assertNotContains('Bonus-Refuse', $this->titres($personnage));
-        $avecInactifs = static::getContainer()->get(PersonnageService::class)->getAllBonus($personnage, null, true);
+        $avecInactifs = static::getContainer()->get(PersonnageRessourceService::class)->getAllBonus($personnage, null, true);
         static::assertNotContains('Bonus-Refuse', array_map(static fn ($bonus): ?string => $bonus->getTitre(), $avecInactifs->toArray()), 'un refus ne ressort pas comme bonus personnel');
     }
 

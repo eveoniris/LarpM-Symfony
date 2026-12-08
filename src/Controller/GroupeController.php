@@ -39,7 +39,9 @@ use App\Repository\RessourceRepository;
 use App\Repository\TerritoireRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
+use App\Service\PersonnageRessourceService;
 use App\Service\SyntheseEnveloppesJoueurs;
+use Symfony\Contracts\Service\Attribute\Required;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -57,6 +59,15 @@ use Symfony\Component\Serializer\SerializerInterface;
 #[Route('/groupe', name: 'groupe.')]
 class GroupeController extends AbstractController
 {
+    private PersonnageRessourceService $personnageRessourceService;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setPersonnageRessourceService(PersonnageRessourceService $personnageRessourceService): void
+    {
+        $this->personnageRessourceService = $personnageRessourceService;
+    }
+
     private const array ONGLETS = ['detail', 'membres', 'domaine', 'fiche_retour', 'backgrounds', 'debriefings', 'enveloppe'];
 
     /**
@@ -1551,18 +1562,18 @@ class GroupeController extends AbstractController
     /** @return array<string, int> label => quantite_totale, triés alphabétiquement */
     private function computeSyntheseRessources(Groupe $groupe): array
     {
-        return $this->groupeService->computeSyntheseRessources($groupe, $this->personnageService);
+        return $this->groupeService->computeSyntheseRessources($groupe, $this->personnageRessourceService);
     }
 
     /** @return array<string, int> label => quantite_totale, triés alphabétiquement */
     private function computeSyntheseIngredients(Groupe $groupe): array
     {
-        return $this->groupeService->computeSyntheseIngredients($groupe, $this->personnageService);
+        return $this->groupeService->computeSyntheseIngredients($groupe, $this->personnageRessourceService);
     }
 
     /** @return array{groupe: int, pj: array<string, int>, total: int} */
     private function computeSyntheseRichesse(Groupe $groupe): array
     {
-        return $this->groupeService->computeSyntheseRichesse($groupe, $this->personnageService);
+        return $this->groupeService->computeSyntheseRichesse($groupe, $this->personnageRessourceService);
     }
 }
