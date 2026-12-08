@@ -19,15 +19,6 @@ use Symfony\Component\Yaml\Yaml;
 #[Group('unit')]
 final class GlobalsServicesTwigTest extends TestCase
 {
-    /**
-     * Appels connus pour viser une méthode inexistante, à corriger à part.
-     *
-     * @var list<string>
-     */
-    private const array ANOMALIES_CONNUES = [
-        'personnageService.PersonnagesCompetenceGn',
-    ];
-
     /** @return iterable<string, array{string, string, string}> */
     public static function appelsProvider(): iterable
     {
@@ -50,7 +41,7 @@ final class GlobalsServicesTwigTest extends TestCase
             preg_match_all($motif, $fichier->getContents(), $appels, \PREG_SET_ORDER);
             foreach ($appels as [, $global, $methode]) {
                 $cle = $global . '.' . $methode;
-                if (isset($vus[$cle]) || \in_array($cle, self::ANOMALIES_CONNUES, true)) {
+                if (isset($vus[$cle])) {
                     continue;
                 }
                 $vus[$cle] = true;
