@@ -6,9 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Competence;
 use App\Entity\CompetenceFamily;
-use App\Entity\Gn;
 use App\Entity\Level;
-use App\Entity\Personnage;
 use App\Entity\User;
 use App\Enum\LevelType;
 use App\Service\OrderBy;
@@ -38,20 +36,6 @@ class CompetenceRepository extends BaseRepository
                 JOIN c.level l
                 WHERE (c.secret = 0 OR c.secret IS NULL)
                 ORDER BY cf.label ASC, l.index ASC')->getResult();
-    }
-
-    public function getPersonnages(Competence $competence, ?Gn $gn = null): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        $q = $personnageRepository->createQueryBuilder('p')->innerJoin('p.competences', 'c')->where('c.id = :cid')->setParameter('cid', $competence->getId());
-
-        if ($gn) {
-            $q->innerJoin('p.participants', 'pt')->andWhere('pt.gn = :gnid')->setParameter('gnid', $gn->getId());
-        }
-
-        return $q;
     }
 
     /**

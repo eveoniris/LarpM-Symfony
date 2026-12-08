@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Entity\Personnage;
 use App\Entity\Sort;
 use App\Service\OrderBy;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -89,14 +88,6 @@ class SortRepository extends BaseRepository
         $qb->orderBy('s.' . $order['by'], $order['dir']);
 
         return $qb->getQuery()->getResult();
-    }
-
-    public function getPersonnages(Sort $sort): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('p')->innerJoin('p.sorts', 's')->where('s.id = :sid')->setParameter('sid', $sort);
     }
 
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

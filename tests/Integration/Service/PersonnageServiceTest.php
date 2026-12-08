@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
-use App\Entity\Personnage;
 use App\Service\PersonnageService;
-use App\Tests\Factory\AgeFactory;
-use App\Tests\Factory\ClasseFactory;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\CompetenceFamilyFactory;
-use App\Tests\Factory\GenreFactory;
-use App\Tests\Factory\GnFactory;
-use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\LevelFactory;
 use App\Tests\Factory\PersonnageFactory;
-use App\Tests\Factory\TerritoireFactory;
 use App\Tests\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -78,84 +71,6 @@ class PersonnageServiceTest extends KernelTestCase
     {
         // No security context in integration test → null user → returns false
         static::assertFalse($this->personnageService->canCreatePersonnage(null));
-    }
-
-    // -------------------------------------------------------------------------
-    // createNewPersonnage - XP from GN
-    // -------------------------------------------------------------------------
-
-    public function testCreateNewPersonnageSetXpFromGn(): void
-    {
-        $gn = GnFactory::createOne(['xp_creation' => 30]);
-        $age = AgeFactory::createOne(['minimumValue' => 18]);
-        $classe = ClasseFactory::createOne();
-        $genre = GenreFactory::createOne();
-        $groupe = GroupeFactory::createOne();
-        $territoire = TerritoireFactory::createOne();
-        $user = UserFactory::createOne();
-
-        $personnage = $this->personnageService->createNewPersonnage(null, $user, null, $gn, static function (Personnage $p) use ($age, $classe, $genre, $groupe, $territoire): void {
-            $p->setNom('Test Personnage');
-            $p->setVivant(true);
-            $p->setBracelet(false);
-            $p->setAge($age);
-            $p->setClasse($classe);
-            $p->setGenre($genre);
-            $p->setGroupe($groupe);
-            $p->setTerritoire($territoire);
-        });
-
-        // Age.bonus is null by default → xp = gn.xpCreation only
-        static::assertSame(30, $personnage->getXp());
-    }
-
-    public function testCreateNewPersonnageAddsAgeBonusXp(): void
-    {
-        $gn = GnFactory::createOne(['xp_creation' => 20]);
-        $age = AgeFactory::createOne(['minimumValue' => 25, 'bonus' => 10]);
-        $classe = ClasseFactory::createOne();
-        $genre = GenreFactory::createOne();
-        $groupe = GroupeFactory::createOne();
-        $territoire = TerritoireFactory::createOne();
-        $user = UserFactory::createOne();
-
-        $personnage = $this->personnageService->createNewPersonnage(null, $user, null, $gn, static function (Personnage $p) use ($age, $classe, $genre, $groupe, $territoire): void {
-            $p->setNom('Aged Personnage');
-            $p->setVivant(true);
-            $p->setBracelet(false);
-            $p->setAge($age);
-            $p->setClasse($classe);
-            $p->setGenre($genre);
-            $p->setGroupe($groupe);
-            $p->setTerritoire($territoire);
-        });
-
-        // xp = gn.xpCreation (20) + age.bonus (10) = 30
-        static::assertSame(30, $personnage->getXp());
-    }
-
-    public function testCreateNewPersonnagePersistsToDatabase(): void
-    {
-        $gn = GnFactory::createOne(['xp_creation' => 15]);
-        $age = AgeFactory::createOne(['minimumValue' => 18]);
-        $classe = ClasseFactory::createOne();
-        $genre = GenreFactory::createOne();
-        $groupe = GroupeFactory::createOne();
-        $territoire = TerritoireFactory::createOne();
-        $user = UserFactory::createOne();
-
-        $personnage = $this->personnageService->createNewPersonnage(null, $user, null, $gn, static function (Personnage $p) use ($age, $classe, $genre, $groupe, $territoire): void {
-            $p->setNom('Persisted Personnage');
-            $p->setVivant(true);
-            $p->setBracelet(false);
-            $p->setAge($age);
-            $p->setClasse($classe);
-            $p->setGenre($genre);
-            $p->setGroupe($groupe);
-            $p->setTerritoire($territoire);
-        });
-
-        static::assertNotNull($personnage->getId(), 'Personnage should have been persisted with an ID');
     }
 
     // -------------------------------------------------------------------------

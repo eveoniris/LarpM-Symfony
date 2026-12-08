@@ -1,18 +1,79 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Groupes{% endblock title %}
+{% block title %}Restauration du groupe{% endblock title %}
 
 {% block body %}
 
-    <ol class="breadcrumb">
-        <li><a href="{{ path('homepage') }}">Accueil</a></li>
-        <li><a href="{{ path("groupe.list") }}">Liste des groupes</a></li>
-        <li><a href="{{ path("groupe.detail", {'groupe': groupe.id}) }}">{{ groupe.nom }}</a></li>
-        <li class="active">Restauration</li>
-    </ol>
+    {% include '_partials/breadcrumb.twig' with {'items' :
+        [
+            {'name' : 'Liste des groupes', 'route': path('groupe.list') },
+            {'name' : groupe.nom, 'route': path('groupe.detail', {'groupe': groupe.id}) },
+            {'name' : 'Restauration' },
+        ]
+    } %}
 
     <div class="well well-sm">
-        <p>Choisissez les lieux de restauration pour chacun des membres du groupe</p>
-        {{ form(form) }}
+        <div class="header">
+            <h5>Restauration de {{ groupe.nom }}{% if session %} - {{ session.gn.label }}{% endif %}</h5>
+        </div>
+
+        {% if groupe.groupeGns|length > 1 %}
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for groupeGn in groupe.groupeGns %}
+                    <a class="btn btn-sm {{ session and session.id == groupeGn.id ? 'btn-primary' : 'btn-secondary' }}"
+                       href="{{ path('groupe.restauration', {'groupe': groupe.id, 'gn': groupeGn.gn.id}) }}">{{ groupeGn.gn.label }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if not session %}
+            <div class="alert alert-info">Ce groupe n'a encore aucune session de jeu.</div>
+        {% elseif synthese.lignes is empty %}
+            <div class="alert alert-info">Aucun participant pour cette session.</div>
+        {% else %}
+            <h6>Total du groupe</h6>
+            <ul class="list-group mb-3">
+                {% for label, quantite in synthese.totaux %}
+                    <li class="list-group-item d-flex justify-content-between"><span>{{ label }}</span><strong>{{ quantite }}</strong></li>
+                {% endfor %}
+                {% if synthese.sans > 0 %}
+                    <li class="list-group-item d-flex justify-content-between text-danger"><span>Participants sans restauration</span><strong>{{ synthese.sans }}</strong></li>
+                {% endif %}
+            </ul>
+
+            <h6>Participants ({{ synthese.lignes|length }})</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped table-bordered table-hover">
+                    <thead>
+                    <tr>
+                        <th>Participant</th>
+                        <th>Personnage</th>
+                        <th>Restauration</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for ligne in synthese.lignes %}
+                        <tr>
+                            <td>{{ ligne.participant.user.etatCivil|default('Sans état civil') }}</td>
+                            <td>{{ ligne.participant.personnage.nom|default('-') }}</td>
+                            <td>
+                                {% for label, quantite in ligne.restaurations %}
+                                    {{ label }}{% if quantite > 1 %} x {{ quantite }}{% endif %}<br/>
+                                {% else %}
+                                    <span class="text-danger">Aucune restauration</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-secondary" href="{{ path('participant.restauration', {'participant': ligne.participant.id}) }}">
+                                    <i class="fa fa-pencil"></i> Modifier</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
     </div>
-{% endblock %}
+
+{% endblock body %}

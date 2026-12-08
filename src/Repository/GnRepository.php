@@ -122,14 +122,6 @@ class GnRepository extends BaseRepository
         return $participantRepository->createQueryBuilder('participant')->innerJoin('participant.gn', 'gn')->where('gn.id = :gnid')->setParameter('gnid', $gn->getId());
     }
 
-    public function getPersonnages(Gn $gn): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository->createQueryBuilder('perso')->innerJoin('perso.gn', 'gn')->where('gn.id = :gnid')->setParameter('gnid', $gn->getId());
-    }
-
     /**
      * Répartition des verrous des groupes du GN.
      *

@@ -16,6 +16,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -104,37 +105,14 @@ class RestaurationController extends AbstractController
      */
     #[Route('/restauration/download', name: 'restauration.download')]
     #[IsGranted('ROLE_ADMIN', message: 'You are not allowed to access to this page.')]
-    public function downloadAction(Request $request, RestaurationRepository $repository): void
+    public function downloadAction(RestaurationRepository $repository): StreamedResponse
     {
-        $restaurations = $repository->findAllOrderedByLabel();
-
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_restaurations_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        // header
-        fputcsv(
-            $output,
-            [
-                'nom',
-                'nombre',
-            ],
-            ';',
-        );
-
-        foreach ($restaurations as $restauration) {
-            $line = [];
-            $line[] = mb_convert_encoding((string) $restauration->getLabel(), 'ISO-8859-1');
-            $line[] = mb_convert_encoding((string) $restauration->getParticipantHasRestaurations()->count(), 'ISO-8859-1');
-            fputcsv($output, $line, ';');
-        }
-
-        fclose($output);
-        exit;
+        return $this->csvIso('eveoniris_restaurations', ['nom', 'nombre'], static function () use ($repository): iterable {
+            $nombres = $repository->getNombreParGn();
+            foreach ($repository->findAllOrderedByLabel() as $restauration) {
+                yield [$restauration->getLabel(), array_sum(array_column($nombres[(int) $restauration->getId()] ?? [], column_key: 'total'))];
+            }
+        });
     }
 
     /**
@@ -150,7 +128,7 @@ class RestaurationController extends AbstractController
 
         $paginator = $repository->getPaginator(limit: $this->getRequestLimit(25), page: $this->getRequestPage(), orderBy: $orderBy, alias: $alias);
 
-        return $this->render('restauration/list.twig', ['paginator' => $paginator]);
+        return $this->render('restauration/list.twig', ['paginator' => $paginator, 'nombres' => $repository->getNombreParGn()]);
     }
 
     /**
@@ -178,7 +156,7 @@ class RestaurationController extends AbstractController
     ): Response {
         return $this->render('restauration/restrictions.twig', [
             'restauration' => $restauration,
-            'restrictions' => $repository->gerRestrictionByGn($restauration),
+            'restrictions' => $repository->getRestrictionsByGn($restauration),
         ]);
     }
 
@@ -234,48 +212,20 @@ class RestaurationController extends AbstractController
     }
 
     /**
-     * Liste des utilisateurs ayant ce lieu de restauration.
-     * TODO optimize.
+     * Export des utilisateurs ayant ce lieu de restauration.
      */
     #[Route('/restauration/{id}/users-export', name: 'restauration.users.export')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA))]
-    public function usersExportAction(Request $request, #[MapEntity] Restauration $restauration): void
+    public function usersExportAction(#[MapEntity] Restauration $restauration, RestaurationRepository $repository): StreamedResponse
     {
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename=eveoniris_restaurations_' . $restauration->getId() . '_' . date('Ymd') . '.csv');
-        header('Pragma: no-cache');
-        header('Expires: 0');
+        $entete = ['nom', 'prenom', 'restriction', 'quantite'];
 
-        $output = fopen('php://output', 'w');
-        assert($output !== false);
-
-        // header
-        fputcsv(
-            $output,
-            [
-                'nom',
-                'prenom',
-                'restriction',
-            ],
-            ';',
-        );
-
-        foreach ($restauration->getUserByGn() as $UserByGn) {
-            foreach ($UserByGn['users'] as $User) {
-                $restriction = '';
-                foreach ($User->getRestrictions() as $r) {
-                    $restriction .= $r->getLabel() . ' - ';
+        return $this->csvIso('eveoniris_restaurations_' . (string) $restauration->getId(), $entete, static function () use ($restauration, $repository): iterable {
+            foreach ($repository->getUsersByGn($restauration) as $usersDuGn) {
+                foreach ($usersDuGn['users'] as $user) {
+                    yield [$user['etatCivil']['nom'], $user['etatCivil']['prenom'], implode(' - ', $user['restrictions']), $user['quantite']];
                 }
-
-                $line = [];
-                $line[] = mb_convert_encoding((string) $User->getEtatCivil()->getNom(), 'ISO-8859-1');
-                $line[] = mb_convert_encoding((string) $User->getEtatCivil()->getPrenom(), 'ISO-8859-1');
-                $line[] = mb_convert_encoding($restriction, 'ISO-8859-1');
-                fputcsv($output, $line, ';');
             }
-        }
-
-        fclose($output);
-        exit;
+        });
     }
 }

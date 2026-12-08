@@ -6,6 +6,7 @@ namespace App\Form;
 
 use App\Entity\Restauration;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -24,10 +25,15 @@ class RestaurationType extends AbstractType
         ])->add('description', TextareaType::class, [
             'required' => false,
             'label' => 'Description',
+            'empty_data' => '',
             'attr' => [
                 'class' => 'tinymce',
                 'row' => 9,
             ],
+        ])->add('bonEnveloppe', CheckboxType::class, [
+            'required' => false,
+            'label' => 'Bon à mettre dans l\'enveloppe du joueur',
+            'help' => 'Coché : le bon figure sur la fiche d\'enveloppe du personnage et dans les synthèses d\'enveloppes.',
         ]);
     }
 

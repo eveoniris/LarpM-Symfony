@@ -26,14 +26,21 @@ Espérance de vie (âge de mort de l'étape, 60 ans par défaut) :
 | Survie maître | 70 ans |
 | Survie grand maître | 90 ans (+20, cumulé avec le +10 du niveau maître que le personnage possède aussi) |
 | Fruits et légumes | +5 par consommation, 2 au plus (+10) |
+| Jetons | effet signé de chaque jeton (malédiction, bénédiction...) |
 
 Un personnage qui atteint son seuil meurt. S'il dépasse l'âge de base, son âge à la mort est reculé de 1 à 4 ans au
 hasard, et l'année de la mort (chronologie « Mort de vieillesse ») est celle du dernier GN joué plus ce recul.
-Les tranches d'âge d'id supérieur à 6 sont immortelles.
+Les tranches d'âge marquées « immortel » ne meurent pas de vieillesse.
+
+La tranche d'âge se déduit de l'âge réel. Exception : un personnage rangé dans une tranche immortelle (être millénaire,
+personnage béni) y reste, quel que soit son âge réel. Un jeton ne fait jamais entrer un mortel dans une tranche immortelle.
+
+Un jeton posé par un scénariste ou un orga ajoute ou retire des années à l'âge réel, à l'espérance de vie, ou aux deux.
+La mort de vieillesse est vérifiée aussitôt, avec les seuils ci-dessus. Retirer le jeton annule son effet, mais ne
+ramène pas un mort à la vie.
 
 Points ouverts :
-- le recul aléatoire peut ramener l'âge à la mort sous le seuil (mort à 62 ans enregistrée à 58) ;
-- l'immortalité dépend de l'id de la tranche d'âge, pas d'un réglage de la tranche.
+- le recul aléatoire peut ramener l'âge à la mort sous le seuil (mort à 62 ans enregistrée à 58).
 
 ### Statut
 
@@ -41,7 +48,7 @@ Points ouverts :
 
 ### Tests
 
-`VieillissementTest`, `VieillissementHeritierTest`
+`VieillissementTest`, `VieillissementHeritierTest`, `JetonAgeTest`
 
 ## GN — Verrouillage d'un GN (`GnLockService::verrouiller`) - À CONFIRMER
 

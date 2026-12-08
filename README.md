@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/img/logo_eve.png" alt="Logo de l'association Eve-Oniris" width="200">
+  <img src="public/img/logo_eve.png" alt="Logo de l'association Eve-Oniris" width="200">
 </p>
 
 # LarpManager
@@ -35,7 +35,7 @@ Il sert plus de 1 500 participants sur plusieurs saisons de jeu.
 
 ## Pile technique
 
-- PHP 8.4, Symfony 8 (migré depuis Silex, puis Symfony 6, 7 et 8), Doctrine ORM 3, Twig, Symfony UX (Turbo, Autocomplete), MySQL 8.4.
+- PHP 8.5, Symfony 8 (migré depuis Silex, puis Symfony 6, 7 et 8), Doctrine ORM 3, Twig, Symfony UX (Turbo, Autocomplete), MySQL 8.4.
 - FrankenPHP, Docker et Docker Compose pour le développement.
 - Qualité : PHPStan, Mago, PHP CS Fixer, Rector, PHPUnit et intégration continue GitHub Actions.
 - API JWT documentée (dossier `apidoc`).
@@ -80,8 +80,14 @@ Un reverse proxy sur [larpmanager.test](http://larpmanager.test) est aussi dispo
 
 User admin par défaut (uniquement en dev):
 
-- Email: `admin@larpm.local`
-- Mot de passe: `password`
+- Email: `test@test.com`
+- Mot de passe: `azerty`
+
+D'autres comptes de test existent avec le même mot de passe (`user@test.com`, `scenariste@test.com`, `chef@test.com`, `joueur@test.com`...), voir [docker/README.md](docker/README.md#base-de-données).
+
+#### 4- Consulter les mails
+
+Les mails envoyés par l'application en dev sont capturés par Mailpit: [localhost:8025](http://localhost:8025/)
 
 #### Précision
 
@@ -95,7 +101,7 @@ docker compose exec webserver composer install --no-interaction --optimize-autol
 
 ### Tester l'image de production
 
-Attention, le script suivant n'est à utiliser que pour tester l'image de production, il ne doit être utilisé ni pour le développement (voir [mode dev](#mode-développement-dev)) ni pour le déploiement en production (voir [docker-ci.yml](.github/workflows/docker-ci.yml) et [deploy.yml](.github/workflows/deploy.yml)).:
+Attention, le script suivant n'est à utiliser que pour tester l'image de production, il ne doit être utilisé ni pour le développement (voir [mode dev](#mode-développement-dev)) ni pour le déploiement en production (voir [deploy.yml](.github/workflows/deploy.yml)):
 
 ```bash
 ./docker/scripts/prod-test.sh
@@ -110,7 +116,7 @@ Par ailleurs, le mailpit est ici factice pour pouvoir faire démarrer le service
 Configuration de la base de donnée pour un IDE (ex: DBeaver, DataGrip, TablePlus, HeidiSQL, etc.):
 
 - host: localhost
-- port: 3306
+- port: 30202
 - user: admin
 - pass: password
 - database: larpm
@@ -218,7 +224,7 @@ tests/
 
 | Outil                       | Rôle                                                                                              |
 | --------------------------- | ------------------------------------------------------------------------------------------------- |
-| **PHPUnit 11**              | Framework de test                                                                                 |
+| **PHPUnit 12**              | Framework de test                                                                                 |
 | **DAMA DoctrineTestBundle** | Enveloppe chaque test dans une transaction → rollback automatique, isolation sans reset de schéma |
 | **zenstruck/foundry**       | Factories pour créer des entités Doctrine en test                                                 |
 
@@ -260,12 +266,11 @@ namespace App\Tests\Integration\Service;
 use App\Service\MonService;
 use App\Tests\Factory\PersonnageFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\Factories;
 
-/**
- * @group integration
- */
+#[Group('integration')]
 class MonServiceTest extends KernelTestCase
 {
     use Factories; // PAS ResetDatabase — DAMA gère le rollback
@@ -285,7 +290,7 @@ class MonServiceTest extends KernelTestCase
     {
         $personnage = PersonnageFactory::createOne(['xp' => 50]);
 
-        $result = $this->service->maMethode($personnage->_real());
+        $result = $this->service->maMethode($personnage);
 
         self::assertTrue($result);
     }
@@ -301,10 +306,10 @@ Les factories se trouvent dans `tests/Factory/`. Chaque factory correspond à un
 namespace App\Tests\Factory;
 
 use App\Entity\MonEntite;
-use Zenstruck\Foundry\Persistence\PersistentProxyObjectFactory;
+use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
-/** @extends PersistentProxyObjectFactory<MonEntite> */
-final class MonEntiteFactory extends PersistentProxyObjectFactory
+/** @extends PersistentObjectFactory<MonEntite> */
+final class MonEntiteFactory extends PersistentObjectFactory
 {
     public static function class(): string
     {
@@ -333,8 +338,8 @@ $entite = MonEntiteFactory::createOne();
 // Surcharger certaines valeurs
 $entite = MonEntiteFactory::createOne(['nom' => 'Valeur fixe', 'actif' => false]);
 
-// Accéder à l'entité réelle (unwrap le proxy Foundry)
-$entite->_real()->getNom();
+// createOne() renvoie directement l'entité
+$entite->getNom();
 
 // Créer plusieurs entités
 $entites = MonEntiteFactory::createMany(5);
@@ -353,17 +358,17 @@ $entites = MonEntiteFactory::createMany(5);
 
 ### Composer
 
-Commande pour maj aller sur le container (voir point 6) puis faire :
+Composer est installé dans le container webserver :
 
 ```
-docker compose run --rm composer install
-docker compose run --rm composer recipes:install
+docker compose exec webserver composer install
+docker compose exec webserver composer recipes:install
 ```
 
 Au besoin pour mettre à jour le recipes :
 
 ```
-docker compose run --rm composer recipes:update
+docker compose exec webserver composer recipes:update
 ```
 
 ### Vider le cache
@@ -390,13 +395,9 @@ php -d memory_limit=-1 bin/console cache:clear
 docker compose exec webserver php bin/console doctrine:migrations:migrate
 ```
 
-### Lancer un serveur de développement (si nécessaire)
-
-```bash
-docker compose exec webserver php bin/console server:run
-```
-
 ### Lancer un worker Messenger
+
+Inutile en dev par défaut : les messages sont traités immédiatement (transport `sync://`). Pour tester la vraie file, retirer le bloc `when@dev` de `config/packages/messenger.yaml`, puis :
 
 ```bash
 docker compose exec webserver php bin/console messenger:consume async -vv
@@ -445,8 +446,8 @@ Si oui faire un `docker compose down -v` puis faire un `docker compose up -d` et
 Mettre à jour composer.json sur la version visée puis:
 
 ```bash
-docker compose run --rm composer update "doctrine/*" --with-all-dependencies
-docker compose run --rm composer update "symfony/*" --with-all-dependencies
+docker compose exec webserver composer update "doctrine/*" --with-all-dependencies
+docker compose exec webserver composer update "symfony/*" --with-all-dependencies
 ```
 
 ### Ajout de Imagine
@@ -462,8 +463,8 @@ docker compose exec webserver symfony composer req "imagine/imagine:^1.2"
 Si manquant:
 
 ```bash
-docker compose run --rm composer require symfony/stimulus-bundle
-docker compose run --rm composer require symfony/ux-autocomplete
+docker compose exec webserver composer require symfony/stimulus-bundle
+docker compose exec webserver composer require symfony/ux-autocomplete
 ```
 
 ## phpCsFixer

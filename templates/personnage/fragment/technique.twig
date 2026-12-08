@@ -21,25 +21,28 @@
 
         <div class="panel-body">
             {% if isAdmin %}
-                <h6>Jetons de vieillesse</h6>
+                <h6>Jetons</h6>
                 <div class="list-group mb-2">
                     {% for personnageToken in personnage.personnageHasTokens %}
-                        <div class="list-group-item  d-flex justify-content-between">
-                            <div>{{ personnageToken.token.label }}</div>
+                        <div class="list-group-item d-flex justify-content-between">
                             <div>
-                                <a class="btn btn-sm btn-secondary"
-                                   href="{{ path('personnage.token.delete', {'personnage': personnage.id, 'personnageHasToken': personnageToken.id}) }}">Supprimer</a>
+                                {{ personnageToken.token.label }}
+                                <small class="d-block text-body-secondary">
+                                    {% include 'token/_effet.twig' with {'jeton': personnageToken} only %}{% if personnageToken.motif %} - {{ personnageToken.motif }}{% endif %}
+                                </small>
                             </div>
+                            <form method="post"
+                                  action="{{ path('personnage.token.delete', {'personnage': personnage.id, 'personnageHasToken': personnageToken.id}) }}"
+                                  onsubmit="return confirm('Retirer ce jeton ? Son effet est annulé.');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('personnage_token_delete_' ~ personnageToken.id) }}">
+                                <button type="submit" class="btn btn-sm btn-secondary">Retirer</button>
+                            </form>
                         </div>
                     {% else %}
                         <div class="list-group-item">La liste est vide</div>
                     {% endfor %}
                 </div>
-                <form method="post" class="mb-3" action="{{ path('personnage.token.add', {'personnage': personnage.id}) }}"
-                      onsubmit="return confirm('Ajouter un jeton de vieillesse ? Le personnage prend 5 ans et peut changer d'âge, voire mourir.');">
-                    <input type="hidden" name="_token" value="{{ csrf_token('personnage_token_add_' ~ personnage.id) }}">
-                    <button type="submit" class="btn btn-sm btn-secondary"><i class="fa fa-hourglass-half"></i> Ajouter un jeton de vieillesse</button>
-                </form>
+                <a class="btn btn-sm btn-secondary mb-3" href="{{ path('personnage.token.add', {'personnage': personnage.id}) }}"><i class="fa fa-hourglass-half"></i> Poser un jeton</a>
 
                 <h6>Apprentissage</h6>
                 <div class="list-group mb-2">

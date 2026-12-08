@@ -9,6 +9,7 @@ use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\Participant;
 use App\Entity\Personnage;
+use App\Entity\PersonnageHasToken;
 use App\Entity\PersonnageLignee;
 use App\Entity\Titre;
 use App\Entity\User;
@@ -109,6 +110,36 @@ class PersonnageRepository extends BaseRepository
     }
 
     /**
+     * Personnages reliés à un élément de jeu (classe, compétence, sort...), éventuellement limités aux inscrits d'un GN.
+     *
+     * @param string $association nom de l'association de Personnage : « classe », « competences », « sorts »...
+     */
+    public function findByElement(string $association, object $element, ?Gn $gn = null): QueryBuilder
+    {
+        $query = $this
+            ->createQueryBuilder('p')
+            ->innerJoin('p.' . $association, 'element')
+            ->where('element = :element')
+            ->setParameter('element', $element);
+
+        return $gn instanceof Gn ? $this->inscritsAuGn($query, $gn) : $query;
+    }
+
+    /** Personnages inscrits à un GN. */
+    public function findByGn(Gn $gn): QueryBuilder
+    {
+        return $this->inscritsAuGn($this->createQueryBuilder('p'), $gn);
+    }
+
+    private function inscritsAuGn(QueryBuilder $query, Gn $gn): QueryBuilder
+    {
+        // EXISTS plutôt qu'une jointure : deux inscriptions au même GN ne doublent pas le personnage
+        return $query
+            ->andWhere('EXISTS (SELECT 1 FROM ' . Participant::class . ' inscription WHERE inscription.personnage = p AND inscription.gn = :gn)')
+            ->setParameter('gn', $gn);
+    }
+
+    /**
      * Trouve le nombre de personnages correspondant aux critères de recherche.
      *
      * @param array<string, mixed> $criteria
@@ -140,7 +171,7 @@ LEFT JOIN p2.participants pa2
         }
 
         if (\array_key_exists('classe', $criteria) || null !== $orderBy && '' !== $orderBy && 'classe' == $orderBy) {
-            $qb->join('p.classe', 'cl');
+            $qb->leftJoin('p.classe', 'cl');
         }
 
         if (\array_key_exists('competence', $criteria)) {
@@ -149,8 +180,9 @@ LEFT JOIN p2.participants pa2
 
         if (\array_key_exists('groupe', $criteria) || \array_key_exists('scenariste', $criteria) || null !== $orderBy && '' !== $orderBy && 'groupe' == $orderBy) {
             // on rajoute la jointure sur le groupeGn -> groupe à partir du dernier participant
-            $qb->join('pa.groupeGn', 'grgn');
-            $qb->join('grgn.groupe', 'gr');
+            // Jointures externes : trier par groupe ne doit pas écarter les personnages sans groupe
+            $qb->leftJoin('pa.groupeGn', 'grgn');
+            $qb->leftJoin('grgn.groupe', 'gr');
         }
 
         if (\array_key_exists('pseudo', $criteria) || \array_key_exists('all', $criteria)) {
@@ -274,12 +306,12 @@ LEFT JOIN p2.participants pa2
         if (!empty($orderBy)) {
             switch ($orderBy) {
                 case 'groupe':
-                    $qb->addOrderBy('gr.nom', $orderDir);
+                    // Colonne de tri ajoutée au SELECT : MySQL refuse un ORDER BY hors SELECT avec DISTINCT
+                    $qb->addSelect('gr.nom AS HIDDEN triGroupe')->addOrderBy('triGroupe', $orderDir);
                     break;
                 case 'classe':
-                    $qb->addOrderBy('cl.label_feminin', $orderDir);
-                    $qb->addOrderBy('cl.label_masculin', $orderDir);
-                    // $qb->addOrderBy('p.genre', $orderDir);
+                    $qb->addSelect('cl.label_feminin AS HIDDEN triClasseF', 'cl.label_masculin AS HIDDEN triClasseM');
+                    $qb->addOrderBy('triClasseF', $orderDir)->addOrderBy('triClasseM', $orderDir);
                     break;
                 default:
                     $qb->orderBy('p.' . $orderBy, $orderDir);
@@ -333,6 +365,8 @@ LEFT JOIN p2.participants pa2
     }
 
     /**
+     * Vivants à vérifier pour la mort de vieillesse : l'âge donné est atteint, ou un jeton réduit leur espérance de vie.
+     *
      * @return array<int, Personnage>
      */
     public function findAllElder(int $age = 60): array
@@ -340,7 +374,11 @@ LEFT JOIN p2.participants pa2
         $qb = $this->getEntityManager()->createQueryBuilder();
         $qb->select($this->alias);
         $qb->from(Personnage::class, $this->alias);
-        $qb->andWhere($this->alias . '.age_reel >= :age');
+        $qb->andWhere(\sprintf(
+            '%1$s.age_reel >= :age OR EXISTS (SELECT jeton.id FROM %2$s jeton WHERE jeton.personnage = %1$s AND jeton.anneesEsperance < 0)',
+            $this->alias,
+            PersonnageHasToken::class,
+        ));
         $qb->andWhere($this->alias . '.vivant = 1');
         $qb->setParameter('age', $age);
 
@@ -351,7 +389,7 @@ LEFT JOIN p2.participants pa2
     {
         $connection = $this->getEntityManager()->getConnection();
 
-        // On ajoute le nombre de nouvelles années et maj la tranche d'age
+        // On ajoute le nombre de nouvelles années et maj la tranche d'age (une tranche immortelle est conservée)
         $sql = <<<SQL
                 UPDATE personnage p
                 JOIN (
@@ -369,8 +407,9 @@ LEFT JOIN p2.participants pa2
                     AND a2.minimumValue > a.minimumValue
                       )
                 ) sub ON p.id = sub.id
+                LEFT JOIN age actuel ON actuel.id = p.age_id
                 SET p.age_reel = sub.new_age,
-                    p.age_id   = sub.new_id_age;
+                    p.age_id   = IF(actuel.immortel = 1, p.age_id, sub.new_id_age);
             SQL;
 
         $statement = $connection->prepare($sql);

@@ -26,7 +26,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * L'issue du tirage n'est qu'une suggestion : le scénariste choisit le nombre d'héritiers (un ou deux), leur genre et leur
  * origine. Tout est consigné dans l'historique du dépouillement. Une simulation ne crée jamais d'héritier.
  *
- * Création dédiée (pas PersonnageService::createNewPersonnage) : l'héritier n'a pas de joueur, naît à 0 an dans la tranche
+ * Création dédiée (pas CreationPersonnageService) : l'héritier n'a pas de joueur, naît à 0 an dans la tranche
  * « Enfant héritier », porte la classe secrète et n'a pas d'événement de participation.
  */
 // @mago-expect lint:cyclomatic-complexity

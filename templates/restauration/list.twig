@@ -37,11 +37,11 @@
 			<tbody>
 				{% for restauration in paginator %}
 					<tr>
-						<td>{{ restauration.label }}</td>
+						<td>{{ restauration.label }}{% if restauration.bonEnveloppe %} <span class="badge text-bg-secondary">Bon d'enveloppe</span>{% endif %}</td>
 						<td>{{ restauration.description|markdown_to_html }}</td>
 						<td>
-							{% for userByGn in restauration.userByGn %}
-								{{ userByGn.gn.label }} : {{ userByGn.count }}<br />
+							{% for nombre in nombres[restauration.id]|default([]) %}
+								{{ nombre.gn }} : {{ nombre.total }}<br />
 							{% endfor %}
 						</td>
 						<td>

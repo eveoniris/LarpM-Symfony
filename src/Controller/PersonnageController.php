@@ -47,6 +47,7 @@ use App\Entity\Territoire;
 use App\Entity\Token;
 use App\Entity\User;
 use App\Entity\XpReport;
+use App\Enum\PersonnageRoleType;
 use App\Enum\ChronologyType;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\DocumentType;
@@ -62,6 +63,7 @@ use App\Form\Personnage\PersonnageIngredientType;
 use App\Form\Personnage\PersonnageItemType;
 use App\Form\Personnage\PersonnageLigneeType;
 use App\Form\Personnage\PersonnageOriginType;
+use App\Form\Personnage\PersonnageJetonType;
 use App\Form\Personnage\PersonnageReligionType;
 use App\Form\Personnage\PersonnageRessourceType;
 use App\Form\Personnage\PersonnageRichesseType;
@@ -96,8 +98,10 @@ use App\Repository\XpReportRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\CarteAlchimisteService;
 use App\Service\EspeceBonusService;
+use App\Service\JetonAgeService;
 use App\Service\PersonnageVisibilityService;
 use App\Service\PagerService;
+use App\Service\CreationPersonnageService;
 use App\Service\PersonnageService;
 use App\Service\XpReportCalculateur;
 use App\Service\XpReportException;
@@ -416,7 +420,7 @@ class PersonnageController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::SCENARISTE))]
     public function adminAddAction(
         Request $request,
-        PersonnageService $personnageService,
+        CreationPersonnageService $creationPersonnage,
     ): Response {
         $this->denyAccessUnlessGranted('PERSONNAGE_CREATE');
         $personnage = new Personnage();
@@ -449,43 +453,24 @@ class PersonnageController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Personnage $personnage */
             $personnage = $form->getData();
+            $participant = $participant instanceof Participant ? $participant : null;
+            // XP et événements du GN actif ; une participation à un autre GN ne sert qu'à ranger le personnage
+            $participationActive = null !== $participant && (null === $gnActif || $participant->getGn()->getId() === $gnActif->getId()) ? $participant : null;
+            $erreur = $creationPersonnage->initialiser($personnage, $participant?->getUser(), $participationActive, PersonnageRoleType::PRINCIPAL, null, $gnActif ?? $participant?->getGn());
+            if (null !== $erreur) {
+                $this->addFlash('error', $erreur);
+
+                return $this->redirectToRoute('homepage', [], 303);
+            }
+
             if ($participant) {
                 $participant->setPersonnage($personnage);
 
                 if ($participant->getGroupe()) {
                     $personnage->setGroupe($participant->getGroupe());
                 }
-            }
-
-            $personnage->setXp($gnActif->getXpCreation());
-
-            // historique
-            $historique = new ExperienceGain();
-            $historique->setExplanation('Création de votre personnage');
-            $historique->setOperationDate(new DateTime('NOW'));
-            $historique->setPersonnage($personnage);
-            $historique->setXpGain($gnActif->getXpCreation());
-            $this->entityManager->persist($historique);
-
-            // ajout des compétences acquises à la création
-            $competenceHandler = $personnageService->addClasseCompetencesFamilyCreation($personnage);
-            if ($competenceHandler?->hasErrors()) {
-                $this->addFlash('success', $competenceHandler->getErrorsAsString());
-
-                return $this->redirectToRoute('gn.personnage', ['gn' => $participant->getGn()->getId()], 303);
-            }
-
-            // Ajout des points d'expérience gagné grace à l'age
-            $xpAgeBonus = $personnage->getAge()->getBonus();
-            if ($xpAgeBonus) {
-                $personnage->addXp($xpAgeBonus);
-                $historique = new ExperienceGain();
-                $historique->setExplanation("Bonus lié à l'age");
-                $historique->setOperationDate(new DateTime('NOW'));
-                $historique->setPersonnage($personnage);
-                $historique->setXpGain($xpAgeBonus);
-                $this->entityManager->persist($historique);
             }
 
             $this->entityManager->persist($personnage);
@@ -2593,105 +2578,66 @@ class PersonnageController extends AbstractController
     }
 
     /**
-     * Ajoute un jeton vieillesse au personnage.
+     * Pose un jeton modifiant l'âge ou l'espérance de vie du personnage.
      */
-    #[Route('/{personnage}/addToken', name: 'token.add', methods: ['POST'])]
+    #[Route('/{personnage}/addToken', name: 'token.add', methods: ['GET', 'POST'])]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
-    #[IsCsrfTokenValid(new Expression('"personnage_token_add_" ~ args["personnage"].getId()'))]
-    public function adminTokenAddAction(Request $request, #[MapEntity] Personnage $personnage): RedirectResponse
+    public function adminTokenAddAction(Request $request, #[MapEntity] Personnage $personnage, JetonAgeService $jetonAgeService): Response
     {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
             return $r;
         }
 
-        $token = $this->entityManager->getRepository(Token::class)->findOneByTag('VIEILLESSE');
+        $form = $this->createForm(PersonnageJetonType::class);
+        $form->handleRequest($request);
 
-        // donne un jeton vieillesse
-        $personnageHasToken = new PersonnageHasToken();
-        $personnageHasToken->setToken($token);
-        $personnageHasToken->setPersonnage($personnage);
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var array{token: Token, anneesAge: ?int, anneesEsperance: ?int, motif: ?string} $data */
+            $data = $form->getData();
+            $mort = $jetonAgeService->poser($personnage, $data['token'], $data['anneesAge'], $data['anneesEsperance'], $data['motif']);
 
-        $personnage->addPersonnageHasToken($personnageHasToken);
-        $this->entityManager->persist($personnageHasToken);
-
-        $personnage->setAgeReel($personnage->getAgeReel() + 5); // ajoute 5 ans à l'age réél
-
-        if (0 == ($personnage->getPersonnageHasTokens()->count() % 2)) {
-            if (5 != $personnage->getAge()->getId()) {
-                $age = $this->entityManager->getRepository('\\' . Age::class)->findOneById($personnage->getAge()->getId() + 1);
-                $personnage->setAge($age);
-            } else {
-                $personnage->setVivant(false);
-                $anneeGN = 0;
-                foreach ($personnage->getParticipants() as $participant) {
-                    if (null == $participant->getGn()) {
-                        continue;
-                    }
-
-                    $anneeGN = $participant->getGn()->getDateJeu() + random_int(1, 4);
-                }
-
-                $evenement = 'Mort de vieillesse';
-                $personnageChronologie = new PersonnageChronologie();
-                $personnageChronologie->setAnnee($anneeGN);
-                $personnageChronologie->setEvenement($evenement);
-                $personnageChronologie->setPersonnage($personnage);
-                $this->entityManager->persist($personnageChronologie);
+            $this->addFlash('success', 'Le jeton ' . $data['token']->getLabel() . ' a été posé.');
+            if ($mort) {
+                $this->addFlash('warning', 'Le personnage est mort de vieillesse.');
             }
+
+            return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
         }
 
-        $this->entityManager->persist($personnage);
-        $this->entityManager->flush();
-        $this->addFlash('success', 'Le jeton ' . $token->getTag() . ' a été ajouté.');
-
-        return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
+        return $this->render('personnage/jeton.twig', [
+            'personnage' => $personnage,
+            'form' => $form->createView(),
+        ]);
     }
 
     /**
-     * Retire un jeton d'un personnage.
+     * Retire un jeton d'un personnage et annule son effet.
      */
-    #[Route('/{personnage}/deleteToken', name: 'token.delete')]
+    #[Route('/{personnage}/deleteToken/{personnageHasToken}', name: 'token.delete', methods: ['POST'])]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
+    #[IsCsrfTokenValid(new Expression('"personnage_token_delete_" ~ args["personnageHasToken"].getId()'))]
     public function adminTokenDeleteAction(
         Request $request,
         #[MapEntity]
         Personnage $personnage,
+        #[MapEntity]
         #[SensitiveParameter]
         PersonnageHasToken $personnageHasToken,
+        JetonAgeService $jetonAgeService,
     ): RedirectResponse {
-        $personnage->removePersonnageHasToken($personnageHasToken);
-        // $personnage->setAgeReel($personnage->getAgeReel() - 5);
-        if (0 != ($personnage->getPersonnageHasTokens()->count() % 2) && 5 != $personnage->getAge()->getId()) {
-            $age = $this->entityManager->getRepository('\\' . Age::class)->findOneById($personnage->getAge()->getId() - 1);
-            $personnage->setAge($age);
+        if ($personnageHasToken->getPersonnage() !== $personnage) {
+            throw $this->createNotFoundException('Ce jeton appartient à un autre personnage.');
         }
 
-        $this->entityManager->remove($personnageHasToken);
-        $this->entityManager->persist($personnage);
-
-        // Chronologie : Fruits & Légumes
-        $anneeGN = 0;
-        foreach ($personnage->getParticipants() as $participant) {
-            if (null == $participant->getGn()) {
-                continue;
-            }
-
-            $anneeGN = $participant->getGn()->getDateJeu() + random_int(-2, 2);
+        if ($r = $this->checkPersonnageGroupeLock($personnage, $this->getParticipant($personnage, $request))) {
+            return $r;
         }
 
-        $evenement = 'Consommation de Fruits & Légumes';
-        $personnageChronologie = new PersonnageChronologie();
-        $personnageChronologie->setAnnee($anneeGN);
-        $personnageChronologie->setEvenement($evenement);
-        $personnageChronologie->setPersonnage($personnage);
-        $this->entityManager->persist($personnageChronologie);
-
-        $this->entityManager->flush();
-
+        $jetonAgeService->retirer($personnageHasToken);
         $this->addFlash('success', 'Le jeton a été retiré.');
 
-        return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
+        return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
     }
 
     /**
@@ -4058,12 +4004,9 @@ class PersonnageController extends AbstractController
     public function getSearchViewParameters(Request $request, string $routeName, array $columnKeys = []): array
     {
         // récupère les filtres et tris de recherche + pagination renseignés dans le formulaire
-        $orderBy = $request->query->get('order_by') ?: 'id';
-        $orderDir = 'DESC' == $request->query->get('order_dir') ? 'DESC' : 'ASC';
-        $isAsc = 'ASC' == $orderDir;
-        $limit = (int) ($request->query->get('limit') ?: 50);
-        $page = (int) ($request->query->get('page') ?: 1);
-        $offset = ($page - 1) * $limit;
+        $tri = $this->getRequestTri([...$this->entityManager->getClassMetadata(Personnage::class)->getFieldNames(), 'groupe', 'classe']);
+        $limit = $this->getRequestLimit();
+        $offset = ($this->getRequestPage() - 1) * $limit;
         $criteria = [];
 
         $formData = $request->query->all('personnage_find');
@@ -4151,16 +4094,10 @@ class PersonnageController extends AbstractController
 
         $repo = $this->entityManager->getRepository(Personnage::class);
 
-        // attention, il y a des propriétés sur lesquelles on ne peut pas appliquer le order by
-        // car elles ne sont pas en base mais calculées, ça compliquerait trop le sql
-        $orderByCalculatedFields = new ArrayCollection(['pugilat', 'heroisme', 'user', 'hasAnomalie', 'status']);
-        // TODO ?
-        // else {
-        // recherche et applique directement en sql filtres + tri + pagination
-        $personnages = $repo->findList($criteria, ['by' => $orderBy, 'dir' => $orderDir], $limit, $offset);
+        // Tri hors liste (champ calculé comme le statut, ou inconnu) ramené à l'id par getRequestTri
+        $personnages = $repo->findList($criteria, $tri, $limit, $offset);
 
-        $paginator = $repo->findPaginatedQuery($personnages, $this->getRequestLimit(), $this->getRequestPage());
-        //  }
+        $paginator = $repo->findPaginatedQuery($personnages, $limit, $this->getRequestPage());
 
         // récupère les colonnes à afficher
         if (empty($columnKeys)) {

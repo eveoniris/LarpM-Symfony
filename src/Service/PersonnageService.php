@@ -54,7 +54,6 @@ use App\Enum\LogActionType;
 use App\Enum\PersonnageBonusSource;
 use App\Enum\Role;
 use App\Enum\TriggerType;
-use App\Form\PersonnageFindType;
 use App\Repository\ParticipantRepository;
 use App\Service\Competence\LitteratureService;
 use App\Repository\PersonnageRepository;
@@ -72,7 +71,6 @@ use Generator;
 use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -170,7 +168,6 @@ class PersonnageService
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
         protected readonly ValidatorInterface $validator,
-        protected readonly FormFactoryInterface $formFactory,
         protected readonly UrlGeneratorInterface $urlGenerator,
         protected readonly CompetenceService $competenceService,
         protected readonly GroupeService $groupeService,
@@ -338,138 +335,6 @@ class PersonnageService
             || $this->security->isGranted(Role::SCENARISTE->value)
             || $this->security->isGranted(Role::GESTION->value)
         );
-    }
-
-    /**
-     * Create a new personnage with default data
-     * It's do not check if the logged user can or cannot create a new one.
-     */
-    public function createNewPersonnage(
-        ?FormInterface $form = null,
-        ?User $user = null,
-        ?Participant $participant = null,
-        ?Gn $gn = null,
-        ?callable $personnagePreset = null,
-    ): Personnage {
-        $personnage = $form && $form->isSubmitted() && $form->isValid() ? $form->getData() : new Personnage();
-
-        // If we preset value from something else than a Form
-        if (\is_callable($personnagePreset)) {
-            $personnagePreset($personnage);
-        }
-
-        // enforce to false
-        if (!$personnage->isBracelet()) {
-            $personnage->setBracelet(false);
-        }
-
-        if ($participant) {
-            $personnage->setParticipant($participant);
-            $participant->setPersonnage($personnage);
-            $this->entityManager->persist($participant);
-        }
-
-        $user ??= $participant?->getUser();
-        if ($user) {
-            $personnage->setUser($user);
-        }
-
-        $gn ??= $participant?->getGn() ?? $this->groupeService->getNextSessionGn(); // last one created
-
-        // Age
-        if (empty($personnage->getAgeReel())) {
-            $age = $personnage->getAge()->getMinimumValue() + random_int(0, 4);
-            $personnage->setAgeReel($age);
-
-            // Chronologie : Naissance
-            if ($gn) {
-                $this->entityManager->persist(
-                    (new PersonnageChronologie())
-                        ->setAnnee($gn->getDateJeu() - $age)
-                        ->setEvenement('Naissance')
-                        ->setPersonnage($personnage),
-                );
-            }
-        }
-
-        // Ajout des points d'expérience gagné à la création d'un personnage
-        if ($xpCreation = $gn?->getXpCreation()) {
-            $personnage->setXp($xpCreation);
-
-            // historique
-            $this->entityManager->persist(
-                (new ExperienceGain())
-                    ->setExplanation('Création de votre personnage')
-                    ->setOperationDate(new DateTime('NOW'))
-                    ->setPersonnage($personnage)
-                    ->setXpGain($xpCreation),
-            );
-        }
-
-        if ($gn && null !== $gn->getDateJeu()) {
-            $this->entityManager->persist(
-                (new PersonnageChronologie())
-                    ->setAnnee($gn->getDateJeu())
-                    ->setEvenement('Participation ' . $gn->getLabel())
-                    ->setPersonnage($personnage),
-            );
-        }
-
-        if ($xpAgeBonus = $personnage->getAge()->getBonus()) {
-            $personnage->addXp($xpAgeBonus);
-            $this->entityManager->persist(
-                (new ExperienceGain())
-                    ->setExplanation("Bonus lié à l'age")
-                    ->setOperationDate(new DateTime('NOW'))
-                    ->setPersonnage($personnage)
-                    ->setXpGain($xpAgeBonus),
-            );
-        }
-
-        // Ajout des langues en fonction de l'origine du personnage
-        $langue = $personnage->getOrigine()?->getLangue();
-        if ($langue) {
-            $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::ORIGINE);
-            if (null !== $personnageLangue) {
-                $this->entityManager->persist($personnageLangue);
-            }
-        }
-
-        // Ajout des langues secondaires lié à l'origine du personnage
-        foreach ($personnage->getOrigine()?->getLangues() ?? [] as $langue) {
-            if ($personnage->isKnownLanguage($langue)) {
-                continue;
-            }
-
-            $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::ORIGINE_SECONDAIRE);
-            if (null !== $personnageLangue) {
-                $this->entityManager->persist($personnageLangue);
-            }
-        }
-
-        // Ajout de la langue du groupe
-        if ($participant && ($groupe = $participant->getGroupe())) {
-            $personnageLangue = $personnage->addLangueGroupe($groupe);
-            if (null !== $personnageLangue) {
-                $this->entityManager->persist($personnageLangue);
-            }
-        }
-
-        // ajout des compétences acquises à la création
-        $competenceHandler = $this->addClasseCompetencesFamilyCreation($personnage);
-        if ($competenceHandler?->hasErrors()) {
-            $this->logger->error($competenceHandler->getErrorsAsString());
-        }
-
-        if ($user && !$user->getPersonnage()) {
-            $user->setPersonnage($personnage);
-            $this->entityManager->persist($user);
-        }
-
-        $this->entityManager->persist($personnage);
-        $this->entityManager->flush();
-
-        return $personnage;
     }
 
     public function canTeachCompetence(Personnage $personnage, Competence $competence): bool
@@ -1015,7 +880,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $ingredient = $this->entityManager->getRepository(Ingredient::class)->findOneBy(['id' => $ingredientData['id']]);
+                $ingredient = $this->entityManager->getRepository(Ingredient::class)->find($ingredientData['id'] ?? 0);
 
                 if (!$ingredient) {
                     // Generate one
@@ -1098,7 +963,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $item = $this->entityManager->getRepository(Item::class)->findOneBy(['id' => $itemData['id']]);
+                $item = $this->entityManager->getRepository(Item::class)->find($itemData['id'] ?? 0);
 
                 if (!$item) {
                     // Generate one
@@ -1169,7 +1034,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $langue = $this->entityManager->getRepository(Langue::class)->findOneBy(['id' => $id]);
+                $langue = $this->entityManager->getRepository(Langue::class)->find($id);
 
                 if (!$langue) {
                     // Generate one
@@ -1460,7 +1325,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $ressource = $this->entityManager->getRepository(Ressource::class)->findOneBy(['id' => $row['id']]);
+                $ressource = $this->entityManager->getRepository(Ressource::class)->find($row['id'] ?? 0);
 
                 if (!$ressource) {
                     // Generate one
@@ -1949,14 +1814,24 @@ class PersonnageService
         return $trigger;
     }
 
+    private function isInsensibleAuxSanctuaires(Personnage $personnage): bool
+    {
+        foreach ($personnage->getPersonnagesReligions() as $personnageReligion) {
+            if ($personnageReligion->getReligion()?->isInsensibleSanctuaire()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function lockGnGiveSanctuaireGnEffect(bool $asGenerator = false): Generator
     {
         // All players in groups attached to territories with a sanctuaire get the first level
         // of that sanctuaire's religion (and so do players in culturally adjacent territories).
-        // Excluded: dead personnages, those already knowing the religion, deistes, fanatiques.
+        // Excluded: dead personnages, those already knowing the religion, fanatiques, and those knowing
+        // a religion flagged "insensible aux sanctuaires" (deistes).
 
-        $deisteId = 36;
-        $deiste = $this->entityManager->getRepository(Religion::class)->find($deisteId);
         /* old configuration until lh8 $config = [
          * // Zath
          * // aucun
@@ -2097,8 +1972,8 @@ class PersonnageService
                         $this->logger->info(\sprintf('Personnage %d already knows this religion', $personnage->getId()));
                         continue;
                     }
-                    if ($deiste && $this->knownReligion($personnage, $deiste)) {
-                        $this->logger->info(\sprintf('Personnage %d is deiste, skipped', $personnage->getId()));
+                    if ($this->isInsensibleAuxSanctuaires($personnage)) {
+                        $this->logger->info(\sprintf('Personnage %d is not affected by sanctuaires, skipped', $personnage->getId()));
                         continue;
                     }
                     if ($personnage->isFanatique()) {
@@ -2363,8 +2238,7 @@ class PersonnageService
 
         $ageLimit = $baseAgeLimit;
 
-        // Rang d'age "immortel"
-        if ($personnage->getAge()->getId() > 6) {
+        if ($personnage->getAge()->isImmortel()) {
             return false;
         }
 
@@ -2379,6 +2253,11 @@ class PersonnageService
         // Max use of Fruits And Vegetables is 2 for now
         $nbFruitsAndVegetables = min($personnage->getNbFruitEtLegumesUsed(), 2);
         $ageLimit += max($nbFruitsAndVegetables, 0) * 5;
+
+        // Jetons : malédiction, potion, bénédiction...
+        foreach ($personnage->getPersonnageHasTokens() as $jeton) {
+            $ageLimit += $jeton->getAnneesEsperance();
+        }
 
         if ($personnage->getAgeReel() < $ageLimit) {
             $this->logger->info(\sprintf(
@@ -2416,139 +2295,31 @@ class PersonnageService
     }
 
     /**
-     * Retourne le tableau de paramètres à utiliser pour l'affichage de la recherche des personnages.
+     * Paramètres d'affichage d'une liste de personnages (personnage/search.twig, sans le filtre), triée et paginée selon l'adresse.
      *
-     * @param array<string, mixed>             $routeParams
-     * @param array<int, string>               $columnKeys
-     * @param array<string, mixed>             $additionalViewParams
-     * @param Collection<int, Personnage>|null $sourcePersonnages
+     * @param array<string, mixed> $routeParams
+     * @param array<int, string>   $columnKeys
+     * @param array<string, mixed> $additionalViewParams
      *
      * @return array<string, mixed>
      */
     public function getSearchViewParameters(
         Request $request,
         string $routeName,
-        array $routeParams = [],
-        array $columnKeys = [],
-        array $additionalViewParams = [],
-        ?Collection $sourcePersonnages = null,
-        ?QueryBuilder $query = null,
+        array $routeParams,
+        array $columnKeys,
+        array $additionalViewParams,
+        QueryBuilder $query,
     ): array {
-        // récupère les filtres et tris de recherche + pagination renseignés dans le formulaire
-        $orderBy = $request->query->get('order_by') ?: 'id';
-        $orderDir = 'DESC' == $request->query->get('order_dir') ? 'DESC' : 'ASC';
-        $isAsc = 'ASC' === $orderDir;
-        $limit = (int) ($request->query->get('limit') ?: 50);
-        $page = (int) ($request->query->get('page') ?: 1);
-        $offset = ($page - 1) * $limit;
-        $criteria = [];
-        $alias = $query?->getRootAliases()[0] ?? 'p';
+        $orderBy = $request->query->getString('order_by');
+        $orderDir = 'DESC' === $request->query->get('order_dir') ? 'DESC' : 'ASC';
+        // Tri SQL limité aux colonnes de Personnage : un champ calculé (statut, héroïsme...) ou inconnu faisait planter la requête
+        $champTri = $this->entityManager->getClassMetadata(Personnage::class)->hasField($orderBy) ? $orderBy : 'id';
 
-        $formData = $request->query->all('personnageFind');
-        $religion = isset($formData['religion'])
-            ? $this->entityManager->find('App\Entity\Religion', $formData['religion'])
-            : null;
-        $competence = isset($formData['competence'])
-            ? $this->entityManager->find('App\Entity\Competence', $formData['competence'])
-            : null;
-        $classe = isset($formData['classe'])
-            ? $this->entityManager->find('App\Entity\Classe', $formData['classe'])
-            : null;
-        $groupe = isset($formData['groupe'])
-            ? $this->entityManager->find('App\Entity\Groupe', $formData['groupe'])
-            : null;
-        $optionalParameters = '';
-
-        // construit le formulaire contenant les filtres de recherche
-
-        $form = $this->formFactory->create(PersonnageFindType::class, null, [
-            'data' => [
-                'religion' => $religion,
-                'classe' => $classe,
-                'competence' => $competence,
-                'groupe' => $groupe,
-            ],
-            'method' => 'get',
-            'csrf_protection' => false,
-        ]);
-
-        $form->handleRequest($request);
-
-        // récupère les nouveaux filtres de recherche
-        if ($form->isSubmitted() && $form->isValid()) {
-            $data = $form->getData();
-            $type = $data['type'];
-            $value = $data['value'];
-            $criteria[$type] = $value;
-        }
-        if ($religion) {
-            $criteria['religion'] = $religion->getId();
-            $optionalParameters .= "&personnageFind[religion]={$religion->getId()}";
-        }
-        if ($competence) {
-            $criteria['competence'] = $competence->getId();
-            $optionalParameters .= "&personnageFind[competence]={$competence->getId()}";
-        }
-        if ($classe) {
-            $criteria['classe'] = $classe->getId();
-            $optionalParameters .= "&personnageFind[classe]={$classe->getId()}";
-        }
-        if ($groupe) {
-            $criteria['groupe'] = $groupe->getId();
-            $optionalParameters .= "&personnageFind[groupe]={$groupe->getId()}";
-        }
-
-        // récupère la liste des personnages, filtrée, ordonnée et paginée
-        // 2 choix possibles :
-        // - on a déjà fourni la valeur de sourcePersonnages, dans ce cas, on effectue les filtre/tri dessus direct
-        // - sourcePersonnages est vide, dans ce cas, on effectue la recherche en base, via le repository
-        $repo = $this->entityManager->getRepository(Personnage::class);
-        if (null === $sourcePersonnages) {
-            // attention, il y a des propriétés sur lesquelles on ne peut pas appliquer le order by
-            // car elles ne sont pas en base mais calculées, ça compliquerait trop le sql
-            $orderByCalculatedFields = new ArrayCollection(['pugilat', 'heroisme', 'user', 'hasAnomalie', 'status']);
-            if ($orderByCalculatedFields->contains($orderBy)) {
-                // recherche basée uniquement sur les filtres
-                $filteredPersonnages = $repo->findList($criteria);
-                // pour le nombre de résultats, pas besoin de refaire de requête, on l'a déjà
-                $numResults = \count($filteredPersonnages);
-                // on applique le tri
-                // TODO PersonnageSorter::sort($filteredPersonnages, $orderBy, $isAsc); voir PersonnageManager::sort()
-                $personnagesCollection = new ArrayCollection($filteredPersonnages);
-                // on découpe suivant la pagination demandée
-                $personnages = $personnagesCollection->slice($offset, $limit);
-            } else {
-                // recherche et applique directement en sql filtres + tri + pagination
-                $personnages = $repo->findList($criteria, ['by' => $orderBy, 'dir' => $orderDir], $limit, $offset);
-                // refait une requete pour récupérer le nombre de résultats suivant les critères
-                $numResults = $repo->findCount($criteria);
-            }
-        } elseif ($query) {
-            // Tri SQL limité aux colonnes de Personnage : un champ calculé (statut, héroïsme...) ou inconnu faisait planter la requête
-            $champTri = $this->entityManager->getClassMetadata(Personnage::class)->hasField($orderBy) ? $orderBy : 'id';
-            $personnages = $query->orderBy($alias . '.' . $champTri, $orderDir)->getQuery();
-        } else {
-            // on effectue d'abord le filtre
-            // TODO: pour le moment, finalement il n'y a plus besoin de filtre car le composant n'est plus affiché
-            // il faudra cependant le mettre en place si un jour on souhaite l'activer hors de la page d'admin de liste perso
-            // l'idée ce serait d'utiliser la méthode filter sur la collection et pour chaque champ, de réappliquer la bonne règle
-            $filteredPersonnages = $sourcePersonnages;
-            $numResults = $filteredPersonnages->count();
-            $filteredPersonnagesArray = $filteredPersonnages->toArray();
-            // puis le tri
-            // TODO PersonnageSorter::sort($filteredPersonnagesArray, $orderBy, $isAsc);
-            // puis la pagination
-            $personnagesCollection = new ArrayCollection($filteredPersonnagesArray);
-            // on découpe suivant la pagination demandée
-            $personnages = $offset && $limit
-                ? $personnagesCollection->slice($offset, $limit)
-                : $personnagesCollection->toArray();
-        }
-
-        $paginator = $repo->findPaginatedQuery(
-            $personnages,
-            $limit, // $this->getRequestLimit(),
-            $page, // $this->getRequestPage()
+        $paginator = $this->entityManager->getRepository(Personnage::class)->findPaginatedQuery(
+            $query->orderBy($query->getRootAliases()[0] . '.' . $champTri, $orderDir)->getQuery(),
+            (int) ($request->query->get('limit') ?: 50),
+            (int) ($request->query->get('page') ?: 1),
         );
 
         // récupère les colonnes à afficher
@@ -2568,10 +2339,7 @@ class PersonnageService
         }
 
         return array_merge($additionalViewParams, [
-            'personnages' => $personnages,
             'paginator' => $paginator,
-            'form' => $form->createView(),
-            'optionalParameters' => $optionalParameters,
             'columnDefinitions' => $columnDefinitions,
             'formPath' => $routeName,
             'formParams' => $routeParams,

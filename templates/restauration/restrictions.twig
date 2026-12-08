@@ -20,7 +20,7 @@
 			<div class="header"><h5>Restrictions alimentaires pour {{ restrictionByGn.gn.label }}</h5></div>
 			<ul class="list-group">
 				{% for restriction in restrictionByGn.restrictions %}
-					<li class="list-group-item">{{ restriction.label }} -- nombre de personnes : {{ restrictionByGn.total }}</li>
+					<li class="list-group-item">{{ restriction.label }} -- nombre de personnes : {{ restriction.total }}</li>
 				{% endfor %}			
 			</ul>
 		{% endfor %}			
