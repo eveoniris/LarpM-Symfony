@@ -42,10 +42,11 @@ final class GlobalsServicesTwigTest extends TestCase
 
         $motif = '/\b(' . implode('|', array_map(preg_quote(...), array_keys($services))) . ')\.(\w+)/';
         $vus = [];
-        foreach ((new Finder())
+        $templates = (new Finder())
             ->files()
             ->in($racine . '/templates')
-            ->name('*.twig') as $fichier) {
+            ->name('*.twig');
+        foreach ($templates as $fichier) {
             preg_match_all($motif, $fichier->getContents(), $appels, \PREG_SET_ORDER);
             foreach ($appels as [, $global, $methode]) {
                 $cle = $global . '.' . $methode;
