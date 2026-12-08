@@ -133,14 +133,13 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 #[Route('/personnage', name: 'personnage.')]
-class PersonnageController extends AbstractController
+class PersonnageController extends AbstractPersonnageController
 {
     // contient la liste des colonnes
     /** @var array<string, array<string, mixed>> */
@@ -322,94 +321,6 @@ class PersonnageController extends AbstractController
         $couleur = $langue->getGroupeLangue()->getCouleur();
 
         return '' === $couleur ? '' : ' (' . $couleur . ')';
-    }
-
-    /** @param array<int, Role> $roles */
-    protected function hasAccess(Personnage $personnage, array $roles = [Role::ORGA, Role::ADMIN]): void
-    {
-        $isAdmin = false;
-        foreach ($roles as $role) {
-            if (!$this->isGranted($role->value)) {
-                continue;
-            }
-
-            $isAdmin = true;
-        }
-
-        $isPersonnage = false;
-        foreach ($this->getUser()?->getPersonnages() ?? [] as $personnageUser) {
-            if ($personnageUser->getId() !== $personnage->getId()) {
-                continue;
-            }
-
-            $isPersonnage = true;
-        }
-
-        $this->setCan(self::IS_ADMIN, $isAdmin);
-        $this->setCan(self::IS_MEMBRE, $isPersonnage);
-        $this->setCan(self::CAN_MANAGE, $isAdmin);
-        $this->setCan(self::CAN_READ_PRIVATE, $isPersonnage || $isAdmin);
-        $this->setCan(self::CAN_READ_SECRET, $isPersonnage || $isAdmin);
-        $this->setCan(self::CAN_WRITE, $isPersonnage || $isAdmin);
-        $this->setCan(self::CAN_READ, $isPersonnage || $this->can(self::CAN_READ));
-
-        /** @var User $user */
-        $user = $this->getUser();
-        // Doit être connecté
-        if (!$this->isGranted(Role::USER->value)) {
-            throw new AccessDeniedException();
-        }
-
-        // Est l'interprète du personnage
-        if ($personnage->getUser()?->getId() === $user->getId()) {
-            return;
-        }
-
-        // Est un niveau admin suffisant
-        if ($roles) {
-            /** @var Role $role */
-            foreach ($roles as $role) {
-                if ($this->isGranted($role->value)) {
-                    return;
-                }
-            }
-        }
-
-        throw new AccessDeniedException();
-    }
-
-    protected function getParticipant(Personnage $personnage, Request $request): ?Participant
-    {
-        if ($id = $request->query->get('participant')) {
-            $participant = $this->entityManager->getRepository(Participant::class)->findOneBy(['id' => $id]);
-            if ($participant) {
-                return $participant;
-            }
-        }
-
-        return $personnage->getLastParticipant();
-    }
-
-    /**
-     * @param array<string, mixed>|null $routeParams
-     */
-    protected function checkPersonnageGroupeLock(
-        Personnage $personnage,
-        ?Participant $participant = null,
-        ?string $route = null,
-        ?array $routeParams = null,
-        ?string $msg = null,
-    ): ?RedirectResponse {
-        if (!$participant) {
-            $participant = $personnage->getLastParticipant();
-        }
-
-        return $this->checkGroupeLocked(
-            $personnage->getLastParticipantGnGroupe(),
-            $route ?? 'personnage.detail',
-            $routeParams ?? ['personnage' => $personnage->getId(), 'participant' => $participant?->getId()],
-            $msg ?? "Désolé, il n'est plus possible de modifier ce personnage.",
-        );
     }
 
     /**
@@ -1248,16 +1159,6 @@ class PersonnageController extends AbstractController
     }
 
     /**
-     * Télécharger la liste des personnages au format CSV.
-     */
-    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
-    #[Route('/admin/download', name: 'admin.download', requirements: [])]
-    public function adminDownloadAction(Request $request): void
-    {
-        // TODO ?
-    }
-
-    /**
      * Modifie le matériel lié à un personnage.
      */
     #[Route('/{personnage}/updateMateriel', name: 'update.materiel')]
@@ -1302,16 +1203,6 @@ class PersonnageController extends AbstractController
             'personnage' => $personnage,
             'form' => $form->createView(),
         ]);
-    }
-
-    /**
-     * Imprimer la liste des personnages.
-     */
-    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
-    #[Route('/admin.print', name: 'admin.print')]
-    public function adminPrintAction(Request $request): void
-    {
-        // TODO ?
     }
 
     /**
@@ -3689,7 +3580,6 @@ class PersonnageController extends AbstractController
         'tab' => Requirement::ASCII_SLUG,
     ])]
     #[Route('/{personnage}', name: 'detail', requirements: ['personnage' => Requirement::DIGITS])]
-    #[Route('/{personnage}/detail', name: 'detailAlias', requirements: ['personnage' => Requirement::DIGITS])]
     #[IsGranted(Role::USER->value)]
     public function detailAction(#[MapEntity] Personnage $personnage, string $tab = 'general'): Response
     {
@@ -4411,6 +4301,7 @@ class PersonnageController extends AbstractController
 
         // Cas 1 : transfert via participation
         if ($formParticipant->isSubmitted() && $formParticipant->isValid()) {
+            /** @var Participant $newParticipant participant choisi (champ obligatoire du formulaire) */
             $newParticipant = $formParticipant->getData()['participant'];
 
             // Libère l'ancien participant si existant
