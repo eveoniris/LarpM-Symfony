@@ -123,11 +123,9 @@ class LigneeController extends AbstractController
     #[Route('/lignee', name: 'lignee.list')]
     public function listAction(Request $request, EntityManagerInterface $entityManager): Response
     {
-        $order_by = $request->query->get('order_by') ?: 'id';
-        $order_dir = 'DESC' === $request->query->get('order_dir') ? 'DESC' : 'ASC';
-        $limit = (int) ($request->query->get('limit') ?: 50);
-        $page = (int) ($request->query->get('page') ?: 1);
-        $offset = ($page - 1) * $limit;
+        $tri = $this->getRequestTri($entityManager->getClassMetadata(Lignee::class)->getFieldNames());
+        $limit = $this->getRequestLimit();
+        $offset = ($this->getRequestPage() - 1) * $limit;
         $type = null;
         $value = null;
 
@@ -143,9 +141,9 @@ class LigneeController extends AbstractController
 
         $repo = $entityManager->getRepository(Lignee::class);
 
-        $lignees = $repo->findList($type, $value, $limit, $offset, ['by' => $order_by, 'dir' => $order_dir]);
+        $lignees = $repo->findList($type, $value, $limit, $offset, $tri);
 
-        $paginator = $repo->findPaginatedQuery($lignees, $this->getRequestLimit(), $this->getRequestPage());
+        $paginator = $repo->findPaginatedQuery($lignees, $limit, $this->getRequestPage());
 
         return $this->render('lignee/list.twig', [
             'form' => $form->createView(),

@@ -8,6 +8,7 @@ use App\Entity\Religion;
 use App\Entity\Sphere;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -80,6 +81,11 @@ class ReligionType extends AbstractType
                     'Religion secrète' => true,
                 ],
                 'label' => 'Secret',
+            ])
+            ->add('insensibleSanctuaire', CheckboxType::class, [
+                'required' => false,
+                'label' => 'Insensible aux sanctuaires',
+                'help' => 'Les personnages qui connaissent cette religion ne reçoivent pas celle des sanctuaires au verrouillage du GN.',
             ]);
     }
 

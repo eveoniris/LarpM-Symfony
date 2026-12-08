@@ -128,7 +128,7 @@ class BonusController extends AbstractController
             'bonus' => $bonus,
         ];
 
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $effectivePersonnages, $query);
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $query);
 
         return $this->render($twigFilePath, $viewParams);
     }

@@ -28,16 +28,18 @@ class AgeRepository extends BaseRepository
         return $this->getEntityManager()->createQuery('SELECT a FROM App\Entity\Age a WHERE a.enableCreation = true ORDER BY a.label ASC')->getResult();
     }
 
+    /** Tranche d'un mortel de cet âge : une tranche immortelle s'attribue à la main, jamais par l'âge. */
     public function findOneByAgeReel(int $ageReel): ?Age
     {
         return $this
             ->createQueryBuilder('a')
             ->andWhere('a.minimumValue <= :ageReel')
+            ->andWhere('a.immortel = false')
             ->setParameter('ageReel', $ageReel)
             ->orderBy('a.minimumValue', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getSingleResult();
+            ->getOneOrNullResult();
     }
 
     public function enableCreation(QueryBuilder $query, bool $enable): QueryBuilder

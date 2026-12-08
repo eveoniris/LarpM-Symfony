@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -50,7 +51,18 @@ class PersonnageType extends AbstractType
 
                     return $qb;
                 },
-            ])
+            ]);
+        // Année de naissance facultative, dans la tranche d'âge choisie (vérifiée par CreationPersonnageService)
+        if (null !== $options['annee_naissance']) {
+            $builder->add('anneeNaissance', IntegerType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => 'Année de naissance',
+                'help' => $options['annee_naissance'],
+            ]);
+        }
+
+        $builder
             ->add('genre', EntityType::class, [
                 'required' => true,
                 'label' => '',
@@ -105,6 +117,8 @@ class PersonnageType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Personnage::class,
+            'annee_naissance' => null,
         ]);
+        $resolver->setAllowedTypes('annee_naissance', ['null', 'string']);
     }
 }

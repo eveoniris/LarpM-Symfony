@@ -10,6 +10,7 @@ use App\Enum\Role;
 use App\Form\Classe\ClasseType;
 use App\Repository\ClasseRepository;
 use App\Repository\CompetenceFamilyRepository;
+use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -259,7 +260,7 @@ class ClasseController extends AbstractController
         #[MapEntity]
         Classe $classe,
         PersonnageService $personnageService,
-        ClasseRepository $classeRepository,
+        PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'classe.personnages';
         $routeParams = ['classe' => $classe->getId()];
@@ -269,7 +270,6 @@ class ClasseController extends AbstractController
             'colStatut',
             'colNom',
         ]; // check if it's better in PersonnageService
-        $personnages = $classe->getPersonnages();
         $additionalViewParams = [
             'classe' => $classe,
             'title' => 'Classe',
@@ -289,7 +289,7 @@ class ClasseController extends AbstractController
         ];
 
         // handle the request and return an array containing the parameters for the view
-        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnages, $classeRepository->getPersonnages($classe));
+        $viewParams = $personnageService->getSearchViewParameters($request, $routeName, $routeParams, $columnKeys, $additionalViewParams, $personnageRepository->findByElement('classe', $classe));
 
         return $this->render($twigFilePath, $viewParams);
     }

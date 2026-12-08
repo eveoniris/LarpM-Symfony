@@ -44,6 +44,9 @@
                            title="Secret"></i> -&nbsp;
                     {% endif %}
                     {{ religion.label }}
+                    {% if religion.insensibleSanctuaire %}
+                        <span class="badge text-bg-secondary">Insensible aux sanctuaires</span>
+                    {% endif %}
                 </h5>
             </div>
 

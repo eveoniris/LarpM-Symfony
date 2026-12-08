@@ -81,6 +81,23 @@ final class SanctuaireVerrouillageTest extends KernelTestCase
         static::assertSame([], $this->niveaux($fanatique));
     }
 
+    /** Une religion marquée « insensible aux sanctuaires » (déistes) protège ses fidèles, quel que soit son id. */
+    public function testLesFidelesDUneReligionInsensibleSontExclus(): void
+    {
+        $tenant = GroupeFactory::createOne();
+        $this->sanctuaire($tenant);
+        $niveau = ReligionLevelFactory::findOrCreate(['index' => 1]);
+        $deiste = PersonnageFactory::createOne(['groupe' => $tenant]);
+        $this->croyance($deiste, ReligionFactory::createOne(['label' => 'Déiste', 'insensibleSanctuaire' => true]), $niveau);
+        $autre = PersonnageFactory::createOne(['groupe' => $tenant]);
+        $this->croyance($autre, ReligionFactory::createOne(['label' => 'Asura']), $niveau);
+
+        $this->verrouiller();
+
+        static::assertSame([], $this->niveaux($deiste));
+        static::assertSame([1], $this->niveaux($autre));
+    }
+
     /** Relancer le verrouillage ne double pas la religion donnée. */
     public function testRelancerNeDonnePasDeuxFoisLaReligion(): void
     {

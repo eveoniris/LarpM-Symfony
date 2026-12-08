@@ -5,29 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Bonus;
-use App\Entity\Personnage;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
 class BonusRepository extends BaseRepository
 {
-    /**
-     * Uniquement les personnage_bonus
-     * Pas les origines ou groupes.
-     */
-    public function getPersonnages(Bonus $bonus): QueryBuilder
-    {
-        /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-
-        return $personnageRepository
-            ->createQueryBuilder('perso')
-            ->innerJoin('perso.personnageBonus', 'pb')
-            ->innerJoin('pb.bonus', 'bonus')
-            ->where('bonus.id = :bonusid')
-            ->setParameter('bonusid', $bonus->getId());
-    }
-
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */
     public function search(
         mixed $search = null,

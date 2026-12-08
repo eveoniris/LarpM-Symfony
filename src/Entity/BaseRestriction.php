@@ -40,7 +40,7 @@ class BaseRestriction
     protected User $userRelatedByAuteurId;
 
     /** @var Collection<int, User> */
-    #[ManyToMany(targetEntity: User::class, mappedBy: 'restrictions')]
+    #[ManyToMany(targetEntity: User::class, mappedBy: 'restrictions', fetch: 'EXTRA_LAZY')]
     protected Collection $users;
 
     public function __construct()
