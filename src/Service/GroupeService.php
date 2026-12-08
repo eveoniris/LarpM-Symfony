@@ -55,7 +55,7 @@ readonly class GroupeService
     /**
      * @return array<int, mixed>
      */
-    public function sumAll(Gn $gn, PersonnageService $personnageService): array
+    public function sumAll(Gn $gn, PersonnageService $personnageService, PersonnageRessourceService $personnageRessourceService): array
     {
         $all = [];
 
@@ -108,11 +108,11 @@ readonly class GroupeService
                     continue;
                 }
 
-                $all[$id]['richesse'] += $personnageService->getAllRichesse($personnage);
-                $all[$id]['renomme'] += $personnageService->getAllRenomme($personnage);
+                $all[$id]['richesse'] += $personnageRessourceService->getAllRichesse($personnage);
+                $all[$id]['renomme'] += $personnageRessourceService->getAllRenomme($personnage);
 
                 /** @var PersonnageIngredient $personnageIngredient */
-                foreach ($personnageService->getAllIngredient($personnage) as $personnageIngredient) {
+                foreach ($personnageRessourceService->getAllIngredient($personnage) as $personnageIngredient) {
                     $ingredient = $personnageIngredient->getIngredient();
                     if (!$ingredient) {
                         continue;
@@ -136,7 +136,7 @@ readonly class GroupeService
                 }
 
                 /** @var PersonnageRessource $personnageRessource */
-                foreach ($personnageService->getAllRessource($personnage) as $personnageRessource) {
+                foreach ($personnageRessourceService->getAllRessource($personnage) as $personnageRessource) {
                     $ressource = $personnageRessource->getRessource();
                     if (!$ressource) {
                         continue;
@@ -1104,7 +1104,7 @@ readonly class GroupeService
     }
 
     /** @return array<string, int> label => quantite_totale, triés alphabétiquement */
-    public function computeSyntheseRessources(Groupe $groupe, PersonnageService $personnageService, ?GroupeGn $groupeGn = null): array
+    public function computeSyntheseRessources(Groupe $groupe, PersonnageRessourceService $personnageRessourceService, ?GroupeGn $groupeGn = null): array
     {
         $totals = [];
 
@@ -1119,7 +1119,7 @@ readonly class GroupeService
                 if (!$participant->getPersonnage()) {
                     continue;
                 }
-                foreach ($personnageService->getAllRessource($participant->getPersonnage()) as $pr) {
+                foreach ($personnageRessourceService->getAllRessource($participant->getPersonnage()) as $pr) {
                     $label = strip_tags($pr->getRessource()->getLabel());
                     $totals[$label] = ($totals[$label] ?? 0) + $pr->getNombre();
                 }
@@ -1132,7 +1132,7 @@ readonly class GroupeService
     }
 
     /** @return array<string, int> label => quantite_totale, triés alphabétiquement */
-    public function computeSyntheseIngredients(Groupe $groupe, PersonnageService $personnageService, ?GroupeGn $groupeGn = null): array
+    public function computeSyntheseIngredients(Groupe $groupe, PersonnageRessourceService $personnageRessourceService, ?GroupeGn $groupeGn = null): array
     {
         $totals = [];
 
@@ -1147,7 +1147,7 @@ readonly class GroupeService
                 if (!$participant->getPersonnage()) {
                     continue;
                 }
-                foreach ($personnageService->getAllIngredient($participant->getPersonnage()) as $pi) {
+                foreach ($personnageRessourceService->getAllIngredient($participant->getPersonnage()) as $pi) {
                     $label = strip_tags($pi->getIngredient()->getLabel());
                     $totals[$label] = ($totals[$label] ?? 0) + $pi->getNombre();
                 }
@@ -1160,7 +1160,7 @@ readonly class GroupeService
     }
 
     /** @return array{groupe: int, pj: array<string, int>, total: int, breakdown: list<array{type: string, source: string, value: int, detail: string}>} */
-    public function computeSyntheseRichesse(Groupe $groupe, PersonnageService $personnageService, ?GroupeGn $groupeGn = null): array
+    public function computeSyntheseRichesse(Groupe $groupe, PersonnageRessourceService $personnageRessourceService, ?GroupeGn $groupeGn = null): array
     {
         $groupeRichesse = $this->getAllRichesse($groupe);
         $pjRichesse = [];
@@ -1172,7 +1172,7 @@ readonly class GroupeService
                 if (!$participant->getPersonnage()) {
                     continue;
                 }
-                $r = $personnageService->getAllRichesse($participant->getPersonnage());
+                $r = $personnageRessourceService->getAllRichesse($participant->getPersonnage());
                 if ($r > 0) {
                     $pjRichesse[$participant->getPersonnage()->getNom()] = $r;
                     $totalPj += $r;

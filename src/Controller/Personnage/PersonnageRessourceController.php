@@ -30,6 +30,7 @@ use App\Form\PersonnageXpType;
 use App\Repository\AgeRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\EspeceBonusService;
+use App\Service\PersonnageVieillissementService;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\DBAL\Result;
@@ -144,7 +145,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
 
     #[Route('/vieillir', name: 'vieillir')]
     #[IsGranted(Role::ADMIN->value)]
-    public function vieillirAction(Request $request, AgeRepository $ageRepository): RedirectResponse|Response
+    public function vieillirAction(Request $request, AgeRepository $ageRepository, PersonnageVieillissementService $vieillissementService): RedirectResponse|Response
     {
         $form = $this
             ->createFormBuilder()
@@ -157,7 +158,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            foreach ($this->personnageService->vieillirTous() as $result) {
+            foreach ($vieillissementService->vieillirTous() as $result) {
                 $this->logger->info(match ($result::class) {
                     Personnage::class => \sprintf('Le personnage %d est mort de vieillesse', $result->getId()),
                     Result::class => \sprintf('%d Personnages vieillis', $result->rowCount()),
@@ -194,7 +195,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
              *
              * // TODO use while QUERY age = age + 5 and then get from elder
              * // TODO : ajouter une vérif des dates/chronology pour assurer qu'on ne vieillit qu'une fois par GN
-             * $this->personnageService->checkDieOfOldAge($personnage);
+             * $vieillissementService->checkDieOfOldAge($personnage);
              * // Seule les tranches d'age "mortel" évoluent
              * if ($personnage->getAge()->getId() < 6) {
              * $personnage->setAge($ageRepository->findOneByAgeReel($personnage->getAgeReel()));

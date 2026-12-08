@@ -6,7 +6,7 @@ namespace App\Command;
 
 use App\Entity\Gn;
 use App\Repository\GnRepository;
-use App\Service\PersonnageService;
+use App\Service\PersonnageVerrouillageGnService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -20,7 +20,7 @@ class GnLockGiveRenomme extends Command
     use GnArgumentTrait;
 
     public function __construct(
-        private readonly PersonnageService $personnageService,
+        private readonly PersonnageVerrouillageGnService $verrouillageGnService,
         private readonly GnRepository $gnRepository,
     ) {
         parent::__construct();
@@ -51,7 +51,7 @@ class GnLockGiveRenomme extends Command
         }
 
         $gains = 0;
-        iterator_to_array($this->personnageService->lockGnGiveNoblityGnRenomme($gn, $points, onGain: static function () use (&$gains): void {
+        iterator_to_array($this->verrouillageGnService->lockGnGiveNoblityGnRenomme($gn, $points, onGain: static function () use (&$gains): void {
             ++$gains;
         }), preserve_keys: false);
 

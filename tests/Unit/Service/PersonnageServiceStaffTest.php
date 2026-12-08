@@ -10,6 +10,7 @@ use App\Service\CompetenceService;
 use App\Service\ConditionsService;
 use App\Service\DataFormatterService;
 use App\Service\GroupeService;
+use App\Service\PersonnageRessourceService;
 use App\Service\PersonnageService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,6 +46,7 @@ class PersonnageServiceStaffTest extends TestCase
             $this->createStub(ConditionsService::class),
             $this->createStub(DataFormatterService::class),
             $this->createStub(LoggerInterface::class),
+            new PersonnageRessourceService($this->createStub(EntityManagerInterface::class), $this->createStub(ConditionsService::class), $this->createStub(GroupeService::class)),
         );
     }
 
