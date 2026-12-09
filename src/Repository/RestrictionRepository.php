@@ -77,4 +77,24 @@ class RestrictionRepository extends BaseRepository
 
         return $reportes;
     }
+
+    /**
+     * GN qui fige les restrictions de l'utilisateur : inscrit, verrouillé et pas encore terminé (GN sans date = en cours).
+     * Une première saisie reste toujours possible, le gel ne s'applique qu'après une confirmation.
+     *
+     * @return string|null libellé du GN, null si l'utilisateur peut modifier
+     */
+    public function gnQuiFige(\App\Entity\User $user): ?string
+    {
+        if (null === $user->getRestrictionsSaisiesLe()) {
+            return null;
+        }
+
+        $label = $this->getEntityManager()->getConnection()->fetchOne("SELECT g.label FROM participant p JOIN gn g ON g.id = p.gn_id
+              WHERE p.user_id = :user AND g.date_verrouillage IS NOT NULL AND g.date_verrouillage <= NOW()
+                AND COALESCE(g.date_fin, g.date_debut, '9999-12-31') >= NOW()
+              ORDER BY g.date_verrouillage LIMIT 1", ['user' => $user->getId()]);
+
+        return false === $label ? null : (string) $label;
+    }
 }
