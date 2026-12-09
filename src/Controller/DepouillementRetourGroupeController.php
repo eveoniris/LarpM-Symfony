@@ -17,6 +17,7 @@ use App\Service\DepouillementSuiviGroupeService;
 use App\Service\DepouillementRetourGroupeService;
 use App\Service\DepouillementService;
 use App\Service\RetourGroupe;
+use App\Service\RetourJeuFenetreService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -33,13 +34,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class DepouillementRetourGroupeController extends AbstractDepouillementController
 {
     #[Route('/gn/{gn}/mon-groupe', name: 'depouillement.mon_groupe', requirements: ['gn' => '\d+'], methods: ['GET', 'POST'])]
-    public function monGroupeAction(Request $request, Gn $gn, DepouillementService $depouillementService): Response
+    public function monGroupeAction(Request $request, Gn $gn, DepouillementService $depouillementService, RetourJeuFenetreService $fenetre): Response
     {
         $joueur = $this->utilisateur();
+        $fermee = !$this->isGranted(DepouillementVoter::VALIDER, $gn) && !$fenetre->estOuverte($gn);
         $groupeGn = $depouillementService->groupeDuJoueur($gn, $joueur);
         $existant = null === $groupeGn ? null : $depouillementService->trouverReel($gn, \App\Enum\DepouillementType::GROUPE, (string) $groupeGn->getGroupe()->getNumero());
 
-        if (!$existant instanceof Depouillement && null !== $groupeGn && $request->isMethod('POST') && $this->jetonValide($request, 'depouillement_mon_groupe_' . $gn->getId())) {
+        if (!$existant instanceof Depouillement && null !== $groupeGn && !$fermee && $request->isMethod('POST') && $this->jetonValide($request, 'depouillement_mon_groupe_' . $gn->getId())) {
             try {
                 $existant = $depouillementService->ouvrirPourGroupe($gn, $joueur);
             } catch (EnveloppeIntrouvableException $exception) {
@@ -53,7 +55,7 @@ final class DepouillementRetourGroupeController extends AbstractDepouillementCon
             return $this->redirectToRoute('depouillement.etape', $this->parametres($existant, $etape), 303);
         }
 
-        return $this->render('depouillement/mon_groupe.twig', ['gn' => $gn, 'groupeGn' => $groupeGn]);
+        return $this->render('depouillement/mon_groupe.twig', ['gn' => $gn, 'groupeGn' => $groupeGn, 'fermee' => $fermee, 'message_fenetre' => $fermee ? $fenetre->message($gn) : null]);
     }
 
     /**

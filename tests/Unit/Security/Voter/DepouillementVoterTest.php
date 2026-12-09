@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Enum\DepouillementType;
 use App\Enum\Role;
 use App\Security\Voter\DepouillementVoter;
+use App\Service\RetourJeuFenetreService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -98,6 +99,15 @@ final class DepouillementVoterTest extends TestCase
         static::assertSame(VoterInterface::ACCESS_DENIED, $this->vote([], self::AUTRE, $dossier, DepouillementVoter::SAISIR));
     }
 
+    public function testHorsPeriodeLeJoueurConsulteSansSaisirNiLeStaff(): void
+    {
+        $dossier = $this->dossierJoueur(proprietaire: self::JOUEUR);
+
+        static::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote([], self::JOUEUR, $dossier, DepouillementVoter::VOIR, periodeOuverte: false));
+        static::assertSame(VoterInterface::ACCESS_DENIED, $this->vote([], self::JOUEUR, $dossier, DepouillementVoter::SAISIR, periodeOuverte: false));
+        static::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote([Role::SCENARISTE], self::AUTRE, $dossier, DepouillementVoter::SAISIR, periodeOuverte: false));
+    }
+
     public function testLeJoueurPerdLaSaisieQuandUnTiersAPrisLeRelais(): void
     {
         $dossier = $this->dossierJoueur(proprietaire: self::JOUEUR)->setDepouilleur($this->user(self::AUTRE));
@@ -132,7 +142,7 @@ final class DepouillementVoterTest extends TestCase
 
     public function testUnVisiteurAnonymeNAccedePasAUnDossierReel(): void
     {
-        $voter = new DepouillementVoter($this->security([]));
+        $voter = new DepouillementVoter($this->security([]), $this->fenetre(true));
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn(null);
 
@@ -158,12 +168,20 @@ final class DepouillementVoterTest extends TestCase
     }
 
     /** @param list<Role> $roles */
-    private function vote(array $roles, int $utilisateur, mixed $sujet, string $attribut): int
+    private function vote(array $roles, int $utilisateur, mixed $sujet, string $attribut, bool $periodeOuverte = true): int
     {
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($this->user($utilisateur));
 
-        return (new DepouillementVoter($this->security($roles)))->vote($token, $sujet, [$attribut]);
+        return (new DepouillementVoter($this->security($roles), $this->fenetre($periodeOuverte)))->vote($token, $sujet, [$attribut]);
+    }
+
+    private function fenetre(bool $ouverte): RetourJeuFenetreService
+    {
+        $fenetre = $this->createStub(RetourJeuFenetreService::class);
+        $fenetre->method('estOuverte')->willReturn($ouverte);
+
+        return $fenetre;
     }
 
     /** @param list<Role> $roles */
@@ -190,6 +208,7 @@ final class DepouillementVoterTest extends TestCase
         $participant->method('getUser')->willReturn($this->user($proprietaire));
 
         return (new Depouillement())
+            ->setGn(new Gn())
             ->setType(DepouillementType::JOUEUR)
             ->setParticipant($participant);
     }
@@ -203,6 +222,7 @@ final class DepouillementVoterTest extends TestCase
             ->willReturnCallback(static fn (User $user): bool => \in_array($user->getId(), [self::JOUEUR, self::TITULAIRE], strict: true));
 
         return (new Depouillement())
+            ->setGn(new Gn())
             ->setType(DepouillementType::GROUPE)
             ->setGroupeGn($groupeGn);
     }

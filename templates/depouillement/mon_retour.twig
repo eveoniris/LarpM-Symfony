@@ -20,7 +20,9 @@
 
 	<div class="card mb-3 lm-carte-verre">
 		<div class="card-body">
-			{% if personnage %}
+			{% if fermee %}
+				<p class="mb-0">{{ message_fenetre }}</p>
+			{% elseif personnage %}
 				<p>Vous allez ouvrir le retour de jeu de votre personnage <strong>{{ personnage.publicName }}</strong> (n° {{ personnage.id }}). Vous pouvez le compléter et le modifier tant qu'un organisateur n'a pas pris le relais ; rien n'est appliqué à votre personnage avant sa validation.</p>
 				<form method="post" action="{{ path('depouillement.mon_retour', {'gn': gn.id}) }}">
 					<input type="hidden" name="_token" value="{{ csrf_token('depouillement_mon_retour_' ~ gn.id) }}">
