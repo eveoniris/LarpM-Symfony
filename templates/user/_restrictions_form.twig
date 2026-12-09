@@ -1,0 +1,30 @@
+{# Formulaire des restrictions alimentaires : cases regroupées par catégorie, « Aucune » en tête et « Autre » en fin (ordre de la liste). #}
+{{ form_start(form) }}
+	{{ form_errors(form) }}
+	{{ form_errors(form.restrictions) }}
+
+	<p class="mb-2">{{ form.restrictions.vars.label }}</p>
+	{% set categorie = null %}
+	{% for case in form.restrictions %}
+		{% set categorieCase = case.vars.attr['data-categorie'] ?? '' %}
+		{% if categorieCase != categorie %}
+			{% if categorie is not null %}</div>{% endif %}
+			{% set categorie = categorieCase %}
+			{% if categorie is not empty and categorie != 'Spécial' %}
+				<h6 class="mt-3 mb-1">{{ categorie }}</h6>
+			{% endif %}
+			<div class="restrictions-groupe">
+		{% endif %}
+		{{ form_row(case) }}
+		{% if (case.vars.attr['data-code'] ?? '') == constant('App\\Entity\\Restriction::CODE_AUTRE') %}
+			<p class="small text-muted ms-4">Cochez « Autre » si votre allergie ou restriction n'est pas dans la liste, puis envoyez un mail à {% set mail = constant('App\\Entity\\Restriction::MAIL_GESTION') %}<a href="mailto:{{ mail }}">{{ mail }}</a> pour en préciser la nature.</p>
+		{% endif %}
+	{% endfor %}
+	{% if categorie is not null %}</div>{% endif %}
+
+	<div class="mt-3">
+		{{ form_row(form.consentement) }}
+	</div>
+
+	{{ form_rest(form) }}
+{{ form_end(form) }}

@@ -12,6 +12,14 @@ use Stringable;
 #[Entity(repositoryClass: RestrictionRepository::class)]
 class Restriction extends BaseRestriction implements Stringable
 {
+    /** Aucune restriction : exclusive, compte comme une saisie. */
+    public const string CODE_AUCUNE = 'AUCUNE';
+
+    /** Autre restriction : la nature est à préciser par mail à la gestion. */
+    public const string CODE_AUTRE = 'AUTRE';
+
+    public const string MAIL_GESTION = 'gestion@eveoniris.com';
+
     public function __construct()
     {
         parent::__construct();
@@ -22,6 +30,16 @@ class Restriction extends BaseRestriction implements Stringable
     public function __toString(): string
     {
         return $this->getLabel();
+    }
+
+    public function isAucune(): bool
+    {
+        return self::CODE_AUCUNE === $this->getCode();
+    }
+
+    public function isAutre(): bool
+    {
+        return self::CODE_AUTRE === $this->getCode();
     }
 
     /**

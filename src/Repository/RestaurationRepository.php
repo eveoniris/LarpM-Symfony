@@ -76,7 +76,7 @@ class RestaurationRepository extends BaseRepository
                              INNER JOIN participant p ON p.id = phr.participant_id
                              INNER JOIN gn ON gn.id = p.gn_id
                              INNER JOIN user_has_restriction uhr ON uhr.user_id = p.user_id
-                             INNER JOIN restriction r ON r.id = uhr.restriction_id
+                             INNER JOIN restriction r ON r.id = uhr.restriction_id AND (r.code IS NULL OR r.code <> 'AUCUNE')
                     WHERE phr.restauration_id = :restauration
                     GROUP BY gn.id, gn.label, r.id, r.label
                     ORDER BY gn.id DESC, r.label
@@ -120,7 +120,7 @@ class RestaurationRepository extends BaseRepository
                              INNER JOIN user u ON u.id = p.user_id
                              LEFT JOIN etat_civil ec ON ec.id = u.etat_civil_id
                              LEFT JOIN user_has_restriction uhr ON uhr.user_id = u.id
-                             LEFT JOIN restriction r ON r.id = uhr.restriction_id
+                             LEFT JOIN restriction r ON r.id = uhr.restriction_id AND (r.code IS NULL OR r.code <> 'AUCUNE')
                     WHERE phr.restauration_id = :restauration
                     GROUP BY gn.id, gn.label, u.id, ec.nom, ec.prenom, r.id, r.label
                     ORDER BY gn.id DESC, ec.nom, ec.prenom, u.id, r.label

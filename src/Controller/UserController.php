@@ -877,25 +877,13 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $User = $form->getData();
-            $newRestriction = $form->get('new_restriction')->getData();
-            if ($newRestriction) {
-                $restriction = new Restriction();
-                $restriction->setUserRelatedByAuteurId($this->getUser());
-                $restriction->setLabel($newRestriction);
-
-                $this->entityManager->persist($restriction);
-                $User->addRestriction($restriction);
-            }
-
-            $this->entityManager->persist($User);
-            $this->entityManager->flush();
+            $this->enregistrerRestrictions($form->getData());
 
             return $this->redirectToRoute('user.new-step4', [], 303);
         }
 
         return $this->render('newUser/step3.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
     }
 
@@ -1272,6 +1260,21 @@ class UserController extends AbstractController
     }
 
     /**
+     * Enregistre les restrictions choisies et la date de confirmation ; rappelle le mail à envoyer pour « Autre ».
+     */
+    private function enregistrerRestrictions(User $user): void
+    {
+        $user->setRestrictionsSaisiesLe(new DateTime());
+        $this->entityManager->persist($user);
+        $this->entityManager->flush();
+
+        $autre = $user->getRestrictions()->exists(static fn (int|string $cle, Restriction $restriction): bool => $restriction->isAutre());
+        if ($autre) {
+            $this->addFlash('warning', 'Vous avez coché « Autre » : envoyez un mail à ' . Restriction::MAIL_GESTION . ' pour préciser la nature de votre allergie ou restriction.');
+        }
+    }
+
+    /**
      * Choix des restrictions alimentaires par l'utilisateur.
      */
     #[Route('/user/restriction', name: 'user.restriction')]
@@ -1284,19 +1287,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $User = $form->getData();
-            $newRestriction = $form->get('new_restriction')->getData();
-            if ($newRestriction) {
-                $restriction = new Restriction();
-                $restriction->setUserRelatedByAuteurId($this->getUser());
-                $restriction->setLabel($newRestriction);
-
-                $this->entityManager->persist($restriction);
-                $User->addRestriction($restriction);
-            }
-
-            $this->entityManager->persist($User);
-            $this->entityManager->flush();
+            $this->enregistrerRestrictions($form->getData());
 
             $this->addFlash('success', 'Vos informations ont été enregistrées.');
 
@@ -1304,7 +1295,7 @@ class UserController extends AbstractController
         }
 
         return $this->render('user/restriction.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
     }
 

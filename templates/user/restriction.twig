@@ -8,15 +8,16 @@
 		<li><a href="{{ path('homepage') }}">Accueil</a></li>
 		<li class="active">Mes restrictions alimentaires</li>
 	</ol>
-	
+
 	<div class="well bs-component">
-		{{ form_start(form, {"attr": {"action": path('user.restriction') }}) }}
-			<fieldset>
-				<legend>Choisissez une ou plusieurs restrictions alimentaires dans la liste ci-dessous</legend>
-					
-					{{ form(form) }}
-			</fieldset>
-		{{ form_end(form) }}
+		<div class="row">
+			<div class="col-md-6">
+				{% include 'user/_restrictions_info.twig' %}
+			</div>
+			<div class="col-md-6">
+				{% include 'user/_restrictions_form.twig' %}
+			</div>
+		</div>
 	</div>
-	
+
 {% endblock %}
