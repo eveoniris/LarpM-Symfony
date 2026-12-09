@@ -31,6 +31,9 @@ enum GnTimelineType: string
     /** Déverrouille tous les groupes du GN (souple et strict), à placer après l'XP de participation et le vieillissement. */
     case DEVERROUILLAGE = 'deverrouillage';
 
+    /** Date limite du retour de jeu des joueurs : jalon technique sans action, la période court de la fin du GN à cette date. */
+    case CLOTURE_RETOUR = 'cloture_retour';
+
     public function getLabel(): string
     {
         return match ($this) {
@@ -40,6 +43,7 @@ enum GnTimelineType: string
             self::VIEILLISSEMENT => 'Vieillissement de tous les personnages',
             self::VERROUILLAGE_STRICT => 'Verrouillage strict des groupes (admins seuls)',
             self::DEVERROUILLAGE => 'Déverrouillage des groupes',
+            self::CLOTURE_RETOUR => 'Clôture du retour de jeu (date limite, aucune action)',
         };
     }
 
@@ -51,19 +55,19 @@ enum GnTimelineType: string
     {
         return match ($this) {
             self::XP_PARTICIPATION, self::VERROUILLAGE, self::VIEILLISSEMENT => true,
-            self::INFO, self::VERROUILLAGE_STRICT, self::DEVERROUILLAGE => false,
+            self::INFO, self::VERROUILLAGE_STRICT, self::DEVERROUILLAGE, self::CLOTURE_RETOUR => false,
         };
     }
 
     /** Étape technique réservée aux admins : visibilité forcée à « technique ». */
     public function estTechnique(): bool
     {
-        return self::VERROUILLAGE_STRICT === $this || self::DEVERROUILLAGE === $this;
+        return self::VERROUILLAGE_STRICT === $this || self::DEVERROUILLAGE === $this || self::CLOTURE_RETOUR === $this;
     }
 
     public function estAction(): bool
     {
-        return self::INFO !== $this;
+        return self::INFO !== $this && self::CLOTURE_RETOUR !== $this;
     }
 
     /**
@@ -74,7 +78,7 @@ enum GnTimelineType: string
     {
         return match ($this) {
             self::XP_PARTICIPATION, self::VERROUILLAGE, self::VIEILLISSEMENT, self::VERROUILLAGE_STRICT, self::DEVERROUILLAGE => true,
-            self::INFO => false,
+            self::INFO, self::CLOTURE_RETOUR => false,
         };
     }
 }
