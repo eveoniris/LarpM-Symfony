@@ -55,13 +55,17 @@
                 </li>
 
                 {# Menus reservé aux admins #}
-                {% if is_granted('ROLE_REDACTEUR', app.user) or is_granted('ROLE_ADMIN', app.user) %}
+                {% if is_granted('ROLE_REDACTEUR', app.user) or is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_GESTION', app.user) %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                            aria-expanded="false">
                             Admin
                         </a>
                         <ul class="dropdown-menu">
+                            {% if is_granted('ROLE_GESTION', app.user) and not is_granted('ROLE_ADMIN', app.user) %}
+                                <li><a class="dropdown-item" href="{{ path('restriction.list') }}">Restrictions
+                                        alimentaires</a></li>
+                            {% endif %}
                             {% if is_granted('ROLE_ADMIN', app.user) %}
                                 <li><a class="dropdown-item" href="{{ path('gn.list') }}">Grandeurs natures</a></li>
                                 <li><a class="dropdown-item" href="{{ path('billet.list') }}">Billets</a></li>
@@ -79,8 +83,10 @@
                                     <hr class="dropdown-divider">
                                 </li>
                             {% endif %}
-                            <li><a class="dropdown-item" href="{{ path('annonce.list') }}">Annonces</a>
-                            </li>
+                            {% if is_granted('ROLE_REDACTEUR', app.user) or is_granted('ROLE_ADMIN', app.user) %}
+                                <li><a class="dropdown-item" href="{{ path('annonce.list') }}">Annonces</a>
+                                </li>
+                            {% endif %}
                         </ul>
                     </li>
                 {% endif %}

@@ -12,6 +12,7 @@ use App\Repository\RestrictionRepository;
 use App\Security\MultiRolesExpression;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,161 +21,126 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Liste fermée des restrictions alimentaires, tenue par la gestion.
+ *
+ * Une valeur choisie par des utilisateurs ne se supprime pas : on la retire de la liste proposée
+ * ou on la fusionne dans une autre (RestrictionFusionController). « Aucune » et « Autre » restent toujours proposées.
+ */
+#[IsGranted(new MultiRolesExpression(Role::ORGA, Role::GESTION))]
 class RestrictionController extends AbstractController
 {
-    /**
-     * Ajouter une restriction alimentaire.
-     */
     #[Route('/restriction/add', name: 'restriction.add')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA))]
-    public function addAction(Request $request, EntityManagerInterface $entityManager): RedirectResponse|Response
+    public function addAction(Request $request, EntityManagerInterface $entityManager, RestrictionRepository $repository): RedirectResponse|Response
     {
-        $form = $this->createForm(RestrictionType::class, new Restriction())->add('save', SubmitType::class, [
-            'label' => 'Sauvegarder',
-        ])->add('save_continue', SubmitType::class, [
-            'label' => 'Sauvegarder & continuer',
-        ]);
+        $form = $this
+            ->createForm(RestrictionType::class, new Restriction(), ['categories' => $repository->findCategories()])
+            ->add('save', SubmitType::class, ['label' => 'Enregistrer'])
+            ->add('save_continue', SubmitType::class, ['label' => 'Enregistrer et ajouter une autre']);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var Restriction $restriction */
             $restriction = $form->getData();
             $restriction->setAuteur($this->getUser());
 
             $entityManager->persist($restriction);
             $entityManager->flush();
 
-            $this->addFlash('success', 'La restriction a été ajouté.');
+            $this->addFlash('success', 'La restriction « ' . $restriction->getLabel() . ' » a été ajoutée.');
 
-            if ($form->get('save') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('save')->isClicked()) {
-                return $this->redirectToRoute('restriction.list', [], 303);
-            }
-            if ($form->get('save_continue') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('save_continue')->isClicked()) {
-                return $this->redirectToRoute('restriction.add', [], 303);
-            }
+            $continuer = $form->get('save_continue');
+
+            return $this->redirectToRoute($continuer instanceof ClickableInterface && $continuer->isClicked() ? 'restriction.add' : 'restriction.list', [], 303);
         }
 
-        return $this->render('restriction/add.twig', [
-            'form' => $form->createView(),
-        ]);
+        return $this->render('restriction/add.twig', ['form' => $form, 'categories' => $repository->findCategories()]);
     }
 
-    /**
-     * Suppression d'une restriction alimentaire.
-     */
-    #[Route('/restriction/delete/{id}', name: 'restriction.delete')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA))]
-    public function deleteAction(
-        Request $request,
-        #[MapEntity]
-        Restriction $restriction,
-        EntityManagerInterface $entityManager,
-    ): Response {
-        $form = $this->createForm(RestrictionDeleteType::class, $restriction)->add('save', SubmitType::class, [
-            'label' => 'Supprimer',
-        ]);
-
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $restriction = $form->getData();
-
-            $entityManager->remove($restriction);
-            $entityManager->flush();
-
-            $this->addFlash('success', 'La restriction alimentaire a été supprimé.');
-
-            return $this->redirectToRoute('restriction.list', [], 303);
-        }
-
-        return $this->render('restriction/delete.twig', [
-            'restriction' => $restriction,
-            'form' => $form->createView(),
-        ]);
-    }
-
-    /**
-     * Détail d'une restriction alimentaire.
-     */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::GESTION))]
-    #[Route('/restriction/detail/{id}', name: 'restriction.detail')]
-    public function detailAction(Request $request, #[MapEntity] Restriction $restriction): Response
-    {
-        return $this->render('restriction/detail.twig', ['restriction' => $restriction]);
-    }
-
-    /**
-     * Télécharger la liste des restrictions alimentaires.
-     */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::GESTION))]
-    #[Route('/restriction/download', name: 'restriction.download')]
-    public function downloadAction(RestrictionRepository $repository): StreamedResponse
-    {
-        return $this->csvIso('eveoniris_restrictions', ['nom', 'nombre'], static function () use ($repository): iterable {
-            foreach ($repository->findAllOrderedByLabel() as $restriction) {
-                yield [$restriction->getLabel(), $restriction->getUsers()->count()];
-            }
-        });
-    }
-
-    /**
-     * Liste des restrictions.
-     */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::GESTION))]
-    #[Route('/restriction/list', name: 'restriction.list')]
-    public function listAction(Request $request, RestrictionRepository $repository): Response
-    {
-        $alias = 'r';
-
-        $orderBy = $this->getRequestOrder(defOrderBy: 'label', alias: $alias, allowedFields: $repository->getFieldNames());
-
-        $paginator = $repository->getPaginator(limit: $this->getRequestLimit(25), page: $this->getRequestPage(), orderBy: $orderBy, alias: $alias);
-
-        return $this->render('restriction/list.twig', ['paginator' => $paginator]);
-    }
-
-    /**
-     * Imprimer la liste des restrictions.
-     */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::GESTION))]
-    #[Route('/restriction/print', name: 'restriction.print')]
-    public function printAction(Request $request, RestrictionRepository $repository): Response
-    {
-        $restrictions = $repository->findAllOrderedByLabel();
-
-        return $this->render('restriction/print.twig', ['restrictions' => $restrictions]);
-    }
-
-    /**
-     * Mise à jour d'un lieu.
-     */
     #[Route('/restriction/update/{id}', name: 'restriction.update')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA))]
     public function updateAction(
         Request $request,
         #[MapEntity]
         Restriction $restriction,
         EntityManagerInterface $entityManager,
+        RestrictionRepository $repository,
     ): RedirectResponse|Response {
-        $form = $this->createForm(RestrictionType::class, $restriction)->add('save', SubmitType::class, [
-            'label' => 'Sauvegarder',
-        ]);
+        $form = $this
+            ->createForm(RestrictionType::class, $restriction, [
+                'categories' => $repository->findCategories(),
+                'valeur_speciale' => $restriction->isProtegee(),
+            ])
+            ->add('save', SubmitType::class, ['label' => 'Enregistrer']);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $restriction = $form->getData();
-            $entityManager->persist($restriction);
             $entityManager->flush();
-
-            $this->addFlash('success', 'La restriction alimentaire a été modifié.');
+            $this->addFlash('success', 'La restriction « ' . $restriction->getLabel() . ' » a été modifiée.');
 
             return $this->redirectToRoute('restriction.list', [], 303);
         }
 
-        return $this->render('restriction/update.twig', [
-            'restriction' => $restriction,
-            'form' => $form->createView(),
-        ]);
+        return $this->render('restriction/update.twig', ['restriction' => $restriction, 'form' => $form, 'categories' => $repository->findCategories()]);
+    }
+
+    /**
+     * Suppression, seulement pour une valeur que personne n'a choisie (hors « Aucune » et « Autre »).
+     */
+    #[Route('/restriction/delete/{id}', name: 'restriction.delete')]
+    public function deleteAction(Request $request, #[MapEntity] Restriction $restriction, EntityManagerInterface $entityManager): Response
+    {
+        if ($restriction->isProtegee() || !$restriction->getUsers()->isEmpty()) {
+            $this->addFlash(
+                'error',
+                'Seule une valeur que personne n\'a choisie peut être supprimée (« Aucune » et « Autre » sont protégées). Sinon, retirez-la de la liste proposée ou fusionnez-la dans une autre.',
+            );
+
+            return $this->redirectToRoute('restriction.list', [], 303);
+        }
+
+        $form = $this->createForm(RestrictionDeleteType::class, $restriction)->add('save', SubmitType::class, ['label' => 'Supprimer']);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->remove($restriction);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'La restriction « ' . $restriction->getLabel() . ' » a été supprimée.');
+
+            return $this->redirectToRoute('restriction.list', [], 303);
+        }
+
+        return $this->render('restriction/delete.twig', ['restriction' => $restriction, 'form' => $form]);
+    }
+
+    #[Route('/restriction/detail/{id}', name: 'restriction.detail')]
+    public function detailAction(#[MapEntity] Restriction $restriction): Response
+    {
+        return $this->render('restriction/detail.twig', ['restriction' => $restriction]);
+    }
+
+    #[Route('/restriction/download', name: 'restriction.download')]
+    public function downloadAction(RestrictionRepository $repository): StreamedResponse
+    {
+        return $this->csvIso('eveoniris_restrictions', ['nom', 'categorie', 'proposee', 'nombre'], static function () use ($repository): iterable {
+            foreach ($repository->findAllAvecNombre() as $ligne) {
+                yield [$ligne[0]->getLabel(), $ligne[0]->getCategorie() ?? '', $ligne[0]->isActif() ? 'oui' : 'non', $ligne['nombre']];
+            }
+        });
+    }
+
+    #[Route('/restriction/list', name: 'restriction.list')]
+    public function listAction(RestrictionRepository $repository): Response
+    {
+        return $this->render('restriction/list.twig', ['lignes' => $repository->findAllAvecNombre()]);
+    }
+
+    #[Route('/restriction/print', name: 'restriction.print')]
+    public function printAction(RestrictionRepository $repository): Response
+    {
+        return $this->render('restriction/print.twig', ['restrictions' => $repository->findAllOrderedByLabel()]);
     }
 }

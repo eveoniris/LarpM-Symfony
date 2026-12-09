@@ -42,6 +42,12 @@ class Restriction extends BaseRestriction implements Stringable
         return self::CODE_AUTRE === $this->getCode();
     }
 
+    /** « Aucune » et « Autre » sont toujours proposées : ni retirées, ni fusionnées, ni supprimées. */
+    public function isProtegee(): bool
+    {
+        return \in_array($this->getCode(), [self::CODE_AUCUNE, self::CODE_AUTRE], strict: true);
+    }
+
     /**
      * Fourni le créateur de la restriction.
      */

@@ -153,8 +153,8 @@ final class ExportsCsvOrgaTest extends WebTestCase
 
         $lignes = $this->exporter('/restriction/download', 'ROLE_ORGA', 'eveoniris_restrictions');
 
-        static::assertSame(['nom', 'nombre'], $lignes[0]);
-        static::assertContains(['Végétarien', '0'], $lignes);
+        static::assertSame(['nom', 'categorie', 'proposee', 'nombre'], $lignes[0]);
+        static::assertContains(['Végétarien', '', 'oui', '0'], $lignes);
     }
 
     /**

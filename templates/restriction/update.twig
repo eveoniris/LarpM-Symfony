@@ -4,19 +4,21 @@
 
 {% block body %}
 
-    <ol class="breadcrumb">
-        <li><a href="{{ path('homepage') }}">Accueil</a></li>
-        <li><a href="{{ path('restriction.list') }}">Liste des restrictions alimentaires</a></li>
-        <li class="active">Modification d'une restriction alimentaire</li>
-    </ol>
+	{% include '_partials/breadcrumb.twig' with {'items' :
+		[
+			{'name' : 'Liste des restrictions alimentaires', 'route': path('restriction.list') },
+			{'name' : 'Modification d\'une restriction alimentaire', 'route': path('restriction.update', {'id': restriction.id}) },
+		]
+	} %}
 
-    <div class="well well-sm bs-component">
-        <div class="header">
-            <h5>Modification d'une restriction alimentaire</h5>
-        </div>
+	<div class="well well-sm">
+		<div class="header">
+			<h5>Modification de « {{ restriction.label }} »</h5>
+		</div>
 
-        {{ form(form) }}
+		<p>{{ restriction.users|length }} utilisateur(s) ont choisi cette valeur. Un changement de libellé s'applique à tous.</p>
 
-    </div>
+		{% include 'restriction/_form.twig' %}
+	</div>
 
 {% endblock %}

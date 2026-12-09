@@ -4,60 +4,86 @@
 
 {% block body %}
 
-	<ol class="breadcrumb">
-		<li><a href="{{ path('homepage') }}">Accueil</a></li>
-		<li class="active">Liste des restrictions alimentaires</li>
-	</ol>
+	{% set beta = app.user is not null and app.user.uiBeta %}
 
-	<div class="well well-sm">
+	{% include '_partials/breadcrumb.twig' with {'items' :
+		[
+			{'name' : 'Liste des restrictions alimentaires', 'route': path('restriction.list') },
+		]
+	} %}
+
+	<div class="well well-sm bs-component">
 		<div class="header">
-			<h5>Liste des restrictions alimentaires</h5>
+			<h5>Liste des restrictions alimentaires <small>( {{ lignes|length }} valeurs )</small></h5>
 		</div>
 
-		<div class="btn-toolbar" role="toolbar" aria-label="...">
-			<div class="btn-group" role="group" aria-label="...">
-				<a class="btn btn-secondary" data-toggle="tooltip" data-placement="bottom" title="Ajouter une restriction" href="{{ path('restriction.add') }}"><i class="fa fa-plus"></i>Ajouter</a>
+		<p class="mb-2">Liste proposée aux utilisateurs, dans l'ordre d'affichage. Une valeur choisie par des utilisateurs ne se supprime pas : retirez-la de la liste ou fusionnez-la dans une autre.</p>
+
+		{% if beta %}
+			<div class="lm-actions">
+				<a class="lm-btn lm-btn--primary" href="{{ path('restriction.add') }}"><i class="fa fa-plus" aria-hidden="true"></i> Ajouter</a>
+				<a class="lm-btn" href="{{ path('restriction.download') }}"><i class="fa fa-download" aria-hidden="true"></i> Exporter</a>
+				<a class="lm-btn" href="{{ path('restriction.print') }}"><i class="fa fa-print" aria-hidden="true"></i> Imprimer</a>
 			</div>
-		</div>
+		{% else %}
+			<div class="btn-toolbar" role="toolbar" aria-label="Actions sur la liste">
+				<div class="btn-group" role="group">
+					<a class="btn btn-secondary" href="{{ path('restriction.add') }}"><i class="fa fa-plus"></i> Ajouter</a>
+					<a class="btn btn-secondary" href="{{ path('restriction.download') }}"><i class="fa fa-download"></i> Exporter</a>
+					<a class="btn btn-secondary" href="{{ path('restriction.print') }}"><i class="fa fa-print"></i> Imprimer</a>
+				</div>
+			</div>
+		{% endif %}
 	</div>
 
-	{% include '_partials/pagination.html.twig' %}
-	
-		<div class="table-responsive">
+	{# Tableau Bootstrap : en interface bêta, lm-lists.js le passe en lm-table (cartes sous 640 px, actions regroupées au-delà de 3). #}
+	<div class="table-responsive">
 		<table class="table table-sm table-striped table-bordered table-hover">
 			<thead>
 				<tr>
-					<th>Nom</th>
-					<th>Date de création</th>
-					<th>Date de modification</th>
-					<th>Créateur</th>
-					<th>Quantité</th>
+					<th>Libellé</th>
+					<th>Catégorie</th>
+					<th>Ordre</th>
+					<th>État</th>
+					<th>Utilisateurs</th>
 					<th>Actions</th>
 				</tr>
 			</thead>
 			<tbody>
-				{% for restriction in paginator %}
-				<tr>
-					<td>{{ restriction.label }}</td>
-					<td>{{ restriction.creationDate|date('Y-m-d') }}</td>
-					<td>{{ restriction.updateDate|date('Y-m-d') }}</td>
-					<td>{{ restriction.auteur.name }}</td>
-					<td>{{ restriction.users|length }}</td>
-					<td>
-						<div class="btn-toolbar float-end" role="toolbar" aria-label="...">
-							<div class="btn-group" role="group" aria-label="...">
-								<a class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Modifier" href="{{ path('restriction.update',{'id':restriction.id}) }}"><i class="fa fa-pencil"></i></a>
-								<a class="btn btn-secondary" data-toggle="tooltip" data-placement="top" title="Détail" href="{{ path('restriction.detail', {'id':restriction.id}) }}"><i class="fa fa-eye"></i></a>
-								<a class="btn btn-danger" data-toggle="tooltip" data-placement="top" title="Supprimer" href="{{ path('restriction.delete',{'id':restriction.id}) }}"><i class="fa fa-eraser"></i></a>
+				{% for ligne in lignes %}
+					{% set restriction = ligne[0] %}
+					{% set speciale = restriction.protegee %}
+					<tr{% if not restriction.actif %} data-role="warn"{% endif %}>
+						<td>{{ restriction.label }}</td>
+						<td>{{ restriction.categorie ?? '' }}</td>
+						<td>{{ restriction.ordre }}</td>
+						<td>
+							{% if beta %}
+								<span class="lm-badge" data-role="{{ restriction.actif ? 'ok' : 'warn' }}">{{ restriction.actif ? 'Proposée' : 'Non proposée' }}</span>
+							{% else %}
+								{{ restriction.actif ? 'Proposée' : 'Non proposée' }}
+							{% endif %}
+						</td>
+						<td>{{ ligne.nombre }}</td>
+						<td>
+							<div class="btn-toolbar float-end" role="toolbar" aria-label="Actions">
+								<a class="btn btn-sm btn-secondary me-1" href="{{ path('restriction.update', {'id': restriction.id}) }}">Modifier</a>
+								{% if not speciale %}
+									<form method="post" action="{{ path('restriction.actif', {'id': restriction.id}) }}" class="me-1">
+										<input type="hidden" name="_token" value="{{ csrf_token('restriction_actif_' ~ restriction.id) }}">
+										<button class="btn btn-sm btn-secondary" type="submit">{{ restriction.actif ? 'Ne plus proposer' : 'Proposer' }}</button>
+									</form>
+									<a class="btn btn-sm btn-secondary me-1" href="{{ path('restriction.fusionner', {'id': restriction.id}) }}">Fusionner</a>
+									{% if ligne.nombre == 0 %}
+										<a class="btn btn-sm btn-danger" href="{{ path('restriction.delete', {'id': restriction.id}) }}">Supprimer</a>
+									{% endif %}
+								{% endif %}
 							</div>
-						</div>
-					</td>
-				</tr>
+						</td>
+					</tr>
 				{% endfor %}
 			</tbody>
 		</table>
-		</div>
+	</div>
 
-	{% include '_partials/pagination.html.twig' %}
-	
 {% endblock %}
