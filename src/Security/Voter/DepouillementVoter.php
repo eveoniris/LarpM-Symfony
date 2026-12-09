@@ -10,6 +10,7 @@ use App\Entity\Gn;
 use App\Entity\User;
 use App\Enum\DepouillementType;
 use App\Enum\Role;
+use App\Service\RetourJeuFenetreService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -41,6 +42,7 @@ class DepouillementVoter extends Voter
 
     public function __construct(
         private readonly Security $security,
+        private readonly RetourJeuFenetreService $fenetre,
     ) {
     }
 
@@ -86,7 +88,12 @@ class DepouillementVoter extends Voter
             return false;
         }
 
-        return self::VOIR === $attribute || $this->aLaMain($utilisateur, $subject);
+        if (self::VOIR === $attribute) {
+            return true;
+        }
+
+        // Un joueur ne saisit son retour que pendant la période prévue ; il le consulte toujours.
+        return $this->fenetre->estOuverte($subject->getGn()) && $this->aLaMain($utilisateur, $subject);
     }
 
     private function estStaff(): bool
