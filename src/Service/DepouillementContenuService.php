@@ -27,6 +27,9 @@ readonly class DepouillementContenuService
     /** Préfixe des lignes de remarques ajoutées automatiquement pour ce que le dépouilleur n'a pas trouvé dans les listes. */
     private const string PREFIXE_INTROUVABLE = '[Introuvable] ';
 
+    /** Ligne de remarques ajoutée quand le joueur déclare des éléments secrets (jamais listés, un orga les ajoute). */
+    private const string PREFIXE_SECRETS = '[Secrets à ajouter] ';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ActionsFinOpusRegles $regles,
@@ -60,7 +63,7 @@ readonly class DepouillementContenuService
         );
 
         $depouillement->setDonnees([...$depouillement->getDonnees(), self::CLE => $apres, 'decisions' => $decisions]);
-        $this->majRemarquesIntrouvables($depouillement, $contenu->introuvables);
+        $this->majRemarquesIntrouvables($depouillement, $contenu->introuvables, $contenu->secretsADeclarer);
         $depouillement->addHistory(
             (new DepouillementHistory())
                 ->setUser($utilisateur)
@@ -108,6 +111,10 @@ readonly class DepouillementContenuService
         $apprentissage = null === $depouillement ? null : $this->controleApprentissage->avertissement($depouillement, $contenu);
         if (null !== $apprentissage) {
             $anomalies[] = $apprentissage;
+        }
+
+        if ($contenu->secretsADeclarer) {
+            $anomalies[] = 'Le joueur déclare des éléments secrets : un orga doit les ajouter (noté dans les remarques).';
         }
 
         if (null !== $contenu->introuvables && '' !== trim($contenu->introuvables)) {
@@ -159,9 +166,16 @@ readonly class DepouillementContenuService
     /**
      * Les lignes "[Introuvable]" sont réécrites à chaque enregistrement pour ne jamais se dupliquer.
      */
-    private function majRemarquesIntrouvables(Depouillement $depouillement, ?string $introuvables): void
+    private function majRemarquesIntrouvables(Depouillement $depouillement, ?string $introuvables, bool $secretsADeclarer = false): void
     {
-        $lignes = array_filter(explode("\n", (string) $depouillement->getRemarques()), static fn (string $ligne): bool => !str_starts_with($ligne, self::PREFIXE_INTROUVABLE));
+        $lignes = array_filter(
+            explode("\n", (string) $depouillement->getRemarques()),
+            static fn (string $ligne): bool => !str_starts_with($ligne, self::PREFIXE_INTROUVABLE) && !str_starts_with($ligne, self::PREFIXE_SECRETS),
+        );
+
+        if ($secretsADeclarer) {
+            $lignes[] = self::PREFIXE_SECRETS . 'le joueur déclare avoir appris des éléments secrets (détail dans « Je ne trouve pas »).';
+        }
 
         if (null !== $introuvables && '' !== trim($introuvables)) {
             $lignes[] = self::PREFIXE_INTROUVABLE . trim(str_replace(["\r", "\n"], replace: ' ', subject: $introuvables));
