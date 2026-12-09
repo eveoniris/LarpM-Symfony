@@ -18,7 +18,7 @@ use App\Enum\GnTimelineType;
 use App\Enum\LogActionType;
 use App\Repository\PersonnageRepository;
 use App\Service\GnTimeline\VieillissementHandler;
-use App\Service\PersonnageService;
+use App\Service\PersonnageVieillissementService;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\LevelFactory;
@@ -44,13 +44,13 @@ final class VieillissementTest extends KernelTestCase
 
     private EntityManagerInterface $em;
 
-    private PersonnageService $service;
+    private PersonnageVieillissementService $service;
 
     protected function setUp(): void
     {
         self::bootKernel();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->service = static::getContainer()->get(PersonnageService::class);
+        $this->service = static::getContainer()->get(PersonnageVieillissementService::class);
 
         // Tranches d'âge à id fixe, reprises par personnage()
         $connexion = $this->em->getConnection();

@@ -10,6 +10,7 @@ use App\Service\CompetenceService;
 use App\Service\ConditionsService;
 use App\Service\DataFormatterService;
 use App\Service\GroupeService;
+use App\Service\PersonnageRessourceService;
 use App\Service\PersonnageService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,7 +18,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
@@ -40,13 +40,13 @@ class PersonnageServiceStaffTest extends TestCase
         return new PersonnageService(
             $entityManager ?? $this->createStub(EntityManagerInterface::class),
             $this->createStub(ValidatorInterface::class),
-            $this->createStub(UrlGeneratorInterface::class),
             $this->createStub(CompetenceService::class),
             $this->createStub(GroupeService::class),
             $security,
             $this->createStub(ConditionsService::class),
             $this->createStub(DataFormatterService::class),
             $this->createStub(LoggerInterface::class),
+            new PersonnageRessourceService($this->createStub(EntityManagerInterface::class), $this->createStub(ConditionsService::class), $this->createStub(GroupeService::class)),
         );
     }
 

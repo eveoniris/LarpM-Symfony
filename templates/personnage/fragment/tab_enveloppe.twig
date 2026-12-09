@@ -32,12 +32,12 @@
 
                 <div class="list-group-item">
                     <h6 class="list-group-item-heading">Renommée
-                        : {{ personnageService.allRenomme(personnage)|default(0) }}</h6>
+                        : {{ personnageRessourceService.allRenomme(personnage)|default(0) }}</h6>
                 </div>
 
                 <div class="list-group-item">
                     <h6 class="list-group-item-heading">Richesse
-                        : {{ personnageService.allRichesse(personnage)|default(0) }}
+                        : {{ personnageRessourceService.allRichesse(personnage)|default(0) }}
                         pièces d'argent</h6>
                 </div>
 
@@ -85,7 +85,7 @@
 
                 <div class="list-group-item">
                     <h6 class="list-group-item-heading">Objets :</h6>
-                    {% for item in personnageService.allItems(personnage) %}
+                    {% for item in personnageRessourceService.allItems(personnage) %}
                         <div class="list-group-item-text">
                             {% if item.id is defined and item.id > 0 %}
                                 <a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>
@@ -111,7 +111,7 @@
 
                 <div class="list-group-item">
                     <h6 class="list-group-item-heading">Ingrédients :</h6>
-                    {% for personnageIngredient in personnageService.allIngredient(personnage) %}
+                    {% for personnageIngredient in personnageRessourceService.allIngredient(personnage) %}
                         <div class="list-group-item-text">{{ personnageIngredient.nombre }} {{ personnageIngredient.ingredient }}
                             - {{ personnageIngredient.ingredient.color }}
                             : {{ personnageIngredient.ingredient.dose }}
@@ -124,7 +124,7 @@
 
                 <div class="list-group-item">
                     <h6 class="list-group-item-heading">Ressources :</h6>
-                    {% for personnageRessource in personnageService.allRessource(personnage) %}
+                    {% for personnageRessource in personnageRessourceService.allRessource(personnage) %}
                         <div class="list-group-item-text">{{ personnageRessource.nombre }} {{ personnageRessource.ressource }}</div>
                     {% else %}
                         <div class="list-group-item-text">Aucune</div>
@@ -133,7 +133,7 @@
 
                 <div class="list-group-item">
                     <h6 class="list-group-item-heading">Matériel :</h6>
-                    {% for materiel in personnageService.allMateriel(personnage) %}
+                    {% for materiel in personnageRessourceService.allMateriel(personnage) %}
                         <div class="list-group-item-text">{{ materiel|markdown_to_html }}</div>
                     {% else %}
                         <div class="list-group-item-text">Aucun</div>

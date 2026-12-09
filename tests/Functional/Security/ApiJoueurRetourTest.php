@@ -16,6 +16,7 @@ use App\Tests\Factory\LangueFactory;
 use App\Tests\Factory\ParticipantFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -49,6 +50,20 @@ class ApiJoueurRetourTest extends WebTestCase
         ParticipantFactory::createOne(['user' => $user, 'gn' => $this->gn, 'groupeGn' => $this->groupeGn, 'personnage' => $personnage]);
 
         return [$user, $personnage];
+    }
+
+    public function testHorsPeriodeLeJoueurNeSaisitPasEtLeVoitDansLaReponse(): void
+    {
+        $this->gn->setDateFin(new DateTime('+1 week'));
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        [$user] = $this->joueur();
+
+        $this->appel('PUT', '/retour', $user, ['declaration' => ['precisions' => 'trop tôt']], 403);
+        $this->appel('POST', '/retour/envoyer', $user, null, 403);
+        $lecture = $this->appel('GET', '/retour', $user);
+
+        static::assertFalse($lecture['fenetre']['ouverte']);
+        static::assertStringContainsString('ouvrira', $lecture['fenetre']['message']);
     }
 
     protected function setUp(): void
