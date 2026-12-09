@@ -985,7 +985,7 @@ class UserController extends AbstractController
      */
     private function limitePersonnagesActifs(): ?int
     {
-        $sansLimite = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::ADMIN->value);
+        $sansLimite = $this->hasRoles([Role::SCENARISTE, Role::ORGA, Role::ADMIN]);
 
         return $sansLimite ? null : UserPersonnageDefaultType::DEFAULT_LIMIT;
     }
@@ -1040,7 +1040,7 @@ class UserController extends AbstractController
         User $user,
         CreationPersonnageService $creationPersonnage,
     ): RedirectResponse|Response {
-        $isStaff = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::SCENARISTE->value);
+        $isStaff = $this->hasRoles([Role::ORGA, Role::SCENARISTE]);
         if (!$isStaff && $user->getId() !== $this->getUser()?->getId()) {
             throw $this->createAccessDeniedException();
         }
@@ -1322,7 +1322,7 @@ class UserController extends AbstractController
         }
 
         $this->setCan(self::CAN_READ_SECRET, $this->isGranted(Role::SCENARISTE->value));
-        $this->setCan(self::CAN_MANAGE, $this->isGranted(Role::ADMIN->value) || $this->isGranted(Role::ORGA->value) || $user->getId() === $this->getUser()?->getId());
+        $this->setCan(self::CAN_MANAGE, $this->hasRoles([Role::ADMIN, Role::ORGA]) || $user->getId() === $this->getUser()?->getId());
 
         return $this->render('user/detail.twig', [
             'user' => $user,
