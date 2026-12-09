@@ -9,20 +9,12 @@
 	</div>
   <div class="row">
   	<div class="col-md-6">
-		{% include '_partials/cardNotif.twig' with
-			{
-				'type' : 'info',
-				'content' : "<p>Ces informations pourront être transmises aux lieux de restaurations présents pendant les événements organisés par l'association Eve-Oniris.</p>
-				<p>En conformité avec les dispositions de la loi du 06/01/1978, ce site fait l'objet d'une déclaration préalable auprès de la Commission Nationale Informatique et Liberté (CNIL). Le numéro de déclaration est le n°1902381v0.</p>"
-			}
-		%}
+		{% include 'user/_restrictions_info.twig' %}
   	</div>
   	<div class="col-md-6">
-		  {{ form(form) }}
+		{% include 'user/_restrictions_form.twig' %}
 	</div>
   </div>
-  
- 
 </div>
 
 {% endblock body %}
