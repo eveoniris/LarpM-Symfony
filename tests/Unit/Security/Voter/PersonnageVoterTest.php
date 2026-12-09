@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Security\Voter;
 
+use App\Entity\Personnage;
 use App\Entity\User;
 use App\Security\Voter\PersonnageVoter;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,5 +67,66 @@ class PersonnageVoterTest extends TestCase
         $token = $this->makeToken($user);
 
         $this->assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, null, ['OTHER_ATTRIBUTE']));
+    }
+
+    private function makeUserAvecId(?int $id): User
+    {
+        $user = $this->createStub(User::class);
+        $user->method('getId')->willReturn($id);
+
+        return $user;
+    }
+
+    private function makePersonnage(?User $joueur): Personnage
+    {
+        $personnage = $this->createStub(Personnage::class);
+        $personnage->method('getUser')->willReturn($joueur);
+
+        return $personnage;
+    }
+
+    public function testLeJoueurDuPersonnageEstReconnu(): void
+    {
+        $voter = new PersonnageVoter();
+        $personnage = $this->makePersonnage($this->makeUserAvecId(7));
+
+        $this->assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->makeToken($this->makeUserAvecId(7)), $personnage, [PersonnageVoter::JOUEUR]));
+    }
+
+    public function testUnAutreUtilisateurNEstPasLeJoueur(): void
+    {
+        $voter = new PersonnageVoter();
+        $personnage = $this->makePersonnage($this->makeUserAvecId(7));
+
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->makeToken($this->makeUserAvecId(8)), $personnage, [PersonnageVoter::JOUEUR]));
+    }
+
+    public function testUnPersonnageSansJoueurNAppartientAPersonne(): void
+    {
+        $voter = new PersonnageVoter();
+
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->makeToken($this->makeUserAvecId(7)), $this->makePersonnage(null), [PersonnageVoter::JOUEUR]));
+    }
+
+    public function testUnUtilisateurSansIdentifiantNEstJamaisLeJoueur(): void
+    {
+        $voter = new PersonnageVoter();
+        $personnage = $this->makePersonnage($this->makeUserAvecId(null));
+
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->makeToken($this->makeUserAvecId(null)), $personnage, [PersonnageVoter::JOUEUR]));
+    }
+
+    public function testUnAnonymeNEstPasLeJoueur(): void
+    {
+        $voter = new PersonnageVoter();
+
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->makeToken(null), $this->makePersonnage($this->makeUserAvecId(7)), [PersonnageVoter::JOUEUR]));
+    }
+
+    public function testJoueurSansPersonnageEstIgnore(): void
+    {
+        $voter = new PersonnageVoter();
+
+        $this->assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($this->makeToken($this->makeUserAvecId(7)), null, [PersonnageVoter::JOUEUR]));
     }
 }
