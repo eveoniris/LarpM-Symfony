@@ -11,6 +11,7 @@ use App\Enum\BonusPeriode;
 use App\Enum\PersonnageBonusSource;
 use App\Enum\Status;
 use App\Service\OrigineBonusService;
+use App\Service\PremiereParticipation;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -28,7 +29,8 @@ class OrigineBonusServiceTest extends TestCase
     protected function setUp(): void
     {
         $this->f = new OrigineBonusFixtures();
-        $this->service = new OrigineBonusService($this->createStub(EntityManagerInterface::class));
+        $em = $this->createStub(EntityManagerInterface::class);
+        $this->service = new OrigineBonusService($em, new PremiereParticipation($em));
     }
 
     public function testFiefDuGroupeEgalAOrigineBonusAcquis(): void
