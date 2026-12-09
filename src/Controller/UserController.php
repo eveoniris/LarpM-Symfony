@@ -28,6 +28,7 @@ use App\Form\UserRegisterType;
 use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
 use App\Repository\PersonnageRepository;
+use App\Repository\RestrictionRepository;
 use App\Repository\UserRepository;
 use App\Service\PagerService;
 use App\Service\CreationPersonnageService;
@@ -867,8 +868,13 @@ class UserController extends AbstractController
     }
 
     #[Route('/user/new/step3', name: 'user.new-step3')]
-    public function newUserStep3Action(Request $request): RedirectResponse|Response
+    public function newUserStep3Action(Request $request, RestrictionRepository $restrictionRepository): RedirectResponse|Response
     {
+        // Restrictions figées par un GN verrouillé : l'étape est sautée, elles se consultent sur la page dédiée.
+        if (null !== $restrictionRepository->gnQuiFige($this->getUser())) {
+            return $this->redirectToRoute('user.new-step4', [], 303);
+        }
+
         $form = $this->createForm(UserRestrictionType::class, $this->getUser())->add('valider', SubmitType::class, [
             'label' => 'Étape suivante',
             'attr' => ['class' => 'btn btn-secondary'],
@@ -1278,15 +1284,19 @@ class UserController extends AbstractController
      * Choix des restrictions alimentaires par l'utilisateur.
      */
     #[Route('/user/restriction', name: 'user.restriction')]
-    public function restrictionAction(Request $request): RedirectResponse|Response
+    public function restrictionAction(Request $request, RestrictionRepository $restrictionRepository): RedirectResponse|Response
     {
-        $form = $this->createForm(UserRestrictionType::class, $this->getUser())->add('save', SubmitType::class, [
-            'label' => 'Sauvegarder',
-        ]);
+        // Après le verrouillage d'un GN où l'utilisateur est inscrit, les restrictions sont figées jusqu'à la fin du jeu :
+        // formulaire désactivé, donc toute soumission est ignorée.
+        $gnQuiFige = $restrictionRepository->gnQuiFige($this->getUser());
+        $form = $this->createForm(UserRestrictionType::class, $this->getUser(), ['disabled' => null !== $gnQuiFige]);
+        if (null === $gnQuiFige) {
+            $form->add('save', SubmitType::class, ['label' => 'Sauvegarder']);
+        }
 
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if (null === $gnQuiFige && $form->isSubmitted() && $form->isValid()) {
             $this->enregistrerRestrictions($form->getData());
 
             $this->addFlash('success', 'Vos informations ont été enregistrées.');
@@ -1296,6 +1306,7 @@ class UserController extends AbstractController
 
         return $this->render('user/restriction.twig', [
             'form' => $form,
+            'gnQuiFige' => $gnQuiFige,
         ]);
     }
 
