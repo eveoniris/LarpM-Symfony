@@ -4,22 +4,38 @@
 
 {% block body %}
 
-	<ol class="breadcrumb">
-		<li><a href="{{ path('homepage') }}">Accueil</a></li>
-		<li><a href="{{ path('restriction.list') }}">Liste des restrictions alimentaires</a></li>
-		<li class="active">Suppression d'une restriction alimentaire</li>
-	</ol>
+	{% set beta = app.user is not null and app.user.uiBeta %}
+
+	{% include '_partials/breadcrumb.twig' with {'items' :
+		[
+			{'name' : 'Liste des restrictions alimentaires', 'route': path('restriction.list') },
+			{'name' : 'Suppression d\'une restriction alimentaire', 'route': path('restriction.delete', {'id': restriction.id}) },
+		]
+	} %}
 
 	<div class="well well-sm">
-			<div class="header">
-				<h5>Suppression d'une restriction alimentaire</h5>
-			</div>
+		<div class="header">
+			<h5>Supprimer « {{ restriction.label }} »</h5>
+		</div>
 
-		<p>
-			{{ restriction.label }}
-		</p>
+		<p>Aucun utilisateur n'a choisi cette valeur. Elle sera supprimée définitivement.</p>
 
-		{{ form(form) }}
+		{{ form_start(form) }}
+			{% if beta %}
+				<div class="lm-formbar">
+					<span></span>
+					<div class="lm-actions">
+						<a class="lm-btn" href="{{ path('restriction.list') }}">Annuler</a>
+						<button type="submit" id="{{ form.save.vars.id }}" name="{{ form.save.vars.full_name }}" class="lm-btn lm-btn--danger">{{ form.save.vars.label }}</button>{% do form.save.setRendered %}
+					</div>
+				</div>
+			{% else %}
+				<div class="d-flex gap-2">
+					<a class="btn btn-secondary" href="{{ path('restriction.list') }}">Annuler</a>
+					{{ form_widget(form.save, {'attr': {'class': 'btn btn-danger'}}) }}
+				</div>
+			{% endif %}
+		{{ form_end(form) }}
 	</div>
-	
+
 {% endblock %}
