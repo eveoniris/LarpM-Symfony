@@ -445,7 +445,12 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
         }
 
-        $filename = __DIR__ . '/../../private/doc/' . $competence->getDocumentUrl();
+        $documentUrl = (string) $competence->getDocumentUrl();
+        $filename = (string) $this->getParameter('kernel.project_dir') . '/private/doc/' . $documentUrl;
+        if ('' === $documentUrl || !is_file($filename)) {
+            throw $this->createNotFoundException('Document de compétence introuvable.');
+        }
+
         $file = new File($filename);
 
         $printLabel = $competence->getPrintLabel();
