@@ -30,6 +30,7 @@ use App\Service\FicheRetourGroupeImportService;
 use App\Service\GnLockService;
 use App\Service\GroupeService;
 use App\Service\PagerService;
+use App\Service\PersonnageRessourceService;
 use App\Service\PersonnageService;
 use App\Service\PrintService;
 use ArrayIterator;
@@ -846,7 +847,7 @@ class GnController extends AbstractController
         #[MapEntity]
         Gn $gn,
         GroupeService $groupeService,
-        PersonnageService $personnageService,
+        PersonnageRessourceService $personnageRessourceService,
         PrintService $printService,
     ): Response {
         // On ne conserve que les identifiants : le rendu se fait groupe par groupe
@@ -862,9 +863,9 @@ class GnController extends AbstractController
             fn (int $id): ?GroupeGn => $this->entityManager->find(GroupeGn::class, $id),
             static fn (GroupeGn $groupeGn): array => [
                 'groupe' => $groupeGn->getGroupe(),
-                'richesse' => $groupeService->computeSyntheseRichesse($groupeGn->getGroupe(), $personnageService, $groupeGn),
-                'ressources' => $groupeService->computeSyntheseRessources($groupeGn->getGroupe(), $personnageService, $groupeGn),
-                'ingredients' => $groupeService->computeSyntheseIngredients($groupeGn->getGroupe(), $personnageService, $groupeGn),
+                'richesse' => $groupeService->computeSyntheseRichesse($groupeGn->getGroupe(), $personnageRessourceService, $groupeGn),
+                'ressources' => $groupeService->computeSyntheseRessources($groupeGn->getGroupe(), $personnageRessourceService, $groupeGn),
+                'ingredients' => $groupeService->computeSyntheseIngredients($groupeGn->getGroupe(), $personnageRessourceService, $groupeGn),
                 'extends' => false,
             ],
             'groupe/fragment/printAllGroupe.twig',

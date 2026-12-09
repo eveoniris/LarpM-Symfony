@@ -11,7 +11,7 @@ use App\Entity\PersonnagesReligions;
 use App\Entity\Religion;
 use App\Entity\ReligionLevel;
 use App\Entity\Territoire;
-use App\Service\PersonnageService;
+use App\Service\PersonnageVerrouillageGnService;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\ReligionFactory;
@@ -31,14 +31,14 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 final class SanctuaireVerrouillageTest extends KernelTestCase
 {
     private EntityManagerInterface $em;
-    private PersonnageService $personnageService;
+    private PersonnageVerrouillageGnService $verrouillageGnService;
     private Religion $mitra;
 
     protected function setUp(): void
     {
         self::bootKernel();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->personnageService = static::getContainer()->get(PersonnageService::class);
+        $this->verrouillageGnService = static::getContainer()->get(PersonnageVerrouillageGnService::class);
         $this->mitra = ReligionFactory::createOne(['label' => 'Mitra']);
         // Niveau donné par le sanctuaire
         ReligionLevelFactory::findOrCreate(['index' => 1]);
@@ -151,7 +151,7 @@ final class SanctuaireVerrouillageTest extends KernelTestCase
         $this->em->flush();
         $this->em->clear();
         // Le générateur applique l'effet au fil de l'itération
-        iterator_count($this->personnageService->lockGnGiveSanctuaireGnEffect());
+        iterator_count($this->verrouillageGnService->lockGnGiveSanctuaireGnEffect());
         $this->em->clear();
     }
 

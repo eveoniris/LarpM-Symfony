@@ -12,6 +12,7 @@ use App\Repository\BonusRepository;
 use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
+use App\Service\PersonnageRessourceService;
 use App\Service\PersonnageService;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -111,13 +112,14 @@ class BonusController extends AbstractController
         #[MapEntity]
         Bonus $bonus,
         PersonnageService $personnageService,
+        PersonnageRessourceService $personnageRessourceService,
         PersonnageRepository $personnageRepository,
     ): Response {
         $routeName = 'bonus.personnages';
         $routeParams = ['bonus' => $bonus->getId()];
         $twigFilePath = 'bonus/personnages.twig';
         $columnKeys = ['colId', 'colStatut', 'colNom', 'colClasse', 'colGroupe', 'colUser'];
-        $effectivePersonnages = new ArrayCollection($personnageService->getEffectivePersonnagesForBonus($bonus));
+        $effectivePersonnages = new ArrayCollection($personnageRessourceService->getEffectivePersonnagesForBonus($bonus));
         // Le service ne pagine qu'une requête : on relit les personnages retenus par leurs ids
         $ids = $effectivePersonnages->map(static fn (Personnage $personnage): ?int => $personnage->getId())->toArray();
         $query = $personnageRepository

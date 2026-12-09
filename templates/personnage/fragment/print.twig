@@ -93,12 +93,12 @@
     <tbody>
     <tr>
         <td class="print-center">
-            {% set renommeScore = personnageService.allRenomme(personnage)|default(0) %}
+            {% set renommeScore = personnageRessourceService.allRenomme(personnage)|default(0) %}
             {{ renommeScore }}<br/>
             <small>{{ renomme_broche(renommeScore) }}</small>
         </td>
-        <td class="print-center">{{ personnageService.allHeroisme(personnage)|default(0) }}</td>
-        <td class="print-center">{{ personnageService.allPugilat(personnage)|default(0) }}</td>
+        <td class="print-center">{{ personnageRessourceService.allHeroisme(personnage)|default(0) }}</td>
+        <td class="print-center">{{ personnageRessourceService.allPugilat(personnage)|default(0) }}</td>
         {% if personnage.domaines|length > 0 %}
             <td class="print-center">
                 {% for domaine in personnage.domaines %}

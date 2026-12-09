@@ -127,16 +127,10 @@ parameters:
 			path: src/Controller/ParticipantController.php
 
 		-
-			message: '#^Method App\\Controller\\PersonnageController\:\:getErrorMessages\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/PersonnageController.php
-
-		-
 			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Controller/PersonnageController.php
+			path: src/Controller/Personnage/PersonnageCompetenceController.php
 
 		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
@@ -2713,6 +2707,18 @@ parameters:
 			path: src/Service/PagerService.php
 
 		-
+			message: '#^Method App\\Service\\PersonnageRessourceService\:\:getOrigineBonus\(\) never assigns null to &\$all so it can be removed from the by\-ref type\.$#'
+			identifier: parameterByRef.unusedType
+			count: 1
+			path: src/Service/PersonnageRessourceService.php
+
+		-
+			message: '#^Method App\\Service\\PersonnageRessourceService\:\:getPersonnageBonus\(\) never assigns null to &\$all so it can be removed from the by\-ref type\.$#'
+			identifier: parameterByRef.unusedType
+			count: 1
+			path: src/Service/PersonnageRessourceService.php
+
+		-
 			message: '#^Method App\\Service\\PersonnageService\:\:createNewPersonnage\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -2722,7 +2728,7 @@ parameters:
 			message: '#^Parameter \#1 \$type of method App\\Entity\\Personnage\:\:hasCompetence\(\) expects App\\Enum\\CompetenceFamilyType\|string, App\\Entity\\Competence given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Service/PersonnageService.php
+			path: src/Service/PersonnageVerrouillageGnService.php
 
 		-
 			message: '#^Method App\\Twig\\HighlightTwigExtension\:\:highlightFilter\(\) has parameter \$options with no value type specified in iterable type array\.$#'
