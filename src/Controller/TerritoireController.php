@@ -484,7 +484,7 @@ class TerritoireController extends AbstractController
 
         $paginator = $repo->findPaginatedQuery($fiefs, $limit, $this->getRequestPage());
 
-        $isAdmin = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::CARTOGRAPHE->value);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::CARTOGRAPHE]);
 
         return $this->render('territoire/fief.twig', [
             'fiefs' => $fiefs,
@@ -509,7 +509,7 @@ class TerritoireController extends AbstractController
         // Got only main territory
         $queryBuilder = $territoireRepository->root($territoireRepository->createQueryBuilder($alias), true);
 
-        $isAdmin = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::CARTOGRAPHE->value);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::CARTOGRAPHE]);
 
         return $this->render('territoire/list.twig', [
             'paginator' => $territoireRepository->searchPaginated($pagerService, $queryBuilder),

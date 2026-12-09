@@ -92,7 +92,7 @@ class GroupeGnController extends AbstractController
     protected function canManageGroup(?GroupeGn $groupeGn = null, bool $throw = false): bool
     {
         // Admin
-        if ($this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value)) {
+        if ($this->hasRoles([Role::SCENARISTE, Role::ORGA])) {
             return true;
         }
 
@@ -293,7 +293,7 @@ class GroupeGnController extends AbstractController
      */
     protected function canManageGroupe(Groupe $groupe, bool $throw = false): bool
     {
-        if ($this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value)) {
+        if ($this->hasRoles([Role::SCENARISTE, Role::ORGA])) {
             return true;
         }
 
@@ -430,7 +430,7 @@ class GroupeGnController extends AbstractController
     protected function canRespondToDemande(GroupeGnDemande $demande, bool $throw = false): bool
     {
         if ($demande->isInvitation()) {
-            if ($this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value)) {
+            if ($this->hasRoles([Role::SCENARISTE, Role::ORGA])) {
                 return true;
             }
 
