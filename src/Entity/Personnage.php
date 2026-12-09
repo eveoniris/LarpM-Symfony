@@ -669,7 +669,10 @@ class Personnage extends BasePersonnage implements Stringable
         return null === $firstGroupOrigin || $firstGroupOrigin === $this->getOrigine()?->getId();
     }
 
-    private function isParticipantOlder(Participant $candidate, Participant $current): bool
+    /**
+     * La participation candidate est plus ancienne (date de début du GN, puis id ; sans date ou sans id : après).
+     */
+    public function isParticipantOlder(Participant $candidate, Participant $current): bool
     {
         $candidateDate = $candidate->getGn()->getDateDebut();
         $currentDate = $current->getGn()->getDateDebut();
