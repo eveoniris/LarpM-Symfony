@@ -6,16 +6,16 @@ namespace App\Service\GnTimeline;
 
 use App\Entity\GnTimelineStep;
 use App\Enum\GnTimelineType;
-use App\Service\PersonnageService;
+use App\Service\PersonnageVieillissementService;
 
 /**
  * Vieillit tous les personnages (global), avec les années et l'âge de mort de l'étape. Le garde-fou de
- * PersonnageService::vieillirTous évite un second passage pour la même date de jeu.
+ * PersonnageVieillissementService::vieillirTous évite un second passage pour la même date de jeu.
  */
 final readonly class VieillissementHandler implements GnTimelineHandlerInterface
 {
     public function __construct(
-        private PersonnageService $personnageService,
+        private PersonnageVieillissementService $vieillissementService,
     ) {
     }
 
@@ -30,7 +30,7 @@ final readonly class VieillissementHandler implements GnTimelineHandlerInterface
         $annees = $etape->getAnnees() ?? GnTimelineStep::ANNEES_DEFAUT;
         $ageMort = $etape->getAgeMort() ?? GnTimelineStep::AGE_MORT_DEFAUT;
 
-        foreach ($this->personnageService->vieillirTous($annees, $ageMort) as $_) {
+        foreach ($this->vieillissementService->vieillirTous($annees, $ageMort) as $_) {
             ++$traites;
         }
 

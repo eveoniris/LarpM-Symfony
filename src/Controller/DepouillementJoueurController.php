@@ -12,6 +12,7 @@ use App\Entity\Gn;
 use App\Enum\DepouillementEtape;
 use App\Exception\EnveloppeIntrouvableException;
 use App\Service\DepouillementService;
+use App\Service\RetourJeuFenetreService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,12 +29,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class DepouillementJoueurController extends AbstractDepouillementController
 {
     #[Route('/gn/{gn}/mon-retour', name: 'depouillement.mon_retour', requirements: ['gn' => '\d+'], methods: ['GET', 'POST'])]
-    public function monRetourAction(Request $request, Gn $gn, DepouillementService $depouillementService): Response
+    public function monRetourAction(Request $request, Gn $gn, DepouillementService $depouillementService, RetourJeuFenetreService $fenetre): Response
     {
         $joueur = $this->utilisateur();
         $existant = $depouillementService->trouverPourJoueur($gn, $joueur);
+        $fermee = !$this->isGranted(DepouillementVoter::VALIDER, $gn) && !$fenetre->estOuverte($gn);
 
-        if (!$existant instanceof Depouillement && $request->isMethod('POST') && $this->jetonValide($request, 'depouillement_mon_retour_' . $gn->getId())) {
+        if (!$existant instanceof Depouillement && !$fermee && $request->isMethod('POST') && $this->jetonValide($request, 'depouillement_mon_retour_' . $gn->getId())) {
             try {
                 $existant = $depouillementService->ouvrirPourJoueur($gn, $joueur);
             } catch (EnveloppeIntrouvableException $exception) {
@@ -51,6 +53,8 @@ final class DepouillementJoueurController extends AbstractDepouillementControlle
         return $this->render('depouillement/mon_retour.twig', [
             'gn' => $gn,
             'personnage' => $joueur->getParticipant($gn)?->getPersonnage(),
+            'fermee' => $fermee,
+            'message_fenetre' => $fermee ? $fenetre->message($gn) : null,
         ]);
     }
 

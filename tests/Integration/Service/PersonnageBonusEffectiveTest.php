@@ -8,7 +8,7 @@ use App\Entity\Bonus;
 use App\Entity\GroupeBonus;
 use App\Entity\PersonnageBonus;
 use App\Enum\BonusType;
-use App\Service\PersonnageService;
+use App\Service\PersonnageRessourceService;
 use App\Tests\Factory\BonusFactory;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\GroupeFactory;
@@ -19,19 +19,19 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * Integration tests for PersonnageService::isBonusEffective() and getEffectivePersonnagesForBonus().
+ * Integration tests for PersonnageRessourceService::isBonusEffective() and getEffectivePersonnagesForBonus().
  */
 #[Group('integration')]
 class PersonnageBonusEffectiveTest extends KernelTestCase
 {
-    private PersonnageService $personnageService;
+    private PersonnageRessourceService $personnageRessourceService;
     private EntityManagerInterface $em;
 
     protected function setUp(): void
     {
         self::bootKernel();
         $container = static::getContainer();
-        $this->personnageService = $container->get(PersonnageService::class);
+        $this->personnageRessourceService = $container->get(PersonnageRessourceService::class);
         $this->em = $container->get(EntityManagerInterface::class);
     }
 
@@ -45,7 +45,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         ]);
         $personnage = PersonnageFactory::createOne();
 
-        static::assertTrue($this->personnageService->isBonusEffective($personnage, $bonus));
+        static::assertTrue($this->personnageRessourceService->isBonusEffective($personnage, $bonus));
     }
 
     public function testBonusWithUnmetCompetenceConditionIsNotEffective(): void
@@ -60,7 +60,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         ]);
         $personnage = PersonnageFactory::createOne();
 
-        static::assertFalse($this->personnageService->isBonusEffective($personnage, $bonus));
+        static::assertFalse($this->personnageRessourceService->isBonusEffective($personnage, $bonus));
     }
 
     public function testBonusWithMetCompetenceConditionIsEffective(): void
@@ -77,7 +77,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $competence->addPersonnage($personnage);
         $this->em->flush();
 
-        static::assertTrue($this->personnageService->isBonusEffective($personnage, $bonus));
+        static::assertTrue($this->personnageRessourceService->isBonusEffective($personnage, $bonus));
     }
 
     public function testBonusWithRootConditionNotMetIsNotEffective(): void
@@ -93,7 +93,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         ]);
         $personnage = PersonnageFactory::createOne();
 
-        static::assertFalse($this->personnageService->isBonusEffective($personnage, $bonus));
+        static::assertFalse($this->personnageRessourceService->isBonusEffective($personnage, $bonus));
     }
 
     public function testBonusWithRootConditionMetIsEffective(): void
@@ -111,7 +111,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $competence->addPersonnage($personnage);
         $this->em->flush();
 
-        static::assertTrue($this->personnageService->isBonusEffective($personnage, $bonus));
+        static::assertTrue($this->personnageRessourceService->isBonusEffective($personnage, $bonus));
     }
 
     // ── getEffectivePersonnagesForBonus ───────────────────────────────────────
@@ -140,7 +140,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
         $ids = array_map(static fn ($p) => $p->getId(), $result);
 
         static::assertContains($p1->getId(), $ids);
@@ -175,7 +175,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
         $ids = array_map(static fn ($p) => $p->getId(), $result);
 
         static::assertContains($pWith->getId(), $ids);
@@ -201,7 +201,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
         $ids = array_map(static fn ($p) => $p->getId(), $result);
 
         static::assertContains($personnage->getId(), $ids);
@@ -234,7 +234,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
         $ids = array_map(static fn ($p) => $p->getId(), $result);
         $uniqueIds = array_unique($ids);
 

@@ -31,6 +31,16 @@ final class GnTimelineTypeTest extends TestCase
         $this->assertTrue(GnTimelineType::DEVERROUILLAGE->autoAutorise());
     }
 
+    public function testLaClotureDuRetourEstUnJalonTechniqueSansAction(): void
+    {
+        $type = GnTimelineType::CLOTURE_RETOUR;
+
+        $this->assertFalse($type->estAction());
+        $this->assertTrue($type->estTechnique());
+        $this->assertFalse($type->estLourde());
+        $this->assertFalse($type->autoAutorise());
+    }
+
     public function testSeulLInfoNEstJamaisAutomatique(): void
     {
         $this->assertTrue(GnTimelineType::VIEILLISSEMENT->autoAutorise());

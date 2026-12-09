@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
-use App\Service\PersonnageService;
+use App\Service\PersonnageVerrouillageGnService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class GnLockSetDefaultLangue extends Command
 {
     public function __construct(
-        protected readonly PersonnageService $personnageService,
+        protected readonly PersonnageVerrouillageGnService $verrouillageGnService,
     ) {
         parent::__construct();
     }
@@ -25,7 +25,7 @@ class GnLockSetDefaultLangue extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('Attribution langues par défaut');
 
-        $this->personnageService->lockGnSetDefaultLangue();
+        $this->verrouillageGnService->lockGnSetDefaultLangue();
 
         return Command::SUCCESS;
     }

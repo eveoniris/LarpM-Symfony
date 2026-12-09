@@ -20,7 +20,9 @@
 
 	<div class="card mb-3 lm-carte-verre">
 		<div class="card-body">
-			{% if groupeGn %}
+			{% if fermee %}
+				<p class="mb-0">{{ message_fenetre }}</p>
+			{% elseif groupeGn %}
 				<p>Vous allez ouvrir le retour de jeu du groupe <strong>{{ groupeGn.groupe.nom }}</strong> (n° {{ groupeGn.groupe.numero }}). Le chef de groupe et les titulaires des six titres le remplissent ensemble ; vous pouvez le compléter tant qu'un organisateur n'a pas pris le relais, et rien n'est appliqué avant sa validation.</p>
 				<form method="post" action="{{ path('depouillement.mon_groupe', {'gn': gn.id}) }}">
 					<input type="hidden" name="_token" value="{{ csrf_token('depouillement_mon_groupe_' ~ gn.id) }}">

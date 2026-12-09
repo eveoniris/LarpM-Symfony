@@ -11,7 +11,7 @@ use App\Entity\PersonnageTrigger;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\TriggerType;
 use App\Service\CompetenceService;
-use App\Service\PersonnageService;
+use App\Service\PersonnageVerrouillageGnService;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\CompetenceFamilyFactory;
 use App\Tests\Factory\GnFactory;
@@ -33,7 +33,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 class LitteratureTriggersTest extends KernelTestCase
 {
     private CompetenceService $competenceService;
-    private PersonnageService $personnageService;
+    private PersonnageVerrouillageGnService $verrouillageGnService;
     private EntityManagerInterface $entityManager;
 
     protected function setUp(): void
@@ -41,7 +41,7 @@ class LitteratureTriggersTest extends KernelTestCase
         self::bootKernel();
         $container = static::getContainer();
         $this->competenceService = $container->get(CompetenceService::class);
-        $this->personnageService = $container->get(PersonnageService::class);
+        $this->verrouillageGnService = $container->get(PersonnageVerrouillageGnService::class);
         $this->entityManager = $container->get(EntityManagerInterface::class);
 
         // les requêtes par GN filtrent sur l'id fixe de la famille, absent de la base de test
@@ -78,7 +78,7 @@ class LitteratureTriggersTest extends KernelTestCase
 
     private function lock(Gn $gn): void
     {
-        foreach ($this->personnageService->lockGnGiveLiteratureGnBonus($gn, true) as $_) {
+        foreach ($this->verrouillageGnService->lockGnGiveLiteratureGnBonus($gn, true) as $_) {
         }
         $this->entityManager->flush();
     }
@@ -129,7 +129,7 @@ class LitteratureTriggersTest extends KernelTestCase
             $gains[] = [$competence, $gain];
         };
         $lancer = function (Gn $gn) use ($rappel): void {
-            foreach ($this->personnageService->lockGnGiveLiteratureGnBonus($gn, true, $rappel) as $_) {
+            foreach ($this->verrouillageGnService->lockGnGiveLiteratureGnBonus($gn, true, $rappel) as $_) {
             }
         };
 
