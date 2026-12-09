@@ -207,7 +207,7 @@ final class RestrictionsReferentiel
         148 => ['CUCURBITACEES'],
         149 => ['OEUF', 'ANANAS'],
         150 => [],
-        151 => ['LAIT'],
+        151 => ['LACTOSE'],
         152 => [],
         153 => ['OEUF'],
         154 => ['CHOCOLAT', 'CHOUX'],
