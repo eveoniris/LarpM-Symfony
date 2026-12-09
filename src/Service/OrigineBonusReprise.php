@@ -20,11 +20,13 @@ class OrigineBonusReprise
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly OrigineBonusService $service,
+        private readonly PremiereParticipation $premiereParticipation,
     ) {
     }
 
     /**
-     * Analyse (et, selon le mode, enregistre) tous les personnages ayant au moins une participation.
+     * Analyse (et, selon le mode, enregistre) tous les personnages engagés dans au moins une participation
+     * (principal, relève ou substitution).
      *
      * @return array{counts: array<string, int>, douteux: list<array{int, string, string, string, string, string}>, appliques: int}
      */
@@ -97,9 +99,15 @@ class OrigineBonusReprise
      */
     private function ids(): array
     {
+        // Principal, relève ou substitution d'au moins une participation.
         $ids = $this->entityManager
-            ->createQuery('SELECT DISTINCT p.id FROM ' . Personnage::class . ' p INNER JOIN p.participants pa ORDER BY p.id')
-            ->getSingleColumnResult();
+            ->getConnection()
+            ->fetchFirstColumn(
+                'SELECT personnage_id AS id FROM participant WHERE personnage_id IS NOT NULL'
+                . ' UNION SELECT personnage_releve_id FROM participant WHERE personnage_releve_id IS NOT NULL'
+                . ' UNION SELECT personnage_substitution_id FROM participant WHERE personnage_substitution_id IS NOT NULL'
+                . ' ORDER BY id',
+            );
 
         return array_values(array_map(static fn (mixed $id): int => (int) $id, $ids));
     }
@@ -113,7 +121,7 @@ class OrigineBonusReprise
             (int) $personnage->getId(),
             $personnage->getNom(),
             $personnage->getOrigine()?->getNom() ?? '',
-            $personnage->getFirstParticipantGnGroupe()?->getNom() ?? '',
+            $this->premiereParticipation->getFirstEngagement($personnage)?->getGroupeGn()?->getGroupe()?->getNom() ?? '',
             $personnage->isOrigineBonusActiveLegacy() ? 'actif' : 'inactif',
             OrigineBonusRepriseStatut::ACQUIS === $statut ? 'acquis' : 'refusé',
         ];

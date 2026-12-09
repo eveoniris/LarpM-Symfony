@@ -28,6 +28,7 @@ final readonly class ChangementPrincipalService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private OrigineBonusService $origineBonus,
+        private PremiereParticipation $premiereParticipation,
     ) {
     }
 
@@ -92,7 +93,8 @@ final readonly class ChangementPrincipalService
     {
         // Décision du bonus d'origine prise sur cette participation : reprise sur la participation restante la plus
         // ancienne (grant est sans effet s'il n'y en a pas, la décision sera prise à la prochaine participation).
-        $reprendre = $ancien->getFirstParticipant() === $participant;
+        // Après un échange de rôles, l'ancien principal reste engagé (relève ou substitution) : la décision ne bouge pas.
+        $reprendre = $this->premiereParticipation->fondeEtQuitte($ancien, $participant);
         $ancien->getParticipants()->removeElement($participant);
         if ($reprendre) {
             $this->origineBonus->reprendre($ancien);
