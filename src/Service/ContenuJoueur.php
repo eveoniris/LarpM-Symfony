@@ -98,6 +98,9 @@ final class ContenuJoueur
     /** Ce que le dépouilleur n'a pas trouvé dans les listes : un orga sera sollicité. */
     public ?string $introuvables = null;
 
+    /** Le joueur annonce avoir appris des éléments secrets (non listés) : un orga les ajoutera. */
+    public bool $secretsADeclarer = false;
+
     // Les six actions de fin d'Opus : case "utilisée" et "ressources jointes".
     public bool $fruitsUtilise = false;
 

@@ -77,6 +77,7 @@ final class ApiJoueurRetourController extends AbstractController
                     'enseignant_technologie_numero' => null,
                     'competence_apprise' => null,
                     'enseignant_numero' => null,
+                    'secrets_a_declarer' => false,
                     'personnage_mort' => false,
                     'circonstances_mort' => null,
                 ],
@@ -107,7 +108,7 @@ final class ApiJoueurRetourController extends AbstractController
 
     #[OA\Put(
         summary: 'Enregistrer mon retour de jeu',
-        description: 'Ouvre le retour s\'il n\'existe pas, puis met à jour les clés fournies (les autres sont conservées). Corps : `declaration` (sorti_du_jeu, sorti_details, eleves, constructions, renommee, precisions, autres) et `appris` (listes d\'identifiants, enseignant_technologie_numero, competence_apprise, enseignant_numero, personnage_mort, circonstances_mort). Les langues, connaissances et technologies secrètes sont refusées (422). Modifiable tant qu\'un organisateur n\'a pas pris le relais.',
+        description: 'Ouvre le retour s\'il n\'existe pas, puis met à jour les clés fournies (les autres sont conservées). Corps : `declaration` (sorti_du_jeu, sorti_details, eleves, constructions, renommee, precisions, autres) et `appris` (listes d\'identifiants, enseignant_technologie_numero, competence_apprise, enseignant_numero, secrets_a_declarer, personnage_mort, circonstances_mort). Les sorts, potions, compétences, langues, connaissances et technologies secrets sont refusés (422) : cocher `secrets_a_declarer` pour qu\'un orga les ajoute. Modifiable tant qu\'un organisateur n\'a pas pris le relais.',
         tags: ['Joueur'],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(example: [
             'declaration' => ['precisions' => 'Rien à signaler'],
@@ -430,6 +431,7 @@ final class ApiJoueurRetourController extends AbstractController
                 'enseignant_technologie_numero' => $contenu->enseignantTechnologieNumero,
                 'competence_apprise' => $contenu->competenceApprise?->getId(),
                 'enseignant_numero' => $contenu->enseignantNumero,
+                'secrets_a_declarer' => $contenu->secretsADeclarer,
                 'personnage_mort' => $contenu->personnageMort,
                 'circonstances_mort' => $contenu->circonstancesMort,
             ],
@@ -520,7 +522,7 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         if (\array_key_exists('sorts', $donnees)) {
-            $contenu->sorts = $this->entites(Sort::class, $donnees['sorts'], false, 'sorts');
+            $contenu->sorts = $this->entites(Sort::class, $donnees['sorts'], true, 'sorts');
         }
 
         if (\array_key_exists('prieres', $donnees)) {
@@ -528,7 +530,7 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         if (\array_key_exists('potions', $donnees)) {
-            $contenu->potions = $this->entites(Potion::class, $donnees['potions'], false, 'potions');
+            $contenu->potions = $this->entites(Potion::class, $donnees['potions'], true, 'potions');
         }
 
         if (\array_key_exists('langues', $donnees)) {
@@ -544,7 +546,7 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         if (\array_key_exists('competence_apprise', $donnees)) {
-            $competences = null === $donnees['competence_apprise'] ? [] : $this->entites(\App\Entity\Competence::class, [$donnees['competence_apprise']], false, 'competence_apprise');
+            $competences = null === $donnees['competence_apprise'] ? [] : $this->entites(\App\Entity\Competence::class, [$donnees['competence_apprise']], true, 'competence_apprise');
             $contenu->competenceApprise = $competences[0] ?? null;
         }
 
@@ -553,6 +555,10 @@ final class ApiJoueurRetourController extends AbstractController
                 $numero = $this->entierOuNull($donnees[$cle], $cle);
                 'enseignant_numero' === $cle ? ($contenu->enseignantNumero = $numero) : ($contenu->enseignantTechnologieNumero = $numero);
             }
+        }
+
+        if (\array_key_exists('secrets_a_declarer', $donnees)) {
+            $contenu->secretsADeclarer = true === $donnees['secrets_a_declarer'];
         }
 
         if (\array_key_exists('personnage_mort', $donnees)) {
@@ -657,14 +663,17 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         $ids = array_values(array_unique($ids));
-        $criteres = ['id' => $ids];
+        $entites = [] === $ids ? [] : $this->entityManager->getRepository($classe)->findBy(['id' => $ids]);
+        // Un indicateur secret absent (NULL) vaut non secret.
         if ($nonSecret) {
-            $criteres['secret'] = false;
+            $entites = array_values(array_filter(
+                $entites,
+                static fn (object $e): bool => true !== (method_exists($e, 'getSecret') ? $e->getSecret() : (method_exists($e, 'isSecret') ? $e->isSecret() : false)),
+            ));
         }
 
-        $entites = [] === $ids ? [] : $this->entityManager->getRepository($classe)->findBy($criteres);
         if (\count($entites) !== \count($ids)) {
-            throw new ContenuInvalideException(\sprintf('`%s` : identifiant inconnu%s.', $nom, $nonSecret ? ' ou secret (signalez-le dans les précisions)' : ''));
+            throw new ContenuInvalideException(\sprintf('`%s` : identifiant inconnu%s.', $nom, $nonSecret ? ' ou secret (signalez-le avec `secrets_a_declarer` et dans les précisions)' : ''));
         }
 
         return array_values($entites);
