@@ -24,6 +24,8 @@ final class GnFactory extends PersistentObjectFactory
             'label' => self::faker()->words(3, true),
             'xp_creation' => 20,
             'actif' => false,
+            // Un GN terminé : la période de retour de jeu des joueurs est ouverte.
+            'date_fin' => new \DateTime('-1 hour'),
             'date_jeu' => 800, // in-game year (Hyborian Age setting)
             'substitutionActive' => false,
         ];

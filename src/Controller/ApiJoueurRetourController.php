@@ -24,6 +24,7 @@ use App\Service\DepouillementDeclarationService;
 use App\Service\DepouillementOrdresService;
 use App\Service\DepouillementRetourGroupeService;
 use App\Service\DepouillementService;
+use App\Service\RetourJeuFenetreService;
 use App\Service\DepouillementSuiviGroupeService;
 use App\Service\RetourGroupe;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +53,7 @@ final class ApiJoueurRetourController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly DepouillementService $depouillementService,
         private readonly GnRepository $gns,
+        private readonly RetourJeuFenetreService $fenetre,
     ) {
     }
 
@@ -95,7 +97,7 @@ final class ApiJoueurRetourController extends AbstractController
         [$gn, $user] = $contexte;
         $dossier = $this->depouillementService->trouverPourJoueur($gn, $user);
         if (!$dossier instanceof Depouillement) {
-            return $this->json(['ouvert' => false]);
+            return $this->json(['ouvert' => false, 'fenetre' => $this->fenetreVersTableau($gn)]);
         }
 
         $this->denyAccessUnlessGranted(DepouillementVoter::VOIR, $dossier);
@@ -128,6 +130,11 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         [$gn, $user] = $contexte;
+        $fermee = $this->fermee($gn);
+        if ($fermee instanceof JsonResponse) {
+            return $fermee;
+        }
+
         $corps = $this->corps($request);
         if (null === $corps) {
             return $this->json(['error' => 'Corps JSON objet requis'], 422);
@@ -175,6 +182,10 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         [$gn, $user] = $contexte;
+        $fermee = $this->fermee($gn);
+        if ($fermee instanceof JsonResponse) {
+            return $fermee;
+        }
 
         return $this->envoyer($this->depouillementService->trouverPourJoueur($gn, $user), $user);
     }
@@ -213,7 +224,7 @@ final class ApiJoueurRetourController extends AbstractController
 
         $dossier = $this->dossierGroupe($gn, $user, ouvrir: false);
         if (!$dossier instanceof Depouillement) {
-            return $this->json(['ouvert' => false]);
+            return $this->json(['ouvert' => false, 'fenetre' => $this->fenetreVersTableau($gn)]);
         }
 
         $this->denyAccessUnlessGranted(DepouillementVoter::VOIR, $dossier);
@@ -248,6 +259,11 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         [$gn, $user] = $contexte;
+        $fermee = $this->fermee($gn);
+        if ($fermee instanceof JsonResponse) {
+            return $fermee;
+        }
+
         $corps = $this->corps($request);
         if (null === $corps) {
             return $this->json(['error' => 'Corps JSON objet requis'], 422);
@@ -290,6 +306,10 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         [$gn, $user] = $contexte;
+        $fermee = $this->fermee($gn);
+        if ($fermee instanceof JsonResponse) {
+            return $fermee;
+        }
 
         return $this->envoyer($this->dossierGroupe($gn, $user, ouvrir: false), $user);
     }
@@ -318,6 +338,33 @@ final class ApiJoueurRetourController extends AbstractController
         }
 
         return [$gn, $user];
+    }
+
+    /**
+     * Hors de la période de retour de jeu, un joueur ne saisit ni n'envoie rien (le staff n'est pas concerné).
+     */
+    private function fermee(Gn $gn): ?JsonResponse
+    {
+        if ($this->isGranted(DepouillementVoter::VALIDER, $gn) || $this->fenetre->estOuverte($gn)) {
+            return null;
+        }
+
+        return $this->json(['error' => $this->fenetre->message($gn), 'code' => 'hors_periode'], 403);
+    }
+
+    /**
+     * @return array{ouverte: bool, ouverture: ?string, cloture: ?string, message: ?string}
+     */
+    private function fenetreVersTableau(Gn $gn): array
+    {
+        $ouverte = $this->isGranted(DepouillementVoter::VALIDER, $gn) || $this->fenetre->estOuverte($gn);
+
+        return [
+            'ouverte' => $ouverte,
+            'ouverture' => $this->fenetre->ouverture($gn)?->format(DATE_ATOM),
+            'cloture' => $this->fenetre->cloture($gn)?->format(DATE_ATOM),
+            'message' => $ouverte ? null : $this->fenetre->message($gn),
+        ];
     }
 
     private function dossierGroupe(Gn $gn, User $user, bool $ouvrir): ?Depouillement
@@ -369,6 +416,7 @@ final class ApiJoueurRetourController extends AbstractController
 
         return [
             'ouvert' => true,
+            'fenetre' => $this->fenetreVersTableau($dossier->getGn()),
             'statut' => $dossier->getStatut()->value,
             'modifiable' => $dossier->getStatut()->isEditable() && $this->isGranted(DepouillementVoter::SAISIR, $dossier),
             'declaration' => $declarationService->lire($dossier)->versTableau(),
@@ -416,6 +464,7 @@ final class ApiJoueurRetourController extends AbstractController
 
         return [
             'ouvert' => true,
+            'fenetre' => $this->fenetreVersTableau($dossier->getGn()),
             'statut' => $dossier->getStatut()->value,
             'modifiable' => $dossier->getStatut()->isEditable() && $this->isGranted(DepouillementVoter::SAISIR, $dossier),
             'titres' => $retour->versTableau()['titres'],
