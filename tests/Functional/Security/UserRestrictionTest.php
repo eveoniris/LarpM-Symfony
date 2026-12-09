@@ -89,7 +89,7 @@ class UserRestrictionTest extends WebTestCase
             $this->em->persist($aucune);
             $this->em->flush();
         }
-        $user = UserFactory::createOne();
+        $user = UserFactory::createOne(['restrictionsSaisiesLe' => null]);
         $this->client->loginUser($user);
 
         $this->soumettre([$aucune, $this->valeurs['lactose']], true);
@@ -112,7 +112,7 @@ class UserRestrictionTest extends WebTestCase
 
     public function testEnregistrementDateLaConfirmation(): void
     {
-        $user = UserFactory::createOne();
+        $user = UserFactory::createOne(['restrictionsSaisiesLe' => null]);
         $this->client->loginUser($user);
 
         $this->soumettre([$this->valeurs['lactose']], true);
@@ -126,7 +126,7 @@ class UserRestrictionTest extends WebTestCase
 
     public function testSansAccordRienNEstEnregistre(): void
     {
-        $user = UserFactory::createOne();
+        $user = UserFactory::createOne(['restrictionsSaisiesLe' => null]);
         $this->client->loginUser($user);
 
         $this->soumettre([$this->valeurs['lactose']], false);

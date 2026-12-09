@@ -17,11 +17,17 @@
                     <a class="nav-link dropdown-toggle active" aria-current="page" href="#" role="button"
                        data-bs-toggle="dropdown" aria-expanded="false">
                         {% if app.user %}Bienvenue {{ app.user.name }}{% else %}Connectez-vous !{% endif %}
+                        {% set restrictionsAFaire = app.user and app.user.restrictionsSaisiesLe is null %}
+                        {% if restrictionsAFaire %}
+                            <span class="badge rounded-pill bg-danger" data-restrictions-a-faire>1<span class="visually-hidden"> action à faire</span></span>
+                        {% endif %}
                     </a>
                     <ul class="dropdown-menu">
                         {% if app.user %}
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('user.self') }}">Mon
                                     compte</a></li>
+                            <li><a class="dropdown-item text-body-emphasis" href="{{ path('user.restriction') }}">Mes restrictions alimentaires
+                                    {% if restrictionsAFaire %}<span class="badge rounded-pill bg-danger">à indiquer</span>{% endif %}</a></li>
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('gn.list') }}">Mes Grandeurs
                                     natures</a></li>
                             <li><a class="dropdown-item text-body-emphasis"

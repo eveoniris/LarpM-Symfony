@@ -1270,7 +1270,7 @@ class UserController extends AbstractController
 
         $autre = $user->getRestrictions()->exists(static fn (int|string $cle, Restriction $restriction): bool => $restriction->isAutre());
         if ($autre) {
-            $this->addFlash('warning', 'Vous avez coché « Autre » : envoyez un mail à ' . Restriction::MAIL_GESTION . ' pour préciser la nature de votre allergie ou restriction.');
+            $this->addFlash('alert', 'Vous avez coché « Autre » : envoyez un mail à ' . Restriction::MAIL_GESTION . ' pour préciser la nature de votre allergie ou restriction.');
         }
     }
 
