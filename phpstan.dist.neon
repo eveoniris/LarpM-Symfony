@@ -42,8 +42,6 @@ parameters:
         # Unused public methods that may be called externally (templates, API, CLI, legacy routes)
         - message: '#Method App\\Controller\\InstallController::loadUserTables\(\) is unused#'
           identifier: method.unused
-        - message: '#Method App\\Controller\\PersonnageController::getErrorMessages\(\) is unused#'
-          identifier: method.unused
         - message: '#Method App\\Service\\MailService::getRequest\(\) is unused#'
           identifier: method.unused
 
