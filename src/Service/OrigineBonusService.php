@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Bonus;
 use App\Entity\OrigineBonus;
+use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageBonus;
 use App\Entity\Territoire;
@@ -18,6 +19,8 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * Bonus d'origine : décidé une seule fois, à la première participation du personnage, puis figé dans personnage_bonus.
  *
+ * La première participation est la plus ancienne qui engage le personnage, quel que soit son rôle (principal, relève
+ * ou substitution) : la relève et la substitution suivent la même règle que le principal, avec leur propre origine.
  * Le bonus est acquis si le groupe de la première participation possède (fiefs) le territoire d'origine du personnage.
  * Sinon le personnage reçoit la langue du groupe et pas le bonus. Sans groupe, la décision est différée.
  * Une décision refusée est enregistrée (statut DELETED) pour ne jamais être réévaluée avec un état de fiefs ultérieur.
@@ -26,6 +29,7 @@ class OrigineBonusService
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly PremiereParticipation $premiereParticipation,
     ) {
     }
 
@@ -33,11 +37,13 @@ class OrigineBonusService
      * true : le groupe de la première participation possède au moins un territoire situé dans la nation d'origine
      * du personnage (l'origine elle-même ou un territoire qui en dépend : nation > région > fief) ;
      * false : aucun ; null : décision impossible (pas de participation, pas de groupe ou pas d'origine).
+     *
+     * @param Participant|null $courante participation en cours d'enregistrement, pas encore en base
      */
-    public function isEligible(Personnage $personnage): ?bool
+    public function isEligible(Personnage $personnage, ?Participant $courante = null): ?bool
     {
         $origine = $personnage->getOrigine();
-        $groupe = $personnage->getFirstParticipantGnGroupe();
+        $groupe = $this->premiereParticipation->getGroupe($personnage, $courante);
         if (null === $origine || null === $groupe) {
             return null;
         }
@@ -66,13 +72,13 @@ class OrigineBonusService
      *
      * @return list<PersonnageBonus> lignes créées
      */
-    public function grant(Personnage $personnage): array
+    public function grant(Personnage $personnage, ?Participant $courante = null): array
     {
         if ($this->hasDecision($personnage)) {
             return [];
         }
 
-        $eligible = $this->isEligible($personnage);
+        $eligible = $this->isEligible($personnage, $courante);
         $origine = $personnage->getOrigine();
         if (null === $eligible || null === $origine) {
             return [];
