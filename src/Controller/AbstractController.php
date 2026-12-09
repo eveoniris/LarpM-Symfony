@@ -128,10 +128,6 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
             $can[self::CAN_READ] = true;
         }
 
-        if ($can[self::CAN_READ_PRIVATE]) {
-            $can[self::CAN_READ] = true;
-        }
-
         return $can;
     }
 

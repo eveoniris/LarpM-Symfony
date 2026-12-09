@@ -241,7 +241,7 @@ class GnController extends AbstractController
         }
 
         $usersSansEtatCivil = [];
-        if ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_GESTION')) {
+        if ($this->hasRoles([Role::ADMIN, Role::GESTION])) {
             $usersSansEtatCivil = $userRepository->findParticipantsForGnButIncompleteEtatCivil($gn);
         }
 
@@ -433,7 +433,7 @@ class GnController extends AbstractController
 
         $paginator = $gnRepository->findPaginated($page, $limit);
 
-        $isAdmin = $this->isGranted('ROLE_ORGA') || $this->isGranted('ROLE_ADMIN');
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::ADMIN]);
 
         // Comptage des billets vendus en une seule requête SQL groupée pour les GN de la page,
         // plutôt que d'hydrater tous les participants de chaque GN.
