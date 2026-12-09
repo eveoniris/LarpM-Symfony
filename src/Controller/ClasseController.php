@@ -198,7 +198,7 @@ class ClasseController extends AbstractController
         }
 
         // Les familles uniquement composées de compétences secrètes sont réservées aux gestionnaires
-        $canSeeSecret = $this->isGranted(Role::REGLE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::SCENARISTE->value);
+        $canSeeSecret = $this->hasRoles([Role::REGLE, Role::ORGA, Role::SCENARISTE]);
         $families = array_values(array_filter($competenceFamilyRepository->findAllOrderedByLabel(), static function ($family) use ($canSeeSecret): bool {
             if ($canSeeSecret) {
                 return true;

@@ -54,7 +54,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
             return $r;
         }
-        $availableCompetences = $personnageService->getAvailableCompetences($personnage, $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value));
+        $availableCompetences = $personnageService->getAvailableCompetences($personnage, $this->hasRoles([Role::SCENARISTE, Role::ORGA]));
         $referer = $request->headers->get('referer');
 
         if (0 === $availableCompetences->count()) {
@@ -121,7 +121,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
 
         return $this->render('personnage/competence.twig', [
             'form' => $form->createView(),
-            'isAdmin' => $this->isGranted(Role::ADMIN->value) || $this->isGranted(Role::SCENARISTE->value),
+            'isAdmin' => $this->hasRoles([Role::ADMIN, Role::SCENARISTE]),
             'personnage' => $personnage,
             'participant' => $participant,
             'competences' => $availableCompetences,

@@ -170,7 +170,7 @@ class CompetenceController extends AbstractController
         $alias = $competenceRepository->getAlias();
         $queryBuilder = $competenceRepository->createQueryBuilder($alias)->orderBy('competenceFamily.label', 'ASC')->addOrderBy('level.index', 'ASC');
 
-        $isAdmin = $this->isGranted(Role::REGLE->value) || $this->isGranted(Role::ORGA->value);
+        $isAdmin = $this->hasRoles([Role::REGLE, Role::ORGA]);
         $canViewAdmin = $this->isGranted(Role::SCENARISTE->value);
 
         if (!$isAdmin && !$canViewAdmin) {

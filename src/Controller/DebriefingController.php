@@ -182,12 +182,6 @@ class DebriefingController extends AbstractController
         ]);
     }
 
-    /** @param array<int, Role> $roles */
-    protected function checkHasAccess(array $roles, ?callable $callable): void
-    {
-        parent::checkHasAccess($roles, $callable);
-    }
-
     /**
      * Afficher le document lié a un debriefing.
      */
