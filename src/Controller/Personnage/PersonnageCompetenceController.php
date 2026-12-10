@@ -55,14 +55,8 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             return $r;
         }
         $availableCompetences = $personnageService->getAvailableCompetences($personnage, $this->hasRoles([Role::SCENARISTE, Role::ORGA]));
-        $referer = $request->headers->get('referer');
-
         if (0 === $availableCompetences->count()) {
             $this->addFlash('error', 'Désolé, il n\'y a plus de compétence disponible.');
-
-            if (!$referer || str_starts_with($referer, $request->getUri())) {
-                $this->redirect($referer, 303);
-            }
 
             return $this->redirectToRoute('homepage', [], 303);
         }
