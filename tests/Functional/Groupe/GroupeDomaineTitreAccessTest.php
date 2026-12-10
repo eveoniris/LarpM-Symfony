@@ -83,6 +83,56 @@ class GroupeDomaineTitreAccessTest extends WebTestCase
     // Formulaire de modification
     // -------------------------------------------------------------------------
 
+    public function testChefDeGroupeOuvreLaModification(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->creerContexte();
+
+        $client->loginUser($ctx['chefUser']);
+        $client->request('GET', '/groupeGn/' . $ctx['groupeGn']->getId() . '/update');
+
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testSimpleMembreNOuvrePasLaModification(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->creerContexte(avecMembre: true);
+        static::assertNotNull($ctx['membreUser']);
+
+        $client->loginUser($ctx['membreUser']);
+        $client->request('GET', '/groupeGn/' . $ctx['groupeGn']->getId() . '/update');
+
+        static::assertResponseRedirects('/access_denied');
+    }
+
+    public function testJoueurExterieurNOuvrePasLaModification(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->creerContexte();
+        $exterieur = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        PersonnageFactory::createOne(['user' => $exterieur, 'vivant' => true]);
+        $this->flush();
+
+        $client->loginUser($exterieur);
+        $client->request('GET', '/groupeGn/' . $ctx['groupeGn']->getId() . '/update');
+
+        static::assertResponseRedirects('/access_denied');
+    }
+
+    public function testWargameOuvreLaModification(): void
+    {
+        $client = static::createClient();
+        $ctx = $this->creerContexte();
+        $wargame = UserFactory::createOne(['roles' => ['ROLE_WARGAME']]);
+        $this->flush();
+
+        $client->loginUser($wargame);
+        $client->request('GET', '/groupeGn/' . $ctx['groupeGn']->getId() . '/update');
+
+        static::assertResponseIsSuccessful();
+    }
+
     public function testSuzerainSeesTitreFieldsOnUpdatePage(): void
     {
         $client = static::createClient();
