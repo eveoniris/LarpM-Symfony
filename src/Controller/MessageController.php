@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Message;
 use App\Entity\User;
 use App\Form\NewMessageType;
+use App\Service\MailService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -17,10 +18,20 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Service\Attribute\Required;
 
 #[IsGranted('ROLE_USER')]
 class MessageController extends AbstractController
 {
+    private MailService $mailer;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setMailer(MailService $mailer): void
+    {
+        $this->mailer = $mailer;
+    }
+
     /**
      * Affiche la messagerie de l'utilisateur.
      * Marque automatiquement tous les messages non lus comme lus à l'ouverture.

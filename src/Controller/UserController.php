@@ -29,6 +29,7 @@ use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
 use App\Repository\PersonnageRepository;
 use App\Repository\UserRepository;
+use App\Service\MailService;
 use App\Service\PagerService;
 use App\Service\CreationPersonnageService;
 use Carbon\Carbon;
@@ -59,9 +60,19 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class UserController extends AbstractController
 {
+    private MailService $mailer;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setMailer(MailService $mailer): void
+    {
+        $this->mailer = $mailer;
+    }
+
     private bool $isEmailConfirmationRequired = true;
 
     private bool $isPasswordResetEnabled = true;

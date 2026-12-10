@@ -17,6 +17,7 @@ use App\Form\GroupeSecondaire\GroupeSecondaireType;
 use App\Form\MessageType;
 use App\Manager\GroupeManager;
 use App\Repository\SecondaryGroupRepository;
+use App\Service\MailService;
 use App\Service\PagerService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,10 +29,20 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Service\Attribute\Required;
 
 #[IsGranted('ROLE_USER')]
 class GroupeSecondaireController extends AbstractController
 {
+    private MailService $mailer;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setMailer(MailService $mailer): void
+    {
+        $this->mailer = $mailer;
+    }
+
     #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeSecondaire.postulant.accept', requirements: ['postulant' => Requirement::DIGITS])]
     #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeTransverse.postulant.accept', requirements: ['postulant' => Requirement::DIGITS])]
     public function acceptPostulantAction(

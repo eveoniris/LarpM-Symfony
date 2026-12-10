@@ -19,6 +19,7 @@ use App\Repository\GroupeGnDemandeRepository;
 use App\Repository\GroupeGnRepository;
 use App\Repository\ParticipantRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\MailService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -34,9 +35,19 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class GroupeGnController extends AbstractController
 {
+    private MailService $mailer;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setMailer(MailService $mailer): void
+    {
+        $this->mailer = $mailer;
+    }
+
     /**
      * Ajout d'un groupe à un jeu.
      */
