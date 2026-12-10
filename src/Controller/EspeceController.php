@@ -33,7 +33,7 @@ class EspeceController extends AbstractController
 {
     #[Route(name: 'index')]
     #[Route(name: 'list')]
-    #[IsGranted(new MultiRolesExpression(Role::CARTOGRAPHE, Role::SCENARISTE), message: 'You are not allowed to access to this.')]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE), message: 'You are not allowed to access to this.')]
     public function indexAction(Request $request, PagerService $pagerService, EspeceRepository $repository): Response
     {
         $pagerService->setRequest($request)->setRepository($repository);
@@ -57,7 +57,7 @@ class EspeceController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function detailAction(#[MapEntity] Espece $espece, PersonnageService $personnageService): Response
     {
-        $this->checkHasAccess([Role::CARTOGRAPHE, Role::SCENARISTE], function () use ($espece, $personnageService) {
+        $this->checkHasAccess([Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE], function () use ($espece, $personnageService) {
             /** @var User $user */
             $user = $this->getUser();
             foreach ($user->getPersonnages() as $personnage) {
@@ -69,7 +69,7 @@ class EspeceController extends AbstractController
             return false;
         });
 
-        $isAdmin = $this->hasRoles([Role::CARTOGRAPHE, Role::SCENARISTE]);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE]);
 
         return $this->render('espece/detail.twig', [
             'espece' => $espece,
@@ -100,7 +100,7 @@ class EspeceController extends AbstractController
     }
 
     #[Route('/{espece}/personnages', name: 'personnages', requirements: ['espece' => Requirement::DIGITS])]
-    #[IsGranted(new MultiRolesExpression(Role::CARTOGRAPHE, Role::SCENARISTE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE))]
     public function personnagesAction(
         Request $request,
         #[MapEntity]

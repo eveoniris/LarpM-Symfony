@@ -16,13 +16,17 @@
             <h5>Liste des territoires <small>( {{ paginator|length }} territoires )</small></h5>
         </div>
 
-        {% if isAdmin %}
+        {% if isAdmin or peutConsulter|default(false) %}
             <div class="btn-toolbar mb-2" role="toolbar">
                 <div class="btn-group" role="group">
-                    <a class="btn btn-secondary" href="{{ path('territoire.add') }}" title="Ajouter un territoire"><i class="fa fa-plus"></i> Ajouter</a>
+                    {% if isAdmin %}
+                        <a class="btn btn-secondary" href="{{ path('territoire.add') }}" title="Ajouter un territoire"><i class="fa fa-plus"></i> Ajouter</a>
+                    {% endif %}
                     <a class="btn btn-secondary" href="{{ path('territoire.print') }}" title="Imprimer la liste"><i class="fa fa-print"></i> Imprimer</a>
-                    <a class="btn btn-secondary" href="{{ path('groupe.quetes') }}" title="Imprimer les quêtes"><i class="fa fa-print"></i> Quêtes</a>
-                    <a class="btn btn-secondary" href="{{ path('groupe.quetes', {'csv': true}) }}" title="Exporter les quêtes"><i class="fa fa-file-csv"></i> Quêtes (csv)</a>
+                    {% if is_granted('ROLE_SCENARISTE') %}
+                        <a class="btn btn-secondary" href="{{ path('groupe.quetes') }}" title="Imprimer les quêtes"><i class="fa fa-print"></i> Quêtes</a>
+                        <a class="btn btn-secondary" href="{{ path('groupe.quetes', {'csv': true}) }}" title="Exporter les quêtes"><i class="fa fa-file-csv"></i> Quêtes (csv)</a>
+                    {% endif %}
                     <a class="btn btn-secondary" href="{{ path('territoire.quete') }}" title="Générer une quête"><i class="fa fa-list"></i> Quête individuelle</a>
                     <a class="btn btn-secondary" href="{{ path('territoire.noble') }}" title="Imprimer les nobles"><i class="fa fa-print"></i> Nobles</a>
                 </div>

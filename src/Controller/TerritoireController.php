@@ -238,7 +238,7 @@ class TerritoireController extends AbstractController
      * Supression d'un territoire.
      */
     #[Route('/territoire/{territoire}/delete', name: 'territoire.delete')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE))]
     public function deleteAction(
         Request $request,
         EntityManagerInterface $entityManager,
@@ -290,7 +290,7 @@ class TerritoireController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::USER))]
     public function detailAction(#[MapEntity] Territoire $territoire): Response
     {
-        $this->hasAccess(null, [Role::ORGA, Role::SCENARISTE, Role::CARTOGRAPHE]);
+        $this->hasAccess(null, [Role::ORGA, Role::COHERENCE, Role::SCENARISTE, Role::CARTOGRAPHE]);
 
         return $this->render('territoire/detail.twig', ['territoire' => $territoire]);
     }
@@ -319,10 +319,12 @@ class TerritoireController extends AbstractController
             $canSeeDetail = true;
         }
 
-        $this->setCan(self::IS_ADMIN, $this->isGranted(Role::TERRITOIRE->value));
+        // Écriture réservée à l'orga et à la cohérence ; le cartographe lit le détail complet
+        $isCartographe = $this->isGranted(Role::CARTOGRAPHE->value);
+        $this->setCan(self::IS_ADMIN, $this->hasRoles([Role::ORGA, Role::COHERENCE]));
         $this->setCan(self::CAN_MANAGE, false); // not used?
-        $this->setCan(self::CAN_READ_PRIVATE, $isMembreOrLeadOfGroupeOwner || $canSeeDetail);
-        $this->setCan(self::CAN_READ_SECRET, (bool) $isMappingInitiated);
+        $this->setCan(self::CAN_READ_PRIVATE, $isMembreOrLeadOfGroupeOwner || $canSeeDetail || $isCartographe);
+        $this->setCan(self::CAN_READ_SECRET, $isMappingInitiated || $isCartographe);
         $this->setCan(self::CAN_WRITE, false); // not used?
         $this->setCan(self::CAN_READ, $this->isGranted(Role::USER->value)); // public page
 
@@ -400,7 +402,7 @@ class TerritoireController extends AbstractController
      * Liste des fiefs.
      */
     #[Route('/territoire/fief', name: 'territoire.fief')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::SCENARISTE, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::SCENARISTE, Role::CARTOGRAPHE))]
     public function fiefAction(Request $request): Response
     {
         $tri = $this->getRequestTri([...$this->entityManager->getClassMetadata(Territoire::class)->getFieldNames(), 'tgr.nom']);
@@ -484,7 +486,7 @@ class TerritoireController extends AbstractController
 
         $paginator = $repo->findPaginatedQuery($fiefs, $limit, $this->getRequestPage());
 
-        $isAdmin = $this->hasRoles([Role::ORGA, Role::CARTOGRAPHE]);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::COHERENCE]);
 
         return $this->render('territoire/fief.twig', [
             'fiefs' => $fiefs,
@@ -509,11 +511,13 @@ class TerritoireController extends AbstractController
         // Got only main territory
         $queryBuilder = $territoireRepository->root($territoireRepository->createQueryBuilder($alias), true);
 
-        $isAdmin = $this->hasRoles([Role::ORGA, Role::CARTOGRAPHE]);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::COHERENCE]);
 
         return $this->render('territoire/list.twig', [
             'paginator' => $territoireRepository->searchPaginated($pagerService, $queryBuilder),
             'isAdmin' => $isAdmin,
+            // Consultation (impression, quêtes, nobles) ouverte aussi au cartographe
+            'peutConsulter' => $isAdmin || $this->isGranted(Role::CARTOGRAPHE->value),
             'pagerService' => $pagerService,
         ]);
     }
@@ -521,7 +525,7 @@ class TerritoireController extends AbstractController
     /**
      * Liste des pays avec le nombre de noble.
      */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE))]
     #[Route('/territoire/noble', name: 'territoire.noble')]
     public function nobleAction(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -533,7 +537,7 @@ class TerritoireController extends AbstractController
     /**
      * Impression des territoires.
      */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE))]
     #[Route('/territoire/print', name: 'territoire.print')]
     public function printAction(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -545,7 +549,7 @@ class TerritoireController extends AbstractController
     /**
      * Liste des fiefs pour les quêtes.
      */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE))]
     #[Route('/territoire/quete', name: 'territoire.quete')]
     public function queteAction(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -557,7 +561,7 @@ class TerritoireController extends AbstractController
     /**
      * Page de gestion des fiefs frontaliers culturels d'un territoire.
      */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE))]
     #[Route('/territoire/{territoire}/frontaliers-culturels', name: 'territoire.frontaliersCulturels', requirements: ['territoire' => Requirement::DIGITS])]
     public function updateFrontaliersCulturelAction(
         Request $request,
@@ -591,7 +595,7 @@ class TerritoireController extends AbstractController
     /**
      * Calcule automatiquement les voisins géographiques d'un territoire via son GeoJSON.
      */
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE))]
     #[Route('/territoire/{territoire}/compute-voisins-geo', name: 'territoire.computeVoisinsGeo', methods: ['POST'], requirements: ['territoire' => Requirement::DIGITS])]
     public function computeVoisinsGeoAction(
         Request $request,
