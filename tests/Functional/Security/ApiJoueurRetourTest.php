@@ -9,6 +9,7 @@ use App\Entity\GroupeGn;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\User;
+use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
@@ -143,6 +144,17 @@ class ApiJoueurRetourTest extends WebTestCase
         $this->appel('PUT', '/retour', $user, ['appris' => ['langues' => [$secrete->getId()]]], 422);
         $this->appel('PUT', '/retour', $user, ['appris' => ['langues' => [99_999_999]]], 422);
         $this->appel('PUT', '/retour', $user, ['appris' => ['sorts' => 'x']], 422);
+    }
+
+    public function testUneCompetenceSecreteEstRefuseeEtLesSecretsSeDeclarent(): void
+    {
+        [$user] = $this->joueur();
+        $secrete = CompetenceFactory::createOne(['secret' => true]);
+
+        $this->appel('PUT', '/retour', $user, ['appris' => ['competence_apprise' => $secrete->getId()]], 422);
+
+        $retour = $this->appel('PUT', '/retour', $user, ['appris' => ['secrets_a_declarer' => true]]);
+        static::assertTrue($this->v($retour, 'appris.secrets_a_declarer'));
     }
 
     public function testLeRetourEnvoyeNEstPlusModifiable(): void

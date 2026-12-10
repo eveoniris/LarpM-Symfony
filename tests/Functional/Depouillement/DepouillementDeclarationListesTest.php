@@ -13,6 +13,7 @@ use App\Enum\DepouillementType;
 use App\Service\DecisionsDeclaration;
 use App\Service\DepouillementContenuService;
 use App\Service\DepouillementService;
+use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
@@ -157,5 +158,20 @@ class DepouillementDeclarationListesTest extends WebTestCase
         static::assertSelectorExists('select[name="contenu_joueur[langues][]"] option[value="' . $publique->getId() . '"]');
         static::assertSelectorNotExists('select[name="contenu_joueur[langues][]"] option[value="' . $secrete->getId() . '"]');
         static::assertSelectorNotExists('select[name="contenu_joueur[connaissances][]"] option[value="' . $connaissanceSecrete->getId() . '"]');
+    }
+
+    public function testUneCompetenceSecreteNEstPasProposeeEtLaCaseSecretsExiste(): void
+    {
+        $client = static::createClient();
+        [$gn, $user, $dossier] = $this->dossierDeJoueur();
+        $publique = CompetenceFactory::createOne(['secret' => false]);
+        $secrete = CompetenceFactory::createOne(['secret' => true]);
+        $client->loginUser($user);
+
+        $client->request('GET', '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/declaration');
+
+        static::assertSelectorExists('select[name="contenu_joueur[competenceApprise]"] option[value="' . $publique->getId() . '"]');
+        static::assertSelectorNotExists('select[name="contenu_joueur[competenceApprise]"] option[value="' . $secrete->getId() . '"]');
+        static::assertSelectorExists('input[name="contenu_joueur[secretsADeclarer]"]');
     }
 }
