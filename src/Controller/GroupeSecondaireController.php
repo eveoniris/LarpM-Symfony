@@ -107,18 +107,16 @@ class GroupeSecondaireController extends AbstractController
         $canReadSecret = false;
         $canReadPrivate = false;
         if ($secondaryGroup) {
-            $isResponsable = $this->getPersonnage()?->getId() === $secondaryGroup->getPersonnage()?->getId();
+            $personnageCourant = $this->getPersonnage();
+            $isResponsable = null !== $personnageCourant && $personnageCourant->getId() === $secondaryGroup->getPersonnage()?->getId();
 
             if (!$isResponsable && !$isAdmin) {
                 /** @var Membre $membre */
                 foreach ($secondaryGroup->getMembres() as $membre) {
-                    if ($membre->getPersonnage()->getId() === $this->getPersonnage()?->getId()) {
+                    if (null !== $personnageCourant && $membre->getPersonnage()->getId() === $personnageCourant->getId()) {
                         $isMembre = true;
                         $canReadSecret = $membre->getSecret();
-                    }
-                    // No usage for now :
-                    if ($membre->isPrivate()) {
-                        $canReadPrivate = true;
+                        $canReadPrivate = (bool) $membre->isPrivate();
                     }
                 }
             }

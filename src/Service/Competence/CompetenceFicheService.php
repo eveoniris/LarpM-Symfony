@@ -54,8 +54,9 @@ class CompetenceFicheService
      */
     public function droitLecture(?Personnage $personnage, Competence $competence, bool $voitTout): ?string
     {
+        // Scénariste ou orga sans personnage : lecture de toutes les compétences
         if (null === $personnage) {
-            return null;
+            return $voitTout ? AbstractController::CAN_READ : null;
         }
 
         if ($personnage->isKnownCompetence($competence)) {
