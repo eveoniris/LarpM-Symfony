@@ -629,11 +629,11 @@
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                Aucun - <a
+                                Aucun{% if isAdmin %} - <a
                                 class="btn btn-sm btn-outline-gamemaster"
                                 href="{{ path('territoire.updateBonus', {'territoire': territoire.id}) }}">
                                 <i class="fa-solid fa-feather text-gamemaster"></i> Modifier
-                            </a>
+                            </a>{% endif %}
                             {% endif %}
                         </div>
                     </div>
