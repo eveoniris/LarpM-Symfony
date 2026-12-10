@@ -153,7 +153,7 @@ class ReligionController extends AbstractController
         $search = trim($request->query->getString('search', ''));
         $limit = 10;
 
-        $canSeeSecret = $this->isGranted(Role::REGLE->value) || $this->isGranted(Role::SCENARISTE->value);
+        $canSeeSecret = $this->hasRoles([Role::REGLE, Role::SCENARISTE]);
 
         $qb = $religionRepository
             ->createQueryBuilder('religion')
@@ -175,7 +175,7 @@ class ReligionController extends AbstractController
             'limit' => $limit,
             'page' => $page,
             'search' => $search,
-            'isAdmin' => $this->isGranted(Role::REGLE->value) || $this->isGranted(Role::ORGA->value),
+            'isAdmin' => $this->hasRoles([Role::REGLE, Role::ORGA]),
             'canViewAdmin' => $this->isGranted(Role::SCENARISTE->value),
         ]);
     }

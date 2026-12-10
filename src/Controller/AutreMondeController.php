@@ -45,7 +45,7 @@ class AutreMondeController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function detailAction(#[MapEntity] AutreMonde $autreMonde): Response
     {
-        $isAdmin = $this->isGranted(Role::CARTOGRAPHE->value) || $this->isGranted(Role::SCENARISTE->value);
+        $isAdmin = $this->hasRoles([Role::CARTOGRAPHE, Role::SCENARISTE]);
 
         return $this->render('autreMonde/detail.twig', [
             'autreMonde' => $autreMonde,

@@ -69,7 +69,7 @@ class EspeceController extends AbstractController
             return false;
         });
 
-        $isAdmin = $this->isGranted(Role::CARTOGRAPHE->value) || $this->isGranted(Role::SCENARISTE->value);
+        $isAdmin = $this->hasRoles([Role::CARTOGRAPHE, Role::SCENARISTE]);
 
         return $this->render('espece/detail.twig', [
             'espece' => $espece,

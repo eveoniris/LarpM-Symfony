@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service;
 
 use App\Service\OrigineBonusService;
+use App\Service\PremiereParticipation;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,8 @@ class OrigineBonusNationTest extends TestCase
     protected function setUp(): void
     {
         $this->f = new OrigineBonusFixtures();
-        $this->service = new OrigineBonusService($this->createStub(EntityManagerInterface::class));
+        $em = $this->createStub(EntityManagerInterface::class);
+        $this->service = new OrigineBonusService($em, new PremiereParticipation($em));
     }
 
     public function testFiefSousUneRegionSousLaNationEstDansLOrigine(): void
