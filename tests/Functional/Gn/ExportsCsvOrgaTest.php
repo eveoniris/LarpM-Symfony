@@ -122,7 +122,9 @@ final class ExportsCsvOrgaTest extends WebTestCase
         foreach (['Végétarien', 'Sans gluten'] as $label) {
             $mangeur->addRestriction($this->restriction($label));
         }
-        foreach ([$mangeur, UserFactory::createOne()] as $user) {
+        $autre = $this->em->getRepository(Restriction::class)->findOneBy(['code' => Restriction::CODE_AUTRE]) ?? $this->restriction('Autre')->setCode(Restriction::CODE_AUTRE);
+        $mangeur->addRestriction($autre);
+        foreach ([$mangeur, UserFactory::createOne(['restrictionsSaisiesLe' => null])] as $user) {
             $this->em->persist(
                 (new ParticipantHasRestauration())
                     ->setDate(new DateTime())
@@ -140,11 +142,19 @@ final class ExportsCsvOrgaTest extends WebTestCase
 
         $this->em->clear();
         $lignes = $this->exporter('/restauration/' . $id . '/users-export', 'ROLE_ORGA', 'eveoniris_restaurations_' . $id);
-        static::assertSame(['nom', 'prenom', 'restriction', 'quantite'], $lignes[0]);
+        static::assertSame(['nom', 'prenom', 'restriction', 'quantite', 'autre_a_preciser', 'a_confirmer'], $lignes[0]);
         static::assertCount(3, $lignes);
         $zoe = self::indexer($lignes, colonne: 0)['Zoé'];
-        static::assertEqualsCanonicalizing(['Végétarien', 'Sans gluten'], explode(' - ', (string) $zoe[2]));
-        static::assertContains(['', '', '', '1'], $lignes, 'Un utilisateur sans état civil ne bloque pas l\'export');
+        static::assertEqualsCanonicalizing(['Végétarien', 'Sans gluten', $autre->getLabel()], explode(' - ', (string) $zoe[2]));
+        static::assertSame(['oui', 'non'], [$zoe[4], $zoe[5]], '« Autre » est signalée, la saisie est confirmée');
+        static::assertContains(['', '', '', '1', 'non', 'oui'], $lignes, 'Sans état civil ni confirmation, la ligne sort quand même');
+
+        // Les pages signalent aussi « Autre ».
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ORGA']]));
+        $this->client->request('GET', '/restauration/' . $id . '/users');
+        static::assertSelectorTextContains('[data-restriction-autre]', 'Autre, à préciser');
+        $this->client->request('GET', '/restauration/' . $id . '/restrictions');
+        static::assertSelectorExists('[data-restriction-autre]');
     }
 
     public function testLExportDesRestrictions(): void
