@@ -6,8 +6,8 @@ namespace App\Controller;
 
 use App\Entity\Participant;
 use App\Entity\Personnage;
-use App\Entity\User;
 use App\Enum\Role;
+use App\Security\Voter\PersonnageVoter;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -21,23 +21,8 @@ abstract class AbstractPersonnageController extends AbstractController
     /** @param array<int, Role> $roles */
     protected function hasAccess(Personnage $personnage, array $roles = [Role::ORGA, Role::ADMIN]): void
     {
-        $isAdmin = false;
-        foreach ($roles as $role) {
-            if (!$this->isGranted($role->value)) {
-                continue;
-            }
-
-            $isAdmin = true;
-        }
-
-        $isPersonnage = false;
-        foreach ($this->getUser()?->getPersonnages() ?? [] as $personnageUser) {
-            if ($personnageUser->getId() !== $personnage->getId()) {
-                continue;
-            }
-
-            $isPersonnage = true;
-        }
+        $isAdmin = $this->hasRoles($roles);
+        $isPersonnage = $this->isGranted(PersonnageVoter::JOUEUR, $personnage);
 
         $this->setCan(self::IS_ADMIN, $isAdmin);
         $this->setCan(self::IS_MEMBRE, $isPersonnage);
@@ -47,29 +32,10 @@ abstract class AbstractPersonnageController extends AbstractController
         $this->setCan(self::CAN_WRITE, $isPersonnage || $isAdmin);
         $this->setCan(self::CAN_READ, $isPersonnage || $this->can(self::CAN_READ));
 
-        /** @var User $user */
-        $user = $this->getUser();
-        // Doit être connecté
-        if (!$this->isGranted(Role::USER->value)) {
+        // Doit être connecté, puis être l'interprète du personnage ou avoir un des rôles demandés
+        if (!$this->isGranted(Role::USER->value) || !$isPersonnage && !$isAdmin) {
             throw new AccessDeniedException();
         }
-
-        // Est l'interprète du personnage
-        if ($personnage->getUser()?->getId() === $user->getId()) {
-            return;
-        }
-
-        // Est un niveau admin suffisant
-        if ($roles) {
-            /** @var Role $role */
-            foreach ($roles as $role) {
-                if ($this->isGranted($role->value)) {
-                    return;
-                }
-            }
-        }
-
-        throw new AccessDeniedException();
     }
 
     protected function getParticipant(Personnage $personnage, Request $request): ?Participant

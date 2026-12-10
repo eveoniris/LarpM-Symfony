@@ -8,6 +8,7 @@ use App\Tests\Factory\EspeceFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\TechnologieFactory;
 use App\Tests\Factory\UserFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -176,5 +177,53 @@ class PersonnageAccessTest extends WebTestCase
         $client->request('GET', '/personnage/' . $personnage->getId() . '/technologie/' . $technologie->getId() . '/delete');
 
         static::assertResponseRedirects();
+    }
+
+    /**
+     * Rôles par défaut de hasAccess (orga, admin) : le joueur du personnage et l'orga passent,
+     * un autre joueur et un scénariste sont refusés.
+     *
+     * @return iterable<string, array{?string, bool}>
+     */
+    public static function accesPageMagie(): iterable
+    {
+        yield 'joueur du personnage' => [null, true];
+        yield 'autre joueur' => ['ROLE_USER', false];
+        yield 'scénariste' => ['ROLE_SCENARISTE', false];
+        yield 'orga' => ['ROLE_ORGA', true];
+    }
+
+    #[DataProvider('accesPageMagie')]
+    public function testAccesALaPageMagieSelonLaRelation(?string $role, bool $autorise): void
+    {
+        $client = static::createClient();
+
+        EspeceFactory::createOne(['nom' => 'Humain']);
+        $joueur = UserFactory::createOne();
+        $personnage = PersonnageFactory::createOne(['user' => $joueur]);
+        $visiteur = null === $role ? $joueur : UserFactory::createOne(['roles' => [$role]]);
+
+        $client->loginUser($visiteur);
+        $client->request('GET', '/personnage/' . $personnage->getId() . '/magie');
+
+        if ($autorise) {
+            static::assertResponseIsSuccessful();
+        } else {
+            static::assertResponseRedirects('/access_denied');
+        }
+    }
+
+    public function testLeJoueurPeutExporterSonPersonnage(): void
+    {
+        $client = static::createClient();
+
+        EspeceFactory::createOne(['nom' => 'Humain']);
+        $joueur = UserFactory::createOne();
+        $personnage = PersonnageFactory::createOne(['user' => $joueur]);
+
+        $client->loginUser($joueur);
+        $client->request('GET', '/personnage/' . $personnage->getId() . '/export');
+
+        static::assertResponseIsSuccessful();
     }
 }
