@@ -58,6 +58,7 @@ readonly class ContenuJoueurSerialiseur
             'competence_apprise' => $contenu->competenceApprise?->getId(),
             'enseignant_numero' => $contenu->enseignantNumero,
             'introuvables' => $contenu->introuvables,
+            'secrets_a_declarer' => $contenu->secretsADeclarer,
             'actions_decidees' => $contenu->actionsDecidees,
             'personnage_mort' => $contenu->personnageMort,
             'circonstances_mort' => $contenu->circonstancesMort,
@@ -111,6 +112,7 @@ readonly class ContenuJoueurSerialiseur
         $contenu->competenceApprise = $competence[0] ?? null;
         $contenu->enseignantNumero = null === ($donnees['enseignant_numero'] ?? null) ? null : (int) $donnees['enseignant_numero'];
         $contenu->introuvables = $donnees['introuvables'] ?? null;
+        $contenu->secretsADeclarer = (bool) ($donnees['secrets_a_declarer'] ?? false);
         $contenu->actionsDecidees = (bool) ($donnees['actions_decidees'] ?? false);
         $contenu->personnageMort = (bool) ($donnees['personnage_mort'] ?? false);
         $contenu->circonstancesMort = $donnees['circonstances_mort'] ?? null;

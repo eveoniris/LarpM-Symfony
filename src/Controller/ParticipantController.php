@@ -841,7 +841,7 @@ class ParticipantController extends AbstractController
     ): Response {
         $alias = $secondaryGroupRepository->getAlias();
         $queryBuilder = $secondaryGroupRepository->createQueryBuilder($alias);
-        $isAdmin = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::SCENARISTE->value);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::SCENARISTE]);
 
         if (!$isAdmin) {
             $queryBuilder = $secondaryGroupRepository->secret($queryBuilder, false);
@@ -1227,7 +1227,7 @@ class ParticipantController extends AbstractController
         XpReportEligibilite $xpReportEligibilite,
         XpReportService $xpReportService,
     ): RedirectResponse|Response {
-        $isAdmin = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value);
+        $isAdmin = $this->hasRoles([Role::SCENARISTE, Role::ORGA]);
 
         if (!$isAdmin && $participant->getUser()?->getId() !== $this->getUser()?->getId()) {
             throw new AccessDeniedException();
@@ -1332,7 +1332,7 @@ class ParticipantController extends AbstractController
     /** Transmission du bonus d'XP d'un mort : équipe uniquement (scénariste, orga). */
     private function peutTransmettreBonusMort(): bool
     {
-        return $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value);
+        return $this->hasRoles([Role::SCENARISTE, Role::ORGA]);
     }
 
     /**
@@ -1393,7 +1393,7 @@ class ParticipantController extends AbstractController
         Participant $participant,
         ChangementPrincipalService $changementPrincipal,
     ): RedirectResponse|Response {
-        $isStaff = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::ADMIN->value);
+        $isStaff = $this->hasRoles([Role::SCENARISTE, Role::ORGA, Role::ADMIN]);
         if (!$isStaff && $participant->getUser()?->getId() !== $this->getUser()?->getId()) {
             throw new AccessDeniedException();
         }
@@ -1426,7 +1426,7 @@ class ParticipantController extends AbstractController
         }
         $default = $participant->getPersonnage() ?? $default;
 
-        $canFreeParticipation = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::ADMIN->value);
+        $canFreeParticipation = $this->hasRoles([Role::SCENARISTE, Role::ORGA, Role::ADMIN]);
 
         $form = $this
             ->createFormBuilder()
@@ -1711,7 +1711,7 @@ class ParticipantController extends AbstractController
      */
     private function refuserChoixPersonnageAlternatif(Participant $participant): ?Response
     {
-        $isAdmin = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::ADMIN->value);
+        $isAdmin = $this->hasRoles([Role::SCENARISTE, Role::ORGA, Role::ADMIN]);
 
         if (!$isAdmin && $participant->getUser()?->getId() !== $this->getUser()?->getId()) {
             throw new AccessDeniedException();

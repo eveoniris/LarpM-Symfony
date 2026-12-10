@@ -54,7 +54,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
             return $r;
         }
-        $availableCompetences = $personnageService->getAvailableCompetences($personnage, $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value));
+        $availableCompetences = $personnageService->getAvailableCompetences($personnage, $this->hasRoles([Role::SCENARISTE, Role::ORGA]));
         $referer = $request->headers->get('referer');
 
         if (0 === $availableCompetences->count()) {
@@ -121,7 +121,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
 
         return $this->render('personnage/competence.twig', [
             'form' => $form->createView(),
-            'isAdmin' => $this->isGranted(Role::ADMIN->value) || $this->isGranted(Role::SCENARISTE->value),
+            'isAdmin' => $this->hasRoles([Role::ADMIN, Role::SCENARISTE]),
             'personnage' => $personnage,
             'participant' => $participant,
             'competences' => $availableCompetences,
@@ -445,7 +445,12 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
         }
 
-        $filename = __DIR__ . '/../../private/doc/' . $competence->getDocumentUrl();
+        $documentUrl = (string) $competence->getDocumentUrl();
+        $filename = (string) $this->getParameter('kernel.project_dir') . '/private/doc/' . $documentUrl;
+        if ('' === $documentUrl || !is_file($filename)) {
+            throw $this->createNotFoundException('Document de compétence introuvable.');
+        }
+
         $file = new File($filename);
 
         $printLabel = $competence->getPrintLabel();

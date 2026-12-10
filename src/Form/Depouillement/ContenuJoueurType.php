@@ -143,7 +143,7 @@ class ContenuJoueurType extends AbstractType
         $builder
             // Plusieurs niveaux d'un même domaine portent le même nom : on affiche domaine et niveau pour les distinguer.
             ->add('sorts', EntityType::class, [
-                ...$this->liste(Sort::class, 'Sorts appris pendant le jeu'),
+                ...$this->liste(Sort::class, 'Sorts appris pendant le jeu', nonSecret: true),
                 'choice_label' => static fn (Sort $sort): string => \sprintf('%s - %s (niveau %d)', $sort->getDomaine()->getLabel(), $sort->getLabel(), $sort->getNiveau()),
             ])
             ->add('prieres', EntityType::class, [
@@ -151,10 +151,10 @@ class ContenuJoueurType extends AbstractType
                 'choice_label' => static fn (Priere $priere): string => \sprintf('%s - %s (niveau %d)', $priere->getSphere()->getLabel(), $priere->getLabel(), $priere->getNiveau()),
             ])
             ->add('potions', EntityType::class, [
-                ...$this->liste(Potion::class, 'Potions (recettes) apprises pendant le jeu'),
+                ...$this->liste(Potion::class, 'Potions (recettes) apprises pendant le jeu', nonSecret: true),
                 'choice_label' => static fn (Potion $potion): string => \sprintf('%s - %s (niveau %d)', $potion->getNumero(), $potion->getLabel(), $potion->getNiveau()),
             ])
-            // Seules les langues, connaissances et technologies non secrètes sont proposées : une secrète se signale dans « Je ne trouve pas ».
+            // Seuls les éléments non secrets sont proposés (SEC-01) : un élément secret se signale avec la case « éléments secrets » et dans « Je ne trouve pas ».
             ->add('langues', EntityType::class, $this->liste(Langue::class, 'Langues apprises pendant le jeu', nonSecret: true))
             ->add('sourcesLangues', FormType::class, ['label' => false, 'required' => false])
             ->add('connaissances', EntityType::class, $this->liste(Connaissance::class, 'Connaissances apprises pendant le jeu', nonSecret: true))
@@ -167,6 +167,11 @@ class ContenuJoueurType extends AbstractType
             ])
             ->add('competenceApprise', EntityType::class, [
                 'class' => Competence::class,
+                'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
+                    ->createQueryBuilder('e')
+                    ->where('e.secret = false OR e.secret IS NULL')
+                    ->orderBy('e.competenceFamily', 'ASC')
+                    ->addOrderBy('e.level', 'ASC'),
                 'label' => 'Compétence apprise auprès d\'un enseignant',
                 'choice_label' => 'label',
                 'required' => false,
@@ -178,6 +183,11 @@ class ContenuJoueurType extends AbstractType
                 'label' => 'Numéro de personnage de l\'enseignant',
                 'required' => false,
                 'attr' => ['inputmode' => 'numeric', 'min' => 1],
+            ])
+            ->add('secretsADeclarer', CheckboxType::class, [
+                'label' => 'J\'ai appris des éléments secrets (sort, potion, compétence, langue, connaissance ou technologie)',
+                'required' => false,
+                'help' => 'Les éléments secrets ne sont pas dans les listes. Cochez cette case et décrivez-les dans « Je ne trouve pas » : un orga les ajoutera.',
             ])
             ->add('introuvables', TextareaType::class, [
                 'label' => 'Je ne trouve pas',
@@ -271,7 +281,12 @@ class ContenuJoueurType extends AbstractType
         return [
             ...(
                 $nonSecret
-                    ? ['query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository->createQueryBuilder('e')->where('e.secret = false')->orderBy('e.label', 'ASC')]
+                    ? [
+                        'query_builder' => static fn (EntityRepository $repository): QueryBuilder => $repository
+                            ->createQueryBuilder('e')
+                            ->where('e.secret = false OR e.secret IS NULL')
+                            ->orderBy('e.label', 'ASC'),
+                    ]
                     : []
             ),
             'class' => $classe,

@@ -157,7 +157,7 @@ class TechnologieController extends AbstractController
     {
         $this->checkHasAccess([Role::ORGA, Role::REGLE, Role::SCENARISTE], fn (): bool => $this->userKnowsTechnologie($technologie));
 
-        $isAdmin = $this->isGranted(Role::ORGA->value) || $this->isGranted(Role::REGLE->value) || $this->isGranted(Role::SCENARISTE->value);
+        $isAdmin = $this->hasRoles([Role::ORGA, Role::REGLE, Role::SCENARISTE]);
 
         return $this->render('technologie\detail.twig', [
             'technologie' => $technologie,

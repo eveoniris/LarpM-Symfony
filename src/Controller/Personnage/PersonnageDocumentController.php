@@ -126,7 +126,7 @@ final class PersonnageDocumentController extends AbstractPersonnageController
         /** @var User $user */
         $user = $this->getUser();
 
-        if (!($this->isGranted('ROLE_ADMIN') || $this->isGranted(Role::SCENARISTE->value)) && $user->getId() !== $personnage->getUser()?->getId()) {
+        if (!$this->hasRoles([Role::ADMIN, Role::SCENARISTE]) && $user->getId() !== $personnage->getUser()?->getId()) {
             $this->addFlash('error', "Vous n'avez pas les permissions requises pour modifier une trombine");
             $this->redirect($request->headers->get('referer'));
             $this->redirectToRoute('homepage', [], 303);
