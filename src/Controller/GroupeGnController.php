@@ -839,19 +839,8 @@ class GroupeGnController extends AbstractController
     /** @param array<int, Role> $roles */
     protected function hasAccess(GroupeGn $groupeGn, array $roles = []): void
     {
-        $isResponsable = $this->getUser()?->getId() === $groupeGn->getParticipant()?->getUser()?->getId();
-
-        $isMembre = $isResponsable;
-        if (!$isMembre) {
-            /** @var Participant $participant */
-            foreach ($groupeGn->getParticipants() as $participant) {
-                if ($participant->getUser()?->getId() !== $this->getUser()?->getId()) {
-                    continue;
-                }
-
-                $isMembre = true;
-            }
-        }
+        $isResponsable = $this->groupeService->isUserIsGroupeGnResponsable($groupeGn);
+        $isMembre = $isResponsable || $this->groupeService->isUserIsGroupeGnMember($groupeGn);
 
         $isSuzerain = $this->groupeService->isUserSuzerain($groupeGn);
 
