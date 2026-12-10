@@ -20,7 +20,9 @@
 			<div class="header"><h5>Restrictions alimentaires pour {{ restrictionByGn.gn.label }}</h5></div>
 			<ul class="list-group">
 				{% for restriction in restrictionByGn.restrictions %}
-					<li class="list-group-item">{{ restriction.label }} -- nombre de personnes : {{ restriction.total }}</li>
+					<li class="list-group-item">{{ restriction.label }} -- nombre de personnes : {{ restriction.total }}
+						{% if restriction.autre %}{% set mail = constant('App\\Entity\\Restriction::MAIL_GESTION') %}<span class="{{ app.user.uiBeta ? 'lm-help' : 'small text-muted' }}" data-restriction-autre>(nature précisée par mail à <a href="mailto:{{ mail }}">{{ mail }}</a>, voir la liste des utilisateurs)</span>{% endif %}
+					</li>
 				{% endfor %}			
 			</ul>
 		{% endfor %}			

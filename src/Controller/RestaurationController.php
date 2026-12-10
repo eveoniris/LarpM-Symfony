@@ -218,14 +218,8 @@ class RestaurationController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::ORGA))]
     public function usersExportAction(#[MapEntity] Restauration $restauration, RestaurationRepository $repository): StreamedResponse
     {
-        $entete = ['nom', 'prenom', 'restriction', 'quantite'];
-
-        return $this->csvIso('eveoniris_restaurations_' . (string) $restauration->getId(), $entete, static function () use ($restauration, $repository): iterable {
-            foreach ($repository->getUsersByGn($restauration) as $usersDuGn) {
-                foreach ($usersDuGn['users'] as $user) {
-                    yield [$user['etatCivil']['nom'], $user['etatCivil']['prenom'], implode(' - ', $user['restrictions']), $user['quantite']];
-                }
-            }
-        });
+        return $this->csvIso('eveoniris_restaurations_' . (string) $restauration->getId(), RestaurationRepository::ENTETE_EXPORT_USERS, static fn (): iterable => $repository->lignesExportUsers(
+            $restauration,
+        ));
     }
 }
