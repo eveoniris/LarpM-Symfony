@@ -82,20 +82,21 @@ security:
         # ROLE_API_ADMIN : accès à /api/admin (app tierce / compagnon). Attribué à la main, ROLE_ADMIN ne l'hérite pas.
         # ROLE_API_READ : lecture seule de /api/admin, limitée au GN de l'application (api_client.gn_id). ROLE_API_ADMIN l'implique (accès à tous les GN).
         ROLE_API_ADMIN: [ ROLE_API_READ ]
-        ROLE_SUPER_ADMIN: [ ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH, ROLE_BETA_TEST, ROLE_API_ADMIN ]
+        # ROLE_CARTOGRAPHE (tracé geojson de la carte) : super admin et DEV seulement, ROLE_ADMIN ne l'hérite pas.
+        ROLE_SUPER_ADMIN: [ ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH, ROLE_BETA_TEST, ROLE_API_ADMIN, ROLE_CARTOGRAPHE ]
         ROLE_DEV: [ ROLE_SUPER_ADMIN ]
-        ROLE_REGLE: [ ROLE_WARGAME, ROLE_TERRITOIRE ]
+        ROLE_REGLE: [ ROLE_WARGAME ]
         # ROLE_SCENARISTE n'hérite plus de ROLE_CARTOGRAPHE : un scénariste n'a plus d'écriture
         # globale sur les territoires/fiefs/cultures, seulement une lecture (cf. menu.twig et
         # les contrôleurs du domaine Univers) et une écriture ciblée sur son propre territoire
         # (voir TerritoireVoter).
         ROLE_SCENARISTE: [ ROLE_WARGAME, ROLE_GROUPE_TRANSVERSE ]
-        ROLE_ORGA: [ ROLE_WARGAME, ROLE_GROUPE_TRANSVERSE, ROLE_CARTOGRAPHE ]
+        ROLE_ORGA: [ ROLE_WARGAME, ROLE_GROUPE_TRANSVERSE ]
+        # Cartographe : tracé geojson de la carte (et futur outil de carte), lecture des territoires et fiefs.
+        # L'écriture sur les territoires, fiefs et l'univers revient à ROLE_ORGA et ROLE_COHERENCE (gardes explicites).
         ROLE_CARTOGRAPHE: [ ROLE_TERRITOIRE ]
-        # Garant de la cohérence de l'univers : droits complets de Cartographe (Territoire/Fief),
-        # plus (via les contrôleurs) l'écriture sur Culture/Espece/Cosmogonie/Autres mondes que
-        # Cartographe seul ne donne pas. N'hérite pas de ROLE_SCENARISTE (rôle Univers uniquement).
-        ROLE_COHERENCE: [ ROLE_CARTOGRAPHE ]
+        # Garant de la cohérence de l'univers : écriture sur Territoire/Fief et Culture/Espece/Cosmogonie/Autres mondes
+        # (gardes explicites dans les contrôleurs). N'hérite ni de ROLE_SCENARISTE ni de ROLE_CARTOGRAPHE (pas de tracé de carte).
 
     # Note: Only the *first* matching rule is applied
     access_control:
