@@ -8,8 +8,8 @@ php bin/console app:rulebook:importer docs/rulebook-brouillons/anomalies-personn
 ```
 
 Le séparateur des titres (domaine, puis règle) est celui qu'attend l'import. Les tests sont tagués avec les codes de
-l'enum `AnomalieType` (ANO-04a à ANO-15) ; si l'import attribue d'autres codes, adapter les tags `#[Group]` de
-`tests/Integration/Service/AnomalieServiceTest.php`.
+l'enum `AnomalieType` (ANO-04a à ANO-19) ; si l'import attribue d'autres codes, adapter les tags `#[Group]` de
+`tests/Integration/Service/AnomalieServiceTest.php` et `AnomalieServiceLot3Test.php`.
 
 Règle commune : une anomalie est un écart entre la fiche d'un personnage vivant et les règles. Elle est recalculée
 chaque nuit (`app:anomalies:calculer --apply`) et ne corrige rien.
@@ -121,3 +121,139 @@ Un personnage mort n'est pas inscrit au GN actif.
 ### Tests
 
 `AnomalieServiceTest`
+
+## Anomalie — Héroïsme et pugilat (ANO-08, sans objet) - À CONFIRMER
+
+### Règle
+
+Le pugilat et l'héroïsme ne sont pas stockés : ils sont toujours recalculés depuis les compétences et leur
+historique (le pugilat n'a pas de colonne, la colonne `heroisme` est ignorée). Aucun écart n'est donc possible :
+pas d'anomalie calculée.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`aucun`
+
+## Anomalie — Niveau de compétence sans le niveau précédent (ANO-09) - À CONFIRMER
+
+### Règle
+
+Un personnage qui a une compétence au niveau N (N > 1) a aussi la même famille au niveau N - 1. Les compétences
+données par un personnage secondaire sont exclues : les soldats créés au verrouillage du GN reçoivent directement
+Survie Initié.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — XP dépensée pour une compétence perdue (ANO-10) - À CONFIRMER
+
+### Règle
+
+Une dépense d'XP pour une compétence que le personnage n'a plus est remboursée : gain « Suppression de la compétence
+Famille - Niveau », comme au retrait d'une compétence. Sinon l'XP est perdue pour le joueur.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — Apprentissage en attente sur une compétence acquise (ANO-11) - À CONFIRMER
+
+### Règle
+
+Un apprentissage non utilisé (ni consommé ni supprimé) porte sur une compétence que le personnage n'a pas encore.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — Choix en attente sans la compétence qui le donne (ANO-12) - À CONFIRMER
+
+### Règle
+
+Un choix en attente (potion, sort, domaine de magie, prière, technologie) suppose la famille de compétence au moins au
+plus petit niveau qui le donne (règles de chaque famille). Les choix de langue ne sont pas vérifiés : l'origine, le
+groupe et les bonus en donnent aussi.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — Inscrit au GN actif sans groupe (ANO-16) - À CONFIRMER
+
+### Règle
+
+Un personnage inscrit au GN actif est placé dans un groupe de ce GN, sauf les PNJ (billet dont le libellé contient
+« PNJ »).
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — Vivant sans compte joueur (ANO-17) - À CONFIRMER
+
+### Règle
+
+Un personnage vivant est rattaché à un compte joueur.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — Tranche d'âge différente de l'âge réel (ANO-18) - À CONFIRMER
+
+### Règle
+
+La tranche d'âge d'un mortel est la plus haute tranche mortelle dont l'âge minimum est atteint par son âge réel.
+Les tranches immortelles ne sont pas vérifiées ; un âge réel vide non plus.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
+
+## Anomalie — Bonus d'origine sans décision (ANO-19) - À CONFIRMER
+
+### Règle
+
+Un personnage qui a joué dans un groupe a une décision sur le bonus d'origine (acquis ou non, figée à sa première
+participation) dès que son origine donne des bonus natifs.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`AnomalieServiceLot3Test`
