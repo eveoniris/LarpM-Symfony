@@ -59,9 +59,11 @@ class RulebookEditionTest extends WebTestCase
 
     private function regle(): RulebookRegle
     {
-        $this->entityManager->clear();
+        // Le client redémarre le noyau à chaque requête : on relit avec l'EntityManager du conteneur courant.
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
 
-        return $this->entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => 'XP-01']);
+        return $entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => 'XP-01']);
     }
 
     /** @param array<string, mixed> $valeurs */

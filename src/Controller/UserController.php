@@ -39,6 +39,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use SensitiveParameter;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use App\Security\IpBlocklist;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -658,7 +659,9 @@ class UserController extends AbstractController
         MailerInterface $mailer,
         ContainerBagInterface $params,
         IpBlocklist $ipBlocklist,
+        #[Target('forgot_password_ip.limiter')]
         RateLimiterFactoryInterface $forgotPasswordIpLimiter,
+        #[Target('forgot_password_email.limiter')]
         RateLimiterFactoryInterface $forgotPasswordEmailLimiter,
     ): RedirectResponse|Response {
         if (false !== $this->isGranted('ROLE_USER') && null !== $this->getUser()?->getId()) {
