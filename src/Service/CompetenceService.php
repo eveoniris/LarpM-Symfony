@@ -92,6 +92,20 @@ class CompetenceService
             return $this;
         }
 
+        return $this->enregistrerAjout($cout);
+    }
+
+    /**
+     * Ajout sans les prérequis de la compétence (ex. Prêtrise sans religion Fervent), réservé aux corrections de données :
+     * l'XP est consommée et les bonus donnés comme pour un achat normal.
+     */
+    final public function addCompetenceSansPrerequis(int $cout): self
+    {
+        return $this->enregistrerAjout($cout);
+    }
+
+    private function enregistrerAjout(int $cout): self
+    {
         // Pré-Ajout en base
         $this->getPersonnage()->addCompetence($this->getCompetence());
         $this->getCompetence()->addPersonnage($this->getPersonnage());

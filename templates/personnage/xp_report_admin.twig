@@ -16,11 +16,14 @@
             <div class="alert alert-warning">Ce personnage est vivant : son bonus ne peut être transmis qu'après sa mort.
                 <a href="{{ path('personnage.statut', {personnage: personnage.id}) }}">Changer son statut</a></div>
         {% else %}
-            <p>
+            <div class="d-flex flex-wrap align-items-start gap-1 mb-3">
+            <p class="mb-0">
                 XP acquis en jeu : <strong>{{ montants.base }}</strong>
                 (hors création, bonus d'âge, naissance d'héritier et bonus déjà reçus).
                 Au tiers : <strong>{{ montants.tiers }} XP</strong>. À la moitié, pour un héritier : <strong>{{ montants.moitie }} XP</strong>.
             </p>
+            {% include 'personnage/fragment/xp_report_info.twig' with {defunt: personnage, report: report, ctx: 'admin'} %}
+            </div>
 
             {% if report %}
                 <div class="alert alert-success">
