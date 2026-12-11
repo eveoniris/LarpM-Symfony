@@ -10,6 +10,7 @@ use App\Enum\Role;
 use App\Form\Classe\ClasseType;
 use App\Repository\ClasseRepository;
 use App\Repository\CompetenceFamilyRepository;
+use App\Repository\LevelRepository;
 use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
@@ -62,16 +63,25 @@ class ClasseController extends AbstractController
         );
     }
 
-    #[Route('/competences/cout', name: 'competences.cout', requirements: ['classe' => Requirement::DIGITS])]
-    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::REGLE, Role::ORGA), message: 'You are not allowed to access to this.')]
+    /**
+     * Coût des compétences par classe (création, favorite, normale) : règle publique, ouverte aux joueurs.
+     */
+    #[Route('/competences/cout', name: 'competences.cout')]
+    #[IsGranted('ROLE_USER')]
     public function competenceAction(
         ClasseRepository $classeRepository,
         CompetenceFamilyRepository $competenceFamilyRepository,
+        LevelRepository $levelRepository,
     ): Response {
         $classes = $classeRepository->findAllCreation();
         $competences = $competenceFamilyRepository->findAllOrderedByLabel();
+        $levels = $levelRepository->findBy([], ['index' => 'ASC']);
 
-        return $this->render('classe/competences.twig', ['classes' => $classes, 'competences' => $competences]);
+        return $this->render('classe/competences.twig', [
+            'classes' => $classes,
+            'competences' => $competences,
+            'levels' => $levels,
+        ]);
     }
 
     #[Route(
