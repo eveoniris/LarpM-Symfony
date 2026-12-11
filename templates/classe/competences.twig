@@ -4,6 +4,22 @@
 
 {% block body %}
 
+    <style>
+        .lm-cout-matrice { max-height: 80vh; }
+        .lm-cout-matrice table { width: auto; }
+        .lm-cout-matrice thead th { position: sticky; top: 0; z-index: 2; background-color: var(--bs-body-bg); }
+        .lm-cout-matrice .lm-cout-sticky { position: sticky; left: 0; z-index: 1; background-color: var(--bs-body-bg); min-width: 7rem; max-width: 11rem; white-space: normal; font-weight: normal; }
+        .lm-cout-matrice thead .lm-cout-sticky { z-index: 3; }
+        .lm-cout-matrice .table > thead > tr > th.lm-cout-classe { vertical-align: bottom; padding: .25rem 0; text-transform: none; letter-spacing: normal; }
+        .lm-cout-matrice .lm-cout-classe span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; font-weight: normal; font-size: .85rem; }
+        .lm-cout-matrice .lm-cout-case { min-width: 2rem; width: 2rem; padding: .25rem 0; color: #fff; }
+        @media (max-width: 575.98px) {
+            .lm-cout-matrice .lm-cout-sticky { min-width: 6rem; max-width: 7.5rem; font-size: .8rem; }
+            .lm-cout-matrice .lm-cout-classe span { font-size: .75rem; }
+            .lm-cout-matrice .lm-cout-case { min-width: 1.75rem; width: 1.75rem; }
+        }
+    </style>
+
     {% include '_partials/breadcrumb.twig' with {'items' :[
         {'name' : 'Liste des classes', 'route': path('classe.list') },
         {'name' : 'Coût des compétences par classe' }
@@ -24,8 +40,8 @@
         </div>
 
         {% if levels is not empty %}
-            <div class="table-responsive mb-3">
-                <table class="table table-striped table-bordered table-sm w-auto">
+            <div class="table-responsive mb-3" data-lm-plain>
+                <table class="table table-striped table-bordered table-sm w-auto mb-0">
                     <thead>
                     <tr>
                         <th>Niveau</th>
@@ -50,21 +66,28 @@
             </div>
         {% endif %}
 
-        <div class="table-responsive">
-        <table class="table table-striped table-bordered table-sm table-hover">
-            {% set th = [{'name': 'Compétence', 'css': 'text-center'}] %}
-            {% for classe in classes %}
-                {% set th = th|merge([{'name': classe.label, 'style': 'writing-mode: sideways-lr;', 'css': 'text-center align-center align-middle'}]) %}
-            {% endfor %}
-
-            {% include '_partials/thead.twig' with  { 'rows': th} %}
+        <p class="d-md-none small text-body-secondary mb-1">
+            <i class="fa fa-arrows-left-right"></i> Faites défiler le tableau horizontalement pour voir toutes les classes.
+        </p>
+        {# data-lm-plain : la matrice reste un tableau (pas de cartes sur mobile en interface bêta). #}
+        <div class="table-responsive lm-cout-matrice" data-lm-plain>
+        <table class="table table-bordered table-sm table-hover mb-0">
+            <thead>
+            <tr>
+                <th scope="col" class="lm-cout-sticky align-bottom">Compétence</th>
+                {% for classe in classes %}
+                    <th scope="col" class="lm-cout-classe text-center"><span>{{ classe.label }}</span></th>
+                {% endfor %}
+            </tr>
+            </thead>
             <tbody>
             {% for competenceFamily in competences %}
                 <tr>
-                    <td class="align-middle col-2 text-end align-middle">{{ competenceFamily.label }}</td>
+                    <th scope="row" class="lm-cout-sticky align-middle text-end">{{ competenceFamily.label }}</th>
                     {% for classe in classes %}
                         {% set bgColor = '#EE4411' %}
                         {% set titre = 'Méconnue' %}
+                        {% set texteCss = '' %}
                         {% set icon %}
                             <i class="fa fa-face-tired"></i>
                         {% endset %}
@@ -83,12 +106,13 @@
                         {% elseif competenceService.isFavorite(classe, competenceFamily) %}
                             {% set bgColor = '#66CCDD' %}
                             {% set titre = 'Favorite' %}
+                            {% set texteCss = 'text-dark' %}
                             {% set icon %}
                                 <i class="fa fa-star"></i>
                             {% endset %}
                         {% endif %}
-                        <td class="align-middle text-center" title="{{ classe.label }} : {{ titre }}"
-                            style="width:1em;height:1em;background-color:{{ bgColor }};">
+                        <td class="align-middle text-center lm-cout-case {{ texteCss }}" title="{{ classe.label }} : {{ titre }}"
+                            style="background-color:{{ bgColor }};">
                             {{ icon }}
                         </td>
                     {% endfor %}
