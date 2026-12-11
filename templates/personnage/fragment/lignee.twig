@@ -111,9 +111,14 @@
                                 </li>
                             {% endfor %}
                         </ul>
-                        {% if not personnage.vivant and is_granted('ROLE_SCENARISTE') %}
-                            <a class="btn btn-sm btn-secondary" href="{{ path('personnage.xp.report.admin', {personnage: personnage.id}) }}">Bonus d'XP à la mort</a>
-                        {% endif %}
+                    </li>
+                {% endif %}
+                {# Accessible même sans héritier ni lignée : le tiers peut aller à un autre personnage vivant du joueur. #}
+                {% if not personnage.vivant and is_granted('ROLE_SCENARISTE') %}
+                    <li class="list-group-item">
+                        <strong>Bonus d'XP à la mort :</strong>
+                        <a class="btn btn-sm btn-secondary" href="{{ path('personnage.xp.report.admin', {personnage: personnage.id}) }}">Transmettre ou déclarer le bonus</a>
+                        <span class="small text-muted">au tiers vers un autre personnage du joueur, ou à la moitié vers un héritier (lien de lignée)</span>
                     </li>
                 {% endif %}
                 {% if descendants|length > 0 %}

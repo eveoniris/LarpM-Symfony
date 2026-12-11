@@ -187,6 +187,19 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertStringContainsString('bonus de 4 XP reçu', $crawler->text());
     }
 
+    public function testLeBoutonDuBonusExisteSurLaFicheDUnDefuntSansLignee(): void
+    {
+        $client = static::createClient();
+        $mort = $this->mort(UserFactory::createOne());
+        $client->loginUser($this->scenariste());
+        EspeceFactory::findOrCreate(['nom' => 'Humain']);
+
+        $crawler = $client->request('GET', \sprintf('/personnage/%d/detail/biographie', $mort->getId()));
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString('n\'a pas de lignée', $crawler->text());
+        static::assertCount(1, $crawler->filter(\sprintf('a[href="/personnage/%d/xp-report/scenariste"]', $mort->getId())));
+    }
+
     /** Cas signalé : création 11, âge 7, remboursement 1, jeu 2 + 2 : la base est 4 et la fenêtre explique chaque ligne. */
     public function testLEcranDetailleLeCalculAvecLesGainsEcartes(): void
     {

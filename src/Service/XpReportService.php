@@ -179,6 +179,8 @@ final readonly class XpReportService
 
         $gain = $report->getExperienceGain();
         if (null !== $gain && !$gain->isDeleted()) {
+            // Détaché d'abord : le retrait d'un gain supprime sinon lui-même le report, qui l'est ici avec son propre log.
+            $report->setExperienceGain(null);
             $this->retraitXpService->retirer($gain, RetraitXpService::MODE_SOFT, 'Annulation du report d\'XP : ' . $motif);
         }
 
