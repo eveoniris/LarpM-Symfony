@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\ExperienceGain;
 use App\Enum\LogActionType;
+use App\Repository\XpReportRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -24,6 +25,7 @@ final readonly class RetraitXpService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private DeletionLogContext $deletionLogContext,
+        private XpReportRepository $xpReportRepository,
     ) {
     }
 
@@ -43,6 +45,19 @@ final readonly class RetraitXpService
             'xp_retire' => $gain->getXpGain(),
             'personnage_id' => $personnage->getId(),
         ]);
+
+        // Si ce gain est le bonus reçu d'un report d'XP à la mort, le report n'a plus lieu d'être : sans cela le défunt
+        // et le destinataire resteraient marqués comme servis (biographie, lignée) alors que le bonus est retiré.
+        $report = $this->xpReportRepository->findOneByGain($gain);
+        if (null !== $report) {
+            $this->deletionLogContext->annotate($report, LogActionType::XP_REPORT_ANNULE, [
+                'mort_id' => $report->getPersonnageMort()->getId(),
+                'beneficiaire_id' => $report->getPersonnageBeneficiaire()->getId(),
+                'xp_retire' => $gain->getXpGain(),
+                'motif' => 'Retrait du gain d\'XP : ' . $motif,
+            ]);
+            $this->entityManager->remove($report);
+        }
 
         self::MODE_HARD === $mode ? $this->entityManager->remove($gain) : $gain->setDeletedAt(new DateTime());
         $this->entityManager->flush();

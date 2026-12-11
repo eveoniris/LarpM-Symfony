@@ -202,4 +202,29 @@ final class XpReportServiceTest extends KernelTestCase
         $service->reporter($mortRecharge, $nouveauRecharge, XpReportCalculateur::MODE_TIERS, $mortRecharge->getUser());
         static::assertCount(1, $this->em()->getRepository(XpReport::class)->findAll());
     }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('modesDeRetrait')]
+    public function testRetirerLeGainDuBonusSupprimeAussiLeReport(string $mode): void
+    {
+        $service = $this->service();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $nouveau = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+        $report = $service->reporter($mort, $nouveau, XpReportCalculateur::MODE_TIERS, $joueur);
+        $gain = $report->getExperienceGain();
+
+        // Retrait direct du gain (historique admin) : le report ne doit pas survivre.
+        static::getContainer()->get(RetraitXpService::class)->retirer($gain, $mode, 'Retrait manuel');
+
+        $this->em()->clear();
+        static::assertSame(10, $this->em()->find(Personnage::class, $nouveau->getId())->getXp());
+        static::assertCount(0, $this->em()->getRepository(XpReport::class)->findAll());
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function modesDeRetrait(): iterable
+    {
+        yield 'suppression logique' => [RetraitXpService::MODE_SOFT];
+        yield 'suppression définitive' => [RetraitXpService::MODE_HARD];
+    }
 }
