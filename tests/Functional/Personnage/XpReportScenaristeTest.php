@@ -192,13 +192,14 @@ class XpReportScenaristeTest extends WebTestCase
     {
         $client = static::createClient();
         $mort = PersonnageFactory::createOne(['user' => UserFactory::createOne(), 'vivant' => false, 'xp' => 23]);
-        foreach ([
+        $gains = [
             [XpReportCalculateur::LIBELLE_CREATION,           11],
             ["Modification liée à l'age",                     7],
             ['Suppression de la compétence Forge - Apprenti', 1],
             ['+ 2 XP PARTICIPATION LH7 PAR GESTION',          2],
             ['Beau jeu et fairplay',                          2],
-        ] as [$libelle, $xp]) {
+        ];
+        foreach ($gains as [$libelle, $xp]) {
             ExperienceGainFactory::createOne(['personnage' => $mort, 'explanation' => $libelle, 'xp_gain' => $xp]);
         }
         $client->loginUser($this->scenariste());
