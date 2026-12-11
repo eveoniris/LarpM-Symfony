@@ -59,6 +59,7 @@ use App\Repository\SecondaryGroupRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\ChangementPrincipalService;
 use App\Service\CarteAlchimisteService;
+use App\Service\MailService;
 use App\Service\PagerService;
 use App\Service\CreationPersonnageService;
 use App\Service\XpReportCalculateur;
@@ -85,10 +86,20 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Service\Attribute\Required;
 
 #[IsGranted('ROLE_USER')]
 class ParticipantController extends AbstractController
 {
+    private MailService $mailer;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setMailer(MailService $mailer): void
+    {
+        $this->mailer = $mailer;
+    }
+
     /**
      * Affiche le formulaire d'ajout d'un joueur.
      */
