@@ -139,6 +139,42 @@ final class XpReportScenaristeController extends AbstractController
         return $retour;
     }
 
+    /** Déclare un report déjà fait à la main : aucun XP n'est ajouté, le défunt et le destinataire sont seulement marqués. */
+    #[Route('/personnage/{personnage}/xp-report/scenariste/declarer', name: 'personnage.xp.report.admin.declarer', requirements: ['personnage' => '\d+'], methods: ['POST'])]
+    public function declarerAction(
+        Request $request,
+        XpReportService $service,
+        XpReportCalculateur $calculateur,
+        #[MapEntity]
+        Personnage $personnage,
+    ): Response {
+        $this->verifierJeton($request, $personnage);
+        $retour = $this->redirectToRoute('personnage.xp.report.admin', ['personnage' => $personnage->getId()], 303);
+
+        $cible = $this->entityManager->find(Personnage::class, $request->request->getInt('cible'));
+        if (null === $cible) {
+            $this->addFlash('danger', 'Personnage destinataire introuvable : vérifiez son numéro.');
+
+            return $retour;
+        }
+
+        $mode = $request->request->getBoolean('heritier') ? XpReportCalculateur::MODE_MOITIE : XpReportCalculateur::MODE_TIERS;
+        $xp = $request->request->getInt('xp');
+
+        try {
+            $service->declarer($personnage, $cible, $mode, $xp, $request->request->getString('motif'), $this->getUser() instanceof User ? $this->getUser() : null);
+            $this->addFlash('success', \sprintf('Report déclaré : %d XP déjà transmis à %s (aucun XP ajouté).', $xp, $cible->getIdentity(withId: false)));
+            $attendu = $calculateur->montants($personnage)[$mode];
+            if ($attendu !== $xp) {
+                $this->addFlash('warning', \sprintf('Le montant déclaré (%d XP) diffère du calcul attendu (%d XP) : vérifiez-le.', $xp, $attendu));
+            }
+        } catch (XpReportException $exception) {
+            $this->addFlash('danger', $exception->getMessage());
+        }
+
+        return $retour;
+    }
+
     #[Route('/personnage/{personnage}/xp-report/scenariste/heritier', name: 'personnage.xp.report.admin.heritier', requirements: ['personnage' => '\d+'], methods: ['POST'])]
     public function creerHeritierAction(
         Request $request,

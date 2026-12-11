@@ -248,6 +248,50 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
     }
 
+    public function testUnReportDeclareNAjouteAucunXpEtBloqueUnSecondReport(): void
+    {
+        $client = static::createClient();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $autre = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+        $client->loginUser($this->scenariste());
+
+        $crawler = $this->page($client, $mort);
+        static::assertStringContainsString('le déclarer (sans ajouter d\'XP)', $crawler->text());
+        $token = $crawler->filter('input[name=_token]')->first()->attr('value');
+        $chemin = $client->getRequest()->getPathInfo();
+
+        // Sans motif : refusé.
+        $client->request('POST', $chemin . '/declarer', ['_token' => $token, 'cible' => $autre->getId(), 'xp' => 3, 'motif' => ' ']);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
+
+        // Avec motif et un montant libre (différent du calcul : simple avertissement).
+        $client->request('POST', $chemin . '/declarer', ['_token' => $token, 'cible' => $autre->getId(), 'xp' => 5, 'motif' => 'Versé à la main']);
+        $em->clear();
+        $report = $em->getRepository(XpReport::class)->findOneBy([]);
+        static::assertTrue($report->isDeclare());
+        static::assertNull($report->getExperienceGain());
+        static::assertSame(5, $report->getXpReporte());
+        static::assertSame(XpReportCalculateur::MODE_TIERS, $report->getMode());
+        static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+
+        // Le report déclaré tient lieu de report : l'écran l'indique et un second report est impossible.
+        $crawler = $this->page($client, $mort);
+        static::assertStringContainsString('Déclaré fait à la main', $crawler->text());
+        $this->poster($client, $crawler, $autre->getId());
+        $em->clear();
+        static::assertSame(1, $em->getRepository(XpReport::class)->count([]));
+
+        // L'annulation d'une déclaration ne retire aucun XP.
+        $crawler = $this->page($client, $mort);
+        $token = $crawler->filter('input[name=_token]')->first()->attr('value');
+        $client->request('POST', $chemin . '/annuler', ['_token' => $token, 'motif' => 'Erreur']);
+        $em->clear();
+        static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
+        static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+    }
+
     private function soumettreStatut(KernelBrowser $client, Personnage $personnage, array $valeurs): void
     {
         EspeceFactory::findOrCreate(['nom' => 'Humain']);
