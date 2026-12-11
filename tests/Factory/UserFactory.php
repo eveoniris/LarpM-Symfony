@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Factory;
 
 use App\Entity\User;
+use DateTime;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -28,6 +29,8 @@ final class UserFactory extends PersistentObjectFactory
             'rights' => '',
             'isEnabled' => true,
             'roles' => [],
+            // Restrictions alimentaires déjà confirmées : sinon un inscrit à un GN à venir serait renvoyé vers la saisie.
+            'restrictionsSaisiesLe' => new DateTime(),
         ];
     }
 }

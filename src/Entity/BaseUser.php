@@ -238,6 +238,13 @@ abstract class BaseUser
     #[Column(name: 'ui_theme', type: Types::STRING, length: 16, nullable: true)]
     private ?string $uiTheme = null;
 
+    /**
+     * Date à laquelle l'utilisateur a confirmé ses restrictions alimentaires (et consenti à leur conservation).
+     * Null : jamais saisies, à reconfirmer après une migration, ou purgées.
+     */
+    #[Column(name: 'restrictions_saisies_le', type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?DateTime $restrictionsSaisiesLe = null;
+
     public function __construct()
     {
         $this->backgrounds = new ArrayCollection();
@@ -679,6 +686,18 @@ abstract class BaseUser
     public function setUiTheme(?string $uiTheme): static
     {
         $this->uiTheme = $this->composeUiTheme(\in_array('beta', $this->uiTokens($uiTheme), strict: true), $this->isUiLight());
+
+        return $this;
+    }
+
+    public function getRestrictionsSaisiesLe(): ?DateTime
+    {
+        return $this->restrictionsSaisiesLe;
+    }
+
+    public function setRestrictionsSaisiesLe(?DateTime $restrictionsSaisiesLe): static
+    {
+        $this->restrictionsSaisiesLe = $restrictionsSaisiesLe;
 
         return $this;
     }
