@@ -25,8 +25,8 @@
     "phpstan/phpdoc-parser": "^1.24",
     "picqer/php-barcode-generator": "^3.2",
     "symfony/apache-pack": "*",
-    "symfony/asset": "8.1.*",
-    "symfony/asset-mapper": "8.1.*",
+    "symfony/asset": "8.2.*",
+    "symfony/asset-mapper": "8.2.*",
     "symfony/cache": "^8.0",
     "symfony/console": "^8.0",
     "symfony/dependency-injection": "^8.0",
@@ -45,7 +45,7 @@
     "symfony/process": "^8.0",
     "symfony/property-access": "^8.0",
     "symfony/property-info": "^8.0",
-    "symfony/rate-limiter": "8.1.*",
+    "symfony/rate-limiter": "8.2.*",
     "symfony/runtime": "^8.0",
     "symfony/security-bundle": "^8.0",
     "symfony/serializer": "^8.0",
@@ -118,7 +118,7 @@
   "extra": {
     "symfony": {
       "allow-contrib": false,
-      "require": "8.1.*",
+      "require": "8.2.*",
       "docker": true
     }
   },
