@@ -16,11 +16,11 @@
 - [x] 1.3 Dépréciations corrigées (reste 1, côté zenstruck/foundry) ; CHANGELOG 8.2 de framework-bundle, mailer, http-kernel, browser-kit, security-csrf parcourus
 - [x] 1.4 phpunit : 2469 tests, 2 échecs dus à 8.2 corrigés dans les tests (fichiers concernés rejoués OK). phpcs et mago format propres, mago lint (981) et phpstan (316) au même total que `main`, mago analyze +1 aide
 - [ ] 1.5 Tests manuels (fiche personnage, groupe secondaire, QR, upload image, mail)
-- [ ] 1.6 PR, merge, déploiement prod
+- [x] 1.6 PR #192, mergée et déployée en prod le 2026-12-11
 
 ## Lot 2 : actions GitHub
 
-- [ ] 2.1 `actions/checkout` v6 vers v7, `actions/cache` v5 vers v6, `actions/upload-artifact` v6 vers v7 (lire les notes de version)
+- [x] 2.1 `actions/checkout` v6 vers v7, `actions/cache` v5 vers v6, `actions/upload-artifact` v6 vers v7. Notes lues : seul point notable, checkout v7 refuse le code d'un fork sous `workflow_run` ; `deploy.yml` extrait `ref: prod` du dépôt, donc non concerné
 - [ ] 2.2 CI verte
 - [ ] 2.3 À trancher : `package.json` (Encore, Playwright) est-il concerné ? La CI n'utilise pas Node pour construire.
 
