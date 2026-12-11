@@ -1,0 +1,42 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Restrictions alimentaires{% endblock title %}
+
+{% block body %}
+
+	{% set beta = app.user is not null and app.user.uiBeta %}
+
+	{% include '_partials/breadcrumb.twig' with {'items' :
+		[
+			{'name' : 'Liste des restrictions alimentaires', 'route': path('restriction.list') },
+			{'name' : 'Fusion d\'une restriction alimentaire', 'route': path('restriction.fusionner', {'id': restriction.id}) },
+		]
+	} %}
+
+	<div class="well well-sm">
+		<div class="header">
+			<h5>Fusionner « {{ restriction.label }} »</h5>
+		</div>
+
+		<p>Les {{ nombre }} utilisateur(s) qui ont choisi « {{ restriction.label }} » passent sur la valeur gardée (sans doublon), puis « {{ restriction.label }} » est supprimée. Cette opération ne peut pas être annulée.</p>
+
+		{{ form_start(form) }}
+			{{ form_row(form.cible) }}
+			{% if beta %}
+				<div class="lm-formbar">
+					<span></span>
+					<div class="lm-actions">
+						<a class="lm-btn" href="{{ path('restriction.list') }}">Annuler</a>
+						<button type="submit" id="{{ form.save.vars.id }}" name="{{ form.save.vars.full_name }}" class="lm-btn lm-btn--danger">{{ form.save.vars.label }}</button>{% do form.save.setRendered %}
+					</div>
+				</div>
+			{% else %}
+				<div class="d-flex gap-2">
+					<a class="btn btn-secondary" href="{{ path('restriction.list') }}">Annuler</a>
+					{{ form_widget(form.save, {'attr': {'class': 'btn btn-danger'}}) }}
+				</div>
+			{% endif %}
+		{{ form_end(form) }}
+	</div>
+
+{% endblock %}

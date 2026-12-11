@@ -23,13 +23,19 @@
 		</div>
 	</div>
 	
+	{% set beta = app.user.uiBeta %}
+	{% set mail = constant('App\\Entity\\Restriction::MAIL_GESTION') %}
 	<div class="well well-sm bs-component">
+		<p class="{{ beta ? 'lm-help' : 'small text-muted' }}">« Autre, à préciser » : la nature exacte a été envoyée par mail à <a href="mailto:{{ mail }}">{{ mail }}</a>. « À confirmer » : la personne n'a pas encore validé sa liste.</p>
 		{% for userByGn in restaurations %}
 			<div class="header"><h5>{{ userByGn.gn.label }} - {{ userByGn.users|length }} utilisateurs</h5></div>
 			<ul class="list-group">
 				{% for user in userByGn.users %}
-					<li class="list-group-item"><a href="{{ path('user.view', {'user' : user.id}) }}">{{ user.etatCivil.nom is null ? 'Utilisateur ' ~ user.id : user.etatCivil.nom ~ ' ' ~ user.etatCivil.prenom }}</a>{% if user.quantite > 1 %} x {{ user.quantite }}{% endif %} {% if user.restrictions|length > 0 %}&nbsp;--&nbsp;{{ user.restrictions|join(', ') }}{% endif %}</li>
-				{% endfor %}			
+					<li class="list-group-item"{% if user.autre %} data-restriction-autre{% endif %}><a href="{{ path('user.view', {'user' : user.id}) }}">{{ user.etatCivil.nom is null ? 'Utilisateur ' ~ user.id : user.etatCivil.nom ~ ' ' ~ user.etatCivil.prenom }}</a>{% if user.quantite > 1 %} x {{ user.quantite }}{% endif %} {% if user.restrictions|length > 0 %}&nbsp;--&nbsp;{{ user.restrictions|join(', ') }}{% endif %}
+						{% if user.autre %}<span class="{{ beta ? 'lm-badge' : 'badge text-bg-warning' }}" data-role="warn">Autre, à préciser</span>{% endif %}
+						{% if user.aConfirmer %}<span class="{{ beta ? 'lm-badge' : 'badge text-bg-secondary' }}" data-role="info">À confirmer</span>{% endif %}
+					</li>
+				{% endfor %}
 			</ul>
 		{% endfor %}
 	</div>
