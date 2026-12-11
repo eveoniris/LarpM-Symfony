@@ -63,6 +63,46 @@ final class XpReportCalculateurTest extends TestCase
         static::assertSame(['base' => 9, 'tiers' => 3, 'moitie' => 5], $calculateur->montants($defunt));
     }
 
+    /** Cas signalé : seuls les 2 + 2 XP de jeu comptent, soit 2 XP au tiers (et non 4 avec le bonus d'âge). */
+    public function testSeulsLesGainsDeJeuComptent(): void
+    {
+        $defunt = $this->personnage([
+            [XpReportCalculateur::LIBELLE_CREATION, 11],
+            ["Bonus lié à l'âge",                   7],
+            ['Remboursement compétence retirée',    1],
+            ['Participation',                       2],
+            ['Beau jeu',                            2],
+        ]);
+
+        static::assertSame(['base' => 4, 'tiers' => 2, 'moitie' => 2], (new XpReportCalculateur())->montants($defunt));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function libellesExclus(): iterable
+    {
+        yield 'âge, libellé de l\'application' => [XpReportCalculateur::LIBELLE_BONUS_AGE];
+        yield 'âge avec accent et apostrophe typographique' => ['Bonus lié à l’Âge'];
+        yield 'âge en entité HTML' => ['Bonus lié à l&#039;age'];
+        yield 'âge saisi court' => ["Bonus d'age"];
+        yield 'ancien libellé de vieillissement' => ["Modification liée à l'age"];
+        yield 'création sans accent' => ['creation de votre personnage'];
+        yield 'remboursement manuel' => ['+1 Remboursé suite à retrait de compétence'];
+        yield 'retrait automatique' => ['Suppression de la compétence Combat'];
+    }
+
+    #[DataProvider('libellesExclus')]
+    public function testLibellesExclusDeLaBase(string $libelle): void
+    {
+        static::assertSame(0, (new XpReportCalculateur())->base($this->personnage([[$libelle, 5]])));
+    }
+
+    public function testUnGainDeJeuNEstPasPrisPourUnBonusDAge(): void
+    {
+        $defunt = $this->personnage([['Bonus courage', 1], ['Bonus voyage', 1], ['Beau jeu', 1]]);
+
+        static::assertSame(3, (new XpReportCalculateur())->base($defunt));
+    }
+
     public function testBaseNegativeRamenee(): void
     {
         $calculateur = new XpReportCalculateur();
