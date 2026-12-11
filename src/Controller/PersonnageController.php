@@ -573,7 +573,7 @@ class PersonnageController extends AbstractPersonnageController
         }
 
         $descendants = $this->entityManager->getRepository(Personnage::class)->findDescendants($personnage);
-        if (!$this->twig->getLoader()->exists('personnage/fragment/tab_' . $tab . '.twig')) {
+        if (!$this->container->get('twig')->getLoader()->exists('personnage/fragment/tab_' . $tab . '.twig')) {
             $tab = 'general';
         }
         if (!$this->can(self::IS_ADMIN) && 'enveloppe' === $tab) {
