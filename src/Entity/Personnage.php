@@ -1564,6 +1564,25 @@ class Personnage extends BasePersonnage implements Stringable
     }
 
     /**
+     * Prêtre sans religion au niveau Fervent ni Fanatique : il ne reçoit aucune prière tant qu'il n'en a pas choisi une.
+     */
+    public function isPretreSansReligionFervente(): bool
+    {
+        if ($this->isFervent() || $this->isFanatique()) {
+            return false;
+        }
+
+        // par le type de famille (libellé) et non l'id, comme l'attribution des prières
+        foreach ($this->getCompetences() as $competence) {
+            if (CompetenceFamilyType::PRIESTHOOD === $competence->getCompetenceFamily()?->getCompetenceFamilyType()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Vérifie si le personnage connait cette competence.
      *
      * @param Competence $competence

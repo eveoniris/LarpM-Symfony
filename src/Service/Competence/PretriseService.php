@@ -26,7 +26,11 @@ class PretriseService extends CompetenceService
             return;
         }
 
-        foreach ($religion->getSpheres() as $sphere) {
+        // une religion seulement Pratiquant ne donne pas de prières : elles viendront au choix Fervent ou Fanatique
+        $personnage = $this->getPersonnage();
+        $spheres = $personnage->isFervent() || $personnage->isFanatique() ? $religion->getSpheres() : [];
+
+        foreach ($spheres as $sphere) {
             $competenceIndex = $this->getCompetence()->getLevel()?->getIndex();
             /** @var Priere $priere */
             foreach ($sphere->getPrieres() as $priere) {
