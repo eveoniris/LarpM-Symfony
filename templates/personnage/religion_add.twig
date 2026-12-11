@@ -18,6 +18,13 @@
                 'type' : 'warning',
                 'content' : 'une fois votre religion choisie, vous ne pourrez plus revenir sur votre choix'} %}
 
+            {% if pretreSansReligionFervente|default(false) %}
+                <div class="lm-callout mb-3" data-role="warn">
+                    <p><strong>Prêtre :</strong> vous devez choisir votre religion au niveau Fervent ou Fanatique.
+                        Vos prières sont données selon les sphères de cette religion.</p>
+                </div>
+            {% endif %}
+
             <div class="list-group-item-text">
                 Vous pouvez choisir autant de religions que vous voulez. Attention toutefois, les règles suivantes
                 s'appliquent :

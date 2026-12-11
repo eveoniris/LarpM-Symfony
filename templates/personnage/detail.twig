@@ -10,6 +10,13 @@
 
     {% set isAdmin = is_granted('ROLE_REGLE', app.user) or is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
 
+    {% if personnage.vivant and personnage.isPretreSansReligionFervente %}
+        <div class="lm-callout mb-2" data-role="warn">
+            <p><strong>Prêtre sans religion Fervent ni Fanatique :</strong> aucune prière ne peut être attribuée.
+                <a href="{{ path('personnage.religion.add', {'personnage': personnage.id}) }}">Choisir sa religion</a></p>
+        </div>
+    {% endif %}
+
     <div class="panel mb-0 border-bottom-0">
         <div class="header">
             <h5>Fiche de personnage</h5>

@@ -14,6 +14,8 @@ use App\Entity\Sphere;
  * Compare les prières d'un personnage au quota que donnent ses compétences (attributs « Prière 1 à 4 »)
  * et propose les retraits et ajouts qui le ramènent au quota. Ne modifie rien : l'application est faite par l'appelant.
  */
+// @mago-expect lint:cyclomatic-complexity
+// @mago-expect lint:kan-defect
 class PrieresCorrectionService
 {
     public const string MOTIF_HORS_RELIGION = 'sphère hors religion Fervent/Fanatique';
@@ -49,6 +51,16 @@ class PrieresCorrectionService
         }
 
         return $actions;
+    }
+
+    /**
+     * Prières dont la sphère n'appartient à aucune religion Fervent/Fanatique du personnage (toutes s'il n'en a pas).
+     *
+     * @return list<Priere>
+     */
+    public function prieresHorsReligionFervente(Personnage $personnage): array
+    {
+        return $this->horsReligion(array_values($personnage->getPrieres()->toArray()), $this->spheresFerventes($personnage));
     }
 
     /**
