@@ -47,6 +47,17 @@
             </div>
         </div>
 
+        {# Application compagnon : Android uniquement, pour son propre personnage (API réservée à la bêta). Sans l'application, le navigateur suit browser_fallback_url. #}
+        {% if app.user and personnage.user and personnage.user.id == app.user.id and is_granted('ROLE_BETA_TEST') and 'Android' in app.request.headers.get('User-Agent', '') %}
+            {% set ficheApp = 'larpmanager.eveoniris.com' ~ path('personnage.detail', {'personnage': personnage.id}) %}
+            <div class="d-grid d-sm-flex justify-content-sm-end my-2">
+                <a class="btn btn-outline-primary" data-turbo="false"
+                   href="intent://{{ ficheApp }}#Intent;scheme=https;package=com.eveoniris.larpmcompagnon;S.browser_fallback_url={{ ('https://' ~ ficheApp)|url_encode }};end">
+                    <i class="fa fa-mobile me-2" aria-hidden="true"></i>Ouvrir dans l'application
+                </a>
+            </div>
+        {% endif %}
+
         <div class="row">
             <div class="col-md-12">
                 <div>
