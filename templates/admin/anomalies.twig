@@ -1,0 +1,108 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Anomalies des personnages{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' :
+        [
+            {'name' : 'Anomalies des personnages' },
+        ]
+    } %}
+
+    {% set filtreGn = gnActif ? {'gn_actif': 1} : {} %}
+
+    <div class="well well-sm">
+        <div class="header">
+            <h5>Anomalies des personnages</h5>
+        </div>
+        <p class="text-muted">
+            Personnages vivants dont la fiche ne correspond pas aux règles. La liste est recalculée chaque nuit
+            {%- if dernierCalcul %} (dernier calcul le {{ dernierCalcul|date('d/m/Y à H:i') }}){% else %} (aucun calcul enregistré pour l'instant){% endif %}.
+            Constat seul : la correction à appliquer est indiquée pour chaque type.
+        </p>
+
+        <div class="lm-kpis mb-3">
+            <a class="lm-kpi" href="{{ path('anomalies.personnages', filtreGn) }}"{% if code is null %} aria-current="true"{% endif %}>
+                <span class="lm-kpi-value">{{ compteurs|reduce((total, n) => total + n, 0) }}</span>
+                <span class="lm-kpi-label">Toutes</span>
+            </a>
+            {% for type in types %}
+                {% set nombre = compteurs[type.value] ?? 0 %}
+                <a class="lm-kpi" href="{{ path('anomalies.personnages', filtreGn|merge({'code': type.value})) }}"
+                   {% if nombre > 0 %}data-role="warn"{% endif %}{% if code == type %} aria-current="true"{% endif %}
+                   title="{{ type.correction }}">
+                    <span class="lm-kpi-value">{{ nombre }}</span>
+                    <span class="lm-kpi-label">{{ type.value }} · {{ type.label }}</span>
+                </a>
+            {% endfor %}
+        </div>
+
+        <form method="get" action="{{ path('anomalies.personnages') }}" class="row g-2 align-items-end" data-turbo="false">
+            <div class="col-12 col-md-5">
+                <label for="f-code" class="form-label mb-0">Type d'anomalie</label>
+                <select id="f-code" name="code" class="form-select">
+                    <option value="">Tous</option>
+                    {% for type in types %}
+                        <option value="{{ type.value }}"{% if code == type %} selected{% endif %}>{{ type.value }} · {{ type.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="form-check">
+                    <input type="checkbox" id="f-gn" name="gn_actif" value="1" class="form-check-input"{% if gnActif %} checked{% endif %}>
+                    <label for="f-gn" class="form-check-label">Inscrits au GN actif seulement</label>
+                </div>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-secondary">Filtrer</button>
+                <a href="{{ path('anomalies.personnages') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+
+        {% if code %}
+            <div class="lm-callout mt-3" data-role="info">
+                <p><strong>Correction :</strong> {{ code.correction }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {% include '_partials/pagination.html.twig' %}
+
+    <div class="table-responsive">
+        <table class="table table-sm table-striped table-bordered table-hover">
+            <thead>
+            <tr>
+                <th>Personnage</th>
+                <th>Joueur</th>
+                <th class="text-center">Code</th>
+                <th>Anomalie</th>
+                <th>Détail</th>
+                <th class="text-center">Attendu</th>
+                <th class="text-center">Fiche</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for anomalie in paginator %}
+                {% set personnage = anomalie.personnage %}
+                <tr>
+                    <td class="align-middle">
+                        <a href="{{ path('personnage.detail', {'personnage': personnage.id}) }}">{{ personnage.id }} · {{ personnage.nom }}</a>
+                    </td>
+                    <td class="align-middle">{{ personnage.user ? personnage.user.name : '-' }}</td>
+                    <td class="text-center align-middle text-nowrap" title="{{ anomalie.code.correction }}">{{ anomalie.code.value }}</td>
+                    <td class="align-middle">{{ anomalie.code.label }}</td>
+                    <td class="align-middle">{{ anomalie.detail }}</td>
+                    <td class="text-center align-middle">{{ anomalie.attendu ?? '-' }}</td>
+                    <td class="text-center align-middle">{{ anomalie.reel ?? '-' }}</td>
+                </tr>
+            {% else %}
+                {% include '_partials/noResultTableRow.twig' %}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include '_partials/pagination.html.twig' %}
+
+{% endblock %}
