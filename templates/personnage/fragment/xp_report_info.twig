@@ -44,6 +44,7 @@
 
     {% if report is defined and report %}
         <p class="small mb-1">
+            {% if report.declare %}<strong>Report déclaré fait à la main</strong>{% if report.auteur %} par {{ report.auteur.displayName }}{% endif %} ({{ report.motif }}), sans XP ajouté par l'application.<br>{% endif %}
             <strong>Bonus transmis</strong> : {{ report.xpReporte }} XP en mode {{ report.mode == 'moitie' ? 'moitié (héritier)' : 'tiers' }},
             calculé sur une base de {{ report.xpBase }}, à {{ report.personnageBeneficiaire.identity(false) }} le {{ report.createdAt|date('d/m/Y') }}.
         </p>
