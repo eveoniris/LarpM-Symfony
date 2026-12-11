@@ -157,7 +157,6 @@
                             <li><a class="dropdown-item" href="{{ path('lignee.list') }}">Lignées</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><h6 class="dropdown-header">Compétences</h6></li>
-                            <li><a class="dropdown-item" href="{{ path('classe.competences.cout') }}">Coût par classe</a></li>
                             <li><a class="dropdown-item" href="{{ path('competence.materiel') }}">Matériel nécessaire</a></li>
                         </ul>
                     </li>
@@ -207,6 +206,8 @@
                                 Compétences</a></li>
                         <li><a class="dropdown-item text-body-emphasis" href="{{ path('classe.index') }}">
                                 Classes</a></li>
+                        <li><a class="dropdown-item text-body-emphasis" href="{{ path('classe.competences.cout') }}">
+                                Coût des compétences par classe</a></li>
                         {# Rulebook (bêta) : équipe règle et admins ayant aussi le rôle bêta-testeur #}
                         {% if is_granted('ROLE_BETA_TEST', app.user) and (is_granted('ROLE_REGLE', app.user) or is_granted('ROLE_SCENARISTE', app.user) or is_granted('ROLE_ADMIN', app.user)) %}
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('rulebook.index') }}">Rulebook</a></li>

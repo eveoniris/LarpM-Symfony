@@ -24,11 +24,12 @@
 
             <div class="btn-toolbar d-flex justify-content-center" role="toolbar">
                 <div class="btn-group" role="group">
-                    {% if isAdmin %}
+                    {% if isAdmin or is_granted('ROLE_SCENARISTE') or is_granted('ROLE_ORGA') %}
                         <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                            title="Personnages associés"
                            href="{{ path('competence.personnages',{'competence':competence.id}) }}"><i
                                 class="fa fa-users"></i> Personnages {{ competence.personnages|length }}</a>
+                        {% if groupeService.nextSessionGn %}
                         <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                            title="Personnages associés sur {{ groupeService.nextSessionGn.label }}"
                            href="{{ path('competence.personnages.gn',{'competence':competence.id, gn:groupeService.nextSessionGn.id}) }}"><i
@@ -38,6 +39,9 @@
                             {{ personnageService.nombrePersonnagesCompetenceGn(competence, groupeService.nextSessionGn) }}
                             )
                         </a>
+                        {% endif %}
+                    {% endif %}
+                    {% if isAdmin %}
                         {% if competence.documentUrl %}
                             <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                title="Télécharger le document associé"

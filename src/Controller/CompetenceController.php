@@ -218,7 +218,7 @@ class CompetenceController extends AbstractController
         'competence' => Requirement::DIGITS,
         'gn' => Requirement::DIGITS,
     ])]
-    #[IsGranted('ROLE_REGLE')]
+    #[IsGranted(new MultiRolesExpression(Role::REGLE, Role::SCENARISTE, Role::ORGA), message: 'You are not allowed to access to this.')]
     public function personnagesAction(
         Request $request,
         #[MapEntity]
@@ -282,7 +282,7 @@ class CompetenceController extends AbstractController
         'competence' => Requirement::DIGITS,
         'gn' => Requirement::DIGITS,
     ])]
-    #[IsGranted('ROLE_REGLE')]
+    #[IsGranted(new MultiRolesExpression(Role::REGLE, Role::SCENARISTE, Role::ORGA), message: 'You are not allowed to access to this.')]
     public function personnagesExportAction(
         Request $request,
         CompetenceFicheService $competenceFicheService,
