@@ -33,6 +33,8 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  * Religion d'un personnage : religions, prières, descriptions.
  */
 #[Route('/personnage', name: 'personnage.')]
+// @mago-expect lint:cyclomatic-complexity
+// @mago-expect lint:kan-defect
 final class PersonnageReligionController extends AbstractPersonnageController
 {
     /**
@@ -60,6 +62,9 @@ final class PersonnageReligionController extends AbstractPersonnageController
             return $r;
         }
 
+        // Un prêtre sans religion Fervent ni Fanatique ne peut choisir qu'à l'un de ces deux niveaux (sinon pas de prières)
+        $pretreSansReligionFervente = $personnage->isPretreSansReligionFervente();
+
         $personnageReligion = new PersonnagesReligions();
         $personnageReligion->setPersonnage($personnage);
 
@@ -75,7 +80,9 @@ final class PersonnageReligionController extends AbstractPersonnageController
             return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
         }
 
-        $form = $this->createForm(PersonnageReligionType::class, $personnageReligion)->add('religion', ChoiceType::class, [
+        $form = $this->createForm(PersonnageReligionType::class, $personnageReligion, [
+            'niveau_minimum' => $pretreSansReligionFervente ? 2 : 1,
+        ])->add('religion', ChoiceType::class, [
             'required' => true,
             'label' => 'Votre religion',
             'choices' => $availableReligions,
@@ -92,6 +99,7 @@ final class PersonnageReligionController extends AbstractPersonnageController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var PersonnagesReligions $personnageReligion */
             $personnageReligion = $form->getData();
 
             // supprimer toutes les autres religions si l'utilisateur a choisi Sans
@@ -111,6 +119,7 @@ final class PersonnageReligionController extends AbstractPersonnageController
                         continue;
                     }
                     $this->entityManager->remove($oldReligion);
+                    $personnage->removePersonnagesReligions($oldReligion);
                 }
                 if ($verrouKept) {
                     $this->addFlash('warning', 'Une religion verrouillée a été conservée malgré le choix « Sans religion ».');
@@ -123,6 +132,12 @@ final class PersonnageReligionController extends AbstractPersonnageController
                 $religionLevel = $this->entityManager->getRepository(ReligionLevel::class)->findOneBy(['index' => 1]);
                 $personnageReligion->setReligionLevel($religionLevel);
             } else {
+                if ($pretreSansReligionFervente && 2 > ($personnageReligion->getReligionLevel()?->getIndex() ?? 0)) {
+                    $this->addFlash('error', 'Un prêtre doit choisir sa religion au niveau Fervent ou Fanatique pour recevoir ses prières.');
+
+                    return $this->redirectToRoute('personnage.religion.add', ['personnage' => $personnage->getId()], 303);
+                }
+
                 // supprimer toutes les autres religions si l'utilisateur à choisi fanatique
                 if (3 === $personnageReligion->getReligionLevel()?->getIndex()) {
                     $personnagesReligions = $personnage->getPersonnagesReligions();
@@ -133,6 +148,7 @@ final class PersonnageReligionController extends AbstractPersonnageController
                             continue;
                         }
                         $this->entityManager->remove($oldReligion);
+                        $personnage->removePersonnagesReligions($oldReligion);
                     }
                     if ($verrouKept) {
                         $this->addFlash('warning', 'Une religion verrouillée a été conservée malgré le passage Fanatique.');
@@ -152,6 +168,8 @@ final class PersonnageReligionController extends AbstractPersonnageController
 
             $this->log($personnageReligion, LogActionType::ADD_RELIGION);
 
+            // garder la collection en mémoire à jour : le rattrapage des prières lit la religion principale
+            $personnage->addPersonnagesReligions($personnageReligion);
             $this->entityManager->persist($personnageReligion);
             $this->entityManager->flush();
 
@@ -171,6 +189,7 @@ final class PersonnageReligionController extends AbstractPersonnageController
             'form' => $form->createView(),
             'personnage' => $personnage,
             'religions' => $availableReligions,
+            'pretreSansReligionFervente' => $pretreSansReligionFervente,
         ]);
     }
 

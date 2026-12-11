@@ -7,6 +7,7 @@ namespace App\Twig;
 use App\Entity\Personnage;
 use App\Entity\XpReport;
 use App\Repository\XpReportRepository;
+use App\Service\XpReportCalculateur;
 use App\Service\XpReportEligibilite;
 use App\Service\XpReportHeritiers;
 use Twig\Attribute\AsTwigFunction;
@@ -20,6 +21,7 @@ final readonly class XpReportExtension
         private XpReportEligibilite $eligibilite,
         private XpReportHeritiers $heritiers,
         private XpReportRepository $repository,
+        private XpReportCalculateur $calculateur,
     ) {
     }
 
@@ -59,6 +61,18 @@ final readonly class XpReportExtension
         }
 
         return $lignes;
+    }
+
+    /**
+     * Détail exhaustif du calcul du bonus d'un défunt : chaque gain, compté ou écarté (avec la raison), puis la base,
+     * le tiers et la moitié.
+     *
+     * @return array{lignes: list<array{libelle: string, date: ?\DateTimeInterface, xp: int, compte: bool, raison: ?string}>, base: int, tiers: int, moitie: int}
+     */
+    #[AsTwigFunction('xp_report_detail')]
+    public function detail(Personnage $defunt): array
+    {
+        return ['lignes' => $this->calculateur->detail($defunt)] + $this->calculateur->montants($defunt);
     }
 
     /** Bonus d'XP reçu par ce personnage à la mort d'un autre, s'il y en a un. */

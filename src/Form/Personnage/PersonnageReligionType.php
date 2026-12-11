@@ -6,6 +6,8 @@ namespace App\Form\Personnage;
 
 use App\Entity\PersonnagesReligions;
 use App\Entity\ReligionLevel;
+use App\Repository\ReligionLevelRepository;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -24,6 +26,12 @@ class PersonnageReligionType extends AbstractType
             'label' => 'Votre degré de fanatisme',
             'class' => ReligionLevel::class,
             'choice_label' => 'label',
+            // un prêtre sans religion Fervent ni Fanatique ne voit que ces deux niveaux
+            'query_builder' => static fn (ReligionLevelRepository $repository): QueryBuilder => $repository
+                ->createQueryBuilder('rl')
+                ->where('rl.index >= :minimum')
+                ->setParameter('minimum', $options['niveau_minimum'])
+                ->orderBy('rl.id', 'ASC'),
             'choice_attr' => static fn (ReligionLevel $level): array => ['data-niveau' => $level->getLabel()],
             'placeholder' => '— Choisir un degré —',
             'attr' => ['data-confirm-choice-target' => 'select', 'data-confirm-choice-name' => 'level'],
@@ -38,7 +46,9 @@ class PersonnageReligionType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => PersonnagesReligions::class,
+            'niveau_minimum' => 1,
         ]);
+        $resolver->setAllowedTypes('niveau_minimum', 'int');
     }
 
     /*
