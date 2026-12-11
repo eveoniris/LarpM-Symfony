@@ -26,6 +26,7 @@
                     <input type="hidden" name="_token" value="{{ csrf_token('xp_report_' ~ personnage.id) }}">
                     <input type="hidden" name="mort" value="{{ ligne.mort.id }}">
                     <span>{{ ligne.mort.identity(false) }} : <strong>{{ ligne.tiers }} XP</strong></span>
+                    {% include 'personnage/fragment/xp_report_info.twig' with {defunt: ligne.mort, report: null, ctx: 'p' ~ ligne.mort.id} %}
                     <button type="submit" class="btn btn-sm btn-primary">Récupérer ce bonus</button>
                 </form>
             {% endfor %}

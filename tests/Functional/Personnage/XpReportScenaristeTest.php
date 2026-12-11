@@ -187,6 +187,35 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertStringContainsString('bonus de 4 XP reçu', $crawler->text());
     }
 
+    /** Cas signalé : création 11, âge 7, remboursement 1, jeu 2 + 2 : la base est 4 et la fenêtre explique chaque ligne. */
+    public function testLEcranDetailleLeCalculAvecLesGainsEcartes(): void
+    {
+        $client = static::createClient();
+        $mort = PersonnageFactory::createOne(['user' => UserFactory::createOne(), 'vivant' => false, 'xp' => 23]);
+        $gains = [
+            [XpReportCalculateur::LIBELLE_CREATION,           11],
+            ["Modification liée à l'age",                     7],
+            ['Suppression de la compétence Forge - Apprenti', 1],
+            ['+ 2 XP PARTICIPATION LH7 PAR GESTION',          2],
+            ['Beau jeu et fairplay',                          2],
+        ];
+        foreach ($gains as [$libelle, $xp]) {
+            ExperienceGainFactory::createOne(['personnage' => $mort, 'explanation' => $libelle, 'xp_gain' => $xp]);
+        }
+        $client->loginUser($this->scenariste());
+
+        $crawler = $this->page($client, $mort);
+
+        static::assertResponseIsSuccessful();
+        $fenetre = $crawler->filter('dialog.lm-info-dialog');
+        static::assertCount(1, $fenetre);
+        static::assertCount(1, $crawler->filter('button[data-lm-info]'));
+        static::assertCount(3, $fenetre->filter('tr.lm-xp-exclu'));
+        static::assertCount(2, $fenetre->filter('tr.lm-xp-compte'));
+        static::assertStringContainsString('Écarté : Bonus lié à l\'âge', $fenetre->text());
+        static::assertStringContainsString('Base (gains comptés, jamais sous 0)4', $fenetre->text());
+    }
+
     public function testUnJoueurSimpleNAPasAcces(): void
     {
         $client = static::createClient();
