@@ -1,0 +1,41 @@
+{# Formulaire des restrictions alimentaires : cases regroupées par catégorie, « Aucune » en tête et « Autre » en fin (ordre de la liste). #}
+{% set beta = app.user is not null and app.user.uiBeta %}
+{% set bouton = form.save ?? form.valider ?? null %}
+
+{{ form_start(form) }}
+	{{ form_errors(form) }}
+	{{ form_errors(form.restrictions) }}
+
+	<p class="{{ beta ? 'lm-label' : 'mb-2' }}">{{ form.restrictions.vars.label }}</p>
+	{% set categorie = null %}
+	{% for case in form.restrictions %}
+		{% set categorieCase = case.vars.attr['data-categorie'] ?? '' %}
+		{% if categorieCase != categorie %}
+			{% if categorie is not null %}</div>{% endif %}
+			{% set categorie = categorieCase %}
+			{% if categorie is not empty and categorie != 'Spécial' %}
+				<h6 class="mt-3 mb-1">{{ categorie }}</h6>
+			{% endif %}
+			<div class="restrictions-groupe">
+		{% endif %}
+		{{ form_row(case) }}
+		{% if (case.vars.attr['data-code'] ?? '') == constant('App\\Entity\\Restriction::CODE_AUTRE') %}
+			{% set mail = constant('App\\Entity\\Restriction::MAIL_GESTION') %}
+			<p class="{{ beta ? 'lm-help ms-4' : 'small text-muted ms-4' }}">Cochez « Autre » si votre allergie ou restriction n'est pas dans la liste, puis envoyez un mail à <a href="mailto:{{ mail }}">{{ mail }}</a> pour en préciser la nature.</p>
+		{% endif %}
+	{% endfor %}
+	{% if categorie is not null %}</div>{% endif %}
+
+	<div class="mt-3">
+		{{ form_row(form.consentement) }}
+	</div>
+
+	{% if beta and bouton is not null %}
+		<div class="lm-formbar">
+			<span></span>
+			<button type="submit" id="{{ bouton.vars.id }}" name="{{ bouton.vars.full_name }}" class="lm-btn lm-btn--primary">{{ bouton.vars.label }}</button>{% do bouton.setRendered %}
+		</div>
+	{% endif %}
+
+	{{ form_rest(form) }}
+{{ form_end(form) }}

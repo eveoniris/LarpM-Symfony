@@ -8,15 +8,25 @@
 		<li><a href="{{ path('homepage') }}">Accueil</a></li>
 		<li class="active">Mes restrictions alimentaires</li>
 	</ol>
-	
+
 	<div class="well bs-component">
-		{{ form_start(form, {"attr": {"action": path('user.restriction') }}) }}
-			<fieldset>
-				<legend>Choisissez une ou plusieurs restrictions alimentaires dans la liste ci-dessous</legend>
-					
-					{{ form(form) }}
-			</fieldset>
-		{{ form_end(form) }}
+		<div class="row">
+			<div class="col-md-6">
+				{% include 'user/_restrictions_info.twig' %}
+			</div>
+			<div class="col-md-6">
+				{% if gnQuiFige ?? null %}
+					{% set mail = constant('App\\Entity\\Restriction::MAIL_GESTION') %}
+					{% set message %}Vos restrictions sont figées depuis le verrouillage de « {{ gnQuiFige }} », jusqu'à la fin du jeu. Pour un changement, écrivez à <a href="mailto:{{ mail }}">{{ mail }}</a>.{% endset %}
+					{% if app.user.uiBeta %}
+						<div class="lm-callout" data-role="warn" data-restrictions-figees><p>{{ message }}</p></div>
+					{% else %}
+						<div class="alert alert-warning" data-restrictions-figees>{{ message }}</div>
+					{% endif %}
+				{% endif %}
+				{% include 'user/_restrictions_form.twig' %}
+			</div>
+		</div>
 	</div>
-	
+
 {% endblock %}

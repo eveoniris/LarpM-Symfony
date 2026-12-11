@@ -59,6 +59,10 @@
 
     {% endfor %}
 
+    {% for message in app.session.getFlashBag.get('warning') %}
+        {% include '_partials/alert.twig' with {'type' : 'warning', 'message' : message} %}
+    {% endfor %}
+
     {% for message in app.session.getFlashBag.get('error') %}
         {% include '_partials/alert.twig' with {'type' : 'error', 'message' : message} %}
 

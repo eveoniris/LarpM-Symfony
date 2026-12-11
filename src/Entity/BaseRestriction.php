@@ -29,6 +29,20 @@ class BaseRestriction
     #[Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 90)]
     protected string $label;
 
+    /** Code stable des valeurs à traitement particulier (AUCUNE, AUTRE) et repère de migration. */
+    #[Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 32, unique: true, nullable: true)]
+    protected ?string $code = null;
+
+    #[Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 40, nullable: true)]
+    protected ?string $categorie = null;
+
+    #[Column(type: \Doctrine\DBAL\Types\Types::INTEGER, options: ['default' => 0])]
+    protected int $ordre = 0;
+
+    /** Une valeur inactive n'est plus proposée mais reste attachée aux utilisateurs qui l'ont. */
+    #[Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => true])]
+    protected bool $actif = true;
+
     #[Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE, nullable: true)]
     protected ?DateTime $creation_date = null;
 
@@ -70,6 +84,54 @@ class BaseRestriction
     public function getLabel(): string
     {
         return $this->label ?? '';
+    }
+
+    public function getCode(): ?string
+    {
+        return $this->code;
+    }
+
+    public function setCode(?string $code): static
+    {
+        $this->code = $code;
+
+        return $this;
+    }
+
+    public function getCategorie(): ?string
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorie(?string $categorie): static
+    {
+        $this->categorie = $categorie;
+
+        return $this;
+    }
+
+    public function getOrdre(): int
+    {
+        return $this->ordre;
+    }
+
+    public function setOrdre(int $ordre): static
+    {
+        $this->ordre = $ordre;
+
+        return $this;
+    }
+
+    public function isActif(): bool
+    {
+        return $this->actif;
+    }
+
+    public function setActif(bool $actif): static
+    {
+        $this->actif = $actif;
+
+        return $this;
     }
 
     public function setCreationDate(DateTime $creation_date): static
