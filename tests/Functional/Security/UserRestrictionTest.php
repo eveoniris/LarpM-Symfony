@@ -31,11 +31,12 @@ class UserRestrictionTest extends WebTestCase
 
         $auteur = UserFactory::createOne();
         $suffixe = uniqid();
-        foreach ([
+        $valeurs = [
             'aucune' => [Restriction::CODE_AUCUNE . $suffixe, 'Aucune restriction', 0, true],
             'lactose' => [null, 'Lactose ' . $suffixe, 10, true],
             'inactive' => [null, 'Ancienne valeur ' . $suffixe, 20, false],
-        ] as $cle => [$code, $label, $ordre, $actif]) {
+        ];
+        foreach ($valeurs as $cle => [$code, $label, $ordre, $actif]) {
             $restriction = (new Restriction())
                 ->setLabel($label)
                 ->setCode($code)
