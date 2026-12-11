@@ -71,7 +71,7 @@
                             <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                title="Détail" href="{{ path('competence.detail',{'competence':competence.id}) }}"><i
                                     class="fa fa-eye"></i> </a>
-                            {% if isAdmin %}
+                            {% if isAdmin or canViewAdmin %}
                                 <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                    title="Personnages associés"
                                    href="{{ path('competence.personnages',{'competence':competence.id}) }}"><i
@@ -86,6 +86,8 @@
                                     )
                                 </a>
                                 {% endif %}
+                            {% endif %}
+                            {% if isAdmin %}
                                 <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                    title="Supprimer"
                                    href="{{ path('competence.delete',{'competence':competence.id}) }}"><i
