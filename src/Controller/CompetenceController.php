@@ -203,16 +203,6 @@ class CompetenceController extends AbstractController
         return $this->render('competence/list.twig', $parameters);
     }
 
-    /**
-     * Liste du matériel necessaire par compétence.
-     */
-    #[Route('/materiel', name: 'materiel')]
-    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::REGLE, Role::ORGA), message: 'You are not allowed to access to this.')]
-    public function materielAction(CompetenceRepository $competenceRepository): Response
-    {
-        return $this->render('competence/materiel.twig', ['competences' => $competenceRepository->findAllOrderedByLabel()]);
-    }
-
     #[Route('/{competence}/personnages', name: 'personnages', requirements: ['competence' => Requirement::DIGITS])]
     #[Route('/{competence}/personnages/gn/{gn}', name: 'personnages.gn', requirements: [
         'competence' => Requirement::DIGITS,
