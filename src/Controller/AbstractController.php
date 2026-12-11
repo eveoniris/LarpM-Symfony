@@ -20,10 +20,8 @@ use App\Repository\GnRepository;
 use App\Service\DeletionLogContext;
 use App\Service\FileUploader;
 use App\Service\GroupeService;
-use App\Service\MailService;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
-use App\Service\StatsService;
 use DateTime;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\AbstractQuery;
@@ -52,7 +50,6 @@ use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Twig\Environment;
 
 abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
 {
@@ -85,12 +82,9 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         protected readonly TranslatorInterface $translator,
         protected readonly SluggerInterface $slugger,
         protected PagerService $pageRequest,
-        protected MailService $mailer,
         protected LoggerInterface $logger,
         protected PersonnageService $personnageService,
         protected GroupeService $groupeService,
-        protected Environment $twig,
-        protected StatsService $statsService,
         protected Security $security,
         // protected Cache $cache, // TODO : later
     ) {

@@ -19,6 +19,7 @@ use App\Service\OrderBy;
 use App\Service\PagerService;
 use App\Service\PersonnageRessourceService;
 use App\Service\StatistiqueDashboardService;
+use App\Service\StatsService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -30,6 +31,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Service\Attribute\Required;
 
 // Garde de classe : l'accès au module Statistique est conditionné par
 // ROLE_STATISTIQUE. Les gardes de méthode restent en place et se cumulent
@@ -37,6 +39,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(Role::STATISTIQUE->value)]
 class StatistiqueController extends AbstractController
 {
+    private StatsService $statsService;
+
+    /** Injection par mutateur : le constructeur est celui, partagé, d'AbstractController. */
+    #[Required]
+    public function setStatsService(StatsService $statsService): void
+    {
+        $this->statsService = $statsService;
+    }
+
     #[Route('/stats/alchimieHerboriste/{gn}/csv', name: 'stats.alchimieHerboriste.gn.csv', requirements: [
         'gn' => Requirement::DIGITS,
     ])]
