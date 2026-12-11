@@ -62,6 +62,66 @@ class CompetenceSecreteVisibiliteTest extends WebTestCase
         static::assertResponseIsSuccessful();
     }
 
+    public function testOrgaSansPersonnageLitUneCompetenceSecrete(): void
+    {
+        $client = static::createClient();
+        $competence = $this->competence(true);
+        $orga = UserFactory::createOne(['roles' => ['ROLE_ORGA']]);
+        $this->viderIdentityMap();
+
+        $client->loginUser($orga);
+        $client->request('GET', '/competence/' . $competence->getId());
+
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testJoueurSansPersonnageNeLitPasUneCompetence(): void
+    {
+        $client = static::createClient();
+        $competence = $this->competence(false);
+        $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        $this->viderIdentityMap();
+
+        $client->loginUser($user);
+        $client->request('GET', '/competence/' . $competence->getId());
+
+        static::assertResponseRedirects('/access_denied');
+    }
+
+    public function testJoueurNeLitPasUneCompetenceSecreteViaLePersonnageDUnAutre(): void
+    {
+        $client = static::createClient();
+        $competence = $this->competence(true);
+        $autre = PersonnageFactory::createOne(['user' => UserFactory::createOne(['roles' => ['ROLE_USER']])]);
+        $competence->addPersonnage($autre);
+        $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        PersonnageFactory::createOne(['user' => $user]);
+        static::getContainer()->get('doctrine')->getManager()->flush();
+        $this->viderIdentityMap();
+
+        $client->loginUser($user);
+        $client->request('GET', '/competence/' . $competence->getId() . '?personnage=' . $autre->getId());
+
+        static::assertResponseRedirects('/access_denied');
+    }
+
+    public function testJoueurLitUneCompetenceSecreteViaSonAutrePersonnage(): void
+    {
+        $client = static::createClient();
+        $competence = $this->competence(true);
+        $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        PersonnageFactory::createOne(['user' => $user]);
+        $second = PersonnageFactory::createOne(['user' => $user]);
+        $competence->addPersonnage($second);
+        static::getContainer()->get('doctrine')->getManager()->flush();
+        $this->viderIdentityMap();
+
+        $client->loginUser($user);
+        $client->request('GET', '/competence/' . $competence->getId() . '?personnage=' . $second->getId());
+
+        static::assertResponseIsSuccessful();
+    }
+
     private function competence(bool $secret): object
     {
         return CompetenceFactory::createOne([

@@ -304,6 +304,13 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         }
     }
 
+    private function estAuCompteConnecte(?User $proprietaire): bool
+    {
+        $id = $this->getUser()?->getId();
+
+        return null !== $id && $proprietaire?->getId() === $id;
+    }
+
     protected function getPersonnage(?Personnage $personnage = null, ?Participant $participant = null): ?Personnage
     {
         if ($personnage) {
@@ -315,10 +322,17 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         }
 
         if ($request = $this->requestStack->getCurrentRequest()) {
-            if ($request->query->get('personnage') && ($personnage = $this->entityManager->getRepository(Personnage::class)->findOneBy(['id' => $request->query->get('personnage')]))) {
+            // Un personnage ou un participant désigné dans l'URL n'est retenu que s'il appartient au compte connecté
+            if (
+                $request->query->get('personnage') && ($personnage = $this->entityManager->getRepository(Personnage::class)->findOneBy(['id' => $request->query->get('personnage')]))
+                && $this->estAuCompteConnecte($personnage->getUser())
+            ) {
                 return $personnage;
             }
-            if ($request->query->get('participant') && ($participant = $this->entityManager->getRepository(Participant::class)->findOneBy(['id' => $request->query->get('participant')]))) {
+            if (
+                $request->query->get('participant') && ($participant = $this->entityManager->getRepository(Participant::class)->findOneBy(['id' => $request->query->get('participant')]))
+                && $this->estAuCompteConnecte($participant->getUser())
+            ) {
                 return $participant->getPersonnage();
             }
 

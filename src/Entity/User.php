@@ -52,7 +52,7 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
     {
         return [
             self::ROLE_ADMIN => 'Droit de modification sur tout',
-            self::ROLE_CARTOGRAPHE => 'Droit de modification sur l\'univers',
+            self::ROLE_CARTOGRAPHE => 'Tracé des territoires sur la carte (geojson), lecture des territoires et des fiefs',
             self::ROLE_MODERATOR => 'Modération du forum',
             self::ROLE_ORGA => 'Organisateur',
             self::ROLE_REDACTEUR => 'Droit de modification des annonces',
