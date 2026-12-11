@@ -1212,29 +1212,34 @@ class Personnage extends BasePersonnage implements Stringable
         $compteLangue = 0;
         $compteLangueAncienne = 0;
         $maxLangueConnue = 0;
-        $label = '';
+        $maxLangueAncienneConnue = 0;
+        // Langues dues sans compétence : origine (principale et secondaires, celles du territoire d'origine), groupe,
+        // parents. Elles ne sont jamais « en trop ».
+        $baseSources = [
+            LangueSourceType::ORIGINE->value,
+            LangueSourceType::ORIGINE_SECONDAIRE->value,
+            LangueSourceType::GROUPE->value,
+            LangueSourceType::ORIGINE_ET_GROUPE->value,
+            LangueSourceType::PARENTS->value,
+        ];
         foreach ($this->getPersonnageLangues() as $personnageLangue) {
-            $label = $label . ' ' . $personnageLangue->getLangue();
-            if (str_starts_with((string) $personnageLangue->getLangue(), 'Ancien')) {
+            $ancienne = str_starts_with((string) $personnageLangue->getLangue(), 'Ancien');
+            if ($ancienne) {
                 ++$compteLangueAncienne;
             } else {
                 ++$compteLangue;
             }
 
-            $source = $personnageLangue->getSource();
-            $baseSources = [
-                LangueSourceType::ORIGINE->value,
-                LangueSourceType::GROUPE->value,
-                LangueSourceType::ORIGINE_ET_GROUPE->value,
-                LangueSourceType::PARENTS->value,
-            ];
-            if (\in_array($source, $baseSources)) {
-                ++$maxLangueConnue;
+            if (\in_array($personnageLangue->getSource(), $baseSources, strict: true)) {
+                if ($ancienne) {
+                    ++$maxLangueAncienneConnue;
+                } else {
+                    ++$maxLangueConnue;
+                }
             }
         }
 
         // On parcourt les compétences pour compter le nombre de langues & langues anciennes qui devraient être connues.
-        $maxLangueAncienneConnue = 0;
         foreach ($this->getCompetences() as $competence) {
             $lc = $competence->getAttributeValue(AttributeType::$LANGUE);
             if (null != $lc) {

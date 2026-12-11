@@ -131,6 +131,23 @@ class PersonnageAnomalieTest extends TestCase
         static::assertSame('', $personnage->getLanguesAnomaliesMessage());
     }
 
+    public function testUneLangueSecondaireDeLOrigineNEstPasEnTrop(): void
+    {
+        $personnage = $this->makePersonnage();
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Aquilonien'), 'ORIGINE'));
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Nemedien'), 'ORIGINE SECONDAIRE'));
+
+        static::assertSame('', $personnage->getLanguesAnomaliesMessage());
+    }
+
+    public function testUneLangueAncienneDeLOrigineNEstPasEnTrop(): void
+    {
+        $personnage = $this->makePersonnage();
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Ancien Acheronien'), 'ORIGINE SECONDAIRE'));
+
+        static::assertSame('', $personnage->getLanguesAnomaliesMessage());
+    }
+
     public function testLangueAnomalieWhenTooManyLangues(): void
     {
         $personnage = $this->makePersonnage();
