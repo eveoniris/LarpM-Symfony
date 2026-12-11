@@ -56,6 +56,10 @@ class XpReport
     #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $motif = null;
 
+    /** Vrai si le scénariste a seulement déclaré un report fait à la main : aucun gain créé (xpReporte = montant déclaré). */
+    #[ORM\Column(name: 'est_declare', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $declare = false;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'auteur_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?User $auteur = null;
@@ -153,6 +157,18 @@ class XpReport
     public function setForce(bool $force): static
     {
         $this->force = $force;
+
+        return $this;
+    }
+
+    public function isDeclare(): bool
+    {
+        return $this->declare;
+    }
+
+    public function setDeclare(bool $declare): static
+    {
+        $this->declare = $declare;
 
         return $this;
     }
