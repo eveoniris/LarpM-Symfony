@@ -6,7 +6,8 @@ declare(strict_types=1);
 // Planification : langage PHP 8.5, fichier larpmanager/bin/cron-purge-logs.php, une fois par jour.
 // Enchaîne les rétentions : refus d'accès (error_acces.log, 31 jours), historique de connexion (IP anonymisées à 30 jours, lignes supprimées
 // à 12 mois), log_action (lignes de plus de 5 ans), les blocages d'IP expirés depuis plus de 30 jours puis les restrictions alimentaires
-// (données de santé, six mois après le dernier GN ou la dernière saisie). Le code retour est le plus élevé.
+// (données de santé, six mois après le dernier GN ou la dernière saisie), puis recalcule les anomalies des personnages
+// (page /anomalies). Le code retour est le plus élevé.
 // Pour une simulation (aucune suppression), mettre PURGE_LOGS_APPLY à false.
 
 use App\Kernel;
@@ -17,7 +18,7 @@ use Symfony\Component\Runtime\RunnerInterface;
 
 const PURGE_LOGS_APPLY = true;
 
-const PURGE_LOGS_COMMANDS = ['app:login-history:purger', 'app:log-action:purger', 'app:acces-log:purger', 'app:ip-bloquee:purger', 'app:restrictions:purger'];
+const PURGE_LOGS_COMMANDS = ['app:login-history:purger', 'app:log-action:purger', 'app:acces-log:purger', 'app:ip-bloquee:purger', 'app:restrictions:purger', 'app:anomalies:calculer'];
 
 require_once dirname(__DIR__) . '/vendor/autoload_runtime.php';
 
