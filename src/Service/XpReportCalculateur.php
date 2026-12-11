@@ -66,12 +66,45 @@ final class XpReportCalculateur
         ];
     }
 
+    /**
+     * La comparaison ignore casse, accents et forme de l'apostrophe : les historiques saisis à la main ou repris de
+     * l'ancienne application n'ont pas toujours le libellé exact (« Bonus lié à l'âge », « Bonus d'age »...).
+     */
     private function estExclu(string $libelle): bool
     {
+        $normalise = $this->normaliser($libelle);
+
+        foreach ([self::LIBELLE_CREATION, self::LIBELLE_NAISSANCE_HERITIER] as $exclu) {
+            if ($normalise === $this->normaliser($exclu)) {
+                return true;
+            }
+        }
+
         return (
-            \in_array($libelle, [self::LIBELLE_CREATION, self::LIBELLE_BONUS_AGE, self::LIBELLE_NAISSANCE_HERITIER], strict: true)
-            || str_contains($libelle, self::LIBELLE_SUPPRESSION_COMPETENCE)
-            || str_starts_with($libelle, self::PREFIXE_REPORT)
+            // Bonus ou modification liés à l'âge
+            1 === preg_match('/^(bonus|modification)\b.{0,20}\bage\b/', $normalise)
+            // Remboursements (retrait de compétence automatique ou saisi à la main) : ce n'est pas un gain de jeu
+            || str_contains($normalise, $this->normaliser(self::LIBELLE_SUPPRESSION_COMPETENCE))
+            || str_contains($normalise, 'rembours')
+            || str_starts_with($normalise, $this->normaliser(self::PREFIXE_REPORT))
         );
+    }
+
+    private function normaliser(string $libelle): string
+    {
+        $texte = html_entity_decode($libelle, \ENT_QUOTES | \ENT_HTML5, encoding: 'UTF-8');
+        $texte = strtr(mb_strtolower($texte, encoding: 'UTF-8'), [
+            'à' => 'a',
+            'â' => 'a',
+            'é' => 'e',
+            'è' => 'e',
+            'ê' => 'e',
+            '’' => "'",
+            '‘' => "'",
+            '´' => "'",
+            '`' => "'",
+        ]);
+
+        return trim((string) preg_replace('/\s+/', replacement: ' ', subject: $texte));
     }
 }

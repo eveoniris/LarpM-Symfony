@@ -93,7 +93,9 @@ final class XpReportServiceTest extends KernelTestCase
         $this->em()->clear();
         $apres = $this->em()->find(Personnage::class, $nouveau->getId());
         static::assertSame(13, $apres->getXp());
-        static::assertSame(XpReportCalculateur::PREFIXE_REPORT . $mort->getIdentity(withId: false), $apres->getExperienceGains()->first()->getExplanation());
+        $libelle = $apres->getExperienceGains()->first()->getExplanation();
+        static::assertStringStartsWith(XpReportCalculateur::PREFIXE_REPORT, $libelle);
+        static::assertStringEndsWith(\sprintf('(perso %d, joueur %d)', $mort->getId(), $mort->getUser()->getId()), $libelle);
         static::assertNotEmpty($this->em()->getRepository(LogAction::class)->findBy(['type' => LogActionType::XP_REPORT->value]));
     }
 
