@@ -83,4 +83,4 @@ Anomalies 08 à 12 et 16 à 19, après relecture avec l'équipe règle.
 | A5 correction | hors périmètre (commandes existantes) |
 | A6 rulebook/tests | FAIT (PR #197), brouillon à relire |
 | Lot 2 recalcul à la modification | CODÉ : AnomalieRecalculListener (onFlush/postFlush, kernel.terminate en dernier, 200 personnages max, rien en test ni en commande) |
-| Lot 3 ANO-08..12, 16..19 | à faire après relecture équipe règle |
+| Lot 3 ANO-08..12, 16..19 | CODÉ (règles confirmées 2026-12-11) ; ANO-08 sans objet (pugilat et héroïsme recalculés) ; local : 09 0, 10 703, 11 0, 12 402, 16 21, 17 22, 18 1364, 19 4211 (reprise des bonus non faite en local) |
