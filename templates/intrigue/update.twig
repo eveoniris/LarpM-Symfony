@@ -16,8 +16,6 @@
         <fieldset>
             <legend>Modification de {{ intrigue.titre }}</legend>
 
-            {{ form_start(form) }}
-
             {{ form_row(form.enregistrer) }}
 
             <div class="row">
@@ -109,9 +107,8 @@
                 </div>
             </div>
         </fieldset>
-        <input type="hidden" name="intrigue_form[_token]" value="{{ csrf_token('intrigue_form') }}">
-
-        {# { form_end(form) } #}
+        {{ form_widget(form._token) }}
+        {{ form_end(form, {'render_rest': false}) }}
     </div>
 
 {% endblock body %}
