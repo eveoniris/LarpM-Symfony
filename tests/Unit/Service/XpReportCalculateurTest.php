@@ -25,6 +25,7 @@ final class XpReportCalculateurTest extends TestCase
                 (new ExperienceGain())
                     ->setExplanation($libelle)
                     ->setXpGain($xp)
+                    ->setOperationDate(new \DateTime())
                     ->setPersonnage($personnage),
             );
         }
@@ -101,6 +102,19 @@ final class XpReportCalculateurTest extends TestCase
         $defunt = $this->personnage([['Bonus courage', 1], ['Bonus voyage', 1], ['Beau jeu', 1]]);
 
         static::assertSame(3, (new XpReportCalculateur())->base($defunt));
+    }
+
+    public function testLeDetailDonneLaRaisonDeChaqueGainEcarte(): void
+    {
+        $detail = (new XpReportCalculateur())->detail($this->personnage([
+            [XpReportCalculateur::LIBELLE_CREATION,           11],
+            ["Modification liée à l'age",                     7],
+            ['Suppression de la compétence Forge - Apprenti', 1],
+            ['Participation',                                 2],
+        ]));
+
+        static::assertSame([false, false, false, true], array_column($detail, 'compte'));
+        static::assertSame(['XP de création du personnage', 'Bonus lié à l\'âge', 'Remboursement (retrait de compétence)', null], array_column($detail, 'raison'));
     }
 
     public function testBaseNegativeRamenee(): void
