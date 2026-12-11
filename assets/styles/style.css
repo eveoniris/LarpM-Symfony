@@ -388,6 +388,22 @@ th.rotate > div > span {
 .lm-confirm-message { margin: 0 0 1rem; font-size: 1.05rem; }
 .lm-confirm-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 .lm-confirm-actions .btn { min-height: 44px; }
+/* Fenêtre d'information (<dialog class="lm-info-dialog">, ouverte par [data-lm-info], voir lm-ui.js) : le <dialog> natif
+   passe dans la couche supérieure, il n'est donc pas rogné par les cartes en verre dépoli de l'interface bêta. */
+.lm-info-btn { border: 0; background: transparent; color: var(--lm-info-text, var(--bs-info-text-emphasis, #0b7f8c)); padding: 0 .35rem; min-width: 32px; min-height: 32px; line-height: 1; cursor: pointer; }
+.lm-info-dialog { border: 1px solid var(--lm-line, rgba(128, 128, 128, .4)); border-radius: var(--lm-radius-lg, .6rem);
+  background: var(--lm-surface, var(--bs-body-bg, #fff)); color: var(--lm-fg, var(--bs-body-color, #212529));
+  padding: 1rem 1.25rem; width: min(94vw, 40rem); max-height: 90vh; overflow: auto; }
+.lm-info-dialog::backdrop { background: rgba(0, 0, 0, .65); backdrop-filter: blur(3px); }
+.lm-info-dialog form { margin: 0; }
+.lm-info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.lm-info-head h2 { margin: 0; font-size: 1.15rem; }
+.lm-info-close { min-width: 44px; min-height: 44px; border: 1px solid var(--lm-line, rgba(128, 128, 128, .4)); border-radius: var(--lm-radius, .4rem); background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.lm-info-dialog .table { --bs-table-bg: transparent; margin-bottom: .5rem; }
+.lm-info-dialog .lm-xp-exclu td { color: var(--lm-muted, var(--bs-secondary-color, #6c757d)); }
+.lm-info-dialog .lm-xp-exclu td:nth-child(3) { text-decoration: line-through; }
+.lm-info-dialog .lm-xp-total td { font-weight: 700; border-top: 2px solid var(--lm-line, rgba(128, 128, 128, .5)); }
+.lm-info-dialog td.lm-xp-num, .lm-info-dialog th.lm-xp-num { text-align: right; white-space: nowrap; }
 /* Anomalie non bloquante, hors interface bêta (la version bêta la redéfinit dans lm-design.css) */
 html:not([data-ui="beta"]) .lm-anomalie { color: #8a5a00; }
 

@@ -18,6 +18,7 @@
                 {% else %}
                     Seul un administrateur peut l'autoriser, en retirant ce bonus.
                 {% endif %}
+                {% include 'personnage/fragment/xp_report_info.twig' with {defunt: xpReport.personnageMort, report: xpReport, ctx: 'statut'} %}
             </div>
         {% endif %}
         {{ form(form) }}

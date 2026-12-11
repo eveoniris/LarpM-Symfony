@@ -1,0 +1,57 @@
+{# Icône d'information + fenêtre détaillant le calcul du bonus d'XP d'un défunt (règles XP-05 et XP-06).
+   Paramètres : defunt (Personnage mort), report (XpReport, facultatif), ctx (suffixe d'identifiant unique dans la page).
+   Le <dialog> natif est ouvert par [data-lm-info] (lm-ui.js), il fonctionne en interface classique comme en bêta. #}
+{% set detail = xp_report_detail(defunt) %}
+{% set dialogId = 'xp-detail-' ~ defunt.id ~ '-' ~ (ctx|default('x')) %}
+<button type="button" class="lm-info-btn" data-lm-info="{{ dialogId }}" title="Détail du calcul du bonus d'XP"
+        aria-label="Détail du calcul du bonus d'XP de {{ defunt.identity(false) }}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>
+<dialog class="lm-info-dialog" id="{{ dialogId }}" aria-labelledby="{{ dialogId }}-titre">
+    <form method="dialog">
+        <div class="lm-info-head">
+            <h2 id="{{ dialogId }}-titre">Calcul du bonus d'XP de {{ defunt.identity(false) }} (n°{{ defunt.id }})</h2>
+            <button type="submit" class="lm-info-close" aria-label="Fermer">&times;</button>
+        </div>
+    </form>
+
+    <p class="small">
+        Seuls les XP acquis en jeu comptent. Ne comptent pas : l'XP de création, le bonus lié à l'âge, la naissance d'un héritier,
+        les remboursements de compétence et les bonus déjà reçus d'un autre défunt.
+        Bonus au tiers (autre personnage du joueur) : base / 3 arrondi au supérieur. Bonus à la moitié (héritier) : base / 2 arrondi au supérieur.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr><th scope="col">Date</th><th scope="col">Raison</th><th scope="col" class="lm-xp-num">XP</th><th scope="col">Dans la base ?</th></tr>
+            </thead>
+            <tbody>
+                {% for ligne in detail.lignes %}
+                    <tr class="{{ ligne.compte ? 'lm-xp-compte' : 'lm-xp-exclu' }}">
+                        <td>{{ ligne.date ? ligne.date|date('d/m/Y') : '' }}</td>
+                        <td>{{ ligne.libelle }}</td>
+                        <td class="lm-xp-num">{{ ligne.xp > 0 ? '+' : '' }}{{ ligne.xp }}</td>
+                        <td>{{ ligne.compte ? 'Compté' : 'Écarté : ' ~ ligne.raison }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-muted">Aucun gain d'XP enregistré.</td></tr>
+                {% endfor %}
+                <tr class="lm-xp-total"><td colspan="2">Base (gains comptés, jamais sous 0)</td><td class="lm-xp-num">{{ detail.base }}</td><td></td></tr>
+                <tr><td colspan="2">Au tiers</td><td class="lm-xp-num">{{ detail.tiers }}</td><td>{{ detail.base }} / 3 arrondi au supérieur</td></tr>
+                <tr><td colspan="2">À la moitié (héritier)</td><td class="lm-xp-num">{{ detail.moitie }}</td><td>{{ detail.base }} / 2 arrondi au supérieur</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if report is defined and report %}
+        <p class="small mb-1">
+            <strong>Bonus transmis</strong> : {{ report.xpReporte }} XP en mode {{ report.mode == 'moitie' ? 'moitié (héritier)' : 'tiers' }},
+            calculé sur une base de {{ report.xpBase }}, à {{ report.personnageBeneficiaire.identity(false) }} le {{ report.createdAt|date('d/m/Y') }}.
+        </p>
+        {% if report.xpBase != detail.base %}
+            <p class="small text-warning-emphasis mb-0">
+                La base enregistrée ({{ report.xpBase }}) diffère de celle recalculée aujourd'hui ({{ detail.base }}) : les gains du défunt
+                ont changé depuis le report, ou le calcul a été corrigé. Un scénariste peut annuler ce report puis le refaire.
+            </p>
+        {% endif %}
+    {% endif %}
+</dialog>

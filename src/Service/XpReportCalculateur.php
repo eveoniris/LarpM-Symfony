@@ -30,15 +30,39 @@ final class XpReportCalculateur
     public function base(Personnage $personnage): int
     {
         $base = 0;
-        foreach ($personnage->getExperienceGains() as $gain) {
-            $libelle = trim((string) $gain->getExplanation());
-            if ($this->estExclu($libelle)) {
+        foreach ($this->detail($personnage) as $ligne) {
+            if (!$ligne['compte']) {
                 continue;
             }
-            $base += $gain->getXpGain();
+            $base += $ligne['xp'];
         }
 
         return max(0, $base);
+    }
+
+    /**
+     * Chaque gain du défunt, dans l'ordre, avec la raison pour laquelle il ne compte pas (null s'il compte).
+     * C'est la source unique du calcul et de son affichage détaillé.
+     *
+     * @return list<array{libelle: string, date: ?\DateTimeInterface, xp: int, compte: bool, raison: ?string}>
+     */
+    public function detail(Personnage $personnage): array
+    {
+        $lignes = [];
+        foreach ($personnage->getExperienceGains() as $gain) {
+            $libelle = trim((string) $gain->getExplanation());
+            $raison = $this->raisonExclusion($libelle);
+            $lignes[] = [
+                'libelle' => $libelle,
+                'date' => $gain->getOperationDate(),
+                'xp' => $gain->getXpGain(),
+                'compte' => null === $raison,
+                'raison' => $raison,
+            ];
+        }
+        usort($lignes, static fn (array $a, array $b): int => ($a['date']?->getTimestamp() ?? 0) <=> ($b['date']?->getTimestamp() ?? 0));
+
+        return $lignes;
     }
 
     public function montant(int $base, string $mode): int
@@ -67,27 +91,22 @@ final class XpReportCalculateur
     }
 
     /**
-     * La comparaison ignore casse, accents et forme de l'apostrophe : les historiques saisis à la main ou repris de
-     * l'ancienne application n'ont pas toujours le libellé exact (« Bonus lié à l'âge », « Bonus d'age »...).
+     * Raison pour laquelle un gain ne compte pas dans la base, ou null s'il compte. La comparaison ignore casse,
+     * accents et forme de l'apostrophe : les historiques saisis à la main ou repris de l'ancienne application n'ont
+     * pas toujours le libellé exact (« Bonus lié à l'âge », « Modification liée à l'age »...).
      */
-    private function estExclu(string $libelle): bool
+    private function raisonExclusion(string $libelle): ?string
     {
         $normalise = $this->normaliser($libelle);
 
-        foreach ([self::LIBELLE_CREATION, self::LIBELLE_NAISSANCE_HERITIER] as $exclu) {
-            if ($normalise === $this->normaliser($exclu)) {
-                return true;
-            }
-        }
-
-        return (
-            // Bonus ou modification liés à l'âge
-            1 === preg_match('/^(bonus|modification)\b.{0,20}\bage\b/', $normalise)
-            // Remboursements (retrait de compétence automatique ou saisi à la main) : ce n'est pas un gain de jeu
-            || str_contains($normalise, $this->normaliser(self::LIBELLE_SUPPRESSION_COMPETENCE))
-            || str_contains($normalise, 'rembours')
-            || str_starts_with($normalise, $this->normaliser(self::PREFIXE_REPORT))
-        );
+        return match (true) {
+            $normalise === $this->normaliser(self::LIBELLE_CREATION) => 'XP de création du personnage',
+            1 === preg_match('/^(bonus|modification)\b.{0,20}\bage\b/', $normalise) => 'Bonus lié à l\'âge',
+            $normalise === $this->normaliser(self::LIBELLE_NAISSANCE_HERITIER) => 'Naissance de l\'héritier',
+            str_contains($normalise, $this->normaliser(self::LIBELLE_SUPPRESSION_COMPETENCE)) || str_contains($normalise, 'rembours') => 'Remboursement (retrait de compétence)',
+            str_starts_with($normalise, $this->normaliser(self::PREFIXE_REPORT)) => 'Bonus déjà reçu d\'un autre défunt',
+            default => null,
+        };
     }
 
     private function normaliser(string $libelle): string
