@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.eveoniris.larpmcompagnon",
+      "sha256_cert_fingerprints": ["FA:F5:27:1D:86:DF:C5:FF:B4:12:E0:85:EB:41:EB:70:EE:F7:95:EC:F9:E3:D5:5C:41:3A:01:0C:4D:B3:76:C6"]
+    }
+  }
+]
