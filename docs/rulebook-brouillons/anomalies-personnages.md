@@ -80,6 +80,23 @@ La renommée de la fiche est égale à la somme de son historique de renommée.
 
 `AnomalieServiceTest`
 
+## Anomalie — Langues en trop ou manquantes (ANO-01) - À CONFIRMER
+
+### Règle
+
+Le personnage connaît autant de langues que lui en donnent son origine (langue principale et langues secondaires du
+territoire d'origine), son groupe, ses parents et ses compétences (attributs Langue et Langue ancienne). Une langue
+de l'origine, même ancienne, n'est jamais « en trop ». Les langues données par un bonus ne sont pas stockées sur le
+personnage : elles ne comptent ni en trop ni en manque.
+
+### Statut
+
+À CONFIRMER
+
+### Tests
+
+`PersonnageAnomalieTest`
+
 ## Anomalie — Même langue en double (ANO-13) - À CONFIRMER
 
 ### Règle
