@@ -1,0 +1,35 @@
+{# Formulaire d'une valeur de restriction. Variables : form, categories (datalist). #}
+{% set beta = app.user is not null and app.user.uiBeta %}
+
+{{ form_start(form) }}
+	{{ form_row(form.label) }}
+	{{ form_row(form.categorie) }}
+	<datalist id="restriction-categories">
+		{% for categorie in categories %}
+			<option value="{{ categorie }}"></option>
+		{% endfor %}
+	</datalist>
+	{{ form_row(form.ordre) }}
+	{{ form_row(form.actif) }}
+
+	{% if beta %}
+		<div class="lm-formbar">
+			<span></span>
+			<div class="lm-actions">
+				<a class="lm-btn" href="{{ path('restriction.list') }}">Annuler</a>
+				{% if form.save_continue is defined %}
+					<button type="submit" id="{{ form.save_continue.vars.id }}" name="{{ form.save_continue.vars.full_name }}" class="lm-btn">{{ form.save_continue.vars.label }}</button>{% do form.save_continue.setRendered %}
+				{% endif %}
+				<button type="submit" id="{{ form.save.vars.id }}" name="{{ form.save.vars.full_name }}" class="lm-btn lm-btn--primary">{{ form.save.vars.label }}</button>{% do form.save.setRendered %}
+			</div>
+		</div>
+	{% else %}
+		<div class="d-flex gap-2">
+			<a class="btn btn-secondary" href="{{ path('restriction.list') }}">Annuler</a>
+			{% if form.save_continue is defined %}
+				{{ form_widget(form.save_continue, {'attr': {'class': 'btn btn-secondary'}}) }}
+			{% endif %}
+			{{ form_widget(form.save, {'attr': {'class': 'btn btn-primary'}}) }}
+		</div>
+	{% endif %}
+{{ form_end(form) }}
