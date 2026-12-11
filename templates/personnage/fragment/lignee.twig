@@ -89,6 +89,7 @@
                         <strong>Bonus d'XP reçu :</strong> {{ bonusRecu.xpReporte }} XP
                         ({{ bonusRecu.mode == 'moitie' ? 'moitié, héritier' : 'tiers' }}) à la mort de
                         <a href="{{ path('personnage.detail', {'personnage': bonusRecu.personnageMort.id}) }}">{{ bonusRecu.personnageMort.identity(false) }}</a>
+                        {% include 'personnage/fragment/xp_report_info.twig' with {defunt: bonusRecu.personnageMort, report: bonusRecu, ctx: 'recu'} %}
                     </li>
                 {% endif %}
                 {% if heritiersXp|length > 0 %}
@@ -103,6 +104,7 @@
                                     {% endif %}
                                     {% if ligne.servi %}
                                         <span class="badge bg-info text-dark">bonus de {{ ligne.servi.xpReporte }} XP reçu de {{ ligne.servi.personnageMort.identity(false) }}</span>
+                                        {% include 'personnage/fragment/xp_report_info.twig' with {defunt: ligne.servi.personnageMort, report: ligne.servi, ctx: 'h' ~ ligne.personnage.id} %}
                                     {% elseif not personnage.vivant %}
                                         <span class="badge bg-warning text-dark">bonus non transmis</span>
                                     {% endif %}

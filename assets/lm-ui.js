@@ -5,6 +5,8 @@
  * - Copie dans le presse-papiers : [data-gs-copy="#id"] (listes d'e-mails des groupes transverses).
  * - Photo en grand : a[data-lm-photo] ouvre l'image dans une fenêtre modale (<dialog>), le lien garde son
  *   comportement normal avec Ctrl, Cmd, Maj ou un clic autre que le principal.
+ * - Fenêtre d'information : [data-lm-info="id"] ouvre le <dialog class="lm-info-dialog"> d'identifiant id (Échap, clic sur
+ *   le fond ou bouton pour fermer). Sans <dialog>, le bouton reste inerte.
  * - Confirmation d'une action : [data-lm-confirm="message"] sur un formulaire ou sur son bouton d'envoi ouvre une fenêtre
  *   modale (<dialog>) à la place du confirm() du navigateur ; [data-lm-confirm-label] change le texte du bouton de
  *   confirmation et [data-lm-confirm-danger] le colore en rouge. Sans <dialog>, repli sur confirm().
@@ -234,6 +236,19 @@ if (!window.lmUiBound) {
         const copy = event.target.closest('[data-gs-copy]');
         if (copy) {
             copyToClipboard(copy);
+            return;
+        }
+        const info = event.target.closest('[data-lm-info]');
+        if (info && typeof HTMLDialogElement !== 'undefined') {
+            const dialog = document.getElementById(info.dataset.lmInfo);
+            if (dialog) {
+                event.preventDefault();
+                dialog.showModal();
+            }
+            return;
+        }
+        if (event.target.matches && event.target.matches('dialog.lm-info-dialog')) {
+            event.target.close(); // clic sur le fond
             return;
         }
         const photo = event.target.closest('a[data-lm-photo]');
