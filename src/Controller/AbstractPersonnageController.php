@@ -41,8 +41,9 @@ abstract class AbstractPersonnageController extends AbstractController
     protected function getParticipant(Personnage $personnage, Request $request): ?Participant
     {
         if ($id = $request->query->get('participant')) {
+            // Le participant désigné dans l'URL doit être une participation de ce personnage
             $participant = $this->entityManager->getRepository(Participant::class)->findOneBy(['id' => $id]);
-            if ($participant) {
+            if ($participant && $participant->getPersonnage()?->getId() === $personnage->getId()) {
                 return $participant;
             }
         }
