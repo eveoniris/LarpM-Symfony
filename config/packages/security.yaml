@@ -109,7 +109,7 @@ security:
         # Documentation OpenAPI (Swagger UI) : publique, ne contient que le contrat de l'API, aucune donnée.
         - { path: ^/api/doc, roles: PUBLIC_ACCESS }
         - { path: ^/api/admin, roles: ROLE_API_READ }
-        - { path: ^/api,       roles: [ IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_REMEMBERED ] }
+        - { path: ^/api,       roles: IS_AUTHENTICATED_REMEMBERED }
         # Pages publiques (visiteur non connecté). Toute nouvelle page publique doit être ajoutée ici
         # ET dans tests/Functional/Security/MatriceAccesAnonymeTest.php.
         - { path: ^/$, roles: PUBLIC_ACCESS }
