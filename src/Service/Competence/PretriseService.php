@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Service\Competence;
 
+use App\Entity\AttributeType;
 use App\Entity\Level;
 use App\Entity\Priere;
 use App\Enum\TriggerType;
 use App\Service\CompetenceService;
+use App\Service\PrieresCorrectionService;
 
+// @mago-expect lint:cyclomatic-complexity
 class PretriseService extends CompetenceService
 {
     protected bool $hasBonus = true;
@@ -63,11 +66,41 @@ class PretriseService extends CompetenceService
         ];
     }
 
+    /**
+     * Retire les déclencheurs du niveau et les prières qu'il permettait : la compétence est déjà retirée du personnage,
+     * le quota (attributs « Prière N » des compétences restantes) a donc baissé. Seuls les niveaux de prière que
+     * donnait la compétence retirée sont touchés ; au-delà du quota, les prières hors religion Fervent/Fanatique
+     * partent d'abord. Un excédent sans prière désignable reste signalé sur la page des anomalies (ANO-04e).
+     */
     public function remove(): void
     {
-        // TODO remove priere ?
-
         $this->removeRules($this->getRules());
+
+        $niveaux = $this->niveauxDePrieresDonnes();
+        if ([] === $niveaux) {
+            return;
+        }
+
+        $personnage = $this->getPersonnage();
+        foreach ((new PrieresCorrectionService())->analyser($personnage) as $action) {
+            if ('retirer' === $action['action'] && null !== $action['priere'] && \in_array($action['niveau'], $niveaux, strict: true)) {
+                $personnage->removePriere($action['priere']);
+                $action['priere']->removePersonnage($personnage);
+            }
+        }
+    }
+
+    /** @return list<int> niveaux de prière (1 à 4) dont la compétence retirée donnait un quota */
+    private function niveauxDePrieresDonnes(): array
+    {
+        $niveaux = [];
+        foreach (AttributeType::$PRIERES as $index => $attribut) {
+            if ((int) $this->getCompetence()?->getAttributeValue($attribut) > 0) {
+                $niveaux[] = $index + 1;
+            }
+        }
+
+        return $niveaux;
     }
 
     public function validateApprendre(): void
