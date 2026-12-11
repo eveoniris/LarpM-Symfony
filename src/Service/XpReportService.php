@@ -58,7 +58,7 @@ final readonly class XpReportService
         }
 
         $gain = (new ExperienceGain())
-            ->setExplanation($this->libelleGain($mort))
+            ->setExplanation($this->libelleGain($mort, $mode))
             ->setOperationDate(new DateTime())
             ->setXpGain($xp)
             ->setPersonnage($beneficiaire);
@@ -93,13 +93,13 @@ final readonly class XpReportService
     }
 
     /**
-     * Libellé du gain, avec les numéros du défunt et de son joueur pour les retrouver. Le nom est raccourci au besoin :
-     * la colonne est limitée à 100 octets et les numéros doivent rester entiers.
+     * Libellé du gain, avec le numéro du défunt et la qualité du bénéficiaire (héritier ou non, le bonus diffère). Le nom
+     * est raccourci au besoin : la colonne est limitée à 100 octets et la fin du libellé doit rester entière.
      */
-    private function libelleGain(Personnage $mort): string
+    private function libelleGain(Personnage $mort, string $mode): string
     {
-        $joueurId = $mort->getUser()?->getId();
-        $numeros = \sprintf(' (perso %d%s)', $mort->getId(), null === $joueurId ? '' : ', joueur ' . $joueurId);
+        $qualite = XpReportCalculateur::MODE_MOITIE === $mode ? 'héritier, moitié' : 'tiers';
+        $numeros = \sprintf(' (perso %d, %s)', $mort->getId(), $qualite);
         $place = 100 - \strlen(XpReportCalculateur::PREFIXE_REPORT) - \strlen($numeros);
 
         return XpReportCalculateur::PREFIXE_REPORT . mb_strcut($mort->getIdentity(withId: false), start: 0, length: $place) . $numeros;
