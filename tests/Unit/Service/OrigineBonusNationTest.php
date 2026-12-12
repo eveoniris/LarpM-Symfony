@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
+use App\Repository\ParticipantRepository;
 use App\Service\OrigineBonusService;
 use App\Service\PremiereParticipation;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,7 +26,7 @@ class OrigineBonusNationTest extends TestCase
     {
         $this->f = new OrigineBonusFixtures();
         $em = $this->createStub(EntityManagerInterface::class);
-        $this->service = new OrigineBonusService($em, new PremiereParticipation($em));
+        $this->service = new OrigineBonusService($em, new PremiereParticipation($this->createStub(ParticipantRepository::class)));
     }
 
     public function testFiefSousUneRegionSousLaNationEstDansLOrigine(): void

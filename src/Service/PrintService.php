@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Personnage;
+use App\Repository\PersonnageRepository;
 use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -24,6 +25,7 @@ class PrintService
     public function __construct(
         private readonly Environment $twig,
         private readonly EntityManagerInterface $entityManager,
+        private readonly PersonnageRepository $personnageRepository,
     ) {
     }
 
@@ -35,7 +37,7 @@ class PrintService
      */
     public function streamPersonnageFiches(array $personnageIds, string $fragment, string $title = ''): StreamedResponse
     {
-        $repository = $this->entityManager->getRepository(Personnage::class);
+        $repository = $this->personnageRepository;
 
         return $this->streamFragments($personnageIds, $repository->find(...), static fn (Personnage $personnage): array => ['personnage' => $personnage, 'extends' => false], $fragment, $title);
     }

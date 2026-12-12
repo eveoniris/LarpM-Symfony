@@ -7,6 +7,8 @@ namespace App\Service\Rulebook;
 use App\Entity\RulebookDomaine;
 use App\Entity\RulebookRegle;
 use App\Entity\RulebookRevision;
+use App\Repository\RulebookDomaineRepository;
+use App\Repository\RulebookRegleRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -35,6 +37,8 @@ final class RulebookImportService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly MarkdownNormalizer $normalizer,
+        private readonly RulebookRegleRepository $rulebookRegleRepository,
+        private readonly RulebookDomaineRepository $rulebookDomaineRepository,
     ) {
     }
 
@@ -57,7 +61,7 @@ final class RulebookImportService
             $domaine = $domaines[$importee->domaineCode] ?? $this->trouverOuCreerDomaine($importee, \count($domaines), $appliquer);
             $domaines[$importee->domaineCode] = $domaine;
 
-            $existante = null === $domaine->getId() ? null : $this->entityManager->getRepository(RulebookRegle::class)->findOneBy(['domaine' => $domaine, 'titre' => $importee->titre]);
+            $existante = null === $domaine->getId() ? null : $this->rulebookRegleRepository->findOneBy(['domaine' => $domaine, 'titre' => $importee->titre]);
             if (null !== $existante) {
                 $lignes[] = new ImportLigne($importee, $existante->getCode(), false);
 
@@ -84,7 +88,7 @@ final class RulebookImportService
 
     private function trouverOuCreerDomaine(RegleImportee $importee, int $position, bool $appliquer): RulebookDomaine
     {
-        $domaine = $this->entityManager->getRepository(RulebookDomaine::class)->findOneBy(['code' => $importee->domaineCode]);
+        $domaine = $this->rulebookDomaineRepository->findOneBy(['code' => $importee->domaineCode]);
         if (null !== $domaine) {
             return $domaine;
         }
@@ -141,7 +145,7 @@ final class RulebookImportService
 
         do {
             $code = \sprintf('%s-%02d', $prefixe, $numero++);
-        } while (null !== $this->entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => $code]));
+        } while (null !== $this->rulebookRegleRepository->findOneBy(['code' => $code]));
 
         return $code;
     }

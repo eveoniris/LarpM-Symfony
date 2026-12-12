@@ -6,6 +6,20 @@ namespace App\Tests\Unit\Service;
 
 use App\Entity\User;
 use App\Enum\Role;
+use App\Repository\CompetenceFamilyRepository;
+use App\Repository\DomaineRepository;
+use App\Repository\EspeceRepository;
+use App\Repository\GroupeGnRepository;
+use App\Repository\IngredientRepository;
+use App\Repository\ItemRepository;
+use App\Repository\LangueRepository;
+use App\Repository\LevelRepository;
+use App\Repository\LoiRepository;
+use App\Repository\PersonnageRepository;
+use App\Repository\ReligionRepository;
+use App\Repository\RessourceRepository;
+use App\Repository\SortRepository;
+use App\Repository\TechnologieRepository;
 use App\Service\CompetenceService;
 use App\Service\ConditionsService;
 use App\Service\DataFormatterService;
@@ -32,7 +46,7 @@ class PersonnageServiceStaffTest extends TestCase
     /**
      * @param list<string> $grantedRoles rôles globaux accordés à l'utilisateur courant
      */
-    private function makeService(array $grantedRoles, ?EntityManagerInterface $entityManager = null): PersonnageService
+    private function makeService(array $grantedRoles, ?EntityManagerInterface $entityManager = null, ?PersonnageRepository $personnageRepository = null): PersonnageService
     {
         $security = $this->createStub(Security::class);
         $security->method('isGranted')->willReturnCallback(static fn (mixed $attribute): bool => \in_array($attribute, $grantedRoles, true));
@@ -46,7 +60,24 @@ class PersonnageServiceStaffTest extends TestCase
             $this->createStub(ConditionsService::class),
             $this->createStub(DataFormatterService::class),
             $this->createStub(LoggerInterface::class),
-            new PersonnageRessourceService($this->createStub(EntityManagerInterface::class), $this->createStub(ConditionsService::class), $this->createStub(GroupeService::class)),
+            new PersonnageRessourceService(
+                $this->createStub(ConditionsService::class),
+                $this->createStub(GroupeService::class),
+                $this->createStub(IngredientRepository::class),
+                $this->createStub(ItemRepository::class),
+                $this->createStub(RessourceRepository::class),
+            ),
+            $personnageRepository ?? $this->createStub(PersonnageRepository::class),
+            $this->createStub(ReligionRepository::class),
+            $this->createStub(LevelRepository::class),
+            $this->createStub(GroupeGnRepository::class),
+            $this->createStub(LangueRepository::class),
+            $this->createStub(CompetenceFamilyRepository::class),
+            $this->createStub(DomaineRepository::class),
+            $this->createStub(SortRepository::class),
+            $this->createStub(TechnologieRepository::class),
+            $this->createStub(EspeceRepository::class),
+            $this->createStub(LoiRepository::class),
         );
     }
 
@@ -73,11 +104,13 @@ class PersonnageServiceStaffTest extends TestCase
 
     public function testCanCreatePersonnageStaffBypassesLimitWithoutHittingDatabase(): void
     {
-        // L'EntityManager ne doit JAMAIS être sollicité : le staff sort avant le comptage.
+        // La base ne doit JAMAIS être sollicitée : le staff sort avant le comptage.
         $entityManager = $this->createMock(EntityManagerInterface::class);
-        $entityManager->expects(static::never())->method('getRepository');
+        $entityManager->expects(static::never())->method(static::anything());
+        $personnageRepository = $this->createMock(PersonnageRepository::class);
+        $personnageRepository->expects(static::never())->method(static::anything());
 
-        $service = $this->makeService([Role::SCENARISTE->value], $entityManager);
+        $service = $this->makeService([Role::SCENARISTE->value], $entityManager, $personnageRepository);
 
         static::assertTrue($service->canCreatePersonnage(new User()));
     }

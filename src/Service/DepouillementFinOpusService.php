@@ -16,6 +16,7 @@ use App\Enum\ActionFinOpus;
 use App\Enum\ActionStatut;
 use App\Enum\ChronologyType;
 use App\Enum\DepouillementType;
+use App\Repository\RenommeHistoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -40,6 +41,7 @@ readonly class DepouillementFinOpusService
         private EntityManagerInterface $entityManager,
         private DepouillementContenuService $contenuService,
         private DepouillementEnveloppeResolver $resolver,
+        private RenommeHistoryRepository $renommeHistoryRepository,
     ) {
     }
 
@@ -144,7 +146,7 @@ readonly class DepouillementFinOpusService
     private function soie(Depouillement $depouillement, Personnage $personnage, ResultatApprentissages $resultat): void
     {
         $explication = 'LH' . $depouillement->getGn()->getId() . ' - Soie';
-        $existe = null !== $this->entityManager->getRepository(RenommeHistory::class)->findOneBy(['personnage' => $personnage, 'explication' => $explication]);
+        $existe = null !== $this->renommeHistoryRepository->findOneBy(['personnage' => $personnage, 'explication' => $explication]);
         if ($existe) {
             $resultat->ignores[] = 'renommée +1 (soie, déjà donnée pour ce GN)';
 

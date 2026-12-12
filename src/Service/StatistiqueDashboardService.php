@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\Classe;
-use App\Entity\Competence;
 use App\Entity\Genre;
 use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\Langue;
 use App\Entity\Participant;
+use App\Repository\ClasseRepository;
+use App\Repository\CompetenceRepository;
+use App\Repository\GroupeGnRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -23,6 +24,9 @@ readonly class StatistiqueDashboardService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private ClasseRepository $classeRepository,
+        private CompetenceRepository $competenceRepository,
+        private GroupeGnRepository $groupeGnRepository,
     ) {
     }
 
@@ -87,8 +91,7 @@ readonly class StatistiqueDashboardService
             ->getQuery()
             ->getArrayResult();
 
-        $classes = $em
-            ->getRepository(Classe::class)
+        $classes = $this->classeRepository
             ->getQueryBuilderFindAllOrderedByLabel()
             ->select('c.label_masculin AS label', 'COUNT(p.id) AS value')
             ->leftJoin('c.personnages', 'p')
@@ -99,8 +102,7 @@ readonly class StatistiqueDashboardService
             ->getQuery()
             ->getArrayResult();
 
-        $competences = $em
-            ->getRepository(Competence::class)
+        $competences = $this->competenceRepository
             ->getQueryBuilderFindAllOrderedByLabel()
             ->select('cf.label AS family_label', 'l.label AS level_label', 'COUNT(p.id) AS value')
             ->leftJoin('c.personnages', 'p')
@@ -168,8 +170,7 @@ readonly class StatistiqueDashboardService
      */
     private function getGroupesGnJoueurs(Gn $gn): array
     {
-        return $this->entityManager
-            ->getRepository(GroupeGn::class)
+        return $this->groupeGnRepository
             ->createQueryBuilder('gg')
             ->innerJoin('gg.groupe', 'g')
             ->addSelect('g')

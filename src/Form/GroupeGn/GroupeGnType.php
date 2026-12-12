@@ -11,7 +11,6 @@ use App\Entity\User;
 use App\Enum\Role;
 use App\Repository\GroupeGnRepository;
 use App\Repository\PersonnageRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;
@@ -29,8 +28,8 @@ class GroupeGnType extends AbstractType
 {
     public function __construct(
         private readonly Security $security,
-        private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
+        private readonly GroupeGnRepository $groupeGnRepository,
     ) {
     }
 
@@ -128,7 +127,7 @@ class GroupeGnType extends AbstractType
     private function personnageTitreFieldOptions(GroupeGn $groupeGn, string $field, ?string $label): array
     {
         /** @var GroupeGnRepository $groupeGnRepository */
-        $groupeGnRepository = $this->entityManager->getRepository(GroupeGn::class);
+        $groupeGnRepository = $this->groupeGnRepository;
         $gn = $groupeGn->getGn();
 
         return [
