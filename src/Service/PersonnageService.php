@@ -623,6 +623,44 @@ class PersonnageService
         /** @var ArrayCollection<int, PersonnageLangues> $all */
         $all = new ArrayCollection($personnage->getPersonnageLangues()->toArray());
 
+        foreach ($this->languesDeBonus($personnage) as $ligne) {
+            $this->addLangueToAll($personnage, $ligne['langue'], $all, $ligne['bonus']);
+        }
+
+        return $all;
+    }
+
+    /**
+     * Anomalies de langues du personnage. Une langue donnée par un de ses bonus (origine, groupe, merveille, personnel)
+     * n'est pas « en trop », même si elle a aussi été ajoutée à la main sur le personnage.
+     */
+    public function languesAnomaliesMessage(Personnage $personnage): string
+    {
+        $message = $personnage->getLanguesAnomaliesMessage();
+        if (!str_contains($message, 'en trop')) {
+            return $message;
+        }
+
+        $ids = [];
+        foreach ($this->languesDeBonus($personnage) as $ligne) {
+            $id = $ligne['langue']->getId();
+            if (null !== $id) {
+                $ids[] = $id;
+            }
+        }
+
+        return [] === $ids ? $message : $personnage->getLanguesAnomaliesMessage($ids);
+    }
+
+    /**
+     * Langues que donnent les bonus actifs du personnage, conditions vérifiées.
+     *
+     * @return list<array{langue: Langue, bonus: Bonus}>
+     */
+    private function languesDeBonus(Personnage $personnage): array
+    {
+        $langues = [];
+
         /** @var Bonus $bonus */
         foreach ($this->personnageRessourceService->getAllBonus($personnage, BonusType::LANGUE) as $bonus) {
             if (!$bonus->isLanguage()) {
@@ -663,11 +701,11 @@ class PersonnageService
                     $langue->setGroupeLangue($groupeLangue);
                 }
 
-                $this->addLangueToAll($personnage, $langue, $all, $bonus);
+                $langues[] = ['langue' => $langue, 'bonus' => $bonus];
             }
         }
 
-        return $all;
+        return $langues;
     }
 
     /**
