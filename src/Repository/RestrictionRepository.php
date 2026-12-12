@@ -4,45 +4,60 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Restriction;
+use Doctrine\ORM\QueryBuilder;
+
 class RestrictionRepository extends BaseRepository
 {
-    /** @return array<int, \App\Entity\Restriction> */
+    /** @return array<int, Restriction> */
     public function findAllOrderedByLabel(): array
     {
-        /** @var array<int, \App\Entity\Restriction> */
+        /** @var array<int, Restriction> */
         return $this->findBy([], ['label' => 'ASC']);
     }
 
     /**
      * Valeurs proposées aux utilisateurs, dans l'ordre d'affichage : les actives, plus celles déjà choisies.
      *
-     * @param array<int, \App\Entity\Restriction> $dejaChoisies
+     * @param array<int, Restriction> $dejaChoisies
      */
-    public function createProposeesQueryBuilder(array $dejaChoisies = []): \Doctrine\ORM\QueryBuilder
+    public function createProposeesQueryBuilder(array $dejaChoisies = []): QueryBuilder
     {
         $qb = $this->createQueryBuilder('r')->where('r.actif = true');
         if ([] !== $dejaChoisies) {
             $qb->orWhere('r IN (:dejaChoisies)')->setParameter('dejaChoisies', $dejaChoisies);
         }
 
-        return $qb->orderBy('r.ordre', 'ASC')->addOrderBy('r.label', 'ASC');
+        return $this->trierParSection($qb);
+    }
+
+    /**
+     * Ordre d'affichage : « Aucune » en tête, les sections (catégories) selon leur plus petit ordre, les valeurs sans
+     * catégorie, « Autre » à la fin. Dans une section, les valeurs sont triées par ordre alphabétique.
+     */
+    private function trierParSection(QueryBuilder $qb): QueryBuilder
+    {
+        return $qb
+            ->addSelect('CASE WHEN r.code = :codeAucune THEN 0 WHEN r.code = :codeAutre THEN 3 WHEN r.categorie IS NULL THEN 2 ELSE 1 END AS HIDDEN rang')
+            ->addSelect('(SELECT MIN(section.ordre) FROM ' . Restriction::class . ' section WHERE section.categorie = r.categorie) AS HIDDEN ordreSection')
+            ->setParameter('codeAucune', Restriction::CODE_AUCUNE)
+            ->setParameter('codeAutre', Restriction::CODE_AUTRE)
+            ->orderBy('rang', 'ASC')
+            ->addOrderBy('ordreSection', 'ASC')
+            ->addOrderBy('r.categorie', 'ASC')
+            ->addOrderBy('r.label', 'ASC');
     }
 
     /**
      * Toute la liste, dans l'ordre d'affichage, avec le nombre d'utilisateurs de chaque valeur.
      *
-     * @return list<array{0: \App\Entity\Restriction, nombre: int}>
+     * @return list<array{0: Restriction, nombre: int}>
      */
     public function findAllAvecNombre(): array
     {
-        /** @var list<array{0: \App\Entity\Restriction, nombre: int}> */
+        /** @var list<array{0: Restriction, nombre: int}> */
         return $this
-            ->createQueryBuilder('r')
-            ->select('r', 'COUNT(u.id) AS nombre')
-            ->leftJoin('r.users', 'u')
-            ->groupBy('r.id')
-            ->orderBy('r.ordre', 'ASC')
-            ->addOrderBy('r.label', 'ASC')
+            ->trierParSection($this->createQueryBuilder('r')->select('r', 'COUNT(u.id) AS nombre')->leftJoin('r.users', 'u')->groupBy('r.id'))
             ->getQuery()
             ->getResult();
     }
@@ -65,7 +80,7 @@ class RestrictionRepository extends BaseRepository
      *
      * @return int nombre d'utilisateurs reportés
      */
-    public function reporterChoix(\App\Entity\Restriction $source, \App\Entity\Restriction $cible): int
+    public function reporterChoix(Restriction $source, Restriction $cible): int
     {
         $connection = $this->getEntityManager()->getConnection();
         $reportes =
