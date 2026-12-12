@@ -8,7 +8,6 @@ use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Enum\PersonnageRoleType;
 use App\Repository\ParticipantRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedValueException;
@@ -23,7 +22,7 @@ class ChainePersonnagesCoherenteValidator extends ConstraintValidator
     ];
 
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
+        private readonly ParticipantRepository $participantRepository,
     ) {
     }
 
@@ -124,7 +123,7 @@ class ChainePersonnagesCoherenteValidator extends ConstraintValidator
         }
 
         /** @var ParticipantRepository $repository */
-        $repository = $this->entityManager->getRepository(Participant::class);
+        $repository = $this->participantRepository;
         $gn = $participant->getGn();
 
         foreach ($engages as $role => $personnage) {

@@ -7,7 +7,7 @@ namespace App\Service;
 use App\Entity\Competence;
 use App\Entity\Personnage;
 use App\Enum\CompetenceFamilyType;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\CompetenceRepository;
 
 /**
  * Personnages qui ont des prières sans la compétence Prêtrise du niveau (ajouts manuels) : achète en XP les niveaux de
@@ -24,8 +24,8 @@ class PretriseManquanteService
     private ?array $pretrises = null;
 
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
         private readonly CompetenceService $competenceService,
+        private readonly CompetenceRepository $competenceRepository,
     ) {
     }
 
@@ -150,7 +150,7 @@ class PretriseManquanteService
         if (null === $this->pretrises) {
             $this->pretrises = [];
             /** @var list<Competence> $competences */
-            $competences = $this->entityManager->getRepository(Competence::class)->createQueryBuilder('c')->getQuery()->getResult();
+            $competences = $this->competenceRepository->createQueryBuilder('c')->getQuery()->getResult();
             foreach ($competences as $competence) {
                 if (CompetenceFamilyType::PRIESTHOOD === $competence->getCompetenceFamily()?->getCompetenceFamilyType()) {
                     $this->pretrises[(int) $competence->getLevel()?->getIndex()] = $competence;

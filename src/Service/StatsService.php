@@ -9,6 +9,7 @@ use App\Entity\CompetenceFamily;
 use App\Entity\Gn;
 use App\Entity\InterJeu;
 use App\Enum\Role;
+use App\Repository\CompetenceFamilyRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NativeQuery;
 use Doctrine\ORM\Query\ResultSetMapping;
@@ -17,6 +18,7 @@ class StatsService
 {
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
+        private readonly CompetenceFamilyRepository $competenceFamilyRepository,
     ) {
     }
 
@@ -795,7 +797,7 @@ class StatsService
      */
     public function getPersonnagesExtractFamilies(): array
     {
-        return $this->entityManager->getRepository(CompetenceFamily::class)->findBy([], ['id' => 'ASC']);
+        return $this->competenceFamilyRepository->findBy([], ['id' => 'ASC']);
     }
 
     /**

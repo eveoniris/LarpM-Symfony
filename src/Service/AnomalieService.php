@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Personnage;
 use App\Enum\AnomalieType;
+use App\Repository\PersonnageRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -33,6 +34,7 @@ class AnomalieService
         private readonly PretriseManquanteService $pretriseManquante,
         private readonly DeclencheursOrphelinsService $declencheursOrphelins,
         private readonly PersonnageService $personnageService,
+        private readonly PersonnageRepository $personnageRepository,
     ) {
     }
 
@@ -253,7 +255,7 @@ class AnomalieService
     {
         $lignes = [];
         foreach (array_chunk($this->vivants($ids), self::LOT) as $lot) {
-            foreach ($this->entityManager->getRepository(Personnage::class)->findBy(['id' => $lot]) as $personnage) {
+            foreach ($this->personnageRepository->findBy(['id' => $lot]) as $personnage) {
                 array_push($lignes, ...$this->anomaliesDuPersonnage($personnage));
             }
             $this->entityManager->clear();

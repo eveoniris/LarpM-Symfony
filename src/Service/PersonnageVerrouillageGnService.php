@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Entity\Age;
-use App\Entity\Classe;
 use App\Entity\Competence;
 use App\Entity\ExperienceGain;
 use App\Entity\Genre;
@@ -15,17 +13,21 @@ use App\Entity\Personnage;
 use App\Entity\PersonnageSecondaire;
 use App\Entity\PersonnagesReligions;
 use App\Entity\PersonnageTrigger;
-use App\Entity\ReligionLevel;
-use App\Entity\RenommeHistory;
 use App\Entity\Territoire;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\LevelType;
 use App\Enum\TriggerType;
+use App\Repository\AgeRepository;
+use App\Repository\ClasseRepository;
+use App\Repository\GnRepository;
 use App\Repository\ParticipantRepository;
-use App\Service\Competence\LitteratureService;
+use App\Repository\PersonnageRepository;
+use App\Repository\ReligionLevelRepository;
 use App\Repository\RenommeHistoryRepository;
-use DateTime;
+use App\Repository\TerritoireRepository;
+use App\Service\Competence\LitteratureService;
 use Closure;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
 use Psr\Log\LoggerInterface;
@@ -40,6 +42,14 @@ final class PersonnageVerrouillageGnService
         private readonly LoggerInterface $logger,
         private readonly CompetenceService $competenceService,
         private readonly PersonnageService $personnageService,
+        private readonly GnRepository $gnRepository,
+        private readonly ParticipantRepository $participantRepository,
+        private readonly RenommeHistoryRepository $renommeHistoryRepository,
+        private readonly ReligionLevelRepository $religionLevelRepository,
+        private readonly TerritoireRepository $territoireRepository,
+        private readonly ClasseRepository $classeRepository,
+        private readonly AgeRepository $ageRepository,
+        private readonly PersonnageRepository $personnageRepository,
     ) {
     }
 
@@ -49,11 +59,11 @@ final class PersonnageVerrouillageGnService
      */
     public function lockGnGiveNoblityGnRenomme(?Gn $gn = null, int $pts = 2, bool $asGenerator = false, ?Closure $onGain = null): Generator
     {
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
+        $gnRepository = $this->gnRepository;
         /** @var ParticipantRepository $participantRepository */
-        $participantRepository = $this->entityManager->getRepository(Participant::class);
+        $participantRepository = $this->participantRepository;
         /** @var RenommeHistoryRepository $renommeHistoryRepository */
-        $renommeHistoryRepository = $this->entityManager->getRepository(RenommeHistory::class);
+        $renommeHistoryRepository = $this->renommeHistoryRepository;
 
         $gn ??= $gnRepository->findNext();
 
@@ -103,9 +113,9 @@ final class PersonnageVerrouillageGnService
      */
     public function lockGnGiveLiteratureGnBonus(?Gn $gn = null, bool $asGenerator = false, ?Closure $onGain = null): Generator
     {
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
+        $gnRepository = $this->gnRepository;
         /** @var ParticipantRepository $participantRepository */
-        $participantRepository = $this->entityManager->getRepository(Participant::class);
+        $participantRepository = $this->participantRepository;
 
         $gn ??= $gnRepository->findNext();
 
@@ -277,11 +287,10 @@ final class PersonnageVerrouillageGnService
          * 28 => [40, 130],
          * ];*/
 
-        $religionLevel = $this->entityManager->getRepository(ReligionLevel::class)->findOneBy(['index' => 1]);
+        $religionLevel = $this->religionLevelRepository->findOneBy(['index' => 1]);
 
         /** @var Territoire[] $territoires */
-        $territoires = $this->entityManager
-            ->getRepository(Territoire::class)
+        $territoires = $this->territoireRepository
             ->createQueryBuilder('t')
             ->join('t.constructions', 'c')
             ->where('t.sanctuaireReligion IS NOT NULL')
@@ -351,10 +360,10 @@ final class PersonnageVerrouillageGnService
 
     public function lockGnSetDefaultCharacter(?Gn $gn = null): void
     {
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
-        $classeRepository = $this->entityManager->getRepository(Classe::class);
+        $gnRepository = $this->gnRepository;
+        $classeRepository = $this->classeRepository;
         $personnageSecondaireRepository = $this->entityManager->getRepository(PersonnageSecondaire::class);
-        $participantRepository = $this->entityManager->getRepository(Participant::class);
+        $participantRepository = $this->participantRepository;
         $gn ??= $gnRepository->findNext();
 
         // Attribution par défaut
@@ -364,8 +373,8 @@ final class PersonnageVerrouillageGnService
         // On force les joueurs sans personnage à être Soldat
         $classe = $classeRepository->findOneBy(['id' => 14]); // Soldat
         $cache = 0;
-        $age = $this->entityManager->getRepository(Age::class)->findOneBy(['id' => 1]);
-        $territoire = $this->entityManager->getRepository(Territoire::class)->findOneBy(['id' => 1]);
+        $age = $this->ageRepository->findOneBy(['id' => 1]);
+        $territoire = $this->territoireRepository->findOneBy(['id' => 1]);
         $genreM = $this->entityManager->getRepository(Genre::class)->findOneBy(['id' => 1]);
         $genreF = $this->entityManager->getRepository(Genre::class)->findOneBy(['id' => 2]);
 
@@ -431,8 +440,8 @@ final class PersonnageVerrouillageGnService
 
     public function lockGnSetDefaultLangue(?Gn $gn = null): void
     {
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
+        $gnRepository = $this->gnRepository;
+        $personnageRepository = $this->personnageRepository;
         $gn ??= $gnRepository->findNext();
 
         $cache = 0;
@@ -450,9 +459,9 @@ final class PersonnageVerrouillageGnService
 
     public function lockGnSetDefaultSecondCharacter(?Gn $gn = null): void
     {
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
+        $gnRepository = $this->gnRepository;
         $personnageSecondaireRepository = $this->entityManager->getRepository(PersonnageSecondaire::class);
-        $participantRepository = $this->entityManager->getRepository(Participant::class);
+        $participantRepository = $this->participantRepository;
         $gn ??= $gnRepository->findNext();
         /** @var PersonnageSecondaire $personnageSecondaire */
         $personnageSecondaire = $personnageSecondaireRepository->findOneBy(['id' => 1]);

@@ -41,6 +41,8 @@ final readonly class CreationPersonnageService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private PersonnageService $personnageService,
+        private GnRepository $gnRepository,
+        private AgeRepository $ageRepository,
     ) {
     }
 
@@ -52,7 +54,7 @@ final readonly class CreationPersonnageService
         }
 
         /** @var GnRepository $gnRepository */
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
+        $gnRepository = $this->gnRepository;
 
         return $gnRepository->findNext();
     }
@@ -84,7 +86,7 @@ final readonly class CreationPersonnageService
         }
 
         /** @var AgeRepository $ageRepository */
-        $ageRepository = $this->entityManager->getRepository(Age::class);
+        $ageRepository = $this->ageRepository;
         $ages = $ageRepository->findAllOnCreation();
         usort($ages, static fn (Age $a, Age $b): int => $a->getMinimumValue() <=> $b->getMinimumValue());
 
@@ -243,8 +245,7 @@ final readonly class CreationPersonnageService
     /** @return array{int, int} âge minimum et maximum d'une tranche */
     private function bornesAge(Age $age): array
     {
-        $suivante = $this->entityManager
-            ->getRepository(Age::class)
+        $suivante = $this->ageRepository
             ->createQueryBuilder('a')
             ->select('MIN(a.minimumValue)')
             ->andWhere('a.minimumValue > :minimum')

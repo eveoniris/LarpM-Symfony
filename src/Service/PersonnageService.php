@@ -10,7 +10,6 @@ use App\Entity\CompetenceFamily;
 use App\Entity\Domaine;
 use App\Entity\Espece;
 use App\Entity\Gn;
-use App\Entity\GroupeGn;
 use App\Entity\GroupeLangue;
 use App\Entity\Langue;
 use App\Entity\Level;
@@ -29,7 +28,16 @@ use App\Enum\LangueSourceType;
 use App\Enum\LevelType;
 use App\Enum\Role;
 use App\Enum\TriggerType;
+use App\Repository\CompetenceFamilyRepository;
+use App\Repository\DomaineRepository;
+use App\Repository\EspeceRepository;
+use App\Repository\GroupeGnRepository;
+use App\Repository\LangueRepository;
+use App\Repository\LevelRepository;
+use App\Repository\LoiRepository;
 use App\Repository\PersonnageRepository;
+use App\Repository\ReligionRepository;
+use App\Repository\SortRepository;
 use App\Repository\TechnologieRepository;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -142,6 +150,17 @@ class PersonnageService
         protected readonly DataFormatterService $dataFormatterService,
         protected readonly LoggerInterface $logger,
         protected readonly PersonnageRessourceService $personnageRessourceService,
+        private readonly PersonnageRepository $personnageRepository,
+        private readonly ReligionRepository $religionRepository,
+        private readonly LevelRepository $levelRepository,
+        private readonly GroupeGnRepository $groupeGnRepository,
+        private readonly LangueRepository $langueRepository,
+        private readonly CompetenceFamilyRepository $competenceFamilyRepository,
+        private readonly DomaineRepository $domaineRepository,
+        private readonly SortRepository $sortRepository,
+        private readonly TechnologieRepository $technologieRepository,
+        private readonly EspeceRepository $especeRepository,
+        private readonly LoiRepository $loiRepository,
     ) {
     }
 
@@ -255,7 +274,7 @@ class PersonnageService
         }
 
         /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
+        $personnageRepository = $this->personnageRepository;
 
         return 0 < $personnageRepository->countUser($user);
     }
@@ -286,7 +305,7 @@ class PersonnageService
         }
 
         /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
+        $personnageRepository = $this->personnageRepository;
 
         return self::MAX_PER_USER > $personnageRepository->countUser($user);
     }
@@ -379,7 +398,7 @@ class PersonnageService
     ): ArrayCollection {
         $availableReligions = new ArrayCollection();
 
-        $repo = $this->entityManager->getRepository(Religion::class);
+        $repo = $this->religionRepository;
         $religions = $withSecret ? $repo->findAllOrderedByLabel() : $repo->findAllPublicOrderedByLabel();
 
         foreach ($religions as $religion) {
@@ -414,7 +433,7 @@ class PersonnageService
         }
 
         /** @var PersonnageRepository $personnageRepository */
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
+        $personnageRepository = $this->personnageRepository;
 
         return (int) $personnageRepository
             ->findByElement('competences', $competence, $gn)
@@ -515,9 +534,9 @@ class PersonnageService
                 }
 
                 if (is_numeric($index)) {
-                    $competence->setLevel($this->entityManager->getRepository(Level::class)->findOneBy(['index' => $index]));
+                    $competence->setLevel($this->levelRepository->findOneBy(['index' => $index]));
                 } else {
-                    $competence->setLevel($this->entityManager->getRepository(Level::class)->findOneBy(['label' => $index]));
+                    $competence->setLevel($this->levelRepository->findOneBy(['label' => $index]));
                 }
 
                 $materiel = $bonus->getData('materiel', null);
@@ -598,7 +617,7 @@ class PersonnageService
             return null;
         }
 
-        return $this->entityManager->getRepository(GroupeGn::class)->getTitres($personnage, $gn);
+        return $this->groupeGnRepository->getTitres($personnage, $gn);
     }
 
     /** @param Collection<int, Competence> $all */
@@ -688,7 +707,7 @@ class PersonnageService
                 }
 
                 // Attribution
-                $langue = $this->entityManager->getRepository(Langue::class)->find($id);
+                $langue = $this->langueRepository->find($id);
 
                 if (!$langue) {
                     // Generate one
@@ -805,7 +824,7 @@ class PersonnageService
     {
         $unknownCompetences = new ArrayCollection();
 
-        $competenceFamilies = $this->entityManager->getRepository(CompetenceFamily::class)->findAll();
+        $competenceFamilies = $this->competenceFamilyRepository->findAll();
 
         foreach ($competenceFamilies as $competenceFamily) {
             if ($this->knownCompetenceFamily($personnage, $competenceFamily)) {
@@ -839,7 +858,7 @@ class PersonnageService
     {
         $availableDescriptionReligions = new ArrayCollection();
 
-        $repo = $this->entityManager->getRepository(Religion::class);
+        $repo = $this->religionRepository;
         $religions = $repo->findAll();
 
         /** @var Religion $religion */
@@ -863,7 +882,7 @@ class PersonnageService
     {
         $availableDomaines = new ArrayCollection();
 
-        $repo = $this->entityManager->getRepository(Domaine::class);
+        $repo = $this->domaineRepository;
         $domaines = $repo->findAll();
 
         foreach ($domaines as $domaine) {
@@ -910,7 +929,7 @@ class PersonnageService
     {
         $availableLangues = new ArrayCollection();
 
-        $repo = $this->entityManager->getRepository(Langue::class);
+        $repo = $this->langueRepository;
         $langues = $repo->findBy([], ['label' => 'ASC']);
 
         foreach ($langues as $langue) {
@@ -933,9 +952,10 @@ class PersonnageService
      */
     public function getAvailableSorts(Personnage $personnage, int $niveau): ArrayCollection
     {
+        /** @var ArrayCollection<int, Sort> $availableSorts */
         $availableSorts = new ArrayCollection();
 
-        $repo = $this->entityManager->getRepository(Sort::class);
+        $repo = $this->sortRepository;
         $sorts = $repo->findByNiveau($niveau);
 
         foreach ($sorts as $sort) {
@@ -959,7 +979,7 @@ class PersonnageService
         $availableTechnologies = new ArrayCollection();
 
         /** @var TechnologieRepository $repo */
-        $repo = $this->entityManager->getRepository(Technologie::class);
+        $repo = $this->technologieRepository;
         $technologies = $repo->findPublicOrderedByLabel();
 
         foreach ($technologies as $technologie) {
@@ -975,7 +995,7 @@ class PersonnageService
 
     public function getHumanEspece(): Espece
     {
-        $especeRepository = $this->entityManager->getRepository(Espece::class);
+        $especeRepository = $this->especeRepository;
 
         return $especeRepository->findOneBy(['nom' => 'Humain']) ?? $especeRepository->findOneBy(['id' => 1]);
     }
@@ -1009,7 +1029,7 @@ class PersonnageService
     {
         // Toutes les lois pour un expert
         if ($personnage->hasCompetenceLevel(CompetenceFamilyType::POLITICAL, LevelType::APPRENTICE)) {
-            return $this->entityManager->getRepository(Loi::class)->findAll();
+            return $this->loiRepository->findAll();
         }
 
         return new ArrayCollection();
@@ -1038,7 +1058,7 @@ class PersonnageService
 
     public function addDefaultLangue(Personnage $personnage, bool $flush = false): void
     {
-        $langueRepository = $this->entityManager->getRepository(Langue::class);
+        $langueRepository = $this->langueRepository;
         $hasOne = false;
 
         // On force les personnages sans langue à avoir Aquilonien (id=2)
@@ -1108,7 +1128,7 @@ class PersonnageService
         // Tri SQL limité aux colonnes de Personnage : un champ calculé (statut, héroïsme...) ou inconnu faisait planter la requête
         $champTri = $this->entityManager->getClassMetadata(Personnage::class)->hasField($orderBy) ? $orderBy : 'id';
 
-        $paginator = $this->entityManager->getRepository(Personnage::class)->findPaginatedQuery(
+        $paginator = $this->personnageRepository->findPaginatedQuery(
             $query->orderBy($query->getRootAliases()[0] . '.' . $champTri, $orderDir)->getQuery(),
             (int) ($request->query->get('limit') ?: 50),
             (int) ($request->query->get('page') ?: 1),

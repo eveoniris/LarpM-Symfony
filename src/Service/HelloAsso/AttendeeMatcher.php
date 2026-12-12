@@ -9,8 +9,9 @@ use App\Entity\BilletTarif;
 use App\Entity\Gn;
 use App\Entity\User;
 use App\Enum\SyncConfiance;
+use App\Repository\BilletRepository;
 use App\Repository\BilletTarifRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\UserRepository;
 
 /**
  * Propose, pour un participant HelloAsso, le compte LarpManager et le billet correspondants.
@@ -18,8 +19,9 @@ use Doctrine\ORM\EntityManagerInterface;
 class AttendeeMatcher
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
         private readonly BilletTarifRepository $tarifRepository,
+        private readonly UserRepository $userRepository,
+        private readonly BilletRepository $billetRepository,
     ) {
     }
 
@@ -45,7 +47,7 @@ class AttendeeMatcher
      */
     private function matchUser(Attendee $attendee, ?string $declaredEmail): array
     {
-        $repository = $this->entityManager->getRepository(User::class);
+        $repository = $this->userRepository;
 
         if (null !== $attendee->idLarpManager) {
             $user = $repository->find((int) $attendee->idLarpManager);
@@ -95,8 +97,7 @@ class AttendeeMatcher
             return $tarif->getBillet();
         }
 
-        return $this->entityManager
-            ->getRepository(Billet::class)
+        return $this->billetRepository
             ->findOneBy([
                 'gn' => $gn,
                 'helloassoProductId' => $productId,
