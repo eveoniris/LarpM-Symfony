@@ -28,7 +28,7 @@
 
 - [x] 3.1 Support 8.6 vérifié : aucun paquet ne bloque, résultats mago, phpstan et phpcs identiques sous 8.5 et 8.6
 - [x] 3.2 `Dockerfile` en 8.6, sans `apcu` (inutilisé, la 5.1.28 ne compile pas sous 8.6), `ci.yml` en 8.6. `mago.toml` et `phpstan.dist.neon` restent en 8.5 (phpstan 2.1 refuse 80600)
-- [ ] 3.3 Dépréciations 8.6 corrigées (`ArrayIterator::uasort()`, sel de `User`), CI verte à confirmer
+- [x] 3.3 Dépréciations 8.6 corrigées (`ArrayIterator::uasort()`, sel de `User`), CI verte (PR #205)
 - [x] 3.4 PR #205. `composer.json` reste en `>=8.5`.
 
 ## Lot 4 : PHP 8.6 en prod (bloqué tant qu'OVH n'est pas vérifié)
@@ -50,8 +50,8 @@ Ne jamais supprimer `vendor/composer/platform_check.php`.
 
 ## Lot 5 : init du projet, README, SQL de base
 
-- [ ] 5.1 L'utilisateur exporte la base de prod. Le dump brut reste hors du dépôt, jamais commité.
-- [ ] 5.2 Anonymiser : mails, noms, état civil, IP (`login_history`, `log_action`), restrictions alimentaires, identifiants Discord, refresh tokens, clés d'API, mots de passe (remplacés par le mot de passe de test)
-- [ ] 5.3 Régénérer avec `docker/db/regenerer-init.sh`, adapter les scripts 4/5/6 si une colonne a changé
-- [ ] 5.4 Tester l'init sur un conteneur MySQL jetable
-- [ ] 5.5 Mettre à jour `README.md`, `docker/README.md`, `CLAUDE.md` (versions, démarrage)
+- [x] 5.1 L'utilisateur exporte la base de prod. Le dump brut reste hors du dépôt, jamais commité.
+- [x] 5.2 Anonymiser : mails, noms, état civil, IP (`login_history`, `log_action`), restrictions alimentaires, identifiants Discord, refresh tokens, clés d'API, mots de passe (remplacés par le mot de passe de test)
+- [x] 5.3 Régénérer avec `docker/db/regenerer-init.sh`, adapter les scripts 4/5/6 si une colonne a changé
+- [x] 5.4 Tester l'init sur un conteneur MySQL jetable
+- [x] 5.5 Mettre à jour `README.md`, `docker/README.md`, `CLAUDE.md` (versions, démarrage)

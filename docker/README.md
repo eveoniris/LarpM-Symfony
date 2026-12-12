@@ -47,7 +47,7 @@ Pour repartir d'un export de production, le passer en argument. Il contient des 
 du dépôt et le supprimer ensuite. Il n'est chargé que dans la base jetable.
 
 ```bash
-sh docker/db/regenerer-init.sh /chemin/vers/prod.sql
+sh docker/db/regenerer-init.sh /chemin/vers/prod.sql.gz
 ```
 
 Puis tester l'init sur une base neuve, sans toucher à sa base locale :

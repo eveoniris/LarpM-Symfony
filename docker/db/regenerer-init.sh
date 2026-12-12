@@ -4,7 +4,7 @@
 #
 # À lancer depuis la racine du projet, stack démarrée :
 #   sh docker/db/regenerer-init.sh                    # source : la base locale (conteneur `database`)
-#   sh docker/db/regenerer-init.sh /chemin/prod.sql   # source : un export de production
+#   sh docker/db/regenerer-init.sh /chemin/prod.sql.gz# source : un export de production
 #
 # Un export de production contient des données personnelles : le garder HORS du dépôt et le supprimer ensuite.
 # Il n'est chargé que dans la base jetable, jamais dans la base locale.
@@ -21,8 +21,6 @@ trap 'rm -rf "$TMP"; docker rm -f -v "$TMP_DB" >/dev/null 2>&1 || true' EXIT
 
 if [ -n "$SOURCE" ]; then
     [ -f "$SOURCE" ] || { echo "Export introuvable : $SOURCE"; exit 1; }
-    # Les lignes CREATE DATABASE et USE détourneraient l'import vers une autre base.
-    sed -E '/^(CREATE DATABASE|USE )/d' "$SOURCE" > "$TMP/dump.sql"
 else
     echo "Export de la base locale..."
     docker compose exec -T database sh -c 'mysqldump -uadmin -ppassword --no-tablespaces --single-transaction larpm 2>/dev/null' > "$TMP/dump.sql"
@@ -32,7 +30,14 @@ echo "Base jetable..."
 docker rm -f -v "$TMP_DB" >/dev/null 2>&1 || true
 docker run -d --name "$TMP_DB" --network "$NETWORK" -e MYSQL_ROOT_PASSWORD=password -e MYSQL_DATABASE=larpm mysql:8.4 >/dev/null
 until docker logs "$TMP_DB" 2>&1 | grep -q "ready for connections.*port: 3306"; do sleep 3; done
-docker exec -i "$TMP_DB" mysql -uroot -ppassword larpm < "$TMP/dump.sql"
+if [ -n "$SOURCE" ]; then
+    # Import en flux, sans copie en clair sur le disque. Les exports OVH sont compressés.
+    case "$SOURCE" in *.gz) LIRE="gzip -dc" ;; *) LIRE="cat" ;; esac
+    # Les lignes CREATE DATABASE et USE détourneraient l'import vers une autre base.
+    $LIRE "$SOURCE" | sed -E '/^(CREATE DATABASE|USE )/d' | docker exec -i "$TMP_DB" mysql -uroot -ppassword larpm
+else
+    docker exec -i "$TMP_DB" mysql -uroot -ppassword larpm < "$TMP/dump.sql"
+fi
 
 echo "Migrations en attente, puis anonymisation..."
 docker compose exec -T -e DATABASE_URL="mysql://root:password@$TMP_DB:3306/larpm?serverVersion=8.4&charset=utf8mb4" \
@@ -46,8 +51,11 @@ docker exec "$TMP_DB" sh -c 'mysqldump -uroot -ppassword --no-tablespaces --no-c
     > "$TMP/data.sql"
 
 # Garde-fou : aucune adresse électronique réelle ne doit sortir de l'anonymisation.
-if grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$TMP/data.sql" | grep -vqE '@(noreply|test)\.com$'; then
+if grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$TMP/data.sql" | grep -vE '@(noreply|test)\.com$' > "$TMP/restes"; then
     echo "Adresses électroniques restantes après anonymisation : compléter docker/db/obfuscate.sql."
+    echo "Tables concernées :"
+    grep -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+' "$TMP/data.sql" | grep -vE '@(noreply|test)' | grep -oE '^INSERT INTO `[a-z_A-Z0-9]+`' | sort | uniq -c
+    sed 's/.*@/@/' "$TMP/restes" | sort | uniq -c | head
     exit 1
 fi
 

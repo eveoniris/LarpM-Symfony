@@ -79,10 +79,14 @@ UPDATE personnage SET trombineUrl = NULL WHERE id > 0;
 UPDATE groupe SET discord = NULL WHERE id > 0;
 UPDATE secondary_group SET discord = NULL WHERE id > 0;
 
+-- Table mappée par GroupeGnOrdre mais absente de la base de production : créée vide pour que l'init soit complète.
+CREATE TABLE IF NOT EXISTS groupe_gn_ordre (id int NOT NULL AUTO_INCREMENT, ordre varchar(255) NOT NULL, extra varchar(255) NOT NULL, groupe_gn_id int NOT NULL, cible_id int NOT NULL, discr varchar(255) NOT NULL, PRIMARY KEY (id), KEY IDX_BDA495F5FA640E02 (groupe_gn_id), KEY IDX_BDA495F5A96E5E09 (cible_id), CONSTRAINT FK_BDA495F5FA640E02 FOREIGN KEY (groupe_gn_id) REFERENCES groupe_gn (id), CONSTRAINT FK_BDA495F5A96E5E09 FOREIGN KEY (cible_id) REFERENCES territoire (id)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Texte libre des joueurs et de l'organisation (le dépôt est public).
--- Restrictions alimentaires : libellés libres à caractère de santé, seules les valeurs génériques restent.
+-- Restrictions alimentaires : la liste officielle (avec catégorie) reste, les saisies libres et les liens aux joueurs partent.
 DELETE FROM user_has_restriction;
-DELETE FROM restriction WHERE LOWER(label) NOT IN ('aucune', 'autre');
+DELETE FROM restriction WHERE categorie IS NULL;
+UPDATE restriction SET label = 'Autre (préciser par mail à contact@noreply.com)' WHERE code = 'AUTRE';
 
 -- Saisies de jeu et dépouillement : rien à conserver pour le développement.
 DELETE FROM conception;
@@ -92,6 +96,9 @@ DELETE FROM depouillement;
 DELETE FROM fiche_retour_groupe_history;
 DELETE FROM groupe_gn_demande;
 DELETE FROM qr_code_scan_log;
+-- Recalculées par la page des anomalies, leur détail reprend les noms des personnages.
+DELETE FROM personnage_anomalie;
+DELETE FROM notification;
 
 UPDATE participant SET special = NULL;
 UPDATE personnage SET materiel = NULL, photo = NULL;
@@ -108,6 +115,7 @@ UPDATE rumeur SET text = @LOREM;
 UPDATE inter_jeu SET information_complementaire = NULL;
 UPDATE gn_timeline_step SET resultat = NULL;
 UPDATE xp_report SET motif = @LOREM_LIGHT;
+UPDATE territoire SET dirigeant = concat('Dirigeant_', id) WHERE dirigeant IS NOT NULL AND dirigeant <> '';
 UPDATE fiche_retour_groupe SET commentaire = NULL;
 UPDATE autre_monde SET description_scenariste = @LOREM;
 UPDATE cosmogonie SET description_scenariste = @LOREM;

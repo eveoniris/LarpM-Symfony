@@ -20,6 +20,7 @@ CREATE TABLE `age` (
   `enableCreation` tinyint(1) NOT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `minimumValue` int NOT NULL DEFAULT '0',
+  `immortel` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -329,14 +330,14 @@ DROP TABLE IF EXISTS `competence_attribute`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `competence_attribute` (
-  `competence_id` int NOT NULL,
+  `competence_id` int NOT NULL AUTO_INCREMENT,
   `attribute_type_id` int NOT NULL,
   `value` int NOT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`competence_id`,`attribute_type_id`,`value`),
   KEY `fk_competence_has_attribute_type_attribute_type1_idx` (`attribute_type_id`),
   KEY `fk_competence_has_attribute_type_competence1_idx` (`competence_id`),
-  CONSTRAINT `FK_CECF998615761DAB` FOREIGN KEY (`competence_id`) REFERENCES `competence` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `FK_CECF998615761DAB` FOREIGN KEY (`competence_id`) REFERENCES `competence` (`id`),
   CONSTRAINT `FK_CECF99864ED0D557` FOREIGN KEY (`attribute_type_id`) REFERENCES `attribute_type` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -913,7 +914,7 @@ CREATE TABLE `frise_entree` (
   `notes` longtext,
   `ordre` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
-  KEY `IDX_FRISE_ENTREE_AGE` (`age_id`),
+  KEY `IDX_5BFFD59BCC80CD12` (`age_id`),
   CONSTRAINT `FK_FRISE_ENTREE_AGE` FOREIGN KEY (`age_id`) REFERENCES `frise_age` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1150,11 +1151,11 @@ DROP TABLE IF EXISTS `groupe_gn_ordre`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `groupe_gn_ordre` (
   `id` int NOT NULL AUTO_INCREMENT,
+  `ordre` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `extra` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `groupe_gn_id` int NOT NULL,
   `cible_id` int NOT NULL,
-  `ordre` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `extra` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `discr` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
   KEY `IDX_BDA495F5FA640E02` (`groupe_gn_id`),
   KEY `IDX_BDA495F5A96E5E09` (`cible_id`),
@@ -1196,11 +1197,10 @@ DROP TABLE IF EXISTS `groupe_has_item`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `groupe_has_item` (
   `groupe_id` int NOT NULL,
-  `item_id` int unsigned NOT NULL,
+  `item_id` int NOT NULL,
   PRIMARY KEY (`groupe_id`,`item_id`),
   KEY `IDX_D3E5F5317A45358C` (`groupe_id`),
   KEY `IDX_D3E5F531126F525E` (`item_id`),
-  CONSTRAINT `FK_D3E5F531126F525E` FOREIGN KEY (`item_id`) REFERENCES `item` (`id`),
   CONSTRAINT `FK_D3E5F5317A45358C` FOREIGN KEY (`groupe_id`) REFERENCES `groupe` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1317,11 +1317,11 @@ DROP TABLE IF EXISTS `intrigue`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `intrigue` (
-  `id` int NOT NULL AUTO_INCREMENT,
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int unsigned NOT NULL,
   `titre` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `text` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `resolution` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resolution` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `date_creation` datetime NOT NULL,
   `date_update` datetime NOT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -1343,7 +1343,6 @@ CREATE TABLE `intrigue_has_document` (
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_document_intrigue1_idx` (`intrigue_id`),
   KEY `fk_intrigue_has_document_document1_idx` (`document_id`),
-  CONSTRAINT `FK_848DB804631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`),
   CONSTRAINT `FK_928B02196AB21CC3` FOREIGN KEY (`document_id`) REFERENCES `document` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1357,9 +1356,7 @@ CREATE TABLE `intrigue_has_evenement` (
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_evenement_evenement1_idx` (`evenement_id`),
-  KEY `fk_intrigue_has_evenement_intrigue1_idx` (`intrigue_id`),
-  CONSTRAINT `FK_B5719C3C631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`),
-  CONSTRAINT `FK_B5719C3CFD02F13` FOREIGN KEY (`evenement_id`) REFERENCES `evenement` (`id`)
+  KEY `fk_intrigue_has_evenement_intrigue1_idx` (`intrigue_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `intrigue_has_groupe`;
@@ -1373,7 +1370,6 @@ CREATE TABLE `intrigue_has_groupe` (
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_groupe_groupe1_idx` (`groupe_id`),
   KEY `fk_intrigue_has_groupe_intrigue1_idx` (`intrigue_id`),
-  CONSTRAINT `FK_347A1255631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`),
   CONSTRAINT `FK_347A12557A45358C` FOREIGN KEY (`groupe_id`) REFERENCES `groupe` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1388,7 +1384,6 @@ CREATE TABLE `intrigue_has_groupe_secondaire` (
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_groupe_secondaire_intrigue1_idx` (`intrigue_id`),
   KEY `fk_intrigue_has_groupe_secondaire_secondary_group1_idx` (`secondary_group_id`),
-  CONSTRAINT `FK_5C689C98631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`),
   CONSTRAINT `FK_5C689C9865F50501` FOREIGN KEY (`secondary_group_id`) REFERENCES `secondary_group` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1403,7 +1398,6 @@ CREATE TABLE `intrigue_has_lieu` (
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_lieu_intrigue1_idx` (`intrigue_id`),
   KEY `fk_intrigue_has_lieu_lieu1_idx` (`lieu_id`),
-  CONSTRAINT `FK_928B0219631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`),
   CONSTRAINT `FK_928B02196AB213CC` FOREIGN KEY (`lieu_id`) REFERENCES `lieu` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1419,7 +1413,6 @@ CREATE TABLE `intrigue_has_modification` (
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_modification_intrigue1_idx` (`intrigue_id`),
   KEY `fk_intrigue_has_modification_user1_idx` (`user_id`),
-  CONSTRAINT `FK_5172570C631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`),
   CONSTRAINT `FK_5172570CA76ED395` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1433,9 +1426,7 @@ CREATE TABLE `intrigue_has_objectif` (
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_intrigue_has_objectif_objectif1_idx` (`objectif_id`),
-  KEY `fk_intrigue_has_objectif_intrigue1_idx` (`intrigue_id`),
-  CONSTRAINT `FK_BE1C5A23157D1AD4` FOREIGN KEY (`objectif_id`) REFERENCES `objectif` (`id`),
-  CONSTRAINT `FK_BE1C5A23631F6BDE` FOREIGN KEY (`intrigue_id`) REFERENCES `intrigue` (`id`)
+  KEY `fk_intrigue_has_objectif_intrigue1_idx` (`intrigue_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `ip_bloquee`;
@@ -1460,7 +1451,7 @@ DROP TABLE IF EXISTS `item`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `item` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `quality_id` int DEFAULT NULL,
+  `quality_id` int NOT NULL,
   `statut_id` int DEFAULT NULL,
   `label` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
@@ -1558,7 +1549,7 @@ DROP TABLE IF EXISTS `localisation`;
 CREATE TABLE `localisation` (
   `id` int NOT NULL AUTO_INCREMENT,
   `label` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `precision` varchar(450) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `precision` varchar(450) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1663,7 +1654,7 @@ CREATE TABLE `message` (
   `text` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `creation_date` datetime DEFAULT NULL,
   `update_date` datetime DEFAULT NULL,
-  `lu` tinyint(1) NOT NULL,
+  `lu` tinyint(1) DEFAULT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `archived` tinyint NOT NULL,
   PRIMARY KEY (`id`),
@@ -1914,6 +1905,23 @@ CREATE TABLE `personnage` (
   CONSTRAINT `FK_6AEA486DD0F97A8` FOREIGN KEY (`territoire_id`) REFERENCES `territoire` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `personnage_anomalie`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `personnage_anomalie` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `personnage_id` int NOT NULL,
+  `code` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `detail` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `attendu` int DEFAULT NULL,
+  `reel` int DEFAULT NULL,
+  `calcule_le` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_personnage_anomalie_code` (`code`),
+  KEY `IDX_6718E325E315342` (`personnage_id`),
+  CONSTRAINT `FK_PERSONNAGE_ANOMALIE_PERSONNAGE` FOREIGN KEY (`personnage_id`) REFERENCES `personnage` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `personnage_apprentissage`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1942,7 +1950,7 @@ CREATE TABLE `personnage_background` (
   `id` int NOT NULL AUTO_INCREMENT,
   `personnage_id` int NOT NULL,
   `user_id` int unsigned NOT NULL,
-  `text` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `text` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `visibility` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `creation_date` datetime NOT NULL,
   `update_date` datetime NOT NULL,
@@ -1971,8 +1979,8 @@ CREATE TABLE `personnage_bonus` (
   `territoire_id` int DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_personnage_bonus_origine` (`personnage_id`,`bonus_id`,`territoire_id`),
-  KEY `fk_bonus_idx` (`bonus_id`),
   KEY `fk_personnage_idx` (`personnage_id`),
+  KEY `fk_bonus_idx` (`bonus_id`),
   KEY `fk_personnage_bonus_espece_idx` (`espece_id`),
   KEY `fk_personnage_bonus_territoire_idx` (`territoire_id`),
   CONSTRAINT `FK_35CB73402D191E7A` FOREIGN KEY (`espece_id`) REFERENCES `espece` (`id`),
@@ -2043,6 +2051,9 @@ CREATE TABLE `personnage_has_token` (
   `personnage_id` int NOT NULL,
   `token_id` int NOT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `annees_age` int NOT NULL DEFAULT '0',
+  `annees_esperance` int NOT NULL DEFAULT '0',
+  `motif` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `IDX_95A714455E315342` (`personnage_id`),
   KEY `fk_personnage_has_token_token1_idx` (`token_id`),
@@ -2528,7 +2539,7 @@ DROP TABLE IF EXISTS `relecture`;
 CREATE TABLE `relecture` (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_id` int unsigned NOT NULL,
-  `intrigue_id` int NOT NULL,
+  `intrigue_id` int unsigned NOT NULL,
   `date` datetime NOT NULL,
   `statut` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -2554,6 +2565,7 @@ CREATE TABLE `religion` (
   `description_pratiquant` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `description_fanatique` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `secret` tinyint DEFAULT '0',
+  `insensible_sanctuaire` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -2605,7 +2617,7 @@ CREATE TABLE `renomme_history` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `personnage_id` int NOT NULL,
   `renomme` int NOT NULL,
-  `explication` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `explication` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `date` datetime NOT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`),
@@ -2650,6 +2662,7 @@ CREATE TABLE `restauration` (
   `label` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `bon_enveloppe` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -2663,7 +2676,12 @@ CREATE TABLE `restriction` (
   `auteur_id` int unsigned NOT NULL,
   `creation_date` datetime DEFAULT NULL,
   `update_date` datetime DEFAULT NULL,
+  `code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `categorie` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ordre` int NOT NULL DEFAULT '0',
+  `actif` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
+  UNIQUE KEY `UNIQ_7A999BCE77153098` (`code`),
   KEY `fk_restriction_user1_idx` (`auteur_id`),
   CONSTRAINT `FK_7A999BCE60BB6FE6` FOREIGN KEY (`auteur_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -3120,6 +3138,8 @@ CREATE TABLE `token` (
   `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `tag` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `annees_age` int NOT NULL DEFAULT '0',
+  `annees_esperance` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -3143,27 +3163,29 @@ DROP TABLE IF EXISTS `user`;
 CREATE TABLE `user` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `etat_civil_id` int DEFAULT NULL,
-  `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `salt` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `rights` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `creation_date` datetime DEFAULT NULL,
-  `username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `password` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `salt` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `rights` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `creation_date` datetime NOT NULL,
+  `username` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `isEnabled` tinyint(1) NOT NULL,
-  `confirmationToken` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `timePasswordResetRequested` int DEFAULT NULL,
-  `discr` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `trombineUrl` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `confirmationToken` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `timePasswordResetRequested` int unsigned DEFAULT NULL,
+  `discr` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
+  `trombineUrl` varchar(45) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `lastConnectionDate` datetime DEFAULT NULL,
   `personnage_id` int DEFAULT NULL,
   `coeur` int DEFAULT NULL,
   `roles` json NOT NULL COMMENT '(DC2Type:json)',
-  `pwd` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email_contact` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_enabled` tinyint DEFAULT NULL,
+  `pwd` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `email_contact` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `passwordResetTtl` int DEFAULT NULL,
-  `discord_pseudo` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ui_theme` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `discord_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `discord_pseudo` varchar(64) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `ui_theme` varchar(16) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `discord_id` varchar(32) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `restrictions_saisies_le` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email_UNIQUE` (`email`),
   UNIQUE KEY `username_UNIQUE` (`username`),
@@ -3173,7 +3195,7 @@ CREATE TABLE `user` (
   KEY `fk_user_personnage1_idx` (`personnage_id`),
   CONSTRAINT `FK_8D93D649191476EE` FOREIGN KEY (`etat_civil_id`) REFERENCES `etat_civil` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `FK_8D93D6495E315342` FOREIGN KEY (`personnage_id`) REFERENCES `personnage` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `user_has_restriction`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -3203,6 +3225,7 @@ CREATE TABLE `xp_report` (
   `force` tinyint NOT NULL DEFAULT '0',
   `motif` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` datetime NOT NULL,
+  `est_declare` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_xp_report_mort` (`personnage_mort_id`),
   UNIQUE KEY `uniq_xp_report_beneficiaire` (`personnage_beneficiaire_id`),
