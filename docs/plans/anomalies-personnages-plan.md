@@ -77,8 +77,10 @@ Anomalies 08 à 12 et 16 à 19, après relecture avec l'équipe règle.
 | Étape | Statut |
 |---|---|
 | A1 comptage | FAIT en local ; requête prod fournie |
-| A2 service SQL | lot 1 |
-| A3 ANO-01..04 par lots | lot 1 |
-| A4 page | lot 1 |
+| A2 service SQL | FAIT (PR #197) |
+| A3 ANO-01..04 par lots | FAIT (PR #197) |
+| A4 page | FAIT (PR #197, route /anomalies) |
 | A5 correction | hors périmètre (commandes existantes) |
-| A6 rulebook/tests | lot 1 |
+| A6 rulebook/tests | FAIT (PR #197), brouillon à relire |
+| Lot 2 recalcul à la modification | CODÉ : AnomalieRecalculListener (onFlush/postFlush, kernel.terminate en dernier, 200 personnages max, rien en test ni en commande) |
+| Lot 3 ANO-08..12, 16..19 | CODÉ (règles confirmées 2026-12-11) ; ANO-08 sans objet (pugilat et héroïsme recalculés) ; local : 09 0, 10 703, 11 0, 12 402, 16 21, 17 22, 18 1364, 19 4211 (reprise des bonus non faite en local) |

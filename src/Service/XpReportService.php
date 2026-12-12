@@ -21,6 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * ce service contrôle les règles métier et refuse avec une XpReportException.
  */
 // @mago-expect lint:cyclomatic-complexity
+// @mago-expect lint:kan-defect
 final readonly class XpReportService
 {
     // @mago-expect lint:excessive-parameter-list
@@ -93,6 +94,64 @@ final readonly class XpReportService
     }
 
     /**
+     * Déclare un report déjà effectué à la main : aucun gain ni solde n'est touché, mais le mort compte comme ayant
+     * transmis et le bénéficiaire comme ayant reçu (les unicités empêchent un second report). Montant libre.
+     *
+     * @throws XpReportException
+     */
+    // @mago-expect lint:excessive-parameter-list
+    public function declarer(Personnage $mort, Personnage $beneficiaire, string $mode, int $xp, string $motif, ?User $auteur): XpReport
+    {
+        $motif = trim($motif);
+        if (!\in_array($mode, [XpReportCalculateur::MODE_TIERS, XpReportCalculateur::MODE_MOITIE], strict: true)) {
+            throw new XpReportException('Mode de report inconnu.');
+        }
+        if ($mort === $beneficiaire) {
+            throw new XpReportException('Un personnage ne peut pas se transmettre son propre bonus.');
+        }
+        if ($mort->getVivant()) {
+            throw new XpReportException(\sprintf('%s est vivant : son bonus ne peut être déclaré qu\'après sa mort.', $mort->getIdentity()));
+        }
+        if ($xp <= 0) {
+            throw new XpReportException('Le montant déclaré doit être supérieur à 0.');
+        }
+        if ('' === $motif) {
+            throw new XpReportException('Le motif de la déclaration est obligatoire.');
+        }
+        if (null !== $this->repository->findOneByMort($mort)) {
+            throw new XpReportException(\sprintf('%s a déjà transmis son bonus d\'XP.', $mort->getIdentity()));
+        }
+        if (null !== $this->repository->findOneByBeneficiaire($beneficiaire)) {
+            throw new XpReportException(\sprintf('%s a déjà reçu un bonus d\'XP.', $beneficiaire->getIdentity()));
+        }
+
+        $montants = $this->calculateur->montants($mort);
+        $report = (new XpReport())
+            ->setPersonnageMort($mort)
+            ->setPersonnageBeneficiaire($beneficiaire)
+            ->setMode($mode)
+            ->setXpBase($montants['base'])
+            ->setXpReporte($xp)
+            ->setDeclare(true)
+            ->setMotif($motif)
+            ->setAuteur($auteur);
+
+        $this->entityManager->persist($report);
+        $this->journaliser(LogActionType::XP_REPORT, $auteur, [
+            'mort_id' => $mort->getId(),
+            'beneficiaire_id' => $beneficiaire->getId(),
+            'mode' => $mode,
+            'xp_base' => $montants['base'],
+            'xp_reporte' => $xp,
+            'declare' => true,
+            'motif' => $motif,
+        ]);
+        $this->entityManager->flush();
+
+        return $report;
+    }
+
+    /**
      * Libellé du gain, avec le numéro du défunt et la qualité du bénéficiaire (héritier ou non, le bonus diffère). Le nom
      * est raccourci au besoin : la colonne est limitée à 100 octets et la fin du libellé doit rester entière.
      */
@@ -120,6 +179,8 @@ final readonly class XpReportService
 
         $gain = $report->getExperienceGain();
         if (null !== $gain && !$gain->isDeleted()) {
+            // Détaché d'abord : le retrait d'un gain supprime sinon lui-même le report, qui l'est ici avec son propre log.
+            $report->setExperienceGain(null);
             $this->retraitXpService->retirer($gain, RetraitXpService::MODE_SOFT, 'Annulation du report d\'XP : ' . $motif);
         }
 
@@ -127,7 +188,8 @@ final readonly class XpReportService
         $this->deletionLogContext->annotate($report, LogActionType::XP_REPORT_ANNULE, [
             'mort_id' => $report->getPersonnageMort()->getId(),
             'beneficiaire_id' => $report->getPersonnageBeneficiaire()->getId(),
-            'xp_retire' => $report->getXpReporte(),
+            'xp_retire' => $report->isDeclare() ? 0 : $report->getXpReporte(),
+            'declare' => $report->isDeclare(),
             'motif' => $motif,
         ]);
         $this->entityManager->remove($report);

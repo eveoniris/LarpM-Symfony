@@ -34,7 +34,7 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
     public function __construct(string $email = '')
     {
         // @deprecated
-        $this->salt = base_convert(sha1(uniqid((string) mt_rand(), true)), 16, 36);
+        $this->salt = bin2hex(random_bytes(16));
 
         $this->email = $email;
         $this->setCreationDate(new DateTime('NOW'));

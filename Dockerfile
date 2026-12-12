@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1-php8.5-bookworm AS base
+FROM dunglas/frankenphp:1-php8.6-bookworm AS base
 WORKDIR /app
 
 RUN install-php-extensions \
@@ -12,8 +12,7 @@ RUN install-php-extensions \
         gd \
         xsl \
         mysqli \
-        opcache \
-        apcu
+        opcache
 
 RUN mkdir -p /tmp/opcache && chmod 1777 /tmp/opcache
 
