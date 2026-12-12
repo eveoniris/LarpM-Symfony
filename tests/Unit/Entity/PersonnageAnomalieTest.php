@@ -147,12 +147,25 @@ class PersonnageAnomalieTest extends TestCase
         $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Aquilonien'), 'ORIGINE'));
         static::assertSame('', $personnage->getLanguesAnomaliesMessage([19]));
 
-        $personnage->addPersonnageLangues($this->makePersonnageLangue($bonus, 'ADMIN'));
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($bonus, 'MANUAL'));
         static::assertStringContainsString('1 langue(s) en trop', $personnage->getLanguesAnomaliesMessage());
         static::assertSame('', $personnage->getLanguesAnomaliesMessage([19]));
 
-        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Picte')->setId(20), 'ADMIN'));
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Picte')->setId(20), 'MANUAL'));
         static::assertStringContainsString('1 langue(s) en trop', $personnage->getLanguesAnomaliesMessage([19]));
+    }
+
+    public function testUneLangueOfferteParUnAdminNEstPasEnTropEtNExcusePasLesAutres(): void
+    {
+        $personnage = new Personnage();
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Aquilonien'), 'ORIGINE'));
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Stygien'), 'ADMIN'));
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Ancien Acheronien'), 'ADMIN'));
+        static::assertSame('', $personnage->getLanguesAnomaliesMessage());
+        static::assertFalse($personnage->hasAnomalie());
+
+        $personnage->addPersonnageLangues($this->makePersonnageLangue($this->makeLangue('Picte'), 'LITTERATURE'));
+        static::assertStringContainsString('1 langue(s) en trop', $personnage->getLanguesAnomaliesMessage());
     }
 
     public function testUneLangueAncienneDeLOrigineNEstPasEnTrop(): void
