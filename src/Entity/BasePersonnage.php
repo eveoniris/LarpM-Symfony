@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\PersonnageRepository;
-use ArrayIterator;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -1164,11 +1163,10 @@ abstract class BasePersonnage
     /** @return Collection<int, PersonnagesReligions> */
     public function getPersonnagesReligions(): Collection
     {
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $this->personnagesReligions->getIterator();
-        $iterator->uasort(static fn (PersonnagesReligions $a, PersonnagesReligions $b): int => $a->getReligionLevel() <=> $b->getReligionLevel());
+        $elements = $this->personnagesReligions->toArray();
+        uasort($elements, static fn (PersonnagesReligions $a, PersonnagesReligions $b): int => $a->getReligionLevel() <=> $b->getReligionLevel());
 
-        return new ArrayCollection(iterator_to_array($iterator));
+        return new ArrayCollection($elements);
 
         // return $this->personnagesReligions;
     }
