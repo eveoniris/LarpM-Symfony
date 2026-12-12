@@ -62,7 +62,7 @@ final class AnomalieServiceLot3Test extends KernelTestCase
         $ligneLangue = (new PersonnageLangues())
             ->setPersonnage($personnage)
             ->setLangue($langue)
-            ->setSource('ADMIN');
+            ->setSource('LITTERATURE');
         $personnage->addPersonnageLangues($ligneLangue);
         $this->em->persist($ligneLangue);
         $this->em->flush();
