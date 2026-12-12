@@ -40,12 +40,12 @@ UPDATE lignees SET nom =  concat('Nom_', id), description = @LOREM WHERE id > 0;
 UPDATE localisation SET label =  concat('Localisation_', id), `precision` = @LOREM WHERE id > 0;
 UPDATE loi SET label =  concat('Label_', id), description = @LOREM, documentUrl = null WHERE id > 0;
 -- UPDATE message SET title =  concat('Titre_', id), text = @LOREM WHERE id > 0;
-UPDATE merveille SET nom =  concat('Nom_', id), description = @LORM, description_scenariste = @LOREM, description_cartographe = @LOREM WHERE id > 0;
+UPDATE merveille SET nom =  concat('Nom_', id), description = @LOREM, description_scenariste = @LOREM, description_cartographe = @LOREM WHERE id > 0;
 UPDATE notification SET text =  concat('Texte_', id) WHERE id > 0;
 UPDATE objectif SET text =  concat('Texte_', id) WHERE id > 0;
 UPDATE objet SET nom =  concat('Nom_', id), description = @LOREM WHERE id > 0;
 -- UPDATE photo SET name =  concat('Name_', id), real_name =  concat('RealName_', id), filename = concat('filename', id) WHERE id > 0;
-UPDATE personnage SET nom = concat('Nom_', id), surnom = nom = concat('Surnom_', id) WHERE id > 0;
+UPDATE personnage SET nom = concat('Nom_', id), surnom = concat('Surnom_', id) WHERE id > 0;
 UPDATE personnage_background SET text = null WHERE id > 0;
 UPDATE postulant SET explanation = @LOREM WHERE id > 0;
 UPDATE potion SET label =  concat('Label_', id), description = @LOREM, documentUrl = null WHERE id > 0;
@@ -78,3 +78,38 @@ UPDATE user SET discord_pseudo = NULL, discord_id = NULL, confirmationToken = NU
 UPDATE personnage SET trombineUrl = NULL WHERE id > 0;
 UPDATE groupe SET discord = NULL WHERE id > 0;
 UPDATE secondary_group SET discord = NULL WHERE id > 0;
+
+-- Texte libre des joueurs et de l'organisation (le dépôt est public).
+-- Restrictions alimentaires : libellés libres à caractère de santé, seules les valeurs génériques restent.
+DELETE FROM user_has_restriction;
+DELETE FROM restriction WHERE LOWER(label) NOT IN ('aucune', 'autre');
+
+-- Saisies de jeu et dépouillement : rien à conserver pour le développement.
+DELETE FROM conception;
+DELETE FROM depouillement_history;
+DELETE FROM depouillement_etiquette;
+DELETE FROM depouillement;
+DELETE FROM fiche_retour_groupe_history;
+DELETE FROM groupe_gn_demande;
+DELETE FROM qr_code_scan_log;
+
+UPDATE participant SET special = NULL;
+UPDATE personnage SET materiel = NULL, photo = NULL;
+UPDATE personnages_chronologie SET evenement = @LOREM_LIGHT;
+UPDATE gn SET adresse = @LOREM_LIGHT, conditions_inscription = @LOREM, helloasso_event_id = NULL;
+UPDATE billet SET helloasso_product_id = NULL;
+UPDATE billet_tarif SET product_id = concat('produit_', id);
+UPDATE groupe_gn SET bateaux_localisation = NULL;
+UPDATE groupe_gn_ordre SET extra = '';
+UPDATE groupe_enemy SET message_enemy = NULL;
+UPDATE relecture SET remarque = NULL;
+UPDATE reponse SET reponse = '';
+UPDATE rumeur SET text = @LOREM;
+UPDATE inter_jeu SET information_complementaire = NULL;
+UPDATE gn_timeline_step SET resultat = NULL;
+UPDATE xp_report SET motif = @LOREM_LIGHT;
+UPDATE fiche_retour_groupe SET commentaire = NULL;
+UPDATE autre_monde SET description_scenariste = @LOREM;
+UPDATE cosmogonie SET description_scenariste = @LOREM;
+UPDATE frise_entree SET notes = NULL;
+UPDATE creature_puissance SET notes = NULL;

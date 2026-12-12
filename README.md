@@ -35,7 +35,7 @@ Il sert plus de 1 500 participants sur plusieurs saisons de jeu.
 
 ## Pile technique
 
-- PHP 8.5, Symfony 8 (migré depuis Silex, puis Symfony 6, 7 et 8), Doctrine ORM 3, Twig, Symfony UX (Turbo, Autocomplete), MySQL 8.4.
+- PHP 8.5 au minimum (8.6 en Docker et en CI, 8.5 en production), Symfony 8.2 (migré depuis Silex, puis Symfony 6, 7 et 8), Doctrine ORM 3, Twig, Symfony UX (Turbo, Autocomplete), MySQL 8.4.
 - FrankenPHP, Docker et Docker Compose pour le développement.
 - Qualité : PHPStan, Mago, PHP CS Fixer, Rector, PHPUnit et intégration continue GitHub Actions.
 - API JWT documentée (dossier `apidoc`).
@@ -349,7 +349,7 @@ $entites = MonEntiteFactory::createMany(5);
 
 - **`APP_ENV=test`** est forcé par `phpunit.dist.xml` et `.env.test` — la base de données utilisée
   est `larpm_test` (suffixe `_test` ajouté automatiquement par Doctrine).
-- Les **dépréciations** (marqueur `D` dans la sortie) sont des avertissements PHP 8.5 / Doctrine
+- Les **dépréciations** (marqueur `D` dans la sortie) sont des avertissements PHP / Doctrine
   vendor-level, non bloquants.
 - Des exemples de tests API via fichiers HTTP se trouvent dans `tests/rest/` (ex: `tests/rest/stats.http`)
   et peuvent être exécutés depuis un IDE compatible.
