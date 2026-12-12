@@ -13,6 +13,7 @@ use App\Enum\EtiquetteCouleur;
 use App\Enum\EtiquetteNature;
 use App\Enum\EtiquetteSituation;
 use App\Exception\EtiquetteInvalideException;
+use App\Repository\ItemRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use TypeError;
@@ -30,6 +31,7 @@ readonly class DepouillementEtiquetteService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private EtiquetteRegles $regles,
+        private ItemRepository $itemRepository,
     ) {
     }
 
@@ -105,7 +107,7 @@ readonly class DepouillementEtiquetteService
             return [];
         }
 
-        $qb = $this->entityManager->getRepository(Item::class)->createQueryBuilder('i');
+        $qb = $this->itemRepository->createQueryBuilder('i');
         $qb->where('i.label LIKE :motif')->setParameter('motif', '%' . addcslashes($recherche, characters: '%_') . '%');
         if (ctype_digit($recherche)) {
             $qb->orWhere('i.numero = :numero')->setParameter('numero', (int) $recherche);
@@ -138,7 +140,7 @@ readonly class DepouillementEtiquetteService
         }
 
         /** @var list<Item> $objets */
-        $objets = $this->entityManager->getRepository(Item::class)->findBy(['numero' => $saisie->numero], ['id' => 'ASC']);
+        $objets = $this->itemRepository->findBy(['numero' => $saisie->numero], ['id' => 'ASC']);
         if (1 !== \count($objets)) {
             return;
         }
@@ -206,7 +208,7 @@ readonly class DepouillementEtiquetteService
     private function retrouverObjet(int $numero, string $qualite, EtiquetteCouleur $couleur): array
     {
         /** @var list<Item> $objets */
-        $objets = $this->entityManager->getRepository(Item::class)->findBy(['numero' => $numero], ['id' => 'ASC']);
+        $objets = $this->itemRepository->findBy(['numero' => $numero], ['id' => 'ASC']);
         $conseil = 'solliciter un orga expert et/ou le consigner dans les remarques.';
 
         if ([] === $objets) {

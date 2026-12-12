@@ -6,7 +6,8 @@ namespace App\Service\Rulebook;
 
 use App\Entity\RulebookDomaine;
 use App\Entity\RulebookRegle;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\RulebookDomaineRepository;
+use App\Repository\RulebookRegleRepository;
 use RuntimeException;
 
 /**
@@ -20,8 +21,9 @@ use RuntimeException;
 final readonly class RulebookExporter
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
         private string $cacheDir,
+        private RulebookDomaineRepository $rulebookDomaineRepository,
+        private RulebookRegleRepository $rulebookRegleRepository,
     ) {
     }
 
@@ -36,7 +38,7 @@ final readonly class RulebookExporter
             throw new RuntimeException(\sprintf('Impossible de créer le dossier "%s".', $this->cacheDir));
         }
 
-        $domaines = $this->entityManager->getRepository(RulebookDomaine::class)->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
+        $domaines = $this->rulebookDomaineRepository->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
         $ecrits = [];
         $index = [];
 
@@ -65,7 +67,7 @@ final readonly class RulebookExporter
     private function regles(RulebookDomaine $domaine): array
     {
         /** @var list<RulebookRegle> */
-        return $this->entityManager->getRepository(RulebookRegle::class)->findBy(['domaine' => $domaine], ['position' => 'ASC', 'id' => 'ASC']);
+        return $this->rulebookRegleRepository->findBy(['domaine' => $domaine], ['position' => 'ASC', 'id' => 'ASC']);
     }
 
     private function nomFichier(RulebookDomaine $domaine): string

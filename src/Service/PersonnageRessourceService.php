@@ -20,9 +20,11 @@ use App\Enum\BonusApplication;
 use App\Enum\BonusPeriode;
 use App\Enum\BonusType;
 use App\Enum\PersonnageBonusSource;
+use App\Repository\IngredientRepository;
+use App\Repository\ItemRepository;
+use App\Repository\RessourceRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Bonus effectifs d'un personnage (origine, groupe, merveilles, bonus personnels) et ressources qui en découlent : héroïsme, pugilat, renommée, richesse, ingrédients, objets, matériel et ressources.
@@ -30,9 +32,11 @@ use Doctrine\ORM\EntityManagerInterface;
 final class PersonnageRessourceService
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
         private readonly ConditionsService $conditionsService,
         private readonly GroupeService $groupeService,
+        private readonly IngredientRepository $ingredientRepository,
+        private readonly ItemRepository $itemRepository,
+        private readonly RessourceRepository $ressourceRepository,
     ) {
     }
 
@@ -361,7 +365,7 @@ final class PersonnageRessourceService
                 }
 
                 // Attribution
-                $ingredient = $this->entityManager->getRepository(Ingredient::class)->find($ingredientData['id'] ?? 0);
+                $ingredient = $this->ingredientRepository->find($ingredientData['id'] ?? 0);
 
                 if (!$ingredient) {
                     // Generate one
@@ -444,7 +448,7 @@ final class PersonnageRessourceService
                 }
 
                 // Attribution
-                $item = $this->entityManager->getRepository(Item::class)->find($itemData['id'] ?? 0);
+                $item = $this->itemRepository->find($itemData['id'] ?? 0);
 
                 if (!$item) {
                     // Generate one
@@ -632,7 +636,7 @@ final class PersonnageRessourceService
                 }
 
                 // Attribution
-                $ressource = $this->entityManager->getRepository(Ressource::class)->find($row['id'] ?? 0);
+                $ressource = $this->ressourceRepository->find($row['id'] ?? 0);
 
                 if (!$ressource) {
                     // Generate one

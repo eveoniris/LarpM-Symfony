@@ -6,8 +6,8 @@ namespace App\Command;
 
 use App\Entity\RulebookRegle;
 use App\Enum\RulebookStatut;
+use App\Repository\RulebookRegleRepository;
 use DateTime;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -19,7 +19,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class RulebookRevue extends Command
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
+        private readonly RulebookRegleRepository $rulebookRegleRepository,
     ) {
         parent::__construct();
     }
@@ -35,8 +35,7 @@ class RulebookRevue extends Command
         $jours = max(0, (int) $input->getOption('jours'));
 
         /** @var list<RulebookRegle> $regles */
-        $regles = $this->entityManager
-            ->getRepository(RulebookRegle::class)
+        $regles = $this->rulebookRegleRepository
             ->createQueryBuilder('r')
             ->andWhere('r.statut IN (:statuts)')
             ->setParameter('statuts', [RulebookStatut::TODO, RulebookStatut::A_CONFIRMER, RulebookStatut::BUGUE])

@@ -10,6 +10,7 @@ use App\Entity\CompetenceFamily;
 use App\Entity\Gn;
 use App\Entity\Level;
 use App\Entity\Personnage;
+use App\Repository\LevelRepository;
 use App\Repository\PersonnageRepository;
 use App\Service\PersonnageService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -23,6 +24,7 @@ class CompetenceFicheService
         private readonly EntityManagerInterface $entityManager,
         private readonly PersonnageRepository $personnageRepository,
         private readonly PersonnageService $personnageService,
+        private readonly LevelRepository $levelRepository,
     ) {
     }
 
@@ -39,7 +41,7 @@ class CompetenceFicheService
         }
 
         $niveau = $niveauIndex
-            ? $this->entityManager->getRepository(Level::class)->findOneBy(['index' => (int) $niveauIndex + 1])
+            ? $this->levelRepository->findOneBy(['index' => (int) $niveauIndex + 1])
             : null;
         if ($niveau instanceof Level) {
             $competence->setLevel($niveau);

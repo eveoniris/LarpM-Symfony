@@ -7,7 +7,7 @@ namespace App\Service;
 use App\Entity\Groupe;
 use App\Entity\Participant;
 use App\Entity\Personnage;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ParticipantRepository;
 
 /**
  * Première participation d'un personnage, tous rôles confondus (principal, relève ou substitution) : celle qui fonde
@@ -17,7 +17,7 @@ use Doctrine\ORM\EntityManagerInterface;
 class PremiereParticipation
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
+        private readonly ParticipantRepository $participantRepository,
     ) {
     }
 
@@ -84,7 +84,7 @@ class PremiereParticipation
     {
         $autres = null === $courante ? [] : [$courante];
         if (null !== $personnage->getId()) {
-            $repository = $this->entityManager->getRepository(Participant::class);
+            $repository = $this->participantRepository;
             $autres = [
                 ...$autres,
                 ...$repository->findBy(['personnageReleve' => $personnage]),

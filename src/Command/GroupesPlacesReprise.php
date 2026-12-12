@@ -6,6 +6,8 @@ namespace App\Command;
 
 use App\Entity\Gn;
 use App\Entity\GroupeGn;
+use App\Repository\GnRepository;
+use App\Repository\GroupeGnRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,6 +26,8 @@ class GroupesPlacesReprise extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly GnRepository $gnRepository,
+        private readonly GroupeGnRepository $groupeGnRepository,
     ) {
         parent::__construct();
     }
@@ -38,7 +42,7 @@ class GroupesPlacesReprise extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
+        $gnRepository = $this->gnRepository;
         $gn = $input->getOption('gn') ? $gnRepository->find((int) $input->getOption('gn')) : $gnRepository->findNext();
 
         if (!$gn instanceof Gn) {
@@ -53,8 +57,7 @@ class GroupesPlacesReprise extends Command
         $dejaManuels = 0;
 
         /** @var list<GroupeGn> $groupesGn */
-        $groupesGn = $this->entityManager
-            ->getRepository(GroupeGn::class)
+        $groupesGn = $this->groupeGnRepository
             ->createQueryBuilder('gg')
             ->innerJoin('gg.groupe', 'g')
             ->addSelect('g')

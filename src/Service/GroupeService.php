@@ -30,11 +30,14 @@ use App\Enum\BonusPeriode;
 use App\Enum\BonusType;
 use App\Enum\Role;
 use App\Enum\TerritoireStatut;
+use App\Repository\GnRepository;
+use App\Repository\IngredientRepository;
+use App\Repository\ItemRepository;
+use App\Repository\RessourceRepository;
 use Carbon\Carbon;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -43,12 +46,15 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 readonly class GroupeService
 {
     public function __construct(
-        protected EntityManagerInterface $entityManager,
         protected ValidatorInterface $validator,
         protected FormFactoryInterface $formFactory,
         protected UrlGeneratorInterface $urlGenerator,
         protected ConditionsService $conditionsService,
         protected Security $security,
+        private IngredientRepository $ingredientRepository,
+        private RessourceRepository $ressourceRepository,
+        private ItemRepository $itemRepository,
+        private GnRepository $gnRepository,
     ) {
     }
 
@@ -403,7 +409,7 @@ readonly class GroupeService
                 }
 
                 // Attribution
-                $ingredient = $this->entityManager->getRepository(Ingredient::class)->find($ingredientData['id'] ?? 0);
+                $ingredient = $this->ingredientRepository->find($ingredientData['id'] ?? 0);
 
                 if (!$ingredient) {
                     // Generate one
@@ -512,7 +518,7 @@ readonly class GroupeService
                 }
 
                 // Attribution
-                $ressource = $this->entityManager->getRepository(Ressource::class)->find($row['id'] ?? 0);
+                $ressource = $this->ressourceRepository->find($row['id'] ?? 0);
 
                 if (!$ressource) {
                     // Generate one
@@ -609,7 +615,7 @@ readonly class GroupeService
                 }
 
                 // Attribution
-                $item = $this->entityManager->getRepository(Item::class)->find($itemData['id'] ?? 0);
+                $item = $this->itemRepository->find($itemData['id'] ?? 0);
 
                 if (!$item) {
                     // Generate one
@@ -816,7 +822,7 @@ readonly class GroupeService
 
     public function getNextSessionGn(): ?Gn
     {
-        return $this->entityManager->getRepository(Gn::class)->findNext();
+        return $this->gnRepository->findNext();
     }
 
     public function getLastDoneSessionGn(): ?Gn
@@ -824,7 +830,7 @@ readonly class GroupeService
         $criteria = new Criteria();
         $criteria->where(Criteria::expr()->lt('date_fin', Carbon::now()))->orderBy(['date_fin' => 'DESC']);
 
-        return $this->entityManager->getRepository(Gn::class)->matching($criteria)->first() ?: null;
+        return $this->gnRepository->matching($criteria)->first() ?: null;
     }
 
     public function getStatutTerritoire(Territoire $territoire): TerritoireStatut

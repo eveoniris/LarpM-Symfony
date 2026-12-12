@@ -9,6 +9,7 @@ use App\Entity\DiscordRoleMapping;
 use App\Entity\SecondaryGroup;
 use App\Enum\DiscordProvisionStatus;
 use App\Enum\DiscordRoleType;
+use App\Repository\SecondaryGroupRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\String\Slugger\AsciiSlugger;
@@ -43,6 +44,7 @@ final readonly class DiscordProvisioningService
         /** L'identifiant de l'utilisateur bot est celui de l'application. */
         #[Autowire('%discord.bot.id%')]
         private string $botUserId,
+        private SecondaryGroupRepository $secondaryGroupRepository,
     ) {
     }
 
@@ -200,7 +202,7 @@ final readonly class DiscordProvisioningService
     {
         // Une catégorie dont le nom correspond à un groupe actif sera rattachée par le provisionnement : elle n'est pas orpheline.
         $activeKeys = [];
-        foreach ($this->entityManager->getRepository(SecondaryGroup::class)->findAll() as $group) {
+        foreach ($this->secondaryGroupRepository->findAll() as $group) {
             if (!$group->isDiscordIgnore()) {
                 $activeKeys[self::matchKey($group->getLabel())] = true;
             }
@@ -319,7 +321,7 @@ final readonly class DiscordProvisioningService
             }
         }
 
-        foreach ($this->entityManager->getRepository(SecondaryGroup::class)->findBy([], ['id' => 'ASC']) as $group) {
+        foreach ($this->secondaryGroupRepository->findBy([], ['id' => 'ASC']) as $group) {
             if (!isset($mapped[$group->getId()]) && !$group->isDiscordIgnore()) {
                 $targets[] = [$group, null];
             }
