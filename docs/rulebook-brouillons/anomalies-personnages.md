@@ -88,7 +88,7 @@ Le personnage connaît autant de langues que lui en donnent son origine (langue 
 territoire d'origine), son groupe, ses parents et ses compétences (attributs Langue et Langue ancienne). Une langue
 de l'origine, même ancienne, n'est jamais « en trop ». Une langue donnée par un bonus actif du personnage (origine,
 groupe, merveille, bonus personnel) n'est jamais « en trop » non plus, même enregistrée à la main sur le personnage ;
-elle ne crée pas de manque.
+elle ne crée pas de manque. Il en va de même d'une langue offerte par un admin (source « Admin »).
 
 ### Statut
 
