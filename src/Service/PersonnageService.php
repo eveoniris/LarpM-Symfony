@@ -31,7 +31,6 @@ use App\Enum\Role;
 use App\Enum\TriggerType;
 use App\Repository\PersonnageRepository;
 use App\Repository\TechnologieRepository;
-use ArrayIterator;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -755,11 +754,10 @@ class PersonnageService
         }
 
         // trie des competences disponibles
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $availableCompetences->getIterator();
-        $iterator->uasort(static fn ($a, $b) => $a->getLabel() <=> $b->getLabel());
+        $elements = $availableCompetences->toArray();
+        uasort($elements, static fn ($a, $b) => $a->getLabel() <=> $b->getLabel());
 
-        return new ArrayCollection(iterator_to_array($iterator));
+        return new ArrayCollection($elements);
     }
 
     /**
