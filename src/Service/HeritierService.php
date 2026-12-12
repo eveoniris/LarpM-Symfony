@@ -9,7 +9,6 @@ use App\Entity\Classe;
 use App\Entity\Conception;
 use App\Entity\DepouillementHistory;
 use App\Entity\ExperienceGain;
-use App\Entity\Gn;
 use App\Entity\Personnage;
 use App\Entity\PersonnageChronologie;
 use App\Entity\PersonnageLignee;
@@ -17,6 +16,9 @@ use App\Entity\User;
 use App\Enum\ConceptionStatut;
 use App\Enum\LangueSourceType;
 use App\Exception\ConceptionInvalideException;
+use App\Repository\AgeRepository;
+use App\Repository\ClasseRepository;
+use App\Repository\GnRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -36,6 +38,9 @@ readonly class HeritierService
 
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private AgeRepository $ageRepository,
+        private ClasseRepository $classeRepository,
+        private GnRepository $gnRepository,
     ) {
     }
 
@@ -64,8 +69,8 @@ readonly class HeritierService
             }
         }
 
-        $age = $this->entityManager->getRepository(Age::class)->findOneBy(['label' => ConceptionRegles::AGE_HERITIER]);
-        $classe = $this->entityManager->getRepository(Classe::class)->findOneBy(['secrete' => true]);
+        $age = $this->ageRepository->findOneBy(['label' => ConceptionRegles::AGE_HERITIER]);
+        $classe = $this->classeRepository->findOneBy(['secrete' => true]);
         if (!$age instanceof Age || !$classe instanceof Classe) {
             throw new ConceptionInvalideException('La tranche d\'âge « Enfant héritier » ou la classe secrète est introuvable (migrations non exécutées ?).');
         }
@@ -104,18 +109,18 @@ readonly class HeritierService
             throw new ConceptionInvalideException('L\'héritier doit avoir un nom, un genre et une origine.');
         }
 
-        $age = $this->entityManager->getRepository(Age::class)->findOneBy(['label' => ConceptionRegles::AGE_HERITIER]);
-        $classe = $this->entityManager->getRepository(Classe::class)->findOneBy(['secrete' => true]);
+        $age = $this->ageRepository->findOneBy(['label' => ConceptionRegles::AGE_HERITIER]);
+        $classe = $this->classeRepository->findOneBy(['secrete' => true]);
         if (!$age instanceof Age || !$classe instanceof Classe) {
             throw new ConceptionInvalideException('La tranche d\'âge « Enfant héritier » ou la classe secrète est introuvable (migrations non exécutées ?).');
         }
 
         // XP de création de base : celui du dernier GN actif (pas d'XP de naissance spécifique).
-        $gn = $this->entityManager->getRepository(Gn::class)->findCurrentActive();
+        $gn = $this->gnRepository->findCurrentActive();
         $xpCreation = $gn?->getXpCreation() ?? 0;
 
         // Bonus lié à l'âge : celui de la première tranche d'âge jouable (création autorisée, valeur minimale la plus basse).
-        $agesJouables = $this->entityManager->getRepository(Age::class)->findBy(['enableCreation' => true], ['minimumValue' => 'ASC'], 1);
+        $agesJouables = $this->ageRepository->findBy(['enableCreation' => true], ['minimumValue' => 'ASC'], 1);
         $xpBonusAge = ($agesJouables[0] ?? null)?->getBonus() ?? 0;
 
         $heritier = (new Personnage())

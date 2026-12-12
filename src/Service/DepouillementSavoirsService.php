@@ -11,6 +11,7 @@ use App\Entity\Personnage;
 use App\Entity\RenommeHistory;
 use App\Entity\Technologie;
 use App\Enum\DepouillementType;
+use App\Repository\RenommeHistoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -31,6 +32,7 @@ readonly class DepouillementSavoirsService
         private DepouillementEnveloppeResolver $resolver,
         private DepouillementDeclarationService $declaration,
         private EntityManagerInterface $entityManager,
+        private RenommeHistoryRepository $renommeHistoryRepository,
     ) {
     }
 
@@ -90,7 +92,7 @@ readonly class DepouillementSavoirsService
         }
 
         $explication = 'LH' . $depouillement->getGn()->getId() . ' - Renommée déclarée';
-        if (null !== $this->entityManager->getRepository(RenommeHistory::class)->findOneBy(['personnage' => $personnage, 'explication' => $explication])) {
+        if (null !== $this->renommeHistoryRepository->findOneBy(['personnage' => $personnage, 'explication' => $explication])) {
             $resultat->ignores[] = $libelle . ' (déjà donnée pour ce GN)';
 
             return;

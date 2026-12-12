@@ -6,8 +6,8 @@ namespace App\Service\Discord;
 
 use App\Entity\DiscordGuild;
 use App\Entity\DiscordRoleMapping;
-use App\Entity\SecondaryGroup;
 use App\Enum\DiscordRoleType;
+use App\Repository\SecondaryGroupRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -19,6 +19,7 @@ final readonly class DiscordMappingService
 
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private SecondaryGroupRepository $secondaryGroupRepository,
     ) {
     }
 
@@ -105,7 +106,7 @@ final readonly class DiscordMappingService
             return $mapping->setType(DiscordRoleType::from($key));
         }
 
-        $group = $this->entityManager->getRepository(SecondaryGroup::class)->find((int) substr($key, offset: 1));
+        $group = $this->secondaryGroupRepository->find((int) substr($key, offset: 1));
 
         return null === $group
             ? null

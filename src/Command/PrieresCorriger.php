@@ -7,6 +7,7 @@ namespace App\Command;
 use App\Entity\AttributeType;
 use App\Entity\Personnage;
 use App\Entity\Priere;
+use App\Repository\PersonnageRepository;
 use App\Service\PretriseManquanteService;
 use App\Service\PrieresCorrectionService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,6 +47,7 @@ class PrieresCorriger extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly PrieresCorrectionService $correction,
         private readonly PretriseManquanteService $pretriseManquante,
+        private readonly PersonnageRepository $personnageRepository,
     ) {
         parent::__construct();
     }
@@ -95,7 +97,7 @@ class PrieresCorriger extends Command
         $personnagesTouches = 0;
 
         foreach (array_chunk($this->ids($input), self::LOT) as $lot) {
-            foreach ($this->entityManager->getRepository(Personnage::class)->findBy(['id' => $lot]) as $personnage) {
+            foreach ($this->personnageRepository->findBy(['id' => $lot]) as $personnage) {
                 $avant = \count($this->rows);
                 if (!$ajouterPretrise || !$this->traiterPretrise($personnage)) {
                     $this->traiterPrieres($personnage);

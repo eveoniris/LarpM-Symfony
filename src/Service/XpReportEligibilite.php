@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\Personnage;
 use App\Entity\User;
 use App\Entity\XpReport;
+use App\Repository\XpReportRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -25,6 +26,7 @@ final readonly class XpReportEligibilite
         private EntityManagerInterface $entityManager,
         private XpReportCalculateur $calculateur,
         private PersonnageParticipation $participation,
+        private XpReportRepository $xpReportRepository,
     ) {
     }
 
@@ -68,8 +70,7 @@ final readonly class XpReportEligibilite
             return false;
         }
 
-        $dejaServi = null !== $this->entityManager
-            ->getRepository(XpReport::class)
+        $dejaServi = null !== $this->xpReportRepository
             ->findOneBy(['personnageBeneficiaire' => $personnage]);
 
         return !$dejaServi && !$this->participation->aDejaParticipe($personnage);

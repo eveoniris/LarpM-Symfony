@@ -10,6 +10,7 @@ use App\Entity\SecondaryGroup;
 use App\Entity\SecondaryGroupType;
 use App\Enum\DiscordProvisionStatus;
 use App\Enum\DiscordRoleType;
+use App\Repository\SecondaryGroupRepository;
 use App\Service\Discord\DiscordApiInterface;
 use App\Service\Discord\DiscordProvisioningService;
 use App\Tests\Factory\UserFactory;
@@ -269,7 +270,7 @@ class DiscordProvisionTest extends WebTestCase
 
     private function service(FakeDiscordApi $api): DiscordProvisioningService
     {
-        return new DiscordProvisioningService($api, $this->em, self::BOT);
+        return new DiscordProvisioningService($api, $this->em, self::BOT, static::getContainer()->get(SecondaryGroupRepository::class));
     }
 
     private function createGroup(string $label): SecondaryGroup

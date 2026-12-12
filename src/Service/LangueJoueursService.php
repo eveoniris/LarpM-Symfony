@@ -9,6 +9,8 @@ use App\Entity\Gn;
 use App\Entity\Langue;
 use App\Entity\Personnage;
 use App\Enum\BonusType;
+use App\Repository\BonusRepository;
+use App\Repository\PersonnageRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -22,6 +24,8 @@ class LangueJoueursService
         private readonly EntityManagerInterface $entityManager,
         private readonly PersonnageService $personnageService,
         private readonly ConditionsService $conditionsService,
+        private readonly PersonnageRepository $personnageRepository,
+        private readonly BonusRepository $bonusRepository,
     ) {
     }
 
@@ -80,8 +84,7 @@ class LangueJoueursService
     {
         $ids = array_keys($this->getSourcesParPersonnage($langue, $gn));
 
-        return $this->entityManager
-            ->getRepository(Personnage::class)
+        return $this->personnageRepository
             ->createQueryBuilder('p')
             ->where('p.id IN (:ids)')
             ->setParameter('ids', [] === $ids ? [0] : $ids);
@@ -124,7 +127,7 @@ class LangueJoueursService
      */
     private function getPersonnagesCandidats(?Gn $gn): iterable
     {
-        $qb = $this->entityManager->getRepository(Personnage::class)->createQueryBuilder('p')->distinct();
+        $qb = $this->personnageRepository->createQueryBuilder('p')->distinct();
 
         $qb->innerJoin('p.participants', 'pt');
         if ($gn) {
@@ -140,7 +143,7 @@ class LangueJoueursService
     private function isReferencedByBonus(Langue $langue): bool
     {
         /** @var list<Bonus> $bonuses */
-        $bonuses = $this->entityManager->getRepository(Bonus::class)->findBy(['type' => BonusType::LANGUE->value]);
+        $bonuses = $this->bonusRepository->findBy(['type' => BonusType::LANGUE->value]);
 
         foreach ($bonuses as $bonus) {
             foreach ($bonus->getDataAsList('langue') as $item) {
