@@ -79,7 +79,7 @@
                      <a class="btn btn-sm btn-secondary"
                         href="{{ path('personnage.update.langue', {'personnage': personnage.id }) }}">Gérer les langues</a>
                  </div>
-                 {% set languesAnomalie = personnage.getLanguesAnomaliesMessage() %}
+                 {% set languesAnomalie = personnageService.languesAnomaliesMessage(personnage) %}
                  {% if languesAnomalie != "" %}
                      {% include '_partials/cardNotif.twig' with {'type' : 'warning', 'content' : languesAnomalie } %}
                  {% endif %}
