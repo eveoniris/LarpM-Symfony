@@ -1206,7 +1206,8 @@ class Personnage extends BasePersonnage implements Stringable
     /**
      * Retourne les anomalies entre le nombre de langues autorisées et le nombre de langues affectées.
      *
-     * Une langue donnée par un bonus n'est jamais « en trop » : passer les ids de ces langues, ou utiliser
+     * Une langue offerte par un admin (source ADMIN) n'est jamais « en trop » et ne crée pas de manque.
+     * Une langue donnée par un bonus non plus : passer les ids de ces langues, ou utiliser
      * PersonnageService::languesAnomaliesMessage qui les calcule.
      *
      * @param list<int> $languesDeBonus
@@ -1243,7 +1244,7 @@ class Personnage extends BasePersonnage implements Stringable
                 } else {
                     ++$maxLangueConnue;
                 }
-            } elseif (\in_array($personnageLangue->getLangue()?->getId(), $languesDeBonus, strict: true)) {
+            } elseif (LangueSourceType::ADMIN->value === $personnageLangue->getSource() || \in_array($personnageLangue->getLangue()?->getId(), $languesDeBonus, strict: true)) {
                 if ($ancienne) {
                     ++$bonusAncienne;
                 } else {
@@ -1265,7 +1266,7 @@ class Personnage extends BasePersonnage implements Stringable
             }
         }
 
-        // Les langues de bonus excusent un excédent, mais ne créent pas de manque.
+        // Les langues de bonus ou offertes par un admin excusent un excédent, mais ne créent pas de manque.
         $enTrop = $compteLangue - $maxLangueConnue - $bonus;
         $ancienneEnTrop = $compteLangueAncienne - $maxLangueAncienneConnue - $bonusAncienne;
 
