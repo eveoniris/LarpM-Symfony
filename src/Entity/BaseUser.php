@@ -206,6 +206,7 @@ abstract class BaseUser
     #[ORM\JoinTable(name: 'user_has_restriction')]
     #[JoinColumn(name: 'user_id', referencedColumnName: 'id')]
     #[ORM\InverseJoinColumn(name: 'restriction_id', referencedColumnName: 'id')]
+    #[OrderBy(['label' => 'ASC'])]
     protected Collection $restrictions;
 
     /**

@@ -42,7 +42,7 @@ class RestrictionType extends AbstractType
                 'label' => 'Ordre d\'affichage',
                 'empty_data' => '0',
                 'constraints' => [new PositiveOrZero()],
-                'help' => 'Les valeurs sont affichées par ordre croissant. « Aucune » reste en tête et « Autre » à la fin.',
+                'help' => 'Place la catégorie parmi les autres (le plus petit ordre de ses valeurs compte). Dans une catégorie, les valeurs sont triées par ordre alphabétique. « Aucune » reste en tête et « Autre » à la fin.',
             ])
             ->add('actif', CheckboxType::class, [
                 'label' => 'Proposée aux utilisateurs',
