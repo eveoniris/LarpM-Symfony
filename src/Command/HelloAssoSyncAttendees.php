@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Entity\Gn;
+use App\Repository\GnRepository;
 use App\Service\HelloAsso\BilletSyncService;
 use App\Service\HelloAsso\PlusBilletterieException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -20,7 +20,7 @@ class HelloAssoSyncAttendees extends Command
 {
     public function __construct(
         private readonly BilletSyncService $syncService,
-        private readonly EntityManagerInterface $entityManager,
+        private readonly GnRepository $gnRepository,
     ) {
         parent::__construct();
     }
@@ -33,7 +33,7 @@ class HelloAssoSyncAttendees extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $gn = $this->entityManager->getRepository(Gn::class)->find((int) $input->getArgument('gn'));
+        $gn = $this->gnRepository->find((int) $input->getArgument('gn'));
         if (!$gn instanceof Gn) {
             $io->error('GN introuvable.');
 

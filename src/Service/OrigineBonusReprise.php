@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\Personnage;
 use App\Enum\OrigineBonusRepriseMode;
 use App\Enum\OrigineBonusRepriseStatut;
+use App\Repository\PersonnageRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -21,6 +22,7 @@ class OrigineBonusReprise
         private readonly EntityManagerInterface $entityManager,
         private readonly OrigineBonusService $service,
         private readonly PremiereParticipation $premiereParticipation,
+        private readonly PersonnageRepository $personnageRepository,
     ) {
     }
 
@@ -35,7 +37,7 @@ class OrigineBonusReprise
         $result = ['counts' => array_fill_keys(OrigineBonusRepriseStatut::getValues(), value: 0), 'douteux' => [], 'appliques' => 0];
 
         foreach (array_chunk($this->ids(), self::LOT) as $lot) {
-            foreach ($this->entityManager->getRepository(Personnage::class)->findBy(['id' => $lot]) as $personnage) {
+            foreach ($this->personnageRepository->findBy(['id' => $lot]) as $personnage) {
                 $this->traiter($personnage, $mode, $result);
             }
 

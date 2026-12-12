@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Entity\RulebookRegle;
+use App\Repository\RulebookRegleRepository;
 use App\Service\Rulebook\RulebookVerificateur;
 use App\Service\Rulebook\TestsScanner;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -19,10 +19,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class RulebookVerifier extends Command
 {
     public function __construct(
-        private readonly EntityManagerInterface $entityManager,
         private readonly TestsScanner $scanner,
         private readonly RulebookVerificateur $verificateur,
         private readonly string $projectDir,
+        private readonly RulebookRegleRepository $rulebookRegleRepository,
     ) {
         parent::__construct();
     }
@@ -37,7 +37,7 @@ class RulebookVerifier extends Command
         $io = new SymfonyStyle($input, $output);
 
         /** @var list<RulebookRegle> $regles */
-        $regles = $this->entityManager->getRepository(RulebookRegle::class)->findAll();
+        $regles = $this->rulebookRegleRepository->findAll();
         $scan = $this->scanner->scanner($this->projectDir . '/tests', $this->projectDir);
         $resultat = $this->verificateur->verifier($regles, $scan['classes'], $scan['codes']);
 

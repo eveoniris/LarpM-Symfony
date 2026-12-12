@@ -8,6 +8,7 @@ use App\Entity\ApiClient;
 use App\Entity\Gn;
 use App\Entity\User;
 use App\Repository\ApiClientRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use SensitiveParameter;
@@ -24,6 +25,7 @@ final readonly class ApiClientManager
         private EntityManagerInterface $em,
         private ApiClientRepository $repository,
         private UserPasswordHasherInterface $passwordHasher,
+        private UserRepository $userRepository,
     ) {
     }
 
@@ -41,7 +43,7 @@ final readonly class ApiClientManager
     public function create(string $name, array $roles, ?Gn $gn = null): array
     {
         $username = 'api-' . $name;
-        if (null !== $this->em->getRepository(User::class)->findOneBy(['username' => $username])) {
+        if (null !== $this->userRepository->findOneBy(['username' => $username])) {
             throw new InvalidArgumentException(\sprintf('Le nom « %s » est déjà pris (compte « %s »), même par une application révoquée. Choisissez un autre nom.', $name, $username));
         }
 

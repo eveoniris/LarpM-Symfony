@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Discord;
 
-use App\Entity\User;
 use App\Repository\DiscordGuildRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\UserRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -20,11 +19,11 @@ final readonly class DiscordInteractionHandler
 
     public function __construct(
         private DiscordGuildRepository $guilds,
-        private EntityManagerInterface $entityManager,
         private DiscordSyncService $syncService,
         private DiscordApiInterface $api,
         private UrlGeneratorInterface $urlGenerator,
         private LoggerInterface $logger,
+        private UserRepository $userRepository,
     ) {
     }
 
@@ -57,7 +56,7 @@ final readonly class DiscordInteractionHandler
             return DiscordInteractionResponse::message('Ce serveur n\'est pas configuré dans LarpManager.');
         }
 
-        $user = $this->entityManager->getRepository(User::class)->findOneBy(['discordId' => $discordId]);
+        $user = $this->userRepository->findOneBy(['discordId' => $discordId]);
         if (null === $user) {
             return DiscordInteractionResponse::message(\sprintf('Votre compte Discord n\'est pas lié à LarpManager. Liez-le ici (connexion requise) : %s', $this->urlGenerator->generate(
                 'discord.lier',

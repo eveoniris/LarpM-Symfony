@@ -9,6 +9,7 @@ use App\Entity\FicheRetourGroupeHistory;
 use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\User;
+use App\Repository\FicheRetourGroupeRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -54,6 +55,7 @@ class FicheRetourGroupeImportService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly string $projectDir,
+        private readonly FicheRetourGroupeRepository $ficheRetourGroupeRepository,
     ) {
     }
 
@@ -234,7 +236,7 @@ class FicheRetourGroupeImportService
             $fiche = $ficheCache[$cacheKey];
             $isNew = false;
         } else {
-            $repo = $this->entityManager->getRepository(FicheRetourGroupe::class);
+            $repo = $this->ficheRetourGroupeRepository;
             $fiche = $repo->findOneBy(['groupeGn' => $groupeGn]);
             $isNew = null === $fiche;
         }
