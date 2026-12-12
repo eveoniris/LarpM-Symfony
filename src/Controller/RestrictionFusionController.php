@@ -81,8 +81,7 @@ final class RestrictionFusionController extends AbstractController
                     ->andWhere('r.code IS NULL OR r.code <> :aucune')
                     ->setParameter('source', $restriction)
                     ->setParameter('aucune', Restriction::CODE_AUCUNE)
-                    ->orderBy('r.ordre', 'ASC')
-                    ->addOrderBy('r.label', 'ASC'),
+                    ->orderBy('r.label', 'ASC'),
                 'constraints' => [new NotNull(message: 'Choisissez la valeur gardée.')],
             ])
             ->add('save', SubmitType::class, ['label' => 'Fusionner'])
