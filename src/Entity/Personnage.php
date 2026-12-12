@@ -1205,14 +1205,21 @@ class Personnage extends BasePersonnage implements Stringable
 
     /**
      * Retourne les anomalies entre le nombre de langues autorisées et le nombre de langues affectées.
+     *
+     * Une langue donnée par un bonus n'est jamais « en trop » : passer les ids de ces langues, ou utiliser
+     * PersonnageService::languesAnomaliesMessage qui les calcule.
+     *
+     * @param list<int> $languesDeBonus
      */
-    public function getLanguesAnomaliesMessage(): string
+    public function getLanguesAnomaliesMessage(array $languesDeBonus = []): string
     {
         // On compte les langues connues
         $compteLangue = 0;
         $compteLangueAncienne = 0;
         $maxLangueConnue = 0;
         $maxLangueAncienneConnue = 0;
+        $bonus = 0;
+        $bonusAncienne = 0;
         // Langues dues sans compétence : origine (principale et secondaires, celles du territoire d'origine), groupe,
         // parents. Elles ne sont jamais « en trop ».
         $baseSources = [
@@ -1236,6 +1243,12 @@ class Personnage extends BasePersonnage implements Stringable
                 } else {
                     ++$maxLangueConnue;
                 }
+            } elseif (\in_array($personnageLangue->getLangue()?->getId(), $languesDeBonus, strict: true)) {
+                if ($ancienne) {
+                    ++$bonusAncienne;
+                } else {
+                    ++$bonus;
+                }
             }
         }
 
@@ -1252,10 +1265,14 @@ class Personnage extends BasePersonnage implements Stringable
             }
         }
 
+        // Les langues de bonus excusent un excédent, mais ne créent pas de manque.
+        $enTrop = $compteLangue - $maxLangueConnue - $bonus;
+        $ancienneEnTrop = $compteLangueAncienne - $maxLangueAncienneConnue - $bonusAncienne;
+
         // On génère le message de restitution de l'anomalie.
         $return = '';
-        if ($compteLangue > $maxLangueConnue) {
-            $return .= ($compteLangue - $maxLangueConnue) . ' langue(s) en trop à vérifier';
+        if ($enTrop > 0) {
+            $return .= $enTrop . ' langue(s) en trop à vérifier';
         } elseif ($compteLangue < $maxLangueConnue) {
             $return .= ($maxLangueConnue - $compteLangue) . ' langue(s) manquante(s)';
         }
@@ -1264,8 +1281,8 @@ class Personnage extends BasePersonnage implements Stringable
             $return .= ', ';
         }
 
-        if ($maxLangueAncienneConnue < $compteLangueAncienne) {
-            $return .= ($compteLangueAncienne - $maxLangueAncienneConnue) . ' langue(s) ancienne(s) en trop à vérifier';
+        if ($ancienneEnTrop > 0) {
+            $return .= $ancienneEnTrop . ' langue(s) ancienne(s) en trop à vérifier';
         } elseif ($maxLangueAncienneConnue > $compteLangueAncienne) {
             $return .= ($maxLangueAncienneConnue - $compteLangueAncienne) . ' langue(s) ancienne(s) en manquante(s)';
         }

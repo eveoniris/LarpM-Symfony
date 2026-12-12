@@ -32,6 +32,7 @@ class AnomalieService
         private readonly PrieresCorrectionService $prieresCorrection,
         private readonly PretriseManquanteService $pretriseManquante,
         private readonly DeclencheursOrphelinsService $declencheursOrphelins,
+        private readonly PersonnageService $personnageService,
     ) {
     }
 
@@ -267,7 +268,7 @@ class AnomalieService
     {
         $lignes = [];
         $messages = [
-            AnomalieType::LANGUES->value => $personnage->getLanguesAnomaliesMessage(),
+            AnomalieType::LANGUES->value => $this->personnageService->languesAnomaliesMessage($personnage),
             AnomalieType::POTIONS->value => $personnage->getPotionAnomalieMessage(),
             AnomalieType::SORTS->value => $personnage->getSortAnomalieMessage(),
         ];

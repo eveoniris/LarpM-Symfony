@@ -90,7 +90,7 @@
                             {{ personnage.xp|default(0) }} / {{ personnage.xpTotal }} XP - <a
                             href="{{ path('personnage.xp', {'personnage': personnage.id}) }}">Modifier</a>
                         {% elseif fieldName == 'hasAnomalie' %}
-                            {% set languesAnomalie = personnage.getLanguesAnomaliesMessage() %}
+                            {% set languesAnomalie = personnageService.languesAnomaliesMessage(personnage) %}
                             {% set potionAnomalie = personnage.getPotionAnomalieMessage() %}
                             {% set sortAnomalie = personnage.getSortAnomalieMessage() %}
                             {% set priereAnomalie = personnage.getPrieresAnomalieMessage() %}
