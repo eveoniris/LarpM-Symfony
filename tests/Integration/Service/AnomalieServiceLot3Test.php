@@ -59,7 +59,10 @@ final class AnomalieServiceLot3Test extends KernelTestCase
     {
         $personnage = PersonnageFactory::createOne(['xp' => 0]);
         $langue = LangueFactory::createOne();
-        $ligneLangue = (new PersonnageLangues())->setPersonnage($personnage)->setLangue($langue)->setSource('ADMIN');
+        $ligneLangue = (new PersonnageLangues())
+            ->setPersonnage($personnage)
+            ->setLangue($langue)
+            ->setSource('ADMIN');
         $personnage->addPersonnageLangues($ligneLangue);
         $this->em->persist($ligneLangue);
         $this->em->flush();
