@@ -16,20 +16,20 @@
 - [x] 1.3 Dépréciations corrigées (reste 1, côté zenstruck/foundry) ; CHANGELOG 8.2 de framework-bundle, mailer, http-kernel, browser-kit, security-csrf parcourus
 - [x] 1.4 phpunit : 2469 tests, 2 échecs dus à 8.2 corrigés dans les tests (fichiers concernés rejoués OK). phpcs et mago format propres, mago lint (981) et phpstan (316) au même total que `main`, mago analyze +1 aide
 - [ ] 1.5 Tests manuels (fiche personnage, groupe secondaire, QR, upload image, mail)
-- [ ] 1.6 PR, merge, déploiement prod
+- [x] 1.6 PR #192, mergée et déployée en prod le 2026-12-11
 
 ## Lot 2 : actions GitHub
 
-- [ ] 2.1 `actions/checkout` v6 vers v7, `actions/cache` v5 vers v6, `actions/upload-artifact` v6 vers v7 (lire les notes de version)
-- [ ] 2.2 CI verte
+- [x] 2.1 `actions/checkout` v6 vers v7, `actions/cache` v5 vers v6, `actions/upload-artifact` v6 vers v7. Notes lues : seul point notable, checkout v7 refuse le code d'un fork sous `workflow_run` ; `deploy.yml` extrait `ref: prod` du dépôt, donc non concerné
+- [x] 2.2 CI verte (PR #195 mergée)
 - [ ] 2.3 À trancher : `package.json` (Encore, Playwright) est-il concerné ? La CI n'utilise pas Node pour construire.
 
 ## Lot 3 : PHP 8.6 en développement et CI
 
-- [ ] 3.1 Vérifier le support 8.6 de mago, phpstan, rector, setup-php, des extensions et dépendances (`composer why-not php 8.6`)
-- [ ] 3.2 `Dockerfile` (image taguée à part pour les essais, ne pas écraser `larpm-symfony:dev`), `ci.yml`, `mago.toml`, `phpstan.dist.neon`
-- [ ] 3.3 Corriger les dépréciations 8.6, phpunit vert
-- [ ] 3.4 PR. `composer.json` reste en `>=8.5`.
+- [x] 3.1 Support 8.6 vérifié : aucun paquet ne bloque, résultats mago, phpstan et phpcs identiques sous 8.5 et 8.6
+- [x] 3.2 `Dockerfile` en 8.6, sans `apcu` (inutilisé, la 5.1.28 ne compile pas sous 8.6), `ci.yml` en 8.6. `mago.toml` et `phpstan.dist.neon` restent en 8.5 (phpstan 2.1 refuse 80600)
+- [ ] 3.3 Dépréciations 8.6 corrigées (`ArrayIterator::uasort()`, sel de `User`), CI verte à confirmer
+- [x] 3.4 PR #205. `composer.json` reste en `>=8.5`.
 
 ## Lot 4 : PHP 8.6 en prod (bloqué tant qu'OVH n'est pas vérifié)
 

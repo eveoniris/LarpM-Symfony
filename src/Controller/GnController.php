@@ -33,7 +33,6 @@ use App\Service\PagerService;
 use App\Service\PersonnageRessourceService;
 use App\Service\PersonnageService;
 use App\Service\PrintService;
-use ArrayIterator;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -87,10 +86,9 @@ class GnController extends AbstractController
     public function backgroundsChefAction(#[MapEntity] Gn $gn): Response
     {
         $groupes = $gn->getGroupes();
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupes->getIterator();
-        $iterator->uasort(static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
-        $groupes = new ArrayCollection(iterator_to_array($iterator));
+        $elements = $groupes->toArray();
+        uasort($elements, static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
+        $groupes = new ArrayCollection($elements);
 
         return $this->render('gn/backgroundsChef.twig', [
             'gn' => $gn,
@@ -106,10 +104,9 @@ class GnController extends AbstractController
     public function backgroundsGroupeAction(#[MapEntity] Gn $gn): Response
     {
         $groupes = $gn->getGroupes();
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupes->getIterator();
-        $iterator->uasort(static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
-        $groupes = new ArrayCollection(iterator_to_array($iterator));
+        $elements = $groupes->toArray();
+        uasort($elements, static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
+        $groupes = new ArrayCollection($elements);
 
         return $this->render('gn/backgroundsGroupe.twig', [
             'gn' => $gn,
@@ -125,10 +122,9 @@ class GnController extends AbstractController
     public function backgroundsMembresAction(#[MapEntity] Gn $gn): Response
     {
         $groupes = $gn->getGroupes();
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupes->getIterator();
-        $iterator->uasort(static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
-        $groupes = new ArrayCollection(iterator_to_array($iterator));
+        $elements = $groupes->toArray();
+        uasort($elements, static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
+        $groupes = new ArrayCollection($elements);
 
         return $this->render('gn/backgroundsMembres.twig', [
             'gn' => $gn,
@@ -164,11 +160,10 @@ class GnController extends AbstractController
         bool $helloassoEnabled = false,
     ): Response {
         $groupeGns = $gn->getGroupeGnsPj();
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupeGns->getIterator();
-        $iterator->uasort(static fn (GroupeGn $a, GroupeGn $b): int => $a->getGroupe()->getNumero() <=> $b->getGroupe()->getNumero());
+        $elements = $groupeGns->toArray();
+        uasort($elements, static fn (GroupeGn $a, GroupeGn $b): int => $a->getGroupe()->getNumero() <=> $b->getGroupe()->getNumero());
 
-        $groupeGns = new ArrayCollection(iterator_to_array($iterator));
+        $groupeGns = new ArrayCollection($elements);
 
         return $this->render('gn/billetterie.twig', [
             'gn' => $gn,
@@ -363,11 +358,10 @@ class GnController extends AbstractController
     public function groupesAction(#[MapEntity] Gn $gn): Response
     {
         $groupes = $gn->getGroupes();
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupes->getIterator();
-        $iterator->uasort(static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
+        $elements = $groupes->toArray();
+        uasort($elements, static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
 
-        $groupes = new ArrayCollection(iterator_to_array($iterator));
+        $groupes = new ArrayCollection($elements);
 
         return $this->render('gn/groupes.twig', [
             'groupes' => $groupes,
@@ -394,10 +388,9 @@ class GnController extends AbstractController
             }
         }
 
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupesPlaces->getIterator();
-        $iterator->uasort(static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
-        $groupesPlaces = new ArrayCollection(iterator_to_array($iterator));
+        $elements = $groupesPlaces->toArray();
+        uasort($elements, static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
+        $groupesPlaces = new ArrayCollection($elements);
 
         return $this->render('gn/groupes.twig', [
             'groupes' => $groupesPlaces,
@@ -413,10 +406,9 @@ class GnController extends AbstractController
     public function groupesReservesAction(#[MapEntity] Gn $gn): Response
     {
         $groupes = $gn->getGroupesReserves();
-        /** @var ArrayIterator<int, mixed> $iterator */
-        $iterator = $groupes->getIterator();
-        $iterator->uasort(static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
-        $groupes = new ArrayCollection(iterator_to_array($iterator));
+        $elements = $groupes->toArray();
+        uasort($elements, static fn (Groupe $a, Groupe $b): int => $a->getNumero() <=> $b->getNumero());
+        $groupes = new ArrayCollection($elements);
 
         return $this->render('gn/groupesReserves.twig', [
             'groupes' => $groupes,
