@@ -12,10 +12,12 @@ use App\Entity\OrigineBonus;
 use App\Entity\Personnage;
 use App\Entity\PersonnageApprentissage;
 use App\Entity\PersonnageBonus;
+use App\Entity\PersonnageLangues;
 use App\Entity\PersonnageSecondaireCompetence;
 use App\Entity\PersonnageTrigger;
 use App\Enum\AnomalieType;
 use App\Enum\BonusPeriode;
+use App\Enum\BonusType;
 use App\Enum\TriggerType;
 use App\Service\AnomalieService;
 use App\Tests\Factory\AgeFactory;
@@ -25,6 +27,7 @@ use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\CompetenceFamilyFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeGnFactory;
+use App\Tests\Factory\LangueFactory;
 use App\Tests\Factory\LevelFactory;
 use App\Tests\Factory\ParticipantFactory;
 use App\Tests\Factory\PersonnageFactory;
@@ -49,6 +52,36 @@ final class AnomalieServiceLot3Test extends KernelTestCase
         self::bootKernel();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $this->service = static::getContainer()->get(AnomalieService::class);
+    }
+
+    #[Group('ANO-01')]
+    public function testUneLangueDeBonusNEstPasEnTropSaufSiLeBonusEstInactif(): void
+    {
+        $personnage = PersonnageFactory::createOne(['xp' => 0]);
+        $langue = LangueFactory::createOne();
+        $ligneLangue = (new PersonnageLangues())
+            ->setPersonnage($personnage)
+            ->setLangue($langue)
+            ->setSource('ADMIN');
+        $personnage->addPersonnageLangues($ligneLangue);
+        $this->em->persist($ligneLangue);
+        $this->em->flush();
+        static::assertContains(AnomalieType::LANGUES, $this->codes($personnage));
+
+        $bonus = BonusFactory::createOne(['type' => BonusType::LANGUE->value, 'periode' => BonusPeriode::NATIVE->value]);
+        $bonus->setJsonData(['langue' => $langue->getId()]);
+        $lien = (new PersonnageBonus())
+            ->setPersonnage($this->em->find(Personnage::class, $personnage->getId()))
+            ->setBonus($bonus)
+            ->setStatus('ACTIVE');
+        $this->em->persist($lien);
+        $this->em->flush();
+        $this->em->clear();
+        static::assertNotContains(AnomalieType::LANGUES, $this->codes($personnage));
+
+        $this->em->getConnection()->executeStatement("UPDATE personnage_bonus SET status = 'DELETED' WHERE personnage_id = ?", [$personnage->getId()]);
+        $this->em->clear();
+        static::assertContains(AnomalieType::LANGUES, $this->codes($personnage));
     }
 
     #[Group('ANO-09')]
