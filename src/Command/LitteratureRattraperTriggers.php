@@ -30,6 +30,7 @@ class LitteratureRattraperTriggers extends Command
         protected readonly PersonnageService $personnageService,
         protected readonly LitteratureTriggerRattrapage $rattrapage,
         protected readonly EntityManagerInterface $entityManager,
+        private readonly GnRepository $gnRepository,
     ) {
         parent::__construct();
     }
@@ -49,7 +50,7 @@ class LitteratureRattraperTriggers extends Command
         $apply = (bool) $input->getOption('apply');
 
         /** @var GnRepository $gnRepository */
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
+        $gnRepository = $this->gnRepository;
         $gn = $input->getArgument('gn') ? $gnRepository->find($input->getArgument('gn')) : $gnRepository->findNext();
         if (!$gn instanceof Gn) {
             $io->error('GN not found');

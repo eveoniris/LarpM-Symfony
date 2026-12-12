@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Command;
 
-use App\Entity\Territoire;
 use App\Repository\TerritoireRepository;
 use App\Service\GeoJson;
 use Doctrine\ORM\EntityManagerInterface;
@@ -41,6 +40,7 @@ class TerritoirePreGenererFrontaliers extends Command
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly GeoJson $geoJson,
+        private readonly TerritoireRepository $territoireRepository,
     ) {
         parent::__construct();
     }
@@ -65,7 +65,7 @@ class TerritoirePreGenererFrontaliers extends Command
         $io->writeln(\sprintf('Distance max : %.1f km | Force : %s | Dry-run : %s', $maxDistance, $force ? 'oui' : 'non', $dryRun ? 'oui' : 'non'));
 
         /** @var TerritoireRepository $repo */
-        $repo = $this->entityManager->getRepository(Territoire::class);
+        $repo = $this->territoireRepository;
         $fiefs = $repo->findFiefs();
 
         if (!$fiefs) {

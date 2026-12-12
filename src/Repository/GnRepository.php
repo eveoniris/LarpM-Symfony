@@ -45,8 +45,6 @@ class GnRepository extends BaseRepository
         $result = [];
 
         $query = $this
-            ->getEntityManager()
-            ->getRepository(Gn::class)
             ->createQueryBuilder('gn')
             ->orderBy('gn.id', 'DESC')
             ->setMaxResults($limit)

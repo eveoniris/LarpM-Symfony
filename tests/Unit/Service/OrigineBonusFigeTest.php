@@ -8,6 +8,7 @@ use App\Entity\Personnage;
 use App\Entity\PersonnageBonus;
 use App\Enum\PersonnageBonusSource;
 use App\Enum\Status;
+use App\Repository\ParticipantRepository;
 use App\Service\OrigineBonusService;
 use App\Service\PremiereParticipation;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,7 +29,7 @@ class OrigineBonusFigeTest extends TestCase
     {
         $this->f = new OrigineBonusFixtures();
         $em = $this->createStub(EntityManagerInterface::class);
-        $this->service = new OrigineBonusService($em, new PremiereParticipation($em));
+        $this->service = new OrigineBonusService($em, new PremiereParticipation($this->createStub(ParticipantRepository::class)));
     }
 
     public function testIdempotentUneSecondeDecisionNeCreeRien(): void

@@ -11,6 +11,8 @@ use App\Entity\User;
 use App\Enum\CompetenceFamilyType;
 use App\Enum\LevelType;
 use App\Enum\LogActionType;
+use App\Repository\LogActionRepository;
+use App\Repository\PersonnageRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
@@ -27,6 +29,8 @@ final class PersonnageVieillissementService
         private readonly LoggerInterface $logger,
         private readonly GroupeService $groupeService,
         private readonly Security $security,
+        private readonly PersonnageRepository $personnageRepository,
+        private readonly LogActionRepository $logActionRepository,
     ) {
     }
 
@@ -40,8 +44,8 @@ final class PersonnageVieillissementService
     {
         $this->logger->info('Starting to update age of all personnage');
 
-        $personnageRepository = $this->entityManager->getRepository(Personnage::class);
-        $logActionReprository = $this->entityManager->getRepository(LogAction::class);
+        $personnageRepository = $this->personnageRepository;
+        $logActionReprository = $this->logActionRepository;
         $lastActionDate = $logActionReprository->getLastAgingActionDate();
         $dateJeu = $this->groupeService->getLastDoneSessionGn()?->getDateJeu() ?? 1000;
 
@@ -70,9 +74,6 @@ final class PersonnageVieillissementService
         // Le refresh ci-dessous écraserait les modifications en attente d'un personnage : on les enregistre d'abord.
         $this->entityManager->flush();
         foreach ($personnageRepository->findAllElder($maxAge) as $personnage) {
-            if (!$personnage instanceof Personnage) {
-                continue;
-            }
             // vieillirAll() passe par du SQL : un personnage déjà chargé garderait son ancien âge sans ce rechargement.
             $this->entityManager->refresh($personnage);
             if ($this->checkDieOfOldAge($personnage, $maxAge)) {

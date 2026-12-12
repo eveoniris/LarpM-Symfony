@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Discord;
 
 use App\Entity\DiscordGuild;
 use App\Repository\DiscordGuildRepository;
+use App\Repository\UserRepository;
 use App\Service\Discord\DiscordInteractionHandler;
 use App\Service\Discord\DiscordMappingService;
 use App\Service\Discord\DiscordRoleResolver;
@@ -118,11 +119,11 @@ class DiscordInteractionTest extends WebTestCase
 
         return new DiscordInteractionHandler(
             $guilds,
-            $this->em,
             new DiscordSyncService($container->get(DiscordRoleResolver::class), $this->api, $guilds),
             $this->api,
             $container->get(UrlGeneratorInterface::class),
             new NullLogger(),
+            $container->get(UserRepository::class),
         );
     }
 

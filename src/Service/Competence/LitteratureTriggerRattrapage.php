@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Service\Competence;
 
 use App\Entity\Gn;
-use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageTrigger;
 use App\Enum\CompetenceFamilyType;
@@ -38,6 +37,7 @@ class LitteratureTriggerRattrapage
 
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
+        private readonly ParticipantRepository $participantRepository,
     ) {
     }
 
@@ -66,7 +66,7 @@ class LitteratureTriggerRattrapage
     public function findMissing(Gn $gn, ?DateTime $since, array &$skipped): iterable
     {
         /** @var ParticipantRepository $participantRepository */
-        $participantRepository = $this->entityManager->getRepository(Participant::class);
+        $participantRepository = $this->participantRepository;
 
         // Niveau de Littérature => niveau du choix (celui de la compétence moins un), tag du sort, tag de la potion
         foreach (LitteratureService::CHOICE_TAGS as $levelIndex => [$sortTag, $potionTag]) {
