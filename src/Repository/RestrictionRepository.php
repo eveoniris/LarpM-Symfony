@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Restriction;
+use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+// @mago-expect lint:too-many-methods
 class RestrictionRepository extends BaseRepository
 {
     /** @return array<int, Restriction> */
@@ -31,21 +33,75 @@ class RestrictionRepository extends BaseRepository
         return $this->trierParSection($qb);
     }
 
+    /** Liste de gestion paginée, dans l'ordre d'affichage tant qu'aucune colonne n'est demandée au tri. */
+    public function createListeQueryBuilder(): QueryBuilder
+    {
+        return $this->trierParSection($this->createQueryBuilder($this->alias), $this->alias);
+    }
+
+    /**
+     * Nombre d'utilisateurs de chaque valeur.
+     *
+     * @return array<int, int> indexé par id de restriction
+     */
+    public function nombresUtilisateurs(): array
+    {
+        $nombres = $this->getEntityManager()->getConnection()->fetchAllKeyValue('SELECT restriction_id, COUNT(*) FROM user_has_restriction GROUP BY restriction_id');
+
+        return array_map(intval(...), $nombres);
+    }
+
+    /** @return array<int|string, string|array<string, mixed>|null> */
+    public function searchAttributes(?string $alias = null, bool $withAlias = true): array
+    {
+        $alias ??= $this->alias;
+
+        return [self::SEARCH_ALL, $alias . '.label', $alias . '.categorie'];
+    }
+
+    /** @return array<string, string> */
+    public function translateAttributes(): array
+    {
+        return [
+            ...parent::translateAttributes(),
+            'label' => $this->translator->trans('Libellé', domain: 'repository'),
+            'categorie' => $this->translator->trans('Catégorie', domain: 'repository'),
+        ];
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    public function sortAttributes(?string $alias = null): array
+    {
+        $alias ??= $this->alias;
+        $tris = parent::sortAttributes($alias);
+        foreach (['label', 'categorie', 'ordre', 'actif'] as $champ) {
+            $tris[$champ] = [
+                OrderBy::ASC => [$alias . '.' . $champ => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.' . $champ => OrderBy::DESC],
+            ];
+        }
+
+        return $tris;
+    }
+
     /**
      * Ordre d'affichage : « Aucune » en tête, les sections (catégories) selon leur plus petit ordre, les valeurs sans
      * catégorie, « Autre » à la fin. Dans une section, les valeurs sont triées par ordre alphabétique.
      */
-    private function trierParSection(QueryBuilder $qb): QueryBuilder
+    private function trierParSection(QueryBuilder $qb, string $alias = 'r'): QueryBuilder
     {
         return $qb
-            ->addSelect('CASE WHEN r.code = :codeAucune THEN 0 WHEN r.code = :codeAutre THEN 3 WHEN r.categorie IS NULL THEN 2 ELSE 1 END AS HIDDEN rang')
-            ->addSelect('(SELECT MIN(section.ordre) FROM ' . Restriction::class . ' section WHERE section.categorie = r.categorie) AS HIDDEN ordreSection')
-            ->setParameter('codeAucune', Restriction::CODE_AUCUNE)
-            ->setParameter('codeAutre', Restriction::CODE_AUTRE)
+            ->addSelect(sprintf(
+                "CASE WHEN %1\$s.code = '%2\$s' THEN 0 WHEN %1\$s.code = '%3\$s' THEN 3 WHEN %1\$s.categorie IS NULL THEN 2 ELSE 1 END AS HIDDEN rang",
+                $alias,
+                Restriction::CODE_AUCUNE,
+                Restriction::CODE_AUTRE,
+            ))
+            ->addSelect(sprintf('(SELECT MIN(section.ordre) FROM %s section WHERE section.categorie = %s.categorie) AS HIDDEN ordreSection', Restriction::class, $alias))
             ->orderBy('rang', 'ASC')
             ->addOrderBy('ordreSection', 'ASC')
-            ->addOrderBy('r.categorie', 'ASC')
-            ->addOrderBy('r.label', 'ASC');
+            ->addOrderBy($alias . '.categorie', 'ASC')
+            ->addOrderBy($alias . '.label', 'ASC');
     }
 
     /**

@@ -14,48 +14,39 @@
 
 	<div class="well well-sm bs-component">
 		<div class="header">
-			<h5>Liste des restrictions alimentaires <small>( {{ lignes|length }} valeurs )</small></h5>
+			<h5>Liste des restrictions alimentaires <small>( {{ paginator|length }} valeurs )</small></h5>
 		</div>
 
-		<p class="mb-2">Liste proposée aux utilisateurs, dans l'ordre d'affichage. Une valeur choisie par des utilisateurs ne se supprime pas : retirez-la de la liste ou fusionnez-la dans une autre.</p>
+		<p class="mb-2">Liste proposée aux utilisateurs, dans l'ordre d'affichage du formulaire (cliquez sur un titre de colonne pour trier). Une valeur choisie par des utilisateurs ne se supprime pas : retirez-la de la liste ou fusionnez-la dans une autre.</p>
 
-		{% if beta %}
-			<div class="lm-actions">
-				<a class="lm-btn lm-btn--primary" href="{{ path('restriction.add') }}"><i class="fa fa-plus" aria-hidden="true"></i> Ajouter</a>
-				<a class="lm-btn" href="{{ path('restriction.download') }}"><i class="fa fa-download" aria-hidden="true"></i> Exporter</a>
-				<a class="lm-btn" href="{{ path('restriction.print') }}"><i class="fa fa-print" aria-hidden="true"></i> Imprimer</a>
-			</div>
-		{% else %}
-			<div class="btn-toolbar" role="toolbar" aria-label="Actions sur la liste">
-				<div class="btn-group" role="group">
-					<a class="btn btn-secondary" href="{{ path('restriction.add') }}"><i class="fa fa-plus"></i> Ajouter</a>
-					<a class="btn btn-secondary" href="{{ path('restriction.download') }}"><i class="fa fa-download"></i> Exporter</a>
-					<a class="btn btn-secondary" href="{{ path('restriction.print') }}"><i class="fa fa-print"></i> Imprimer</a>
-				</div>
-			</div>
-		{% endif %}
+		{% include '_partials/formListSearch.twig' with {
+			'canAdd': {'title': 'Ajouter une restriction alimentaire', 'path': path('restriction.add')},
+			'actionPath': path('restriction.list'),
+			'buttons': [{'title': 'Exporter en CSV', 'route': path('restriction.download'), 'icon': 'fa-download', 'label': 'Exporter'}],
+			'print': {'title': 'Imprimer la liste', 'path': path('restriction.print')},
+		} %}
 	</div>
+
+	{% include '_partials/pagination.html.twig' %}
 
 	{# Tableau Bootstrap : en interface bêta, lm-lists.js le passe en lm-table (cartes sous 640 px, actions regroupées au-delà de 3). #}
 	<div class="table-responsive">
 		<table class="table table-sm table-striped table-bordered table-hover">
-			<thead>
-				<tr>
-					<th>Libellé</th>
-					<th>Catégorie</th>
-					<th>Ordre</th>
-					<th>État</th>
-					<th>Utilisateurs</th>
-					<th>Actions</th>
-				</tr>
-			</thead>
+			{% include '_partials/thead.twig' with {'route': 'restriction.list', 'rows': [
+				{'name': 'Libellé', 'field': 'label'},
+				{'name': 'Catégorie', 'field': 'categorie'},
+				{'name': 'Ordre', 'field': 'ordre'},
+				{'name': 'État', 'field': 'actif'},
+				{'name': 'Utilisateurs'},
+				{'name': 'Actions'},
+			]} %}
 			<tbody>
-				{% for ligne in lignes %}
-					{% set restriction = ligne[0] %}
+				{% for restriction in paginator %}
 					{% set speciale = restriction.protegee %}
+					{% set nombre = nombres[restriction.id] ?? 0 %}
 					<tr{% if not restriction.actif %} data-role="warn"{% endif %}>
-						<td>{{ restriction.label }}</td>
-						<td>{{ restriction.categorie ?? '' }}</td>
+						<td>{{ restriction.label|e|highlight(pagerService.searchValue) }}</td>
+						<td>{{ (restriction.categorie ?? '')|e|highlight(pagerService.searchValue) }}</td>
 						<td>{{ restriction.ordre }}</td>
 						<td>
 							{% if beta %}
@@ -64,7 +55,7 @@
 								{{ restriction.actif ? 'Proposée' : 'Non proposée' }}
 							{% endif %}
 						</td>
-						<td>{{ ligne.nombre }}</td>
+						<td>{{ nombre }}</td>
 						<td>
 							<div class="btn-toolbar float-end" role="toolbar" aria-label="Actions">
 								<a class="btn btn-sm btn-secondary me-1" href="{{ path('restriction.update', {'id': restriction.id}) }}">Modifier</a>
@@ -74,16 +65,20 @@
 										<button class="btn btn-sm btn-secondary" type="submit">{{ restriction.actif ? 'Ne plus proposer' : 'Proposer' }}</button>
 									</form>
 									<a class="btn btn-sm btn-secondary me-1" href="{{ path('restriction.fusionner', {'id': restriction.id}) }}">Fusionner</a>
-									{% if ligne.nombre == 0 %}
+									{% if nombre == 0 %}
 										<a class="btn btn-sm btn-danger" href="{{ path('restriction.delete', {'id': restriction.id}) }}">Supprimer</a>
 									{% endif %}
 								{% endif %}
 							</div>
 						</td>
 					</tr>
+				{% else %}
+					{% include '_partials/noResultTableRow.twig' %}
 				{% endfor %}
 			</tbody>
 		</table>
 	</div>
+
+	{% include '_partials/pagination.html.twig' %}
 
 {% endblock %}

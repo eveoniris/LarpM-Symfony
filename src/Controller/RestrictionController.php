@@ -10,6 +10,7 @@ use App\Form\RestrictionDeleteType;
 use App\Form\RestrictionType;
 use App\Repository\RestrictionRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\PagerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\ClickableInterface;
@@ -133,9 +134,19 @@ class RestrictionController extends AbstractController
     }
 
     #[Route('/restriction/list', name: 'restriction.list')]
-    public function listAction(RestrictionRepository $repository): Response
+    public function listAction(Request $request, PagerService $pagerService, RestrictionRepository $repository): Response
     {
-        return $this->render('restriction/list.twig', ['lignes' => $repository->findAllAvecNombre()]);
+        // Liste courte : une seule page jusqu'à 100 valeurs (plafond du socle). Sans tri valide demandé, ordre
+        // d'affichage du formulaire (par section).
+        $pagerService->setRequest($request)->setRepository($repository)->setLimit(100);
+        $trisValides = array_filter(array_keys($pagerService->getOrderBy()->getOrders()), static fn (string $champ): bool => $repository->isAllowedAttribute($champ, $repository->sortAttributes()));
+        $parSection = [] === $trisValides;
+
+        return $this->render('restriction/list.twig', [
+            'pagerService' => $pagerService,
+            'paginator' => $repository->searchPaginated($pagerService, $parSection ? $repository->createListeQueryBuilder() : null),
+            'nombres' => $repository->nombresUtilisateurs(),
+        ]);
     }
 
     #[Route('/restriction/print', name: 'restriction.print')]
