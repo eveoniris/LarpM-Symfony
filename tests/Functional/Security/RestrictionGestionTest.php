@@ -79,10 +79,15 @@ class RestrictionGestionTest extends WebTestCase
         static::assertStringContainsString($kiwi->getLabel(), $crawler->filter('tbody tr')->eq(0)->text());
         static::assertStringContainsString($ananas->getLabel(), $crawler->filter('tbody tr')->eq(1)->text());
 
-        foreach (['label', '-categorie', 'ordre', '-actif', 'categorie,label'] as $tri) {
+        foreach (['label', '-categorie', 'ordre', '-actif', 'categorie,label', 'inconnu'] as $tri) {
             $this->client->request('GET', '/restriction/list', ['order_by' => $tri]);
             static::assertResponseIsSuccessful($tri);
         }
+
+        // Un tri inconnu garde l'ordre par section, et le choix « Rechercher dans » est lisible.
+        $crawler = $this->client->request('GET', '/restriction/list', ['q' => $suffixe, 't' => '*', 'order_by' => 'inconnu']);
+        static::assertStringContainsString('Ananas', $crawler->filter('tbody tr')->eq(0)->text());
+        static::assertStringNotContainsString('restriction.label', $crawler->filter('select')->text());
     }
 
     public function testUnJoueurNAccedePasALaGestion(): void

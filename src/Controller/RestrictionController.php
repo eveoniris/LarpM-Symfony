@@ -136,10 +136,11 @@ class RestrictionController extends AbstractController
     #[Route('/restriction/list', name: 'restriction.list')]
     public function listAction(Request $request, PagerService $pagerService, RestrictionRepository $repository): Response
     {
-        // Liste courte : tout sur une page. Sans colonne demandée au tri, ordre d'affichage du formulaire (par section).
-        $pagerService->setRequest($request)->setRepository($repository)->setLimit(500);
-        $ordre = $pagerService->getOrderBy();
-        $parSection = [] === $ordre->getOrders() && null === $ordre->getOrderBy();
+        // Liste courte : une seule page jusqu'à 100 valeurs (plafond du socle). Sans tri valide demandé, ordre
+        // d'affichage du formulaire (par section).
+        $pagerService->setRequest($request)->setRepository($repository)->setLimit(100);
+        $trisValides = array_filter(array_keys($pagerService->getOrderBy()->getOrders()), static fn (string $champ): bool => $repository->isAllowedAttribute($champ, $repository->sortAttributes()));
+        $parSection = [] === $trisValides;
 
         return $this->render('restriction/list.twig', [
             'pagerService' => $pagerService,

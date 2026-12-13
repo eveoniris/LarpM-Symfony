@@ -59,6 +59,16 @@ class RestrictionRepository extends BaseRepository
         return [self::SEARCH_ALL, $alias . '.label', $alias . '.categorie'];
     }
 
+    /** @return array<string, string> */
+    public function translateAttributes(): array
+    {
+        return [
+            ...parent::translateAttributes(),
+            'label' => $this->translator->trans('Libellé', domain: 'repository'),
+            'categorie' => $this->translator->trans('Catégorie', domain: 'repository'),
+        ];
+    }
+
     /** @return array<string, array<string, mixed>> */
     public function sortAttributes(?string $alias = null): array
     {
