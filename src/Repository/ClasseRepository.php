@@ -30,7 +30,8 @@ class ClasseRepository extends BaseRepository
         $orderBy ??= $this->orderBy;
 
         if ('creation' === $attributes) {
-            $query = $this->createQueryBuilder($alias)->orderBy($orderBy->getSort(), $orderBy->getOrderBy());
+            $query = $this->createQueryBuilder($alias);
+            $this->addOrderBy($query, $orderBy, $alias);
 
             return $this->creation($query, filter_var($search, \FILTER_VALIDATE_BOOLEAN));
         }

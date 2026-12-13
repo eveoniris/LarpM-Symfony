@@ -139,7 +139,7 @@ class RestrictionController extends AbstractController
         // Liste courte : une seule page jusqu'à 100 valeurs (plafond du socle). Sans tri valide demandé, ordre
         // d'affichage du formulaire (par section).
         $pagerService->setRequest($request)->setRepository($repository)->setLimit(100);
-        $trisValides = array_filter(array_keys($pagerService->getOrderBy()->getOrders()), static fn (string $champ): bool => $repository->isAllowedAttribute($champ, $repository->sortAttributes()));
+        $trisValides = array_filter(array_keys($pagerService->getOrderBy()->getOrders()), static fn (string $champ): bool => null !== $repository->resolveSortKey($champ));
         $parSection = [] === $trisValides;
 
         return $this->render('restriction/list.twig', [

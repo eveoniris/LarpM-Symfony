@@ -34,13 +34,20 @@ Mot de passe de tous les comptes de test : `azerty`.
 Les scripts 4 à 6 s'appuient sur le schéma à jour : une migration qui ajoute ou supprime une colonne utilisée par
 ces scripts impose de les adapter, puis de régénérer le schéma et les données (ci-dessous).
 
-### Régénérer le schéma et les données depuis sa base locale
+### Régénérer le schéma et les données
 
 Quand des migrations se sont accumulées, régénérer `1-initSchema.sql` et `2-insertAnonData.sql` à partir de sa base
 locale à jour (anonymisation par `docker/db/obfuscate.sql` dans une base jetable, la base locale n'est pas modifiée) :
 
 ```bash
 sh docker/db/regenerer-init.sh
+```
+
+Pour repartir d'un export de production, le passer en argument. Il contient des données personnelles : le garder hors
+du dépôt et le supprimer ensuite. Il n'est chargé que dans la base jetable.
+
+```bash
+sh docker/db/regenerer-init.sh /chemin/vers/prod.sql.gz
 ```
 
 Puis tester l'init sur une base neuve, sans toucher à sa base locale :
@@ -55,8 +62,8 @@ docker compose exec -e DATABASE_URL="mysql://admin:password@larpm-fresh-db:3306/
 docker rm -f larpm-fresh-db
 ```
 
-Une nouvelle table contenant des données personnelles (email, IP, jeton, téléphone...) doit être ajoutée à
-`docker/db/obfuscate.sql` avant toute régénération.
+Le dépôt est public : toute nouvelle table ou colonne contenant des données personnelles (email, IP, jeton, téléphone,
+santé...) ou du texte libre saisi par les joueurs doit être ajoutée à `docker/db/obfuscate.sql` avant toute régénération.
 
 ## Services
 

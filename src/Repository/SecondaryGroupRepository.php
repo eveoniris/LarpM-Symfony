@@ -90,7 +90,7 @@ class SecondaryGroupRepository extends BaseRepository
         $query->select($this->alias, 'sgtype');
 
         if ('secret' === $attributes) {
-            $orderBy->addOrderToQuery($query);
+            $this->addOrderBy($query, $orderBy, $alias);
 
             return $this->secret($query, filter_var($search, \FILTER_VALIDATE_BOOLEAN));
         }
