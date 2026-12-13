@@ -656,9 +656,9 @@ class GroupeSecondaireController extends AbstractController
     #[IsGranted(Role::ROLE_GROUPE_TRANSVERSE->value)]
     #[Route('/groupeSecondaire/printAll', name: 'groupeSecondaire.materiel.printAll')]
     #[Route('/groupeTransverse/printAll', name: 'groupeTransverse.materiel.printAll')]
-    public function materielPrintAllAction(): Response
+    public function materielPrintAllAction(SecondaryGroupRepository $secondaryGroupRepository): Response
     {
-        $groupeSecondaires = $this->entityManager->getRepository(SecondaryGroup::class)->findAll();
+        $groupeSecondaires = $secondaryGroupRepository->findAll();
 
         return $this->render('groupeSecondaire/printAll.twig', [
             'groupeSecondaires' => $groupeSecondaires,

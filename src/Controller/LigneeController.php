@@ -9,6 +9,7 @@ use App\Entity\PersonnageLignee;
 use App\Form\Lignee\LigneeAddMembreType;
 use App\Form\Lignee\LigneeFindType;
 use App\Form\Lignee\LigneeType;
+use App\Repository\LigneeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -121,8 +122,11 @@ class LigneeController extends AbstractController
      * Liste des lignées.
      */
     #[Route('/lignee', name: 'lignee.list')]
-    public function listAction(Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function listAction(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        LigneeRepository $ligneeRepository,
+    ): Response {
         $tri = $this->getRequestTri($entityManager->getClassMetadata(Lignee::class)->getFieldNames());
         $limit = $this->getRequestLimit();
         $offset = ($this->getRequestPage() - 1) * $limit;
@@ -139,11 +143,9 @@ class LigneeController extends AbstractController
             $value = $data['search'];
         }
 
-        $repo = $entityManager->getRepository(Lignee::class);
+        $lignees = $ligneeRepository->findList($type, $value, $limit, $offset, $tri);
 
-        $lignees = $repo->findList($type, $value, $limit, $offset, $tri);
-
-        $paginator = $repo->findPaginatedQuery($lignees, $limit, $this->getRequestPage());
+        $paginator = $ligneeRepository->findPaginatedQuery($lignees, $limit, $this->getRequestPage());
 
         return $this->render('lignee/list.twig', [
             'form' => $form->createView(),

@@ -265,11 +265,9 @@ class StockObjetController extends AbstractController
      * Fourni la liste des objets sans proprietaire.
      */
     #[Route('/stock/objet/list-without-proprio', name: 'stockObjet.list-without-proprio')]
-    public function listWithoutProprioAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function listWithoutProprioAction(Request $request, ObjetRepository $objetRepository): Response
     {
-        $repo = $entityManager->getRepository(Objet::class);
-
-        $qb = $repo->createQueryBuilder('o');
+        $qb = $objetRepository->createQueryBuilder('o');
         $qb->select('o');
         $qb->where('o.proprietaire IS NULL');
 
@@ -284,11 +282,9 @@ class StockObjetController extends AbstractController
      * Fourni la liste des objets sans rangement.
      */
     #[Route('/stock/objet/list-without-rangement', name: 'stockObjet.list-without-rangement')]
-    public function listWithoutRangementAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function listWithoutRangementAction(Request $request, ObjetRepository $objetRepository): Response
     {
-        $repo = $entityManager->getRepository(Objet::class);
-
-        $qb = $repo->createQueryBuilder('o');
+        $qb = $objetRepository->createQueryBuilder('o');
         $qb->select('o');
         $qb->where('o.rangement IS NULL');
 
@@ -303,11 +299,9 @@ class StockObjetController extends AbstractController
      * Fourni la liste des objets sans responsable.
      */
     #[Route('/stock/objet/list-without-responsable', name: 'stockObjet.list-without-responsable')]
-    public function listWithoutResponsableAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function listWithoutResponsableAction(Request $request, ObjetRepository $objetRepository): Response
     {
-        $repo = $entityManager->getRepository(Objet::class);
-
-        $qb = $repo->createQueryBuilder('o');
+        $qb = $objetRepository->createQueryBuilder('o');
         $qb->select('o');
         $qb->where('o.user IS NULL');
 

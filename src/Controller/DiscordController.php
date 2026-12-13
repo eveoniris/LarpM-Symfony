@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\User;
+use App\Repository\UserRepository;
 use App\Service\Discord\DiscordInteractionHandler;
 use App\Service\Discord\DiscordOAuthClient;
 use App\Service\Discord\DiscordOAuthException;
@@ -42,7 +42,7 @@ class DiscordController extends AbstractController
      */
     #[IsGranted('ROLE_USER')]
     #[Route('/discord/callback', name: 'discord.callback', methods: ['GET'])]
-    public function callbackAction(Request $request, DiscordOAuthClient $oauth): Response
+    public function callbackAction(Request $request, DiscordOAuthClient $oauth, UserRepository $userRepository): Response
     {
         $user = $this->getUser();
         $expectedState = (string) $request->getSession()->remove(self::SESSION_STATE);
@@ -71,7 +71,7 @@ class DiscordController extends AbstractController
             return $redirect;
         }
 
-        $other = $this->entityManager->getRepository(User::class)->findOneBy(['discordId' => $identity->id]);
+        $other = $userRepository->findOneBy(['discordId' => $identity->id]);
         if (null !== $other && $other->getId() !== $user->getId()) {
             $this->addFlash('alert', 'Ce compte Discord est déjà lié à un autre compte LarpManager.');
 

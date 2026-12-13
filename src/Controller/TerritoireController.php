@@ -34,6 +34,7 @@ use App\Form\Territoire\TerritoireStatutType;
 use App\Form\Territoire\TerritoireStrategieType;
 use App\Form\Territoire\TerritoireType;
 use App\Repository\BonusRepository;
+use App\Repository\GroupeRepository;
 use App\Repository\TerritoireRepository;
 use App\Security\MultiRolesExpression;
 use App\Security\Voter\TerritoireVoter;
@@ -403,8 +404,11 @@ class TerritoireController extends AbstractController
      */
     #[Route('/territoire/fief', name: 'territoire.fief')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::SCENARISTE, Role::CARTOGRAPHE))]
-    public function fiefAction(Request $request): Response
-    {
+    public function fiefAction(
+        Request $request,
+        GroupeRepository $groupeRepository,
+        TerritoireRepository $territoireRepository,
+    ): Response {
         $tri = $this->getRequestTri([...$this->entityManager->getClassMetadata(Territoire::class)->getFieldNames(), 'tgr.nom']);
         $limit = $this->getRequestLimit(50);
         $offset = ($this->getRequestPage() - 1) * $limit;
@@ -418,9 +422,9 @@ class TerritoireController extends AbstractController
         $groupe = isset($formData['groupe']) ? $this->entityManager->find(Groupe::class, $formData['groupe']) : null;
         $optionalParameters = '';
 
-        $listeGroupes = $this->entityManager->getRepository(Groupe::class)->findBy([], ['nom' => 'ASC']);
-        $listePays = $this->entityManager->getRepository(Territoire::class)->findRoot();
-        $listeProvinces = $this->entityManager->getRepository(Territoire::class)->findProvinces();
+        $listeGroupes = $groupeRepository->findBy([], ['nom' => 'ASC']);
+        $listePays = $territoireRepository->findRoot();
+        $listeProvinces = $territoireRepository->findProvinces();
 
         $form = $this->createForm(
             FiefType::class,
@@ -480,11 +484,9 @@ class TerritoireController extends AbstractController
             $optionalParameters .= '&fief[province]=' . $province->getId();
         }
 
-        /* @var TerritoireRepository $repo */
-        $repo = $this->entityManager->getRepository(Territoire::class);
-        $fiefs = $repo->findFiefsList($limit, $offset, $criteria, $tri);
+        $fiefs = $territoireRepository->findFiefsList($limit, $offset, $criteria, $tri);
 
-        $paginator = $repo->findPaginatedQuery($fiefs, $limit, $this->getRequestPage());
+        $paginator = $territoireRepository->findPaginatedQuery($fiefs, $limit, $this->getRequestPage());
 
         $isAdmin = $this->hasRoles([Role::ORGA, Role::COHERENCE]);
 
@@ -527,9 +529,9 @@ class TerritoireController extends AbstractController
      */
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE))]
     #[Route('/territoire/noble', name: 'territoire.noble')]
-    public function nobleAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function nobleAction(Request $request, TerritoireRepository $territoireRepository): Response
     {
-        $territoires = $entityManager->getRepository(Territoire::class)->findRoot();
+        $territoires = $territoireRepository->findRoot();
 
         return $this->render('territoire/noble.twig', ['territoires' => $territoires]);
     }
@@ -539,9 +541,9 @@ class TerritoireController extends AbstractController
      */
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE))]
     #[Route('/territoire/print', name: 'territoire.print')]
-    public function printAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function printAction(Request $request, TerritoireRepository $territoireRepository): Response
     {
-        $territoires = $entityManager->getRepository(Territoire::class)->findFiefs();
+        $territoires = $territoireRepository->findFiefs();
 
         return $this->render('territoire/print.twig', ['territoires' => $territoires]);
     }
@@ -551,9 +553,9 @@ class TerritoireController extends AbstractController
      */
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE))]
     #[Route('/territoire/quete', name: 'territoire.quete')]
-    public function queteAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function queteAction(Request $request, TerritoireRepository $territoireRepository): Response
     {
-        $territoires = $entityManager->getRepository('\\' . Territoire::class)->findFiefs();
+        $territoires = $territoireRepository->findFiefs();
 
         return $this->render('territoire/quete.twig', ['territoires' => $territoires]);
     }

@@ -8,13 +8,11 @@ use App\Controller\AbstractPersonnageController;
 use App\Entity\Espece;
 use App\Entity\ExperienceGain;
 use App\Entity\HeroismeHistory;
-use App\Entity\Ingredient;
 use App\Entity\Personnage;
 use App\Entity\PersonnageIngredient;
 use App\Entity\PersonnageRessource;
 use App\Entity\PugilatHistory;
 use App\Entity\RenommeHistory;
-use App\Entity\Ressource;
 use App\Enum\LangueSourceType;
 use App\Enum\LogActionType;
 use App\Enum\Role;
@@ -28,6 +26,9 @@ use App\Form\Personnage\PersonnageUpdateRenommeType;
 use App\Form\PersonnageUpdateAgeType;
 use App\Form\PersonnageXpType;
 use App\Repository\AgeRepository;
+use App\Repository\EspeceRepository;
+use App\Repository\IngredientRepository;
+use App\Repository\RessourceRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\EspeceBonusService;
 use App\Service\PersonnageVieillissementService;
@@ -417,6 +418,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
         Request $request,
         #[MapEntity]
         Personnage $personnage,
+        IngredientRepository $ingredientRepository,
     ): RedirectResponse|Response {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
@@ -467,7 +469,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
              *  Gestion des ingrédients alloués au hasard
              */
             if ($random && $random > 0) {
-                $ingredients = $this->entityManager->getRepository(Ingredient::class)->findAllOrderedByLabel();
+                $ingredients = $ingredientRepository->findAllOrderedByLabel();
                 shuffle($ingredients);
                 $needs = new ArrayCollection(\array_slice($ingredients, 0, $random));
 
@@ -561,6 +563,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
         Request $request,
         #[MapEntity]
         Personnage $personnage,
+        RessourceRepository $ressourceRepository,
     ): RedirectResponse|Response {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
@@ -607,7 +610,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
              *  Gestion des ressources communes alloués au hasard
              */
             if ($randomCommun && $randomCommun > 0) {
-                $ressourceCommune = $this->entityManager->getRepository(Ressource::class)->findCommun();
+                $ressourceCommune = $ressourceRepository->findCommun();
                 shuffle($ressourceCommune);
                 $needs = new ArrayCollection(\array_slice($ressourceCommune, 0, $randomCommun));
 
@@ -626,7 +629,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
              *  Gestion des ressources rares alloués au hasard
              */
             if ($randomRare && $randomRare > 0) {
-                $ressourceRare = $this->entityManager->getRepository(Ressource::class)->findRare();
+                $ressourceRare = $ressourceRepository->findRare();
                 shuffle($ressourceRare);
                 $needs = new ArrayCollection(\array_slice($ressourceRare, 0, $randomRare));
 
@@ -696,13 +699,14 @@ final class PersonnageRessourceController extends AbstractPersonnageController
         #[MapEntity]
         Personnage $personnage,
         EspeceBonusService $especeBonusService,
+        EspeceRepository $especeRepository,
     ): RedirectResponse|Response {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
             return $r;
         }
 
-        $especes = $this->entityManager->getRepository(Espece::class)->findBy([], ['nom' => 'ASC']);
+        $especes = $especeRepository->findBy([], ['nom' => 'ASC']);
 
         $originalEspeces = [];
         foreach ($personnage->getEspeces() as $espece) {

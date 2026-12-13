@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Loi;
 use App\Form\Loi\LoiDeleteType;
 use App\Form\Loi\LoiType;
+use App\Repository\LoiRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -109,9 +110,9 @@ class LoiController extends AbstractController
      * Liste des loi.
      */
     #[Route('/loi', name: 'loi.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function indexAction(Request $request, LoiRepository $loiRepository): Response
     {
-        $lois = $entityManager->getRepository(Loi::class)->findAll();
+        $lois = $loiRepository->findAll();
 
         return $this->render('loi\index.twig', [
             'lois' => $lois,

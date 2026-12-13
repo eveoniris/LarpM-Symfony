@@ -8,6 +8,7 @@ use App\Entity\Chronologie;
 use App\Entity\Territoire;
 use App\Form\ChronologieRemoveType;
 use App\Form\ChronologieType;
+use App\Repository\ChronologieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -86,10 +87,9 @@ class ChronologieController extends AbstractController
     }
 
     #[Route('/chronologie', name: 'chronologie.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function indexAction(Request $request, ChronologieRepository $chronologieRepository): Response
     {
-        $repo = $entityManager->getRepository(Chronologie::class);
-        $chronologies = $repo->findPaginated($this->getRequestPage(), $this->getRequestLimit());
+        $chronologies = $chronologieRepository->findPaginated($this->getRequestPage(), $this->getRequestLimit());
 
         return $this->render('chronologie/index.twig', ['paginator' => $chronologies]);
     }

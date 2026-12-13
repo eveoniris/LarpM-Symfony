@@ -186,6 +186,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
         Personnage $personnage,
         PersonnageService $personnageService,
         PersonnageApprentissageRepository $personnageApprentissageRepository,
+        GnRepository $gnRepository,
     ): RedirectResponse|Response {
         $availableCompetences = $personnageService->getApprentissageCompetences($personnage);
 
@@ -206,8 +207,6 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             'choice_label' => static fn (Competence $competence) => $competence->getLabel(),
         ]);
 
-        /** @var GnRepository $gnRepository */
-        $gnRepository = $this->entityManager->getRepository(Gn::class);
         $gns = $gnRepository->findAll(); // ordered by date_debut DESC
 
         if (empty($gns)) {

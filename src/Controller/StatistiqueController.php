@@ -7,10 +7,11 @@ namespace App\Controller;
 use App\Entity\Classe;
 use App\Entity\CompetenceFamily;
 use App\Entity\Gn;
-use App\Entity\GroupeGn;
 use App\Entity\Religion;
 use App\Entity\User;
 use App\Enum\Role;
+use App\Repository\GnRepository;
+use App\Repository\GroupeGnRepository;
 use App\Repository\QrCodeScanLogRepository;
 use App\Repository\ReligionRepository;
 use App\Security\MultiRolesExpression;
@@ -649,11 +650,9 @@ class StatistiqueController extends AbstractController
     public function indexAction(
         ?Gn $gn,
         Request $request,
-        EntityManagerInterface $entityManager,
         StatistiqueDashboardService $dashboard,
+        GnRepository $gnRepository,
     ): Response {
-        $gnRepository = $entityManager->getRepository(Gn::class);
-
         if (!$gn && $request->query->get('gn')) {
             $gn = $gnRepository->find($request->query->get('gn'));
         }
@@ -1000,16 +999,16 @@ class StatistiqueController extends AbstractController
     #[Route('/stats', name: 'stats')]
     #[Route('/stats/list', name: 'stats.list')]
     #[IsGranted(Role::STATISTIQUE->value)]
-    public function statsAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function statsAction(Request $request, GnRepository $gnRepository): Response
     {
-        $allGns = $entityManager->getRepository(Gn::class)->findAll();
+        $allGns = $gnRepository->findAll();
         // $request->query->get() évalue sa valeur par défaut même quand ?gn= est
         // fourni : on ne doit donc pas indexer $allGns[0] sans garde, sinon la
         // page plante sur une base sans GN. find(null) lèverait aussi une
         // exception « identifier id is missing ».
         $firstGn = $allGns[0] ?? null;
         $selectedGnId = $request->query->get('gn') ?: $firstGn?->getId();
-        $selectedGn = null !== $selectedGnId ? $entityManager->getRepository(Gn::class)->find((int) $selectedGnId) : null;
+        $selectedGn = null !== $selectedGnId ? $gnRepository->find((int) $selectedGnId) : null;
 
         return $this->render('statistique/list.twig', [
             'allGns' => $allGns,
@@ -1030,8 +1029,12 @@ class StatistiqueController extends AbstractController
     #[OA\Get(summary: 'Extraction des personnages', description: 'Heritage. Role requis : ADMIN ou SCENARISTE (en plus de STATISTIQUE pour les statistiques).', tags: ['Anciennes routes'])]
     #[Route('/api/personnages', name: 'api.personnages', methods: ['GET'])]
     #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::SCENARISTE))]
-    public function personnagesExtractAction(Request $request, EntityManagerInterface $entityManager, string $_route): Response|JsonResponse|StreamedResponse
-    {
+    public function personnagesExtractAction(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        string $_route,
+        GnRepository $gnRepository,
+    ): Response|JsonResponse|StreamedResponse {
         $gn = $this->resolveGnFromQuery($request, $entityManager);
         $families = $this->statsService->getPersonnagesExtractFamilies();
         $dataQuery = $this->statsService->getPersonnagesExtract($gn);
@@ -1064,7 +1067,7 @@ class StatistiqueController extends AbstractController
             default => $this->render('statistique/personnages.twig', [
                 'personnages' => $dataQuery->getResult(),
                 'familles' => $families,
-                'allGns' => $entityManager->getRepository(Gn::class)->findBy([], ['label' => 'ASC']),
+                'allGns' => $gnRepository->findBy([], ['label' => 'ASC']),
                 'selectedGn' => $gn,
             ]),
         };
@@ -1142,8 +1145,10 @@ class StatistiqueController extends AbstractController
         #[MapEntity]
         Gn $gn,
         string $_route,
+        GnRepository $gnRepository,
+        GroupeGnRepository $groupeGnRepository,
     ): Response|JsonResponse|StreamedResponse {
-        $allGns = $this->entityManager->getRepository(Gn::class)->findBy([], ['date_debut' => 'ASC']);
+        $allGns = $gnRepository->findBy([], ['date_debut' => 'ASC']);
         $previousGn = null;
         foreach ($allGns as $index => $aGn) {
             if ($aGn->getId() === $gn->getId() && $index > 0) {
@@ -1152,8 +1157,8 @@ class StatistiqueController extends AbstractController
             }
         }
 
-        $currentGroupeGns = $this->entityManager->getRepository(GroupeGn::class)->findBy(['gn' => $gn]);
-        $previousGroupeGns = $previousGn ? $this->entityManager->getRepository(GroupeGn::class)->findBy(['gn' => $previousGn]) : [];
+        $currentGroupeGns = $groupeGnRepository->findBy(['gn' => $gn]);
+        $previousGroupeGns = $previousGn ? $groupeGnRepository->findBy(['gn' => $previousGn]) : [];
 
         $groupes = [];
         foreach ($currentGroupeGns as $ggn) {
@@ -1171,6 +1176,7 @@ class StatistiqueController extends AbstractController
             }
         }
 
+        /** @var list<array<string, mixed>> $data */
         $data = [];
         foreach ($groupes as $item) {
             $groupe = $item['groupe'];

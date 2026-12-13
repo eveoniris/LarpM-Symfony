@@ -184,6 +184,7 @@ class GroupeGnController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         GroupeGn $groupeGn,
+        GroupeGnDemandeRepository $groupeGnDemandeRepository,
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeGn, throw: true);
 
@@ -228,10 +229,7 @@ class GroupeGnController extends AbstractController
             $invite = $data['participant'];
 
             if ($invite) {
-                /** @var GroupeGnDemandeRepository $demandeRepository */
-                $demandeRepository = $entityManager->getRepository(GroupeGnDemande::class);
-
-                if ($demandeRepository->findOneByParticipantAndGroupeGn($invite, $groupeGn)) {
+                if ($groupeGnDemandeRepository->findOneByParticipantAndGroupeGn($invite, $groupeGn)) {
                     $this->addFlash('info', 'Une demande est déjà en cours pour ce joueur.');
                 } else {
                     $demande = (new GroupeGnDemande())
@@ -285,17 +283,14 @@ class GroupeGnController extends AbstractController
      * Liste des sessions de jeu pour un groupe.
      */
     #[Route('/groupeGn/{groupe}/list/', name: 'groupeGn.list')]
-    public function listAction(Groupe $groupe): Response
+    public function listAction(Groupe $groupe, GroupeGnDemandeRepository $groupeGnDemandeRepository): Response
     {
         $canManage = $this->canManageGroupe($groupe, throw: true);
-
-        /** @var GroupeGnDemandeRepository $demandeRepository */
-        $demandeRepository = $this->entityManager->getRepository(GroupeGnDemande::class);
 
         return $this->render('groupeGn/list.twig', [
             'groupe' => $groupe,
             'canManage' => $canManage,
-            'candidatures' => $demandeRepository->findCandidaturesByGroupe($groupe),
+            'candidatures' => $groupeGnDemandeRepository->findCandidaturesByGroupe($groupe),
         ]);
     }
 
@@ -464,6 +459,7 @@ class GroupeGnController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         GroupeGnDemande $demande,
+        GroupeGnDemandeRepository $groupeGnDemandeRepository,
     ): RedirectResponse {
         $this->canRespondToDemande($demande, throw: true);
         if (!$this->isDemandeTokenValid($request, $demande)) {
@@ -498,9 +494,7 @@ class GroupeGnController extends AbstractController
         }
 
         // Le joueur a désormais un groupe : on purge toutes ses autres demandes en attente.
-        /** @var GroupeGnDemandeRepository $demandeRepository */
-        $demandeRepository = $entityManager->getRepository(GroupeGnDemande::class);
-        foreach ($demandeRepository->findBy(['participant' => $participant]) as $autre) {
+        foreach ($groupeGnDemandeRepository->findBy(['participant' => $participant]) as $autre) {
             $entityManager->remove($autre);
         }
         $entityManager->flush();

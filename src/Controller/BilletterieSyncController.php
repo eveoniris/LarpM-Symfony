@@ -11,8 +11,10 @@ use App\Entity\Gn;
 use App\Entity\User;
 use App\Enum\SyncConfiance;
 use App\Enum\SyncEtat;
+use App\Repository\BilletRepository;
 use App\Repository\BilletSyncRepository;
 use App\Repository\BilletTarifRepository;
+use App\Repository\UserRepository;
 use App\Service\HelloAsso\BilletSyncService;
 use App\Service\HelloAsso\PlusBilletterieException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -88,8 +90,12 @@ final class BilletterieSyncController extends SymfonyAbstractController
     }
 
     #[Route('/rapprochement', name: 'rapprochement', methods: ['GET'])]
-    public function rapprochementAction(Request $request, #[MapEntity] Gn $gn): Response
-    {
+    public function rapprochementAction(
+        Request $request,
+        #[MapEntity]
+        Gn $gn,
+        BilletRepository $billetRepository,
+    ): Response {
         $this->assertEnabled();
 
         $etatParam = (string) $request->query->get('etat', SyncEtat::A_VALIDER->value);
@@ -121,7 +127,7 @@ final class BilletterieSyncController extends SymfonyAbstractController
             'produits' => $productCounts,
             'tarifs' => $this->tarifRows($gn),
             'nomsProduits' => $productNames,
-            'billets' => $this->entityManager->getRepository(Billet::class)->findBy(['gn' => $gn], ['label' => 'ASC']),
+            'billets' => $billetRepository->findBy(['gn' => $gn], ['label' => 'ASC']),
         ]);
     }
 
@@ -159,8 +165,15 @@ final class BilletterieSyncController extends SymfonyAbstractController
     }
 
     #[Route('/rapprochement/{sync}/valider', name: 'valider', methods: ['POST'])]
-    public function validerAction(Request $request, #[MapEntity] Gn $gn, #[MapEntity(id: 'sync')] BilletSync $sync): RedirectResponse
-    {
+    public function validerAction(
+        Request $request,
+        #[MapEntity]
+        Gn $gn,
+        #[MapEntity(id: 'sync')]
+        BilletSync $sync,
+        BilletRepository $billetRepository,
+        UserRepository $userRepository,
+    ): RedirectResponse {
         $this->assertEnabled();
         $this->assertSyncOfGn($gn, $sync);
         $this->assertCsrf($request, $gn);
@@ -168,7 +181,7 @@ final class BilletterieSyncController extends SymfonyAbstractController
         // Correction manuelle éventuelle de l'utilisateur et du billet avant validation.
         $userId = trim((string) $request->request->get('user_id', ''));
         if ('' !== $userId) {
-            $user = ctype_digit($userId) ? $this->entityManager->getRepository(User::class)->find((int) $userId) : null;
+            $user = ctype_digit($userId) ? $userRepository->find((int) $userId) : null;
             if (!$user instanceof User) {
                 $this->addFlash('error', "Utilisateur #{$userId} introuvable.");
 
@@ -179,7 +192,7 @@ final class BilletterieSyncController extends SymfonyAbstractController
 
         $billetId = $request->request->getInt('billet_id');
         if ($billetId > 0) {
-            $billet = $this->entityManager->getRepository(Billet::class)->findOneBy(['id' => $billetId, 'gn' => $gn]);
+            $billet = $billetRepository->findOneBy(['id' => $billetId, 'gn' => $gn]);
             if (!$billet instanceof Billet) {
                 $this->addFlash('error', 'Billet introuvable pour ce GN.');
 

@@ -130,7 +130,7 @@ class ObjetController extends AbstractController
      */
     #[Route('/new/{objet}', name: 'new')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::REGLE, Role::SCENARISTE))]
-    public function newAction(Request $request, #[MapEntity] Objet $objet): RedirectResponseAlias|Response
+    public function newAction(Request $request, #[MapEntity] Objet $objet, ItemRepository $itemRepository): RedirectResponseAlias|Response
     {
         $item = new Item();
         $item->setObjet($objet);
@@ -145,8 +145,7 @@ class ObjetController extends AbstractController
             // si le numéro est vide, générer un numéro en suivant l'ordre
             $numero = $item->getNumero();
             if (!$numero) {
-                $repo = $this->entityManager->getRepository('\\' . Item::class);
-                $numero = $repo->findNextNumero();
+                $numero = $itemRepository->findNextNumero();
                 if (!$numero) {
                     $numero = 0;
                 }

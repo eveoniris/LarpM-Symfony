@@ -8,6 +8,7 @@ use App\Entity\Lieu;
 use App\Form\LieuDeleteType;
 use App\Form\LieuDocumentType;
 use App\Form\LieuType;
+use App\Repository\LieuRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,10 +23,9 @@ class LieuController extends AbstractController
      * Liste des lieux.
      */
     #[Route('/lieu', name: 'lieu.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function indexAction(Request $request, LieuRepository $lieuRepository): Response
     {
-        $repo = $entityManager->getRepository('\\' . Lieu::class);
-        $lieux = $repo->findPaginated($this->getRequestPage(), $this->getRequestLimit(), 'nom');
+        $lieux = $lieuRepository->findPaginated($this->getRequestPage(), $this->getRequestLimit(), 'nom');
 
         return $this->render('lieu/index.twig', ['paginator' => $lieux]);
     }
@@ -34,9 +34,9 @@ class LieuController extends AbstractController
      * Imprimer la liste des documents.
      */
     #[Route('/lieu/print', name: 'lieu.print')]
-    public function printAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function printAction(Request $request, LieuRepository $lieuRepository): Response
     {
-        $lieux = $entityManager->getRepository('\\' . Lieu::class)->findAllOrderedByNom();
+        $lieux = $lieuRepository->findAllOrderedByNom();
 
         return $this->render('lieu/print.twig', ['lieux' => $lieux]);
     }
@@ -45,10 +45,10 @@ class LieuController extends AbstractController
      * Télécharger la liste des lieux.
      */
     #[Route('/lieu/download', name: 'lieu.download')]
-    public function downloadAction(EntityManagerInterface $entityManager): StreamedResponse
+    public function downloadAction(LieuRepository $lieuRepository): StreamedResponse
     {
         /** @var list<Lieu> $lieux */
-        $lieux = $entityManager->getRepository(Lieu::class)->findAllOrderedByNom();
+        $lieux = $lieuRepository->findAllOrderedByNom();
 
         return $this->csvIso('eveoniris_lieux', ['nom', 'description', 'documents'], static function () use ($lieux): iterable {
             foreach ($lieux as $lieu) {

@@ -6,7 +6,6 @@ namespace App\Controller\Personnage;
 
 use App\Controller\AbstractPersonnageController;
 use App\Entity\Document;
-use App\Entity\EnveloppeLigne;
 use App\Entity\Loi;
 use App\Entity\Personnage;
 use App\Entity\User;
@@ -15,6 +14,7 @@ use App\Enum\FolderType;
 use App\Enum\Role;
 use App\Form\Personnage\PersonnageDocumentType;
 use App\Form\TrombineType;
+use App\Repository\EnveloppeLigneRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PersonnageVisibilityService;
 use Imagine\Gd\Imagine;
@@ -199,12 +199,15 @@ final class PersonnageDocumentController extends AbstractPersonnageController
 
     #[Route('/{personnage}/enveloppe/print', name: 'enveloppe.print')]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
-    public function enveloppePrintAction(#[MapEntity] Personnage $personnage): Response
-    {
+    public function enveloppePrintAction(
+        #[MapEntity]
+        Personnage $personnage,
+        EnveloppeLigneRepository $enveloppeLigneRepository,
+    ): Response {
         return $this->render('personnage/enveloppe.twig', [
             'personnage' => $personnage,
             'langueMateriel' => $personnage->getLangueMateriel(),
-            'enveloppeLignes' => $this->entityManager->getRepository(EnveloppeLigne::class)->findParPersonnage($personnage),
+            'enveloppeLignes' => $enveloppeLigneRepository->findParPersonnage($personnage),
         ]);
     }
 

@@ -8,7 +8,7 @@ use App\Entity\Gn;
 use App\Entity\Territoire;
 use App\Repository\GnRepository;
 use App\Repository\GroupeRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\TerritoireRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -54,10 +54,10 @@ class StrategieController extends AbstractController
      *  case vide (pour mettre les horaires d'attaque ou de défense)
      */
     #[Route('/strategie/csv', name: 'strategie.csv')]
-    public function csvAction(EntityManagerInterface $entityManager): StreamedResponse
+    public function csvAction(TerritoireRepository $territoireRepository): StreamedResponse
     {
         /** @var list<Territoire> $territoires */
-        $territoires = $entityManager->getRepository(Territoire::class)->findFiefs();
+        $territoires = $territoireRepository->findFiefs();
         $entete = [
             'fief',
             'groupe',
