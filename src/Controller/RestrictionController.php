@@ -10,6 +10,7 @@ use App\Form\RestrictionDeleteType;
 use App\Form\RestrictionType;
 use App\Repository\RestrictionRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\PagerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\ClickableInterface;
@@ -133,9 +134,18 @@ class RestrictionController extends AbstractController
     }
 
     #[Route('/restriction/list', name: 'restriction.list')]
-    public function listAction(RestrictionRepository $repository): Response
+    public function listAction(Request $request, PagerService $pagerService, RestrictionRepository $repository): Response
     {
-        return $this->render('restriction/list.twig', ['lignes' => $repository->findAllAvecNombre()]);
+        // Liste courte : tout sur une page. Sans colonne demandée au tri, ordre d'affichage du formulaire (par section).
+        $pagerService->setRequest($request)->setRepository($repository)->setLimit(500);
+        $ordre = $pagerService->getOrderBy();
+        $parSection = [] === $ordre->getOrders() && null === $ordre->getOrderBy();
+
+        return $this->render('restriction/list.twig', [
+            'pagerService' => $pagerService,
+            'paginator' => $repository->searchPaginated($pagerService, $parSection ? $repository->createListeQueryBuilder() : null),
+            'nombres' => $repository->nombresUtilisateurs(),
+        ]);
     }
 
     #[Route('/restriction/print', name: 'restriction.print')]

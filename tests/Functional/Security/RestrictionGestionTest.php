@@ -58,6 +58,33 @@ class RestrictionGestionTest extends WebTestCase
         return null !== $this->em->find(Restriction::class, $id);
     }
 
+    public function testLaListeSeFiltreSeTrieEtCompteLesUtilisateurs(): void
+    {
+        $suffixe = uniqid();
+        $kiwi = $this->valeur('Kiwi ' . $suffixe);
+        $ananas = $this->valeur('Ananas ' . $suffixe);
+        $this->valeur('Lupin');
+        $this->choisir($kiwi);
+        $this->choisir($kiwi);
+
+        $crawler = $this->client->request('GET', '/restriction/list', ['q' => $suffixe, 't' => '*']);
+        static::assertResponseIsSuccessful();
+        $lignes = $crawler->filter('tbody tr');
+        static::assertCount(2, $lignes);
+        static::assertStringContainsString('Ananas', $lignes->eq(0)->text());
+        static::assertStringContainsString('2', $lignes->eq(1)->filter('td')->eq(4)->text());
+        static::assertCount(1, $crawler->filter('thead a[href*="label"]'));
+
+        $crawler = $this->client->request('GET', '/restriction/list', ['q' => $suffixe, 't' => '*', 'order_by' => '-label']);
+        static::assertStringContainsString($kiwi->getLabel(), $crawler->filter('tbody tr')->eq(0)->text());
+        static::assertStringContainsString($ananas->getLabel(), $crawler->filter('tbody tr')->eq(1)->text());
+
+        foreach (['label', '-categorie', 'ordre', '-actif', 'categorie,label'] as $tri) {
+            $this->client->request('GET', '/restriction/list', ['order_by' => $tri]);
+            static::assertResponseIsSuccessful($tri);
+        }
+    }
+
     public function testUnJoueurNAccedePasALaGestion(): void
     {
         $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
