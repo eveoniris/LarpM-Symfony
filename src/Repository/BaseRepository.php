@@ -122,51 +122,34 @@ abstract class BaseRepository extends ServiceEntityRepository
             return $query;
         }
 
-        // NEO MULTI
+        $sortAttributes = $this->sortAttributes($alias);
+
+        // Tri multiple demandé : seules les clés déclarées dans sortAttributes() sont retenues, et l'on trie toujours
+        // par l'expression déclarée, jamais par la chaîne reçue.
         if (!empty($orderBy->getOrders())) {
-            // dump($orderBy->getOrders());
             foreach ($orderBy->getOrders() as $by => $sort) {
-                if (!$this->isAllowedAttribute($by, $this->sortAttributes($alias))) {
-                    // dump($by.' not allowed');
+                $key = $this->resolveSortKey((string) $by, $alias);
+                if (null === $key) {
                     continue;
                 }
 
-                $byAlias = $by;
-                // Handle aliased select
-                if (!str_contains($by, '.') && $sort !== null && ($byAlias = $this->sortAttributes($alias)[$by][$sort] ?? null)) {
-                    $byAlias = key($byAlias);
-                    // handle alias for field
-                    $asAttributes = $this->searchAttributesAs($alias);
-                    foreach ([$by, $byAlias, 'HIDDEN ' . $by, 'HIDDEN ' . $byAlias] as $attr) {
-                        if (!isset($asAttributes[$attr])) {
-                            continue;
-                        }
-
-                        $query->addSelect($asAttributes[$attr] . ' AS ' . $attr);
-                        break;
-                    }
-                }
-
-                $query->addOrderBy($byAlias, $sort);
+                $this->addDeclaredOrder($query, $key, OrderBy::DESC === $sort ? OrderBy::DESC : OrderBy::ASC, $alias);
             }
 
             return $query;
         }
 
-        // SOLO ORDER (old)
-        if ($orderBy->getOrderBy() && $this->isAllowedAttribute($orderBy->getOrderBy(), $this->sortAttributes($alias))) {
-            $by = $orderBy->getOrderBy();
-            if (!str_contains($by, '.')) {
-                $by = $alias . '.' . $by;
-            }
-            $query->orderBy($by, $orderBy->getSort());
+        // Tri simple (ancien fonctionnement)
+        if ($orderBy->getOrderBy() && null !== ($key = $this->resolveSortKey($orderBy->getOrderBy(), $alias))) {
+            $query->resetDQLPart('orderBy');
+            $this->addDeclaredOrder($query, $key, $orderBy->getSort(), $alias);
 
             return $query;
         }
 
         // Default order
         $asAttributes = $this->searchAttributesAs($alias);
-        foreach ($this->sortAttributes($alias) as $sortDefinitions) {
+        foreach ($sortAttributes as $sortDefinitions) {
             $attributeSort = $sortDefinitions[$orderBy->getSort()];
             $attribute = key($attributeSort);
             $query->addOrderBy($attribute, current($attributeSort));
@@ -185,57 +168,122 @@ abstract class BaseRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param array<int|string, string|array<string, mixed>|null> $list
+     * Retrouve la clé de sortAttributes() correspondant à un tri demandé (paramètre order_by, tri par défaut d'un
+     * contrôleur). Sont acceptés, sans tenir compte de la casse : la clé elle-même, la clé avec ou sans l'alias de
+     * l'entité, et l'expression déclarée pour cette clé. Toute autre valeur renvoie null.
      */
-    public function isAllowedAttribute(string $aliased, array $list): bool
+    public function resolveSortKey(string $by, ?string $alias = null): ?string
     {
-        $attribute = strtolower($this->getAttributeName($aliased));
-
-        if (self::SEARCH_ALL === $attribute) {
-            return true;
+        $alias ??= $this->alias;
+        $sortAttributes = $this->sortAttributes($alias);
+        $wanted = strtolower(trim($by));
+        if ('' === $wanted) {
+            return null;
         }
 
-        foreach ($list as $keyAttribute => $item) {
-            $keyAttributeStr = (string) $keyAttribute;
+        $prefix = strtolower($alias) . '.';
 
-            // From simple sort
-            if (strtolower($attribute) === strtolower($keyAttributeStr)) {
-                return true;
+        // 1. Clé exacte, puis clé avec ou sans alias de l'entité
+        foreach (array_keys($sortAttributes) as $key) {
+            $key = (string) $key;
+            $lowerKey = strtolower($key);
+            if ($wanted === $lowerKey || $wanted === $prefix . $lowerKey || $prefix . $wanted === $lowerKey) {
+                return $key;
             }
+        }
 
-            // From simple search
-            if (
-                \is_string($item)
-                && (
-                    strtolower($attribute) === strtolower($item)
-                    || strtolower($attribute) === strtolower($this->getAttributeName($item))
-                    || str_contains(strtolower($item), strtolower($attribute)) && str_contains(strtolower($item), strtolower($this->getAttributeName($item)))
-                )
-            ) {
-                return true;
-            }
-            // isAllowedAttribute(foreach) > keyAttribute:5/item:classe.nom as classe/attribute:nom/aliased:classe.nom/getAttributeName:nom as classe
-
-            // from aliased
-            if (strtolower($aliased) === strtolower($keyAttributeStr)) {
-                return true;
-            }
-
-            // not from extended sort
-            if (!\is_array($item)) {
+        // 2. Expression déclarée (ex. « user.username » pour la clé « username »)
+        foreach ($sortAttributes as $key => $definitions) {
+            if (!\is_array($definitions)) {
                 continue;
             }
 
-            if (strtolower($attribute) === strtolower($this->getAttributeName((string) key($item[OrderBy::ASC])))) {
-                return true;
-            }
+            foreach ([OrderBy::ASC, OrderBy::DESC] as $direction) {
+                if (!\is_array($definitions[$direction] ?? null)) {
+                    continue;
+                }
 
-            if (strtolower($attribute) === strtolower($this->getAttributeName((string) key($item[OrderBy::DESC])))) {
-                return true;
+                $expression = strtolower((string) key($definitions[$direction]));
+                if ($wanted === $expression || $prefix . $wanted === $expression) {
+                    return (string) $key;
+                }
             }
         }
 
-        return false;
+        return null;
+    }
+
+    /**
+     * Retrouve l'entrée de searchAttributes() correspondant au type de recherche demandé (paramètre t ou searchType).
+     * Sont acceptés, sans tenir compte de la casse : l'entrée elle-même, l'entrée sans son « AS alias » (valeur envoyée
+     * par le formulaire), son alias (sans HIDDEN) et le nom du champ sans l'alias de l'entité. Renvoie l'entrée déclarée,
+     * ou null si la valeur ne correspond à rien.
+     */
+    public function resolveSearchAttribute(string $type, ?string $alias = null): ?string
+    {
+        $alias ??= $this->alias;
+        $wanted = strtolower(trim($type));
+        if ('' === $wanted) {
+            return null;
+        }
+
+        $prefix = strtolower($alias) . '.';
+
+        foreach ($this->searchAttributes($alias) as $key => $value) {
+            $entry = \is_string($key) ? $key : $value;
+            if (!\is_string($entry) || \in_array($entry, [self::SEARCH_ALL, self::SEARCH_NOONE], true)) {
+                continue;
+            }
+
+            $whereName = strtolower($this->getAttributeWhereName($entry));
+            $candidates = [strtolower($entry), $whereName];
+
+            if ($this->isAs($entry)) {
+                $asName = strtolower((string) $this->getAttributeAsName($entry));
+                $candidates[] = $asName;
+                $candidates[] = trim((string) preg_replace('/^hidden\s+/', replacement: '', subject: $asName));
+            }
+
+            if (str_starts_with($whereName, $prefix)) {
+                $candidates[] = substr($whereName, \strlen($prefix));
+            }
+
+            if (\in_array($wanted, $candidates, strict: true)) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Ajoute au tri l'expression déclarée dans sortAttributes() pour la clé donnée, avec la sélection de l'alias
+     * (éventuellement HIDDEN) quand l'expression en dépend.
+     */
+    private function addDeclaredOrder(QueryBuilder $query, string $key, string $sort, string $alias): void
+    {
+        $sort = OrderBy::DESC === $sort ? OrderBy::DESC : OrderBy::ASC;
+        $definition = $this->sortAttributes($alias)[$key][$sort] ?? null;
+        if (!\is_array($definition) || [] === $definition) {
+            return;
+        }
+
+        $expression = (string) key($definition);
+
+        // Champ calculé déclaré dans searchAttributes() avec « AS » : il faut le sélectionner pour pouvoir trier dessus
+        if (!str_contains($key, '.')) {
+            $asAttributes = $this->searchAttributesAs($alias);
+            foreach ([$key, $expression, 'HIDDEN ' . $key, 'HIDDEN ' . $expression] as $attr) {
+                if (!isset($asAttributes[$attr])) {
+                    continue;
+                }
+
+                $query->addSelect($asAttributes[$attr] . ' AS ' . $attr);
+                break;
+            }
+        }
+
+        $query->addOrderBy($expression, $sort);
     }
 
     /**
@@ -544,7 +592,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $attributes = $searchAttributes;
         }
 
-        // if type searched is not allowed we let a generic query
+        // Un type de recherche inconnu est ignoré (aucun filtre)
         if (\is_string($attributes)) {
             $attributes = [$attributes];
         }
@@ -561,15 +609,17 @@ abstract class BaseRepository extends ServiceEntityRepository
                 continue;
             }
 
-            if (!$this->isAllowedAttribute($attribute, $searchAttributes)) {
+            // Seule une entrée déclarée dans searchAttributes() est utilisée, jamais la chaîne reçue
+            $declared = $this->resolveSearchAttribute($attribute, $alias);
+            if (null === $declared) {
                 continue;
             }
 
             $asOne = true;
 
-            $attributeAliased = $attribute;
-            if (!str_contains($attribute, '.')) {
-                $attributeAliased = $alias . '.' . $attribute;
+            $attributeAliased = $declared;
+            if (!str_contains($declared, '.')) {
+                $attributeAliased = $alias . '.' . $declared;
             }
 
             $attributeAliased = $this->getAttributeWhereName($attributeAliased);

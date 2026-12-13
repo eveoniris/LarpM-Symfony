@@ -51,7 +51,7 @@ class ConnaissanceRepository extends BaseRepository
 
         if ('secret' === $attributes) {
             $query = $this->createQueryBuilder($alias);
-            $orderBy->addOrderToQuery($query);
+            $this->addOrderBy($query, $orderBy, $alias);
 
             return $this->secret($query, filter_var($search, \FILTER_VALIDATE_BOOLEAN));
         }
