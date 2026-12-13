@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -105,13 +104,6 @@ final class OrderBy
         $this->orders[$orderBy] = $this->isAllowed($sort) ? $sort : self::ASC;
 
         return $this;
-    }
-
-    public function addOrderToQuery(QueryBuilder $queryBuilder): void
-    {
-        foreach ($this->orders as $order => $sort) {
-            $queryBuilder->addOrderBy($order, $sort);
-        }
     }
 
     public function getAlias(): ?string
