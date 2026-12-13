@@ -8,12 +8,9 @@ use App\Entity\FicheRetourGroupe;
 use App\Entity\FicheRetourGroupeHistory;
 use App\Entity\Gn;
 use App\Entity\Groupe;
-use App\Entity\GroupeAllie;
-use App\Entity\GroupeEnemy;
 use App\Entity\GroupeGn;
 use App\Entity\GroupeHasIngredient;
 use App\Entity\GroupeHasRessource;
-use App\Entity\Ingredient;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Ressource;
@@ -34,7 +31,10 @@ use App\Form\Groupe\GroupeType;
 use App\Manager\GroupeManager;
 use App\Repository\FicheRetourGroupeHistoryRepository;
 use App\Repository\FicheRetourGroupeRepository;
+use App\Repository\GroupeAllieRepository;
+use App\Repository\GroupeEnemyRepository;
 use App\Repository\GroupeRepository;
+use App\Repository\IngredientRepository;
 use App\Repository\RessourceRepository;
 use App\Repository\TerritoireRepository;
 use App\Security\MultiRolesExpression;
@@ -157,6 +157,7 @@ class GroupeController extends AbstractController
         Request $request,
         #[MapEntity]
         Groupe $groupe,
+        IngredientRepository $ingredientRepository,
     ): RedirectResponse|Response {
         if ($r = $this->checkGroupeLocked($groupe)) {
             return $r;
@@ -203,7 +204,7 @@ class GroupeController extends AbstractController
              *  Gestion des ressources communes alloués au hasard
              */
             if ($random && $random > 0) {
-                $ingredients = $this->entityManager->getRepository(Ingredient::class)->findAll();
+                $ingredients = $ingredientRepository->findAll();
                 shuffle($ingredients);
                 $needs = new ArrayCollection(\array_slice($ingredients, 0, $random));
 
@@ -504,15 +505,16 @@ class GroupeController extends AbstractController
      */
     #[IsGranted('ROLE_SCENARISTE')]
     #[Route('/diplomatie/print', name: 'diplomatie.print')]
-    public function diplomatiePrintAction(Request $request): Response
-    {
-        $repo = $this->entityManager->getRepository(GroupeAllie::class);
-        $alliances = $repo->findByAlliances();
-        $demandeAlliances = $repo->findByDemandeAlliances();
+    public function diplomatiePrintAction(
+        Request $request,
+        GroupeAllieRepository $groupeAllieRepository,
+        GroupeEnemyRepository $groupeEnemyRepository,
+    ): Response {
+        $alliances = $groupeAllieRepository->findByAlliances();
+        $demandeAlliances = $groupeAllieRepository->findByDemandeAlliances();
 
-        $repo = $this->entityManager->getRepository(GroupeEnemy::class);
-        $guerres = $repo->findByWar();
-        $demandePaix = $repo->findByRequestPeace();
+        $guerres = $groupeEnemyRepository->findByWar();
+        $demandePaix = $groupeEnemyRepository->findByRequestPeace();
 
         return $this->render('diplomatiePrint.twig', [
             'alliances' => $alliances,
@@ -651,13 +653,13 @@ class GroupeController extends AbstractController
     /** @deprecated:  see GnController* */
     #[IsGranted('ROLE_SCENARISTE')]
     #[Route('/print', name: 'print')]
-    public function printAllAction(Request $request): Response
+    public function printAllAction(Request $request, RessourceRepository $ressourceRepository): Response
     {
         $gn = GroupeManager::getGnActif($this->entityManager);
         $groupeGns = $gn->getGroupeGns();
 
-        $ressourceRares = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findRare());
-        $ressourceCommunes = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findCommun());
+        $ressourceRares = new ArrayCollection($ressourceRepository->findRare());
+        $ressourceCommunes = new ArrayCollection($ressourceRepository->findCommun());
 
         /** @var ArrayCollection<int, array{groupe: Groupe, quete: mixed}> $groupes */
         $groupes = new ArrayCollection();
@@ -739,6 +741,7 @@ class GroupeController extends AbstractController
         Request $request,
         #[MapEntity]
         Groupe $groupe,
+        RessourceRepository $ressourceRepository,
     ): Response {
         // recherche les personnages du prochains GN membre du groupe
         $session = $groupe->getNextSession();
@@ -746,8 +749,8 @@ class GroupeController extends AbstractController
         /** @var ArrayCollection<int, array{quete: mixed, personnage: Personnage}> $quetes */
         $quetes = new ArrayCollection();
 
-        $ressourceRares = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findRare());
-        $ressourceCommunes = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findCommun());
+        $ressourceRares = new ArrayCollection($ressourceRepository->findRare());
+        $ressourceCommunes = new ArrayCollection($ressourceRepository->findCommun());
 
         foreach ($participants as $participant) {
             $personnage = $participant->getPersonnage();
@@ -774,10 +777,10 @@ class GroupeController extends AbstractController
      */
     #[IsGranted('ROLE_SCENARISTE')]
     #[Route('/{groupe}/quete', name: 'quete')]
-    public function queteAction(#[MapEntity] Groupe $groupe): Response
+    public function queteAction(#[MapEntity] Groupe $groupe, RessourceRepository $ressourceRepository): Response
     {
-        $ressourceRares = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findRare());
-        $ressourceCommunes = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findCommun());
+        $ressourceRares = new ArrayCollection($ressourceRepository->findRare());
+        $ressourceCommunes = new ArrayCollection($ressourceRepository->findCommun());
         $quete = GroupeManager::generateQuete($groupe, $ressourceCommunes, $ressourceRares);
 
         return $this->render('groupe/quete.twig', [
@@ -797,11 +800,12 @@ class GroupeController extends AbstractController
     public function quetesAction(
         Request $request,
         SerializerInterface $serializer,
+        GroupeRepository $groupeRepository,
+        RessourceRepository $ressourceRepository,
     ): Response {
-        $repo = $this->entityManager->getRepository(Groupe::class);
-        $groupes = $repo->findAllOrderByNumero();
-        $ressourceRares = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findRare());
-        $ressourceCommunes = new ArrayCollection($this->entityManager->getRepository(Ressource::class)->findCommun());
+        $groupes = $groupeRepository->findAllOrderByNumero();
+        $ressourceRares = new ArrayCollection($ressourceRepository->findRare());
+        $ressourceCommunes = new ArrayCollection($ressourceRepository->findCommun());
 
         /** @var ArrayCollection<int, array{quete: mixed, groupe: Groupe}> $quetes */
         $quetes = new ArrayCollection();
@@ -878,8 +882,12 @@ class GroupeController extends AbstractController
      */
     #[IsGranted('ROLE_SCENARISTE')]
     #[Route('/{groupe}/ressources', name: 'ressources')]
-    public function ressourceAction(Request $request, #[MapEntity] Groupe $groupe): RedirectResponse|Response
-    {
+    public function ressourceAction(
+        Request $request,
+        #[MapEntity]
+        Groupe $groupe,
+        RessourceRepository $ressourceRepository,
+    ): RedirectResponse|Response {
         if ($r = $this->checkGroupeLocked($groupe)) {
             return $r;
         }
@@ -926,7 +934,7 @@ class GroupeController extends AbstractController
              *  Gestion des ressources communes alloués au hasard
              */
             if ($randomCommun && $randomCommun > 0) {
-                $ressourceCommune = $this->entityManager->getRepository(Ressource::class)->findCommun();
+                $ressourceCommune = $ressourceRepository->findCommun();
                 shuffle($ressourceCommune);
                 $needs = new ArrayCollection(\array_slice($ressourceCommune, 0, $randomCommun));
 
@@ -945,7 +953,7 @@ class GroupeController extends AbstractController
              *  Gestion des ressources rares alloués au hasard
              */
             if ($randomRare && $randomRare > 0) {
-                $ressourceRare = $this->entityManager->getRepository(Ressource::class)->findRare();
+                $ressourceRare = $ressourceRepository->findRare();
                 shuffle($ressourceRare);
                 $needs = new ArrayCollection(\array_slice($ressourceRare, 0, $randomRare));
 
@@ -1278,9 +1286,9 @@ class GroupeController extends AbstractController
         Gn $gn,
         #[MapEntity]
         GroupeGn $groupeGn,
+        FicheRetourGroupeRepository $ficheRetourGroupeRepository,
     ): RedirectResponse|Response {
-        $repo = $this->entityManager->getRepository(FicheRetourGroupe::class);
-        $fiche = $repo->findOneBy(['groupeGn' => $groupeGn]);
+        $fiche = $ficheRetourGroupeRepository->findOneBy(['groupeGn' => $groupeGn]);
         $isNew = null === $fiche;
 
         if ($isNew) {

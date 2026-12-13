@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Billet;
-use App\Entity\Gn;
 use App\Enum\Role;
 use App\Form\BilletDeleteType;
 use App\Form\BilletType;
 use App\Repository\BilletRepository;
+use App\Repository\GnRepository;
 use App\Repository\ParticipantRepository;
 use App\Security\MultiRolesExpression;
 use Doctrine\Common\Collections\Criteria;
@@ -50,12 +50,13 @@ class BilletController extends AbstractController
         Request $request,
         BilletRepository $repository,
         EntityManagerInterface $entityManager,
+        GnRepository $gnRepository,
     ): RedirectResponse|Response {
         $billet = new Billet();
         $gnId = $request->query->get('gn');
 
         if ($gnId) {
-            $gn = $this->entityManager->getRepository(Gn::class)->find($gnId);
+            $gn = $gnRepository->find($gnId);
             $billet->setGn($gn);
         }
 
@@ -163,10 +164,8 @@ class BilletController extends AbstractController
         Request $request,
         #[MapEntity]
         Billet $billet,
-        EntityManagerInterface $entityManager,
+        ParticipantRepository $participantRepository,
     ): Response {
-        $participantRepository = $entityManager->getRepository('\\' . \App\Entity\Participant::class);
-
         $alias = ParticipantRepository::getEntityAlias();
 
         $orderBy = $this->getRequestOrder(defOrderBy: 'id', alias: $alias, allowedFields: $participantRepository->getFieldNames());

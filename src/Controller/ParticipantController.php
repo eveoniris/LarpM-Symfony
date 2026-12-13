@@ -51,10 +51,15 @@ use App\Form\Personnage\PersonnageOriginType;
 use App\Form\Personnage\PersonnageType;
 use App\Form\PersonnageOldFindType;
 use App\Form\TrombineType;
+use App\Repository\ClasseRepository;
 use App\Repository\GnRepository;
 use App\Repository\GroupeGnDemandeRepository;
+use App\Repository\GroupeGnRepository;
 use App\Repository\ParticipantRepository;
 use App\Repository\PersonnageSecondaireRepository;
+use App\Repository\QuestionRepository;
+use App\Repository\ReligionRepository;
+use App\Repository\RuleRepository;
 use App\Repository\SecondaryGroupRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\ChangementPrincipalService;
@@ -460,12 +465,11 @@ class ParticipantController extends AbstractController
      */
     #[Route('/participant/{participant}/classe/list', name: 'participant.classe.list')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA))]
-    public function classeListAction(Participant $participant): Response
+    public function classeListAction(Participant $participant, ClasseRepository $classeRepository): Response
     {
         $this->hasAccess($participant);
 
-        $repo = $this->entityManager->getRepository(Classe::class);
-        $classes = $repo->findAllOrderedByLabel();
+        $classes = $classeRepository->findAllOrderedByLabel();
 
         return $this->render('classe/list.twig', [
             'classes' => $classes,
@@ -604,8 +608,11 @@ class ParticipantController extends AbstractController
      * Rejoindre un groupe.
      */
     #[Route('/participant/{participant}/groupe/join', name: 'participant.groupe.join')]
-    public function groupeJoinAction(Request $request, Participant $participant): RedirectResponse|Response
-    {
+    public function groupeJoinAction(
+        Request $request,
+        Participant $participant,
+        GroupeGnRepository $groupeGnRepository,
+    ): RedirectResponse|Response {
         $this->hasAccess($participant);
 
         // il faut un billet pour rejoindre un groupe
@@ -625,7 +632,7 @@ class ParticipantController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             $code = $data['code'];
-            $groupeGn = $this->entityManager->getRepository(GroupeGn::class)->findOneByCode($code);
+            $groupeGn = $groupeGnRepository->findOneByCode($code);
             if (!$groupeGn) {
                 $this->addFlash('error', 'Désolé, le code que vous utilisez ne correspond à aucun groupe');
 
@@ -690,6 +697,7 @@ class ParticipantController extends AbstractController
         Request $request,
         Participant $participant,
         GroupeGn $groupeGn,
+        GroupeGnDemandeRepository $groupeGnDemandeRepository,
     ): RedirectResponse|Response {
         $this->hasAccess($participant);
 
@@ -711,9 +719,7 @@ class ParticipantController extends AbstractController
             return $this->redirectToRoute('gn.groupesPlaces', ['gn' => $participant->getGn()->getId()], 303);
         }
 
-        /** @var GroupeGnDemandeRepository $demandeRepository */
-        $demandeRepository = $this->entityManager->getRepository(GroupeGnDemande::class);
-        if ($demandeRepository->findOneByParticipantAndGroupeGn($participant, $groupeGn)) {
+        if ($groupeGnDemandeRepository->findOneByParticipantAndGroupeGn($participant, $groupeGn)) {
             $this->addFlash('info', 'Une demande est déjà en cours pour ce groupe.');
 
             return $this->redirectToRoute('gn.groupesPlaces', ['gn' => $participant->getGn()->getId()], 303);
@@ -1072,19 +1078,20 @@ class ParticipantController extends AbstractController
      */
     #[Route('/participant/{participant}/index', name: 'participant.index')]
     #[Route('/participant/{participant}', name: 'participant.detail')]
-    public function indexAction(#[MapEntity] Participant $participant): Response
-    {
+    public function indexAction(
+        #[MapEntity]
+        Participant $participant,
+        GroupeGnDemandeRepository $groupeGnDemandeRepository,
+        QuestionRepository $questionRepository,
+    ): Response {
         $this->hasAccess($participant);
 
         $groupeGn = $participant->getSession();
 
         // liste des questions non répondu par le participant
-        $repo = $this->entityManager->getRepository(Question::class);
-        $questions = $repo->findByParticipant($participant);
+        $questions = $questionRepository->findByParticipant($participant);
 
-        /** @var GroupeGnDemandeRepository $demandeRepository */
-        $demandeRepository = $this->entityManager->getRepository(GroupeGnDemande::class);
-        $invitations = $demandeRepository->findInvitationsForParticipant($participant);
+        $invitations = $groupeGnDemandeRepository->findInvitationsForParticipant($participant);
 
         return $this->render('participant/index.twig', [
             'gn' => $participant->getGn(),
@@ -2130,9 +2137,9 @@ class ParticipantController extends AbstractController
      * Page listant les règles à télécharger.
      */
     #[Route('/participant/{participant}/regle/list', name: 'participant.regle.list')]
-    public function regleListAction(Participant $participant): Response
+    public function regleListAction(Participant $participant, RuleRepository $ruleRepository): Response
     {
-        $regles = $this->entityManager->getRepository(Rule::class)->findAll();
+        $regles = $ruleRepository->findAll();
 
         return $this->render('rule/list.twig', [
             'regles' => $regles,
@@ -2145,12 +2152,14 @@ class ParticipantController extends AbstractController
      */
     #[Route('/participant/{participant}/religion/list', name: 'participant.religion.list')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA))]
-    public function religionListAction(#[MapEntity] Participant $participant): Response
-    {
+    public function religionListAction(
+        #[MapEntity]
+        Participant $participant,
+        ReligionRepository $religionRepository,
+    ): Response {
         $this->hasAccess($participant);
 
-        $repo = $this->entityManager->getRepository(Religion::class);
-        $religions = $repo->findAllOrderedByLabel();
+        $religions = $religionRepository->findAllOrderedByLabel();
 
         return $this->render('participant/religion.twig', [
             'religions' => $religions,

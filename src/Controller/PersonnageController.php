@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\Age;
 use App\Entity\Classe;
-use App\Entity\EnveloppeLigne;
 use App\Entity\ExperienceGain;
 use App\Entity\ExperienceUsage;
 use App\Entity\Gn;
@@ -16,7 +14,6 @@ use App\Entity\Personnage;
 use App\Entity\PersonnageLangues;
 use App\Entity\PersonnagesReligions;
 use App\Entity\QrCodeScanLog;
-use App\Entity\Territoire;
 use App\Entity\User;
 use App\Entity\XpReport;
 use App\Enum\PersonnageRoleType;
@@ -31,7 +28,12 @@ use App\Form\PersonnageStatutType;
 use App\Form\PersonnageType;
 use App\Form\PersonnageUpdateType;
 use App\Manager\GroupeManager;
+use App\Repository\AgeRepository;
+use App\Repository\ClasseRepository;
+use App\Repository\EnveloppeLigneRepository;
 use App\Repository\ParticipantRepository;
+use App\Repository\PersonnageRepository;
+use App\Repository\TerritoireRepository;
 use App\Repository\UserRepository;
 use App\Repository\XpReportRepository;
 use App\Security\MultiRolesExpression;
@@ -145,6 +147,10 @@ class PersonnageController extends AbstractPersonnageController
     public function adminAddAction(
         Request $request,
         CreationPersonnageService $creationPersonnage,
+        AgeRepository $ageRepository,
+        ClasseRepository $classeRepository,
+        ParticipantRepository $participantRepository,
+        TerritoireRepository $territoireRepository,
     ): Response {
         $this->denyAccessUnlessGranted('PERSONNAGE_CREATE');
         $personnage = new Personnage();
@@ -163,7 +169,7 @@ class PersonnageController extends AbstractPersonnageController
                 $participant = $this->getUser()?->getLastParticipant();
             }
         } else {
-            $participant = $this->entityManager->getRepository(Participant::class)->find($participant);
+            $participant = $participantRepository->find($participant);
         }
 
         $form = $this->createForm(PersonnageType::class, $personnage)->add('classe', EntityType::class, [
@@ -212,14 +218,14 @@ class PersonnageController extends AbstractPersonnageController
             return $this->redirectToRoute('homepage', [], 303);
         }
 
-        $classes = $this->entityManager->getRepository(Classe::class)->findAllCreation();
+        $classes = $classeRepository->findAllCreation();
 
         return $this->render('personnage/add.twig', [
             'form' => $form->createView(),
             'participant' => $participant,
-            'ages' => $this->entityManager->getRepository(Age::class)->findAllOnCreation(),
+            'ages' => $ageRepository->findAllOnCreation(),
             'classes' => array_unique($classes),
-            'territoires' => $this->entityManager->getRepository(Territoire::class)->findRoot(),
+            'territoires' => $territoireRepository->findRoot(),
             'gn' => $participant?->getGn() ?? $gnActif,
         ]);
     }
@@ -557,8 +563,13 @@ class PersonnageController extends AbstractPersonnageController
     ])]
     #[Route('/{personnage}', name: 'detail', requirements: ['personnage' => Requirement::DIGITS])]
     #[IsGranted(Role::USER->value)]
-    public function detailAction(#[MapEntity] Personnage $personnage, string $tab = 'general'): Response
-    {
+    public function detailAction(
+        #[MapEntity]
+        Personnage $personnage,
+        EnveloppeLigneRepository $enveloppeLigneRepository,
+        PersonnageRepository $personnageRepository,
+        string $tab = 'general',
+    ): Response {
         // Fiche publique: Disabled for now
         // $isAdmin = $this->isGranted(Role::SCENARISTE->value) || $this->isGranted(Role::ORGA->value);
 
@@ -572,7 +583,7 @@ class PersonnageController extends AbstractPersonnageController
             $this->entityManager->flush();
         }
 
-        $descendants = $this->entityManager->getRepository(Personnage::class)->findDescendants($personnage);
+        $descendants = $personnageRepository->findDescendants($personnage);
         if (!$this->container->get('twig')->getLoader()->exists('personnage/fragment/tab_' . $tab . '.twig')) {
             $tab = 'general';
         }
@@ -586,7 +597,7 @@ class PersonnageController extends AbstractPersonnageController
             'langueMateriel' => $personnage->getLangueMateriel(),
             'participant' => $personnage->getLastParticipant(),
             'tab' => $tab,
-            'enveloppeLignes' => 'enveloppe' === $tab ? $this->entityManager->getRepository(EnveloppeLigne::class)->findParPersonnage($personnage) : [],
+            'enveloppeLignes' => 'enveloppe' === $tab ? $enveloppeLigneRepository->findParPersonnage($personnage) : [],
         ]);
     }
 
@@ -951,15 +962,19 @@ class PersonnageController extends AbstractPersonnageController
 
     #[Route('/{personnage}/releve/delete', name: 'releve.delete', methods: ['POST'])]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
-    public function releveDeleteAction(Request $request, #[MapEntity] Personnage $personnage): RedirectResponse
-    {
+    public function releveDeleteAction(
+        Request $request,
+        #[MapEntity]
+        Personnage $personnage,
+        ParticipantRepository $participantRepository,
+    ): RedirectResponse {
         if (!$this->isCsrfTokenValid('releve_delete_' . $personnage->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, merci de réessayer.');
 
             return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);
         }
 
-        $participants = $this->entityManager->getRepository(Participant::class)->findBy(['personnageReleve' => $personnage]);
+        $participants = $participantRepository->findBy(['personnageReleve' => $personnage]);
 
         if ([] === $participants) {
             $this->addFlash('warning', 'Ce personnage n\'est le personnage de relève d\'aucune participation.');

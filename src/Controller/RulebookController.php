@@ -11,7 +11,9 @@ use App\Entity\User;
 use App\Enum\Role;
 use App\Enum\RulebookStatut;
 use App\Form\RulebookRegleType;
+use App\Repository\RulebookDomaineRepository;
 use App\Repository\RulebookRegleRepository;
+use App\Repository\RulebookRevisionRepository;
 use App\Security\Voter\RulebookVoter;
 use App\Service\Rulebook\MarkdownNormalizer;
 use App\Service\Rulebook\MarkdownRenderer;
@@ -88,11 +90,11 @@ final class RulebookController extends AbstractController
     }
 
     #[Route('/rulebook/regle/{code}', name: 'rulebook.regle', requirements: ['code' => '[A-Za-z0-9-]+'], methods: ['GET'])]
-    public function regle(string $code): Response
+    public function regle(string $code, RulebookRegleRepository $rulebookRegleRepository): Response
     {
         $this->denyAccessUnlessGranted(RulebookVoter::ACCESS);
 
-        $regle = $this->entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => $code]);
+        $regle = $rulebookRegleRepository->findOneBy(['code' => $code]);
         // Une règle que l'on n'a pas le droit de voir est présentée comme inexistante.
         if (!$regle instanceof RulebookRegle || !$this->isGranted(RulebookVoter::VIEW, $regle)) {
             throw $this->createNotFoundException('Règle introuvable.');
@@ -121,12 +123,12 @@ final class RulebookController extends AbstractController
     }
 
     #[Route('/rulebook/nouvelle', name: 'rulebook.regle.nouvelle', methods: ['GET', 'POST'])]
-    public function nouvelle(Request $request): Response
+    public function nouvelle(Request $request, RulebookDomaineRepository $rulebookDomaineRepository): Response
     {
         $this->denyAccessUnlessGranted(Role::REGLE->value);
 
         $regle = new RulebookRegle();
-        $domaine = $this->entityManager->getRepository(RulebookDomaine::class)->findOneBy(['code' => (string) $request->query->get('domaine', '')]);
+        $domaine = $rulebookDomaineRepository->findOneBy(['code' => (string) $request->query->get('domaine', '')]);
         if ($domaine instanceof RulebookDomaine) {
             $regle->setDomaine($domaine);
             $regle->setPosition(\count($domaine->getRegles()) + 1);
@@ -154,8 +156,12 @@ final class RulebookController extends AbstractController
     }
 
     #[Route('/rulebook/regle/{code}/restaurer/{version}', name: 'rulebook.regle.restaurer', requirements: ['code' => '[A-Za-z0-9-]+', 'version' => '\d+'], methods: ['POST'])]
-    public function restaurer(Request $request, string $code, int $version): Response
-    {
+    public function restaurer(
+        Request $request,
+        string $code,
+        int $version,
+        RulebookRevisionRepository $rulebookRevisionRepository,
+    ): Response {
         $this->denyAccessUnlessGranted(Role::ADMIN->value);
 
         if (!$this->isCsrfTokenValid('rulebook_restaurer_' . $code, (string) $request->request->get('_token'))) {
@@ -163,7 +169,7 @@ final class RulebookController extends AbstractController
         }
 
         $regle = $this->trouverRegle($code);
-        $source = $this->entityManager->getRepository(RulebookRevision::class)->findOneBy(['regle' => $regle, 'version' => $version]);
+        $source = $rulebookRevisionRepository->findOneBy(['regle' => $regle, 'version' => $version]);
         if (!$source instanceof RulebookRevision) {
             throw $this->createNotFoundException('Version introuvable.');
         }

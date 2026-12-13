@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\Age;
-use App\Entity\Annonce;
-use App\Entity\Classe;
 use App\Entity\EtatCivil;
 use App\Entity\Gn;
 use App\Entity\LogAction;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Restriction;
-use App\Entity\Territoire;
 use App\Entity\User;
 use App\Enum\PersonnageRoleType;
 use App\Enum\LogActionType;
@@ -27,8 +23,12 @@ use App\Form\User\UserPersonnageDefaultType;
 use App\Form\UserRegisterType;
 use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
+use App\Repository\AgeRepository;
+use App\Repository\AnnonceRepository;
+use App\Repository\ClasseRepository;
 use App\Repository\PersonnageRepository;
 use App\Repository\RestrictionRepository;
+use App\Repository\TerritoireRepository;
 use App\Repository\UserRepository;
 use App\Service\MailService;
 use App\Service\PagerService;
@@ -386,6 +386,7 @@ class UserController extends AbstractController
         Request $request,
         IpBlocklist $ipBlocklist,
         RateLimiterFactoryInterface $registerIpLimiter,
+        UserRepository $userRepository,
     ): RedirectResponse {
         $email = (string) $request->request->get('email');
         if ($ipBlocklist->isBlocked($request->getClientIp()) || !$registerIpLimiter->create((string) $request->getClientIp())->consume()->isAccepted()) {
@@ -394,7 +395,7 @@ class UserController extends AbstractController
         }
 
         if ($email !== '') {
-            $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+            $user = $userRepository->findOneBy(['email' => $email]);
             if ($user) {
                 $this->resendConfirmation($user);
             }
@@ -663,6 +664,7 @@ class UserController extends AbstractController
         RateLimiterFactoryInterface $forgotPasswordIpLimiter,
         #[Target('forgot_password_email.limiter')]
         RateLimiterFactoryInterface $forgotPasswordEmailLimiter,
+        UserRepository $userRepository,
     ): RedirectResponse|Response {
         if (false !== $this->isGranted('ROLE_USER') && null !== $this->getUser()?->getId()) {
             $this->addFlash('alert', 'Vous êtes déjà connecté');
@@ -704,8 +706,7 @@ class UserController extends AbstractController
                 return $this->redirectToRoute('app_login');
             }
 
-            $repo = $entityManager->getRepository(User::class);
-            $user = $repo->findOneBy(['email' => $email]);
+            $user = $userRepository->findOneBy(['email' => $email]);
 
             if ($user) {
                 // Initialize and send the password reset request.
@@ -831,11 +832,10 @@ class UserController extends AbstractController
     }
 
     #[Route('/user/new/step1', name: 'user.new-step1')]
-    public function newUserStep1Action(EntityManagerInterface $entityManager): Response
+    public function newUserStep1Action(AnnonceRepository $annonceRepository): Response
     {
         if ($this->getUser()?->getEtatCivil()) {
-            $repoAnnonce = $entityManager->getRepository(Annonce::class);
-            $annonces = $repoAnnonce->findBy(['archive' => false, 'gn' => null], ['update_date' => 'DESC']);
+            $annonces = $annonceRepository->findBy(['archive' => false, 'gn' => null], ['update_date' => 'DESC']);
 
             return $this->render('homepage/index.twig', [
                 'annonces' => $annonces,
@@ -1047,6 +1047,9 @@ class UserController extends AbstractController
         #[MapEntity]
         User $user,
         CreationPersonnageService $creationPersonnage,
+        AgeRepository $ageRepository,
+        ClasseRepository $classeRepository,
+        TerritoireRepository $territoireRepository,
     ): RedirectResponse|Response {
         $isStaff = $this->hasRoles([Role::ORGA, Role::SCENARISTE]);
         if (!$isStaff && $user->getId() !== $this->getUser()?->getId()) {
@@ -1064,7 +1067,7 @@ class UserController extends AbstractController
         }
 
         $gn = $creationPersonnage->gnDeReference();
-        $classes = $this->entityManager->getRepository(Classe::class)->findAllCreation();
+        $classes = $classeRepository->findAllCreation();
         $form = $this->createForm(PersonnageType::class, new Personnage(), [
             'annee_naissance' => $creationPersonnage->aideAnneeNaissance($gn),
         ]);
@@ -1086,9 +1089,9 @@ class UserController extends AbstractController
 
         return $this->render('personnage/add.twig', [
             'form' => $form->createView(),
-            'ages' => $this->entityManager->getRepository(Age::class)->findAllOnCreation(),
+            'ages' => $ageRepository->findAllOnCreation(),
             'classes' => array_unique($classes),
-            'territoires' => $this->entityManager->getRepository(Territoire::class)->findRoot(),
+            'territoires' => $territoireRepository->findRoot(),
             'gn' => $gn,
         ]);
     }
@@ -1096,12 +1099,12 @@ class UserController extends AbstractController
     #[Route('/user/register ', name: 'user.register')]
     // @mago-expect lint:excessive-parameter-list
     public function registerAction(
-        EntityManagerInterface $entityManager,
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
         Security $security,
         IpBlocklist $ipBlocklist,
         RateLimiterFactoryInterface $registerIpLimiter,
+        UserRepository $userRepository,
     ): RedirectResponse|Response {
         $form = $this->createForm(UserRegisterType::class);
 
@@ -1165,7 +1168,7 @@ class UserController extends AbstractController
         if ($form->isSubmitted()) {
             $submittedEmail = (string) $form->get('email')->getData();
             if ($submittedEmail !== '') {
-                $existing = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $submittedEmail]);
+                $existing = $userRepository->findOneBy(['email' => $submittedEmail]);
                 if ($existing && !$existing->isEnabled()) {
                     $pendingEmail = $submittedEmail;
                 }

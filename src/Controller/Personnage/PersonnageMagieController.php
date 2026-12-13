@@ -46,8 +46,12 @@ final class PersonnageMagieController extends AbstractPersonnageController
     #[Route('/{personnage}/addPotion', name: 'add.potion')]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
     // TODO check
-    public function adminAddPotionAction(Request $request, #[MapEntity] Personnage $personnage): RedirectResponse
-    {
+    public function adminAddPotionAction(
+        Request $request,
+        #[MapEntity]
+        Personnage $personnage,
+        PotionRepository $potionRepository,
+    ): RedirectResponse {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
             return $r;
@@ -55,7 +59,7 @@ final class PersonnageMagieController extends AbstractPersonnageController
 
         $potionID = $request->query->get('potion');
 
-        $potion = $this->entityManager->getRepository(Potion::class)->find($potionID);
+        $potion = $potionRepository->find($potionID);
 
         $nomPotion = $potion->getLabel();
 

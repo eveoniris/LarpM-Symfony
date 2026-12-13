@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Debriefing;
-use App\Entity\Groupe;
 use App\Enum\Role;
 use App\Form\Debriefing\DebriefingDeleteType;
 use App\Form\Debriefing\DebriefingType;
 use App\Repository\DebriefingRepository;
+use App\Repository\GroupeRepository;
 use App\Service\PagerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -34,11 +34,11 @@ class DebriefingController extends AbstractController
     public function addAction(
         Request $request,
         EntityManagerInterface $entityManager,
+        GroupeRepository $groupeRepository,
     ): \Symfony\Component\HttpFoundation\RedirectResponse|Response {
         $debriefing = new Debriefing();
         $groupeId = $request->query->get('groupe');
         if ($groupeId) {
-            $groupeRepository = $entityManager->getRepository(Groupe::class);
             $groupe = $groupeRepository->find($groupeId);
             if ($groupe) {
                 $debriefing->setGroupe($groupe);

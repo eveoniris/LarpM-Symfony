@@ -10,6 +10,7 @@ use App\Entity\TechnologiesRessources;
 use App\Enum\Role;
 use App\Form\Technologie\TechnologiesRessourcesType;
 use App\Form\Technologie\TechnologieType;
+use App\Repository\GnRepository;
 use App\Repository\PersonnageRepository;
 use App\Repository\TechnologieRepository;
 use App\Security\MultiRolesExpression;
@@ -207,6 +208,7 @@ class TechnologieController extends AbstractController
         Technologie $technologie,
         PersonnageService $personnageService,
         PersonnageRepository $personnageRepository,
+        GnRepository $gnRepository,
         #[MapEntity]
         ?Gn $gn = null,
     ): Response {
@@ -217,7 +219,7 @@ class TechnologieController extends AbstractController
         $additionalViewParams = [
             'technologie' => $technologie,
             'gn' => $gn,
-            'gns' => $this->entityManager->getRepository(Gn::class)->findBy([], ['date_debut' => 'DESC']),
+            'gns' => $gnRepository->findBy([], ['date_debut' => 'DESC']),
         ];
 
         $viewParams = $personnageService->getSearchViewParameters(
