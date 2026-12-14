@@ -20,7 +20,7 @@ Variables passed to this template:
     {{ message|striptags }}
 
     __
-    Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.
+    {{ repondable|default(true) ? 'Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.' : 'Vous retrouvez ce message dans votre messagerie, en vous connectant au larpmanager.' }}
 
 {%- endautoescape -%}{%- endblock -%}
 
@@ -32,7 +32,7 @@ Variables passed to this template:
     {{ message|markdown_to_html }}
 
     <hr/>
-    Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.
+    {{ repondable|default(true) ? 'Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.' : 'Vous retrouvez ce message dans votre messagerie, en vous connectant au larpmanager.' }}
 
 
 {%- endblock -%}

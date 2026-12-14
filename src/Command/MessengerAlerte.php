@@ -57,7 +57,7 @@ final class MessengerAlerte extends Command
             return Command::SUCCESS;
         }
 
-        $destinataires = array_filter(array_map(static fn ($u): ?string => $u->getEmail(), $this->userRepository->findSuperAdmins()));
+        $destinataires = array_filter(array_map(static fn ($u): ?string => $u->getAdresseDeContact(), $this->userRepository->findSuperAdmins()));
         if ([] === $destinataires) {
             $io->warning('Aucun super admin avec adresse e-mail.');
 

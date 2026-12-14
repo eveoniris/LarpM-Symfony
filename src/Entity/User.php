@@ -189,6 +189,19 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
         return $this->username ?: 'Anonymous ' . $this->id;
     }
 
+    /** Adresse à privilégier pour joindre la personne : l'e-mail de contact s'il est valide, sinon celui du compte. */
+    public function getAdresseDeContact(): ?string
+    {
+        foreach ([$this->getEmailContact(), $this->email] as $adresse) {
+            $adresse = trim((string) $adresse);
+            if (false !== filter_var($adresse, \FILTER_VALIDATE_EMAIL)) {
+                return $adresse;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Retourne le nom complet de l'utilisateur (nom prénom).
      */

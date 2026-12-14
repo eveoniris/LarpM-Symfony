@@ -44,16 +44,26 @@ final class MailService
             $auteur = $securityUser instanceof User ? $securityUser : null;
         }
 
-        $this->persistMessage($destinataire, $msg, $sujet, $auteur, $notify);
+        $this->enregistrer($this->creerMessage($destinataire, $msg, $sujet, $auteur), $notify);
     }
 
     /** Message système : aucun auteur, affiché « Équipe de gestion », sans réponse possible. */
     public function newSystemMessage(User $destinataire, string $msg, ?string $sujet = null, bool $notify = true): void
     {
-        $this->persistMessage($destinataire, $msg, $sujet, null, $notify);
+        $this->enregistrer($this->creerMessage($destinataire, $msg, $sujet, null), $notify);
     }
 
-    private function persistMessage(User $destinataire, string $msg, ?string $sujet, ?User $auteur, bool $notify): void
+    /**
+     * Message système important : bandeau affiché tant qu'il n'est pas lu.
+     * L'e-mail part à $adresse ; sans adresse, seul le message interne est créé.
+     */
+    public function newImportantMessage(User $destinataire, string $msg, string $sujet, ?string $adresse): void
+    {
+        $message = $this->creerMessage($destinataire, $msg, $sujet, null)->setImportant(true);
+        $this->enregistrer($message, null !== $adresse, $adresse);
+    }
+
+    private function creerMessage(User $destinataire, string $msg, ?string $sujet, ?User $auteur): Message
     {
         $message = new Message();
         $message->setTitle($sujet ?: 'Nouveau message');
@@ -63,22 +73,27 @@ final class MailService
         $message->setCreationDate(new DateTime('NOW'));
         $message->setUpdateDate(new DateTime('NOW'));
 
+        return $message;
+    }
+
+    private function enregistrer(Message $message, bool $notify, ?string $adresse = null): void
+    {
         $this->entityManager->persist($message);
         $this->entityManager->flush();
 
         if ($notify) {
-            $this->notify($message);
+            $this->notify($message, $adresse);
         }
     }
 
-    public function notify(Message $message): void
+    public function notify(Message $message, ?string $adresse = null): void
     {
         $destinataire = $message->getUserRelatedByDestinataire();
-        if (!($email = $destinataire?->getEmail())) {
+        if (!($email = $adresse ?? $destinataire?->getAdresseDeContact())) {
             return; // unable to send
         }
 
-        $notification = $this->getTemplatedEmail('user/email/message.twig', ['message' => $message->getText(), 'uiBeta' => $destinataire->isUiBeta()]);
+        $notification = $this->getTemplatedEmail('user/email/message.twig', ['message' => $message->getText(), 'repondable' => !$message->isSystem(), 'uiBeta' => $destinataire?->isUiBeta() ?? false]);
         // Le gabarit impose un sujet générique : on le remplace par le titre du message (ou l'expéditeur à défaut).
         $notification->subject($message->getTitle() ?: 'Nouveau message de ' . ($message->getUserRelatedByAuteur()?->getDisplayName() ?? Message::SYSTEM_AUTEUR_LABEL));
 
