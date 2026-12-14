@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Appelation;
 use App\Form\AppelationType;
+use App\Repository\AppelationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,9 +21,9 @@ class AppelationController extends AbstractController
      * affiche le tableau de bord de gestion des appelations.
      */
     #[Route('/appelation', name: 'appelation.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function indexAction(Request $request, AppelationRepository $appelationRepository): Response
     {
-        $appelations = $entityManager->getRepository('\\' . Appelation::class)->findAll();
+        $appelations = $appelationRepository->findAll();
         $appelations = $this->sortAppelation($appelations);
 
         return $this->render('appelation/index.twig', ['appelations' => $appelations]);

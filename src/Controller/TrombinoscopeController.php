@@ -7,8 +7,8 @@ namespace App\Controller;
 use App\Entity\Gn;
 use App\Repository\GnRepository;
 use App\Repository\ParticipantRepository;
+use App\Repository\PersonnageRepository;
 use App\Service\PagerService;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -48,7 +48,7 @@ class TrombinoscopeController extends AbstractController
      * Permet de selectionner des personnages pour faire un trombinoscope.
      */
     #[Route('/trombinoscope/perso', name: 'trombinoscope.perso')]
-    public function persoAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function persoAction(Request $request, PersonnageRepository $personnageRepository): Response
     {
         $personnages = null;
         $titre = null;
@@ -71,9 +71,8 @@ class TrombinoscopeController extends AbstractController
             $data = $form->getData();
             $titre = $data['titre'];
             $ids = $data['ids'];
-            $ids = preg_split('/\D+/', (string) $ids, -1, \PREG_SPLIT_NO_EMPTY);
-            $repo = $entityManager->getRepository('\\' . \App\Entity\Personnage::class);
-            $personnages = $repo->findByIds($ids);
+            $ids = array_map(intval(...), preg_split('/\D+/', (string) $ids, -1, \PREG_SPLIT_NO_EMPTY) ?: []);
+            $personnages = $personnageRepository->findByIds($ids);
 
             if ($form->get('print') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('print')->isClicked()) {
                 return $this->render('trombinoscopePersoPrint.twig', [

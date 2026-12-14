@@ -126,8 +126,11 @@ class BackgroundController extends AbstractController
      */
     #[Route('/background', name: 'background.list')]
     #[IsGranted('ROLE_SCENARISTE')]
-    public function listAction(Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function listAction(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        BackgroundRepository $backgroundRepository,
+    ): Response {
         $tri = $this->getRequestTri($entityManager->getClassMetadata(Background::class)->getFieldNames());
         $limit = $this->getRequestLimit();
         $offset = ($this->getRequestPage() - 1) * $limit;
@@ -144,10 +147,9 @@ class BackgroundController extends AbstractController
             $value = $data['value'];
         }
 
-        $repo = $entityManager->getRepository(Background::class);
-        $backgrounds = $repo->findList((string) $type, $value, $tri, $limit, $offset);
+        $backgrounds = $backgroundRepository->findList((string) $type, $value, $tri, $limit, $offset);
 
-        $paginator = $repo->findPaginatedQuery($backgrounds, $limit, $this->getRequestPage());
+        $paginator = $backgroundRepository->findPaginatedQuery($backgrounds, $limit, $this->getRequestPage());
 
         return $this->render('background/list.twig', [
             'paginator' => $paginator,

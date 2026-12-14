@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\DiscordGuild;
-use App\Entity\SecondaryGroup;
 use App\Enum\DiscordRoleType;
 use App\Repository\DiscordGuildRepository;
+use App\Repository\SecondaryGroupRepository;
 use App\Service\Discord\DiscordApiException;
 use App\Service\Discord\DiscordBulkSyncService;
 use App\Service\Discord\DiscordApiInterface;
@@ -93,9 +93,10 @@ final class DiscordAdminController extends AbstractController
         DiscordGuild $guild,
         DiscordMappingService $mappingService,
         DiscordApiInterface $discordApi,
+        SecondaryGroupRepository $secondaryGroupRepository,
     ): Response {
         $errors = [];
-        $groups = $this->entityManager->getRepository(SecondaryGroup::class)->findBy([], ['label' => 'ASC']);
+        $groups = $secondaryGroupRepository->findBy([], ['label' => 'ASC']);
 
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('discord_guilde_' . $guild->getId(), $request->request->getString('_token'))) {

@@ -7,7 +7,6 @@ namespace App\Controller;
 use App\Entity\Gn;
 use App\Entity\Groupe;
 use App\Entity\GroupeGn;
-use App\Entity\Loi;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Enum\LogActionType;
@@ -19,6 +18,7 @@ use App\Repository\ClasseRepository;
 use App\Repository\GnRepository;
 use App\Repository\GroupeGnRepository;
 use App\Repository\LangueRepository;
+use App\Repository\LoiRepository;
 use App\Repository\ParticipantRepository;
 use App\Repository\PersonnageRepository;
 use App\Repository\PersonnageSecondaireRepository;
@@ -730,10 +730,11 @@ class GnController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::USER), message: 'You are not allowed to access to this.')]
     public function personnageAction(
         Request $request,
-        EntityManagerInterface $entityManager,
         #[MapEntity]
         Gn $gn,
         Environment $twig,
+        LoiRepository $loiRepository,
+        PersonnageRepository $personnageRepository,
     ): RedirectResponse|Response {
         $participant = $this->getUser()?->getParticipant($gn);
         $personnage = $participant?->getPersonnage();
@@ -750,9 +751,9 @@ class GnController extends AbstractController
             );
         }
 
-        $lois = $entityManager->getRepository(Loi::class)->findAll();
-        $descendants = $entityManager->getRepository(Personnage::class)->findDescendants($personnage);
-        $titre = $entityManager->getRepository(Personnage::class)->findTitre($personnage->getRenomme());
+        $lois = $loiRepository->findAll();
+        $descendants = $personnageRepository->findDescendants($personnage);
+        $titre = $personnageRepository->findTitre($personnage->getRenomme());
 
         $tab = $request->query->get('tab', 'general');
         if (!$twig->getLoader()->exists('personnage/fragment/tab_' . $tab . '.twig')) {

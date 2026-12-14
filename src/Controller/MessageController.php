@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Message;
 use App\Entity\User;
 use App\Form\NewMessageType;
+use App\Repository\UserRepository;
 use App\Service\MailService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -81,14 +82,16 @@ class MessageController extends AbstractController
      * Nouveau message.
      */
     #[Route('/messagerie/new', name: 'message.new')]
-    public function newAction(Request $request, EntityManagerInterface $entityManager): RedirectResponse|Response
-    {
+    public function newAction(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        UserRepository $userRepository,
+    ): RedirectResponse|Response {
         $message = new Message();
         $message->setUserRelatedByAuteur($this->getUser());
 
         $to_id = $request->query->get('to');
         if ($to_id) {
-            $userRepository = $entityManager->getRepository(User::class);
             if ($to = $userRepository->find($to_id)) {
                 $message->setUserRelatedByDestinataire($to);
             } else {

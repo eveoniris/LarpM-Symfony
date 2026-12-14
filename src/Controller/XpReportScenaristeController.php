@@ -10,6 +10,7 @@ use App\Entity\Territoire;
 use App\Entity\User;
 use App\Entity\XpReport;
 use App\Enum\Role;
+use App\Repository\TerritoireRepository;
 use App\Repository\XpReportRepository;
 use App\Exception\ConceptionInvalideException;
 use App\Service\HeritierSaisie;
@@ -42,6 +43,7 @@ final class XpReportScenaristeController extends AbstractController
         XpReportHeritiers $heritiers,
         #[MapEntity]
         Personnage $personnage,
+        TerritoireRepository $territoireRepository,
     ): Response {
         $heritiersLignes = [];
         foreach ($heritiers->heritiersDe($personnage) as $ligne) {
@@ -67,7 +69,7 @@ final class XpReportScenaristeController extends AbstractController
             'candidats' => $candidats,
             'gnMinimum' => XpReportHeritiers::GN_MINIMUM,
             'genres' => $this->entityManager->getRepository(Genre::class)->findAll(),
-            'territoires' => $this->entityManager->getRepository(Territoire::class)->findBy([], ['nom' => 'ASC']),
+            'territoires' => $territoireRepository->findBy([], ['nom' => 'ASC']),
         ]);
     }
 

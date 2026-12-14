@@ -7,7 +7,7 @@ namespace App\Controller;
 use App\Entity\Rumeur;
 use App\Entity\User;
 use App\Repository\GnRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\RumeurRepository;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,7 +38,7 @@ final class ApiJoueurRumeurController extends AbstractController
         ],
     )]
     #[Route('/gn/{gnId}/rumeurs', name: 'gn.rumeurs', requirements: ['gnId' => '\d+'], methods: ['GET'])]
-    public function liste(int $gnId, GnRepository $gns, EntityManagerInterface $entityManager): JsonResponse
+    public function liste(int $gnId, GnRepository $gns, RumeurRepository $rumeurRepository): JsonResponse
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -60,8 +60,7 @@ final class ApiJoueurRumeurController extends AbstractController
         }
 
         /** @var list<Rumeur> $rumeurs */
-        $rumeurs = $entityManager
-            ->getRepository(Rumeur::class)
+        $rumeurs = $rumeurRepository
             ->findBy(['gn' => $gn, 'visibility' => 'disponible'], ['creation_date' => 'DESC', 'id' => 'DESC']);
 
         $origine = $personnage->getTerritoire();

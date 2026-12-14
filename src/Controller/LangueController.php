@@ -11,6 +11,9 @@ use App\Entity\Personnage;
 use App\Enum\Role;
 use App\Form\Groupe\GroupeLangueType;
 use App\Form\LangueType;
+use App\Repository\GnRepository;
+use App\Repository\GroupeLangueRepository;
+use App\Repository\LangueRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\LangueJoueursService;
 use App\Service\PersonnageService;
@@ -37,11 +40,15 @@ class LangueController extends AbstractController
      * affiche la liste des langues.
      */
     #[Route('/langue', name: 'langue.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager, LangueJoueursService $langueJoueursService): Response
-    {
-        $langues = $entityManager->getRepository(Langue::class)->findAllOrderedByLabel();
-        $groupeLangues = $entityManager->getRepository(GroupeLangue::class)->findAllOrderedByLabel();
-        $gnRepository = $entityManager->getRepository(Gn::class);
+    public function indexAction(
+        Request $request,
+        LangueJoueursService $langueJoueursService,
+        GnRepository $gnRepository,
+        GroupeLangueRepository $groupeLangueRepository,
+        LangueRepository $langueRepository,
+    ): Response {
+        $langues = $langueRepository->findAllOrderedByLabel();
+        $groupeLangues = $groupeLangueRepository->findAllOrderedByLabel();
         $gn = $gnRepository->findFromFilter($request->query->get('gn'));
         $allGns = $gnRepository->findBy([], ['date_debut' => 'DESC']);
 
@@ -58,9 +65,12 @@ class LangueController extends AbstractController
      * Detail d'une langue.
      */
     #[Route('/langue/{langue}/detail', name: 'langue.detail')]
-    public function detailAction(Request $request, Langue $langue, EntityManagerInterface $entityManager, LangueJoueursService $langueJoueursService): Response
-    {
-        $gnRepository = $entityManager->getRepository(Gn::class);
+    public function detailAction(
+        Request $request,
+        Langue $langue,
+        LangueJoueursService $langueJoueursService,
+        GnRepository $gnRepository,
+    ): Response {
         $gn = $gnRepository->findFromFilter($request->query->get('gn'));
         $allGns = $gnRepository->findBy([], ['date_debut' => 'DESC']);
         $effectifs = $gn ? array_column($langueJoueursService->getRepartitionGn($gn), 'total', 'id') : [];

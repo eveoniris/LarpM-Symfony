@@ -6,10 +6,10 @@ namespace App\Controller;
 
 use App\Entity\Etat;
 use App\Entity\Localisation;
-use App\Entity\Objet;
 use App\Entity\Proprietaire;
 use App\Entity\Rangement;
 use App\Entity\Tag;
+use App\Repository\ObjetRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,34 +20,35 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class StockController extends AbstractController
 {
     #[Route('/stock', name: 'stock.index')]
-    public function indexAction(Request $request, EntityManagerInterface $entityManager): Response
-    {
-        $repo = $entityManager->getRepository('\\' . Objet::class);
-
-        $qb = $repo->createQueryBuilder('objet');
+    public function indexAction(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        ObjetRepository $objetRepository,
+    ): Response {
+        $qb = $objetRepository->createQueryBuilder('objet');
         $qb->select('COUNT(objet)');
 
         $objet_count = $qb->getQuery()->getSingleScalarResult();
 
-        $qb = $repo->createQueryBuilder('o');
+        $qb = $objetRepository->createQueryBuilder('o');
         $qb->select('COUNT(o)');
         $qb->where('o.proprietaire IS NULL');
 
         $objet_without_proprio_count = $qb->getQuery()->getSingleScalarResult();
 
-        $qb = $repo->createQueryBuilder('o');
+        $qb = $objetRepository->createQueryBuilder('o');
         $qb->select('COUNT(o)');
         $qb->where('o.user IS NULL');
 
         $objet_without_responsable_count = $qb->getQuery()->getSingleScalarResult();
 
-        $qb = $repo->createQueryBuilder('o');
+        $qb = $objetRepository->createQueryBuilder('o');
         $qb->select('COUNT(o)');
         $qb->where('o.rangement IS NULL');
 
         $objet_without_rangement_count = $qb->getQuery()->getSingleScalarResult();
 
-        $last_add = $repo->findBy([], ['creation_date' => 'DESC'], 10, 0);
+        $last_add = $objetRepository->findBy([], ['creation_date' => 'DESC'], 10, 0);
 
         $repo = $entityManager->getRepository('\\' . Etat::class);
         $etats = $repo->findAll();

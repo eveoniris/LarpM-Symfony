@@ -10,7 +10,6 @@ use App\Form\TokenType;
 use App\Repository\TokenRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
-use Doctrine\ORM\EntityManagerInterface;
 use SensitiveParameter;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -42,9 +41,9 @@ class TokenController extends AbstractController
 
     // TODO as global for printing
     #[Route('/print', name: 'print')]
-    public function printAction(Request $request, EntityManagerInterface $entityManager): Response
+    public function printAction(Request $request, TokenRepository $tokenRepository): Response
     {
-        $tokens = $entityManager->getRepository(Token::class)->findAllOrderedByLabel();
+        $tokens = $tokenRepository->findAllOrderedByLabel();
 
         return $this->render('token/print.twig', ['tokens' => $tokens]);
     }

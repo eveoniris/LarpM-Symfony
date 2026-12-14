@@ -9,12 +9,12 @@ use App\Entity\Personnage;
 use App\Entity\PersonnagesReligions;
 use App\Entity\Priere;
 use App\Entity\Religion;
-use App\Entity\ReligionLevel;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Enum\TriggerType;
 use App\Form\Personnage\PersonnageReligionType;
 use App\Repository\PriereRepository;
+use App\Repository\ReligionLevelRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
@@ -46,6 +46,7 @@ final class PersonnageReligionController extends AbstractPersonnageController
         #[MapEntity]
         Personnage $personnage,
         PersonnageService $personnageService,
+        ReligionLevelRepository $religionLevelRepository,
     ): RedirectResponse|Response {
         $this->hasAccess($personnage, [Role::SCENARISTE, Role::ORGA]);
 
@@ -129,7 +130,7 @@ final class PersonnageReligionController extends AbstractPersonnageController
                 if (1 < $personnageReligion->getReligionLevel()?->getIndex()) {
                     $this->addFlash('error', "Être sans religion ne permet pas d'être plus que pratiquant");
                 }
-                $religionLevel = $this->entityManager->getRepository(ReligionLevel::class)->findOneBy(['index' => 1]);
+                $religionLevel = $religionLevelRepository->findOneBy(['index' => 1]);
                 $personnageReligion->setReligionLevel($religionLevel);
             } else {
                 if ($pretreSansReligionFervente && 2 > ($personnageReligion->getReligionLevel()?->getIndex() ?? 0)) {
