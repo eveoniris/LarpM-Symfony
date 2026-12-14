@@ -83,7 +83,11 @@
                             {% for participant in personnage.participants %}
                                 <strong><a
                                         href="{{ path('gn.detail', {'gn': participant.gn.id}) }}">{{ participant.gn.label }}</a></strong>&nbsp;-&nbsp;
-                                <a href="{{ path('user.detail', {'user': participant.user.id}) }}">{{ participant.userFullName }}</a>
+                                {% if is_granted('FICHE_COMPTE', participant.user) %}
+                                    <a href="{{ path('user.detail', {'user': participant.user.id}) }}">{{ participant.userFullName }}</a>
+                                {% else %}
+                                    {{ participant.userFullName }}
+                                {% endif %}
                                 <br/>
                             {% endfor %}
                         {% elseif fieldName == 'xp' %}
