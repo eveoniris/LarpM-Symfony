@@ -38,7 +38,9 @@
                                     Personne à contacter en cas d'urgence : {{ personnage.user.etatCivil.personneAPrevenir }}
                                     <br/>
                                     Téléphone : {{ personnage.user.etatCivil.telPap }}<br/>
-                                    Problèmes médicaux : {{ personnage.user.etatCivil.problemeMedicaux }}
+                                    {% if personnage.user.etatCivil.problemeMedicaux %}
+                                        Problèmes médicaux : {{ personnage.user.etatCivil.problemeMedicaux }}
+                                    {% endif %}
                                 {% endif %}
                                 {% if personnage.isSensible %}<br/>Ce personnage est
                                     <strong>sensible</strong>.{% endif %}

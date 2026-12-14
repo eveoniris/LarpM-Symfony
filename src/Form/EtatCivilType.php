@@ -14,6 +14,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class EtatCivilType extends AbstractType
 {
+    /** Aide de saisie : nomme les lecteurs du champ, à tenir à jour avec les pages qui l'affichent. */
+    public const string AIDE_PROBLEME_MEDICAUX = 'Allergie grave, pathologie importante ou traitement à connaître avant une prise en charge. Facultatif. Lu par les organisateurs, les scénaristes et les responsables d\'inter-jeu, et imprimé sur des fiches papier. Signalez-le aussi au poste de secours ou à une personne de confiance.';
+
     /**
      * Construction du formulaire.
      */
@@ -56,9 +59,7 @@ class EtatCivilType extends AbstractType
             ->add('probleme_medicaux', TextareaType::class, [
                 'label' => 'Problèmes médicaux',
                 'required' => false,
-                'attr' => [
-                    'placeholder' => 'Indiquez içi les problèmes médicaux qui vous semblent pertinents',
-                ],
+                'help' => self::AIDE_PROBLEME_MEDICAUX,
             ])
             ->add('personne_a_prevenir', TextType::class, [
                 'label' => 'Personne à prévenir en cas d\'urgence',
