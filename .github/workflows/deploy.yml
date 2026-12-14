@@ -70,6 +70,7 @@ jobs:
           CSP_ENFORCE: ${{ vars.CSP_ENFORCE }}
           RUN_MIGRATIONS: ${{ github.event.inputs.run_migrations || 'true' }}
           CLEAR_CACHE: ${{ github.event.inputs.clear_cache || 'true' }}
+          DEPLOY_EVENT: ${{ github.event_name }}
         run: |
           # Sans APP_SECRET, la prod retomberait sur la valeur factice versionnée dans .env.
           if [ -z "$APP_SECRET" ] || [ -z "$JWT_PASSPHRASE" ]; then
@@ -102,8 +103,31 @@ jobs:
             echo "==> Navigating to deploy path"
             cd $DEPLOY_PATH
 
-            echo "==> Pulling latest code from prod"
+            echo "==> Fetching prod"
             git fetch origin prod
+
+            # Deux pushes rapprochés sur prod déclenchent deux déploiements : le second
+            # retrouve le même code. var/deploy-ok n'est écrit qu'à la fin d'un déploiement
+            # réussi, donc un déploiement interrompu est bien rejoué. Le lancement manuel
+            # (workflow_dispatch) déploie toujours.
+            if [ "$DEPLOY_EVENT" = "workflow_run" ] && [ -f var/deploy-ok ] && [ "\$(cat var/deploy-ok)" = "\$(git rev-parse origin/prod)" ]; then
+              echo "==> \$(git rev-parse --short origin/prod) déjà déployé, rien à faire"
+              exit 0
+            fi
+
+            # Mode maintenance : public/index.php répond 503 tant que ce fichier existe, pour
+            # qu'aucune requête ne tourne pendant la mise à jour du code, de vendor et du cache.
+            # Le trap ne le retire qu'en cas de succès : après un échec, le code, vendor et le
+            # cache peuvent être mélangés, le site reste donc en 503 le temps de redéployer.
+            # public/index.php ignore de toute façon un fichier de plus de 15 minutes.
+            echo "==> Maintenance mode ON"
+            mkdir -p var
+            touch var/maintenance.flag
+            trap 'rc=\$?; if [ \$rc -eq 0 ]; then rm -f "\$PWD/var/maintenance.flag"; echo "==> Maintenance mode OFF"; else echo "==> Échec : maintenance laissée (15 min max)"; fi' EXIT
+            # Laisse finir les requêtes déjà en cours avant de toucher au code.
+            sleep 10
+
+            echo "==> Pulling latest code from prod"
             git reset --hard origin/prod
 
             echo "==> Restauration des tuiles colorées (public/img/map/)"
@@ -219,6 +243,13 @@ jobs:
             echo "==> Compiling assets"
             APP_ENV=prod php bin/console asset-map:compile
 
+            # Repère du code déployé complètement (migrations et cache compris), pour ne pas
+            # rejouer un déploiement identique. Pour forcer : lancement manuel.
+            if [ "$RUN_MIGRATIONS" = "true" ] && [ "$CLEAR_CACHE" = "true" ]; then
+              git rev-parse HEAD > var/deploy-ok
+            else
+              rm -f var/deploy-ok
+            fi
             echo "==> Deployment complete"
           ENDSSH
 
