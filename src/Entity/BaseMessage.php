@@ -44,6 +44,22 @@ class BaseMessage
     #[Column(type: Types::BOOLEAN)]
     protected bool $archived = false;
 
+    /** Message important : un bandeau le signale tant qu'il n'est pas lu. */
+    #[Column(type: Types::BOOLEAN, options: ['default' => false])]
+    protected bool $important = false;
+
+    public function isImportant(): bool
+    {
+        return $this->important;
+    }
+
+    public function setImportant(bool $important): static
+    {
+        $this->important = $important;
+
+        return $this;
+    }
+
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'messageRelatedByAuteurs')]
     #[ORM\JoinColumn(name: 'auteur', referencedColumnName: 'id', nullable: true)]
     protected ?User $userRelatedByAuteur = null;

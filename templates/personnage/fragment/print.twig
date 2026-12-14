@@ -67,7 +67,9 @@
                         Personne à contacter en cas d'urgence :
                         <br/>{{ personnage.user.etatCivil.personneAPrevenir }}<br/>
                         Téléphone : {{ personnage.user.etatCivil.telPap }}<br/>
-                        Problèmes médicaux : {{ personnage.user.etatCivil.problemeMedicaux }}
+                        {% if personnage.user.etatCivil.problemeMedicaux %}
+                            Problèmes médicaux : {{ personnage.user.etatCivil.problemeMedicaux }}
+                        {% endif %}
                     {% endif %}
                     {% if personnage.isSensible %}<br/>Ce personnage est <strong>sensible</strong>.{% endif %}
                 {% endif %}
@@ -193,7 +195,7 @@
         {% endif %}
         {% if qrCode is defined %}
             <td class="print-center">
-                <img src="{{ qr_code_url( path('gn.personnage', {'gn': participant.gn.id}) ) }}" width="150px"/>
+                <img src="{{ qr_code_data_uri(absolute_url(path('personnage.detail', {'personnage': personnage.id}))) }}" width="150px"/>
             </td>
         {% endif %}
     </tr>

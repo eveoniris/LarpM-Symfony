@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Form\NewMessageType;
 use App\Repository\UserRepository;
 use App\Service\MailService;
+use App\Twig\DestinataireExtension;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -86,13 +87,15 @@ class MessageController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         UserRepository $userRepository,
+        DestinataireExtension $destinataires,
     ): RedirectResponse|Response {
         $message = new Message();
         $message->setUserRelatedByAuteur($this->getUser());
 
-        $to_id = $request->query->get('to');
-        if ($to_id) {
-            if ($to = $userRepository->find($to_id)) {
+        // Le paramètre est un jeton signé, pas un identifiant de compte.
+        $jeton = $request->query->getString('to');
+        if ('' !== $jeton) {
+            if ($to = $destinataires->destinataire($jeton, $userRepository)) {
                 $message->setUserRelatedByDestinataire($to);
             } else {
                 $this->addFlash('warning', 'Impossible de trouvé le destinataire');
@@ -108,6 +111,23 @@ class MessageController extends AbstractController
         return $this->render('message/new.twig', [
             'form' => $form->createView(),
         ]);
+    }
+
+    /** Ferme le bandeau d'un message important : le message est marqué lu. */
+    #[Route('/messagerie/{message}/lu', name: 'message.lu', methods: ['POST'])]
+    public function messageLuAction(Request $request, EntityManagerInterface $entityManager, #[MapEntity] Message $message): RedirectResponse
+    {
+        if ($message->getUserRelatedByDestinataire() === $this->getUser() && $this->isCsrfTokenValid('message_lu_' . $message->getId(), $request->request->getString('_token'))) {
+            $message->setLu(true);
+            $entityManager->flush();
+        }
+
+        // Retour à la page d'où l'on vient, uniquement si elle est sur ce site.
+        $retour = (string) $request->headers->get('referer');
+
+        return str_starts_with($retour, $request->getSchemeAndHttpHost() . '/')
+            ? $this->redirect($retour)
+            : $this->redirectToRoute('messagerie');
     }
 
     /**

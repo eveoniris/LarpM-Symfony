@@ -7,6 +7,7 @@ namespace App\Form;
 use App\Entity\Message;
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Twig\DestinataireExtension;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -16,6 +17,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class NewMessageType extends AbstractType
 {
+    public function __construct(
+        private readonly DestinataireExtension $destinataires,
+    ) {
+    }
+
     /**
      * Construction du formulaire.
      */
@@ -32,6 +38,8 @@ class NewMessageType extends AbstractType
             'label' => 'Destinataire',
             'class' => User::class,
             'choice_label' => 'UserName',
+            // Valeurs opaques : la liste ne doit pas associer un identifiant de compte à un pseudo.
+            'choice_value' => fn (?User $user): string => null === $user ? '' : $this->destinataires->valeurDeChoix((int) $user->getId()),
             'attr' => [
                 // 'class' => 'selectpicker',
                 'data-live-search' => 'true',

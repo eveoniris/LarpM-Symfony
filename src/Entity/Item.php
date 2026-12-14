@@ -20,6 +20,14 @@ class Item extends BaseItem
     }
 
     /**
+     * Identification affichée au joueur : numéro de qualité (facultative) suivi de l'identification.
+     */
+    public function getCodeIdentification(): string
+    {
+        return (string) ($this->quality ?? null)?->getNumero() . $this->getIdentification();
+    }
+
+    /**
      * Fourni un tableau pour exporter l'objet dans un fichier CSV.
      *
      * @return array<string, mixed>

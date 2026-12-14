@@ -19,7 +19,7 @@
         </p>
         {% if scenariste %}
             <p class="mb-0 mt-2">
-                <a href="{{ path('message.new', {'to': scenariste.id}) }}">
+                <a href="{{ path('message.new', {'to': jeton_destinataire(scenariste.id)}) }}">
                     <i class="fa fa-envelope" aria-hidden="true"></i>
                     Écrire à {{ scenariste.displayName }}, scénariste du groupe {{ groupe.nom }}
                 </a>

@@ -7,18 +7,14 @@ namespace App\Controller;
 use App\Entity\Classe;
 use App\Entity\ExperienceGain;
 use App\Entity\ExperienceUsage;
-use App\Entity\Gn;
 use App\Entity\Item;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageLangues;
 use App\Entity\PersonnagesReligions;
-use App\Entity\QrCodeScanLog;
 use App\Entity\User;
 use App\Entity\XpReport;
 use App\Enum\PersonnageRoleType;
-use App\Enum\CompetenceFamilyType;
-use App\Enum\LevelType;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Form\Personnage\PersonnageItemType;
@@ -37,12 +33,11 @@ use App\Repository\TerritoireRepository;
 use App\Repository\UserRepository;
 use App\Repository\XpReportRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\ConsultationObjetService;
 use App\Service\CreationPersonnageService;
 use App\Service\XpReportCalculateur;
 use App\Service\XpReportException;
 use App\Service\XpReportService;
-use Carbon\Carbon;
-use DateTime;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -642,39 +637,18 @@ class PersonnageController extends AbstractPersonnageController
         Personnage $personnage,
         #[MapEntity]
         Item $item,
+        ConsultationObjetService $consultation,
     ): RedirectResponse|Response {
-        $this->setCan(self::CAN_READ, $personnage->isKnownItem($item));
+        // Son propre personnage, ou un organisateur : sinon un identifiant changé dans l'URL suffisait à lire l'objet d'autrui
+        $this->hasAccess($personnage, [Role::ORGA, Role::REGLE, Role::SCENARISTE]);
+
+        /** @var User $user */
+        $user = $this->getUser();
+        $autorise = $consultation->consulter($personnage, $item, $user);
+        $this->setCan(self::CAN_READ, $autorise);
         $this->setCan(self::CAN_READ_PRIVATE, $personnage->isKnownItem($item));
-        $this->setCan(self::IS_ADMIN, $this->isGranted(new MultiRolesExpression(Role::ORGA, Role::REGLE, Role::SCENARISTE)));
 
-        if (!$this->can(self::CAN_READ) && $personnage->hasCompetenceLevel(CompetenceFamilyType::RITUALISM, LevelType::INITIATED)) {
-            /** @var Gn $gn */
-            $gn = $this->groupeService->getNextSessionGn();
-            $start = null;
-            if ($gn->getDateDebut()) {
-                $start = Carbon::createFromInterface($gn->getDateDebut());
-            }
-            $end = null;
-            if ($gn->getDateFin()) {
-                $end = Carbon::createFromInterface($gn->getDateFin());
-            }
-
-            $now = Carbon::now();
-            if ($start && $end && $now > $start && $now < $end) {
-                $this->setCan(self::CAN_READ, true);
-            }
-        }
-
-        $qrCodeScanLog = new QrCodeScanLog(); // we don't really know if it's from a qrcode .. later !
-        $qrCodeScanLog->setUser($this->getUser()); // get from active session
-        $qrCodeScanLog->setDate(new DateTime('NOW'));
-        $qrCodeScanLog->setItem($item);
-        $qrCodeScanLog->setParticipant($personnage->getLastParticipant());
-        $qrCodeScanLog->setAllowed($this->can(self::CAN_READ));
-        $this->entityManager->persist($qrCodeScanLog);
-        $this->entityManager->flush();
-
-        if (!$this->can(self::CAN_READ)) {
+        if (!$autorise) {
             $this->addFlash('error', 'Désolé, vous ne pouvez pas consulter cet objet.');
 
             return $this->redirectToRoute('personnage.detail', ['personnage' => $personnage->getId()], 303);

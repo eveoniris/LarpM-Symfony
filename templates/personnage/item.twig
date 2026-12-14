@@ -133,6 +133,8 @@
         </div>
 
 
+        {% include '_partials/ouvrir_application.twig' with {'personnage': personnage, 'chemin': path('personnage.item.detail', {'personnage': personnage.id, 'item': item.id})} %}
+
         <div class="panel panel-default">
             <div class="panel-body">
 
