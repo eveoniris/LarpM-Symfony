@@ -36,8 +36,9 @@ class JoueurType extends AbstractType
                 'required' => true,
             ])
             ->add('probleme_medicaux', TextareaType::class, [
-                'label' => 'Eventuel problèmes médicaux',
-                'required' => true,
+                'label' => 'Problèmes médicaux',
+                'required' => false,
+                'help' => EtatCivilType::AIDE_PROBLEME_MEDICAUX,
             ])
             ->add('personne_a_prevenir', TextType::class, [
                 'label' => 'Personne à prévenir en cas de problème',

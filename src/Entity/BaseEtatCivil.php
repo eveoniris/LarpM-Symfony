@@ -182,7 +182,7 @@ class BaseEtatCivil
         return $this->probleme_medicaux;
     }
 
-    public function setProblemeMedicaux(string $probleme_medicaux): static
+    public function setProblemeMedicaux(?string $probleme_medicaux): static
     {
         $this->probleme_medicaux = $probleme_medicaux;
 
