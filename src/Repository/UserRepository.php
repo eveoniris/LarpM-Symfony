@@ -248,4 +248,32 @@ class UserRepository extends BaseRepository implements PasswordUpgraderInterface
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Comptes scénaristes qui suivent ce joueur : celui de ses personnages et celui des groupes où il a été inscrit.
+     *
+     * @return list<int>
+     */
+    public function idsScenaristesDe(User $joueur): array
+    {
+        $requetes = [
+            'SELECT DISTINCT IDENTITY(p.scenariste) FROM App\Entity\Personnage p
+                WHERE p.user = :joueur AND p.scenariste IS NOT NULL',
+            'SELECT DISTINCT IDENTITY(g.userRelatedByScenaristeId) FROM App\Entity\Participant pa
+                JOIN pa.groupeGn gg JOIN gg.groupe g
+                WHERE pa.user = :joueur AND g.userRelatedByScenaristeId IS NOT NULL',
+        ];
+
+        $ids = [];
+        foreach ($requetes as $dql) {
+            $lignes = $this
+                ->getEntityManager()
+                ->createQuery($dql)
+                ->setParameter('joueur', $joueur)
+                ->getSingleColumnResult();
+            $ids = [...$ids, ...array_map(intval(...), $lignes)];
+        }
+
+        return array_values(array_unique($ids));
+    }
 }

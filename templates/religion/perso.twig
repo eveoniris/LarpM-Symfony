@@ -128,9 +128,13 @@
                     </td>
                     <td>
                         {% if personnageReligion.personnage.user %}
-                            <a href="{{ path('user.detail',{'user':personnageReligion.personnage.user.id}) }}">
-                                {{ personnageReligion.personnage.user.email }}
-                            </a>
+                            {% if is_granted('FICHE_COMPTE', personnageReligion.personnage.user) %}
+                                <a href="{{ path('user.detail',{'user':personnageReligion.personnage.user.id}) }}">
+                                    {{ personnageReligion.personnage.user.email }}
+                                </a>
+                            {% else %}
+                                {{ personnageReligion.personnage.user.username }}
+                            {% endif %}
                         {% else %}
                             Aucun utilisateur lié
                         {% endif %}

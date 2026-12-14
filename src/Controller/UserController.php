@@ -30,6 +30,8 @@ use App\Repository\PersonnageRepository;
 use App\Repository\RestrictionRepository;
 use App\Repository\TerritoireRepository;
 use App\Repository\UserRepository;
+use App\Security\AccesMasqueException;
+use App\Security\Voter\FicheCompteVoter;
 use App\Service\MailService;
 use App\Service\PagerService;
 use App\Service\CreationPersonnageService;
@@ -1336,6 +1338,10 @@ class UserController extends AbstractController
     #[Route('/user/{user}', name: 'user.detail', requirements: ['user' => Requirement::DIGITS])]
     public function viewAction(#[MapEntity] User $user, Request $request): Response
     {
+        if (!$this->isGranted(FicheCompteVoter::VOIR, $user)) {
+            throw new AccesMasqueException('Fiche compte non accessible.');
+        }
+
         if (!$user->isEnabled() && !$this->isGranted('ROLE_ADMIN')) {
             throw new NotFoundHttpException('That User is disabled (pending email confirmation).');
         }
@@ -1345,6 +1351,7 @@ class UserController extends AbstractController
 
         return $this->render('user/detail.twig', [
             'user' => $user,
+            'vueContact' => !$this->isGranted(FicheCompteVoter::COMPLETE, $user),
             'diagnosticIp' => $this->isGranted('ROLE_SUPER_ADMIN') ? $this->buildIpDiagnostic($request) : null,
         ]);
     }
