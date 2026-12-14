@@ -193,7 +193,7 @@
         {% endif %}
         {% if qrCode is defined %}
             <td class="print-center">
-                <img src="{{ qr_code_url( path('gn.personnage', {'gn': participant.gn.id}) ) }}" width="150px"/>
+                <img src="{{ qr_code_data_uri(absolute_url(path('personnage.detail', {'personnage': personnage.id}))) }}" width="150px"/>
             </td>
         {% endif %}
     </tr>

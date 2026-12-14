@@ -8,9 +8,9 @@
     </div>
 
     <div class="text-center mt-2">
-        <a href="{{ path('qr_code_generate', {'builder':'default', 'data': path('gn.personnage', {'gn': participant.gn.id}) }) }}">
-            <img src="{{ qr_code_url( path('gn.personnage', {'gn': participant.gn.id}) ) }}" width="150px"/>
-        </a>
+        {# Image intégrée : une adresse complète passée dans le chemin de /qr-code/ perdrait ses barres obliques #}
+        <img class="qrcode-personnage" alt="QR code de la fiche"
+             src="{{ qr_code_data_uri(absolute_url(path('personnage.detail', {'personnage': personnage.id}))) }}" width="150px"/>
     </div>
 
 </div>
