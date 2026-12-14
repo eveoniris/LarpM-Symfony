@@ -108,7 +108,7 @@
                                 <div class="col-md-10 px-2 py-1">
                                     {% if session.responsable %}
                                         {{ session.responsable.user }}. <a
-                                        href="{{ path('message.new', {'to': session.responsable.user.id }) }}"
+                                        href="{{ path('message.new', {'to': jeton_destinataire(session.responsable.user.id) }) }}"
                                         class="btn btn-primary">Envoyer un
                                         message</a>
                                     {% else %}

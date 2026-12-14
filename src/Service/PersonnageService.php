@@ -14,6 +14,7 @@ use App\Entity\GroupeLangue;
 use App\Entity\Langue;
 use App\Entity\Level;
 use App\Entity\Loi;
+use App\Entity\Message;
 use App\Entity\Personnage;
 use App\Entity\PersonnageLangues;
 use App\Entity\PersonnageTrigger;
@@ -290,6 +291,24 @@ class PersonnageService
             ->createQuery('SELECT COUNT(m.id) FROM App\Entity\Message m WHERE m.userRelatedByDestinataire = :user AND (m.lu = false OR m.lu IS NULL)')
             ->setParameter('user', $user)
             ->getSingleScalarResult();
+    }
+
+    /** @return list<Message> messages importants non lus de l'utilisateur connecté, les plus récents d'abord */
+    public function findImportantUnreadMessages(): array
+    {
+        $user = $this->security->getUser();
+        if (!$user instanceof User) {
+            return [];
+        }
+
+        /** @var list<Message> $messages */
+        $messages = $this->entityManager
+            ->createQuery('SELECT m FROM App\Entity\Message m WHERE m.userRelatedByDestinataire = :user AND m.important = true AND (m.lu = false OR m.lu IS NULL) ORDER BY m.id DESC')
+            ->setParameter('user', $user)
+            ->setMaxResults(3)
+            ->getResult();
+
+        return $messages;
     }
 
     public function canCreatePersonnage(?User $user): bool
