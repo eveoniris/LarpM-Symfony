@@ -427,6 +427,8 @@ class PersonnageController extends AbstractPersonnageController
                 $newUsage->setPersonnage($newPersonnage);
                 $newUsage->setXpUse($usage->getXpUse());
                 $newUsage->setCompetence($usage->getCompetence());
+                $newUsage->setExplanation($usage->getExplanation());
+                $newUsage->setPersonnageDonataire($usage->getPersonnageDonataire());
                 $newUsage->setOperationDate($usage->getOperationDate());
                 $this->entityManager->persist($newUsage);
                 $newPersonnage->addExperienceUsage($newUsage);

@@ -43,9 +43,13 @@
                     </a>
                 </td>
                 <td class="align-middle col-3">
-                    <a href="{{ path('competence.detail', {'competence': xp.competence.id}) }}">
-                        {{ xp.competence.label }}
-                    </a>
+                    {% if xp.competence %}
+                        <a href="{{ path('competence.detail', {'competence': xp.competence.id}) }}">
+                            {{ xp.competence.label }}
+                        </a>
+                    {% else %}
+                        {{ xp.libelle }}
+                    {% endif %}
                 </td>
             </tr>
         {% else %}
