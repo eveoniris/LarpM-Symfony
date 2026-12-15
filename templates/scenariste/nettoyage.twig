@@ -1,0 +1,64 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Nettoyage de données personnelles{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' : [{'name' : 'Nettoyage de données personnelles'}]} %}
+
+    <div class="card text-bg mb-3 border-gamemaster" data-role="gm">
+        <div class="card-header py-1">Nettoyage de données personnelles</div>
+        <div class="card-body">
+            <p class="text-muted mb-0">
+                Quand une personne demande l'effacement de ses données, merci de nettoyer toute information la concernant
+                sur vos drives et votre poste local, et de voir avec elle s'il faut aussi purger les e-mails d'échange.
+                Cochez « Nettoyage fait » une fois terminé : sans réponse après 14 jours, un rappel vous est envoyé.
+            </p>
+        </div>
+    </div>
+
+    <h2 class="h5">À nettoyer</h2>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-striped align-middle">
+            <thead><tr><th>Demande</th><th>Personnages et groupes</th><th>Notifié le</th><th>Rappel</th><th></th></tr></thead>
+            <tbody>
+            {% for suivi in attente %}
+                <tr>
+                    <td>{{ suivi.demande.reference }}</td>
+                    <td>{{ suivi.resume }}</td>
+                    <td>{{ suivi.notifieLe|date('d/m/Y') }}</td>
+                    <td>{{ suivi.rappelLe ? suivi.rappelLe|date('d/m/Y') : '-' }}</td>
+                    <td>
+                        <form method="post" action="{{ path('scenariste.nettoyage.fait', {'suivi': suivi.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('scenariste_nettoyage') }}">
+                            <button type="submit" class="btn btn-sm btn-success">Nettoyage fait</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-center text-muted">Aucun nettoyage en attente.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5">Déjà faits</h2>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+            <thead><tr><th>Demande</th><th>Personnages et groupes</th><th>Notifié le</th><th>Fait le</th></tr></thead>
+            <tbody>
+            {% for suivi in faites %}
+                <tr>
+                    <td>{{ suivi.demande.reference }}</td>
+                    <td>{{ suivi.resume }}</td>
+                    <td>{{ suivi.notifieLe|date('d/m/Y') }}</td>
+                    <td>{{ suivi.nettoyageFaitLe|date('d/m/Y') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-muted">Rien de fait pour le moment.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% endblock %}

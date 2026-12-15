@@ -92,4 +92,7 @@ enum LogActionType: string
 
     /** Refus d'accès d'un utilisateur connecté à une ressource précise, du type incrément d'id dans l'URL (data : route, url, message). */
     case NO_ACCESS = 'no_access';
+
+    /** Action d'un administrateur sur une demande de données personnelles (data : demande, action, motif éventuel). Aucune donnée sur la personne. */
+    case DEMANDE_DONNEES = 'demande_donnees';
 }
