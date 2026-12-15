@@ -1,0 +1,32 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Rappel : nettoyage de données à confirmer, demande {{ reference }}
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Rappel : nettoyage de données à confirmer
+
+    Le {{ notifieLe|date('d/m/Y') }}, vous avez été prévenu(e) d'une demande de suppression de données personnelles (demande {{ reference }} ; {{ resume }}).
+
+    Vous n'avez pas encore confirmé le nettoyage de vos drives et de votre poste local. Une fois fait, cochez « Nettoyage fait » ici : {{ urlNettoyage }}
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Rappel : nettoyage de données à confirmer</h1>
+
+    <p>Le {{ notifieLe|date('d/m/Y') }}, vous avez été prévenu(e) d'une demande de suppression de données personnelles (demande <strong>{{ reference }}</strong> ; {{ resume }}).</p>
+
+    <p>Vous n'avez pas encore confirmé le nettoyage de vos drives et de votre poste local. Une fois fait, cochez « Nettoyage fait ».</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlNettoyage, 'linkText': 'Confirmer le nettoyage'} %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>
+    </p>
+
+{%- endblock -%}

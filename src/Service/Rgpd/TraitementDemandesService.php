@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Rgpd;
 
 use App\Entity\DemandeDonnees;
+use App\Entity\DemandeDonneesScenariste;
 use App\Entity\ExportDonnees;
 use App\Entity\Notification;
 use App\Entity\User;
@@ -408,6 +409,7 @@ class TraitementDemandesService
             }
         }
 
+        $repository = $this->entityManager->getRepository(DemandeDonneesScenariste::class);
         foreach ($parScenariste as $scenaristeId => $infos) {
             $scenariste = $this->entityManager->find(User::class, $scenaristeId);
             if (!$scenariste instanceof User) {
@@ -417,15 +419,60 @@ class TraitementDemandesService
             $personnages = array_values(array_unique($infos['personnages']));
             $groupes = array_values(array_unique($infos['groupes']));
 
+            // Une seule notification et un seul mail par (demande, scénariste) : une demande traitée en deux temps
+            // (héritier puis repli) ne renvoie que les personnages pas encore signalés.
+            $suivi = $repository->findOneBy(['demande' => $demande, 'scenariste' => $scenariste]);
+            if ($suivi instanceof DemandeDonneesScenariste) {
+                $connus = DemandeDonneesMailer::personnagesDuResume($suivi->getResume());
+                $personnages = array_values(array_diff($personnages, $connus));
+                if ([] === $personnages) {
+                    continue;
+                }
+                $suivi->completer(DemandeDonneesMailer::resumeScenariste([...$connus, ...$personnages], $groupes));
+            } else {
+                $suivi = new DemandeDonneesScenariste($demande, $scenariste, DemandeDonneesMailer::resumeScenariste($personnages, $groupes));
+                $this->entityManager->persist($suivi);
+            }
+
             $notification = new Notification();
             $notification->setText(DemandeDonneesMailer::texteScenariste($demande->getReference(), $personnages, $groupes));
             $notification->setUser($scenariste);
-            $notification->setUrl('');
+            $notification->setUrl($this->mailer->cheminNettoyage());
             $this->entityManager->persist($notification);
             $this->entityManager->flush();
 
             $this->envoyerSansEchec($erreurs, fn () => $this->mailer->envoyerNotificationScenariste($scenariste, $demande, $personnages, $groupes));
         }
+    }
+
+    /**
+     * Rappel unique, par mail, aux scénaristes qui n'ont pas coché « nettoyage fait » 14 jours après la notification.
+     * En simulation, ne fait que compter.
+     *
+     * @return array{rappels: int, erreurs: list<string>}
+     */
+    public function rappeler(DateTimeImmutable $now, bool $appliquer = false): array
+    {
+        $rappels = 0;
+        $erreurs = [];
+
+        foreach ($this->entityManager->getRepository(DemandeDonneesScenariste::class)->findARappeler($now) as $suivi) {
+            $scenariste = $suivi->getScenariste();
+            if (!$scenariste instanceof User) {
+                continue;
+            }
+
+            ++$rappels;
+            if (!$appliquer) {
+                continue;
+            }
+
+            $suivi->marquerRappele($now);
+            $this->entityManager->flush();
+            $this->envoyerSansEchec($erreurs, fn () => $this->mailer->envoyerRappelScenariste($scenariste, $suivi));
+        }
+
+        return ['rappels' => $rappels, 'erreurs' => $erreurs];
     }
 
     /**

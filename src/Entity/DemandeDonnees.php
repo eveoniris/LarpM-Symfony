@@ -254,6 +254,15 @@ class DemandeDonnees
         return $this;
     }
 
+    /** Avance la relance à maintenant (action admin) : le prochain traitement reprend la demande suspendue. */
+    public function relancerMaintenant(?DateTimeImmutable $now = null): static
+    {
+        $this->exigerStatut(DemandeDonneesStatut::SUSPENDUE);
+        $this->relanceLe = $now ?? new DateTimeImmutable();
+
+        return $this;
+    }
+
     public function marquerExecutee(bool $partiellement, ?User $par = null, ?DateTimeImmutable $now = null): static
     {
         $this->exigerStatut(DemandeDonneesStatut::CONFIRMEE, DemandeDonneesStatut::EN_COURS_VALIDATION, DemandeDonneesStatut::SUSPENDUE);

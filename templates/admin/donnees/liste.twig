@@ -1,0 +1,98 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Demandes de données personnelles{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' : [{'name' : 'Demandes de données personnelles'}]} %}
+
+    <div class="card border-danger mb-3" data-role="admin">
+        <div class="card-header py-1">
+            <i class="fa fa-user-shield text-danger" style="margin-right: 5px;"></i>Demandes de données personnelles (RGPD)
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-2">
+                Registre des demandes d'export, d'effacement et de désactivation. La réponse est due sous un mois.
+                Le registre ne contient ni adresse e-mail ni nom civil : pour identifier la personne, ouvrez la fiche du compte.
+            </p>
+            <div class="row g-2 text-center">
+                <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="fs-4">{{ compteurs.ouvertes }}</div><small>Ouvertes</small></div></div>
+                <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="fs-4">{{ compteurs.suspendues }}</div><small>Suspendues</small></div></div>
+                <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="fs-4">{{ compteurs.a_relancer }}</div><small>Suspendues à relancer</small></div></div>
+                <div class="col-6 col-md-3"><div class="border rounded p-2{{ compteurs.en_retard > 0 ? ' border-danger text-danger' }}"><div class="fs-4">{{ compteurs.en_retard }}</div><small>En retard</small></div></div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" action="{{ path('admin.donnees.list') }}" class="row g-2 align-items-end mb-3" data-turbo="false">
+        <div class="col-12 col-md-4">
+            <label for="f-filtre" class="form-label mb-0">Filtre</label>
+            <select id="f-filtre" name="filtre" class="form-select">
+                {% for valeur, libelle in filtres %}
+                    <option value="{{ valeur }}"{% if filtre == valeur %} selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="f-tri" class="form-label mb-0">Échéance</label>
+            <select id="f-tri" name="tri" class="form-select">
+                <option value="asc"{% if tri == 'asc' %} selected{% endif %}>La plus proche d'abord</option>
+                <option value="desc"{% if tri == 'desc' %} selected{% endif %}>La plus lointaine d'abord</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <button type="submit" class="btn btn-secondary w-100">Filtrer</button>
+        </div>
+    </form>
+
+    {% include '_partials/pagination.html.twig' %}
+
+    <div class="table-responsive">
+        <table class="table table-sm table-striped table-bordered table-hover align-middle">
+            <thead>
+            <tr>
+                <th class="text-center">N°</th>
+                <th class="text-center">Type</th>
+                <th class="text-center">Statut</th>
+                <th class="text-center">Demandée le</th>
+                <th class="text-center">Échéance</th>
+                <th class="text-center">Relance</th>
+                <th class="text-center">Bloquée par</th>
+                <th class="text-center">Compte</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for demande in paginator %}
+                {% set enRetard = not demande.statut.estTerminee and demande.echeanceLe < now %}
+                <tr>
+                    <td class="text-center"><a href="{{ path('admin.donnees.view', {'demande': demande.id}) }}">{{ demande.reference }}</a></td>
+                    <td>{{ demande.type.libelle }}</td>
+                    <td class="text-center">{{ demande.statut.libelle }}</td>
+                    <td class="text-center">{{ demande.demandeeLe|date('d/m/Y H:i') }}</td>
+                    <td class="text-center">
+                        {{ demande.echeanceLe|date('d/m/Y') }}
+                        {% if enRetard %}<span class="badge text-bg-danger">En retard</span>{% endif %}
+                    </td>
+                    <td class="text-center">{{ demande.relanceLe ? demande.relanceLe|date('d/m/Y') : '-' }}</td>
+                    <td class="text-center">
+                        {% set blocage = demande.perimetre.blocage|default(null) %}
+                        {% if blocage == 'participation' %}Participation à venir{% elseif blocage == 'heritier' %}Héritier{% else %}-{% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if demande.user %}
+                            <a href="{{ path('user.view', {'user': demande.user.id}) }}">Fiche du compte</a>
+                        {% else %}
+                            <span class="text-muted">Compte anonymisé</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-center text-muted">Aucune demande pour ce filtre.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include '_partials/pagination.html.twig' %}
+
+{% endblock %}

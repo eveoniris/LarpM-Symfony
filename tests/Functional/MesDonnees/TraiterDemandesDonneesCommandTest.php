@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\MesDonnees;
 
 use App\Entity\DemandeDonnees;
+use App\Entity\DemandeDonneesScenariste;
 use App\Enum\DemandeDonneesStatut;
 use App\Enum\DemandeDonneesType;
 use App\Tests\Factory\EtatCivilFactory;
@@ -72,5 +73,27 @@ final class TraiterDemandesDonneesCommandTest extends KernelTestCase
 
         static::assertSame(Command::SUCCESS, $tester->getStatusCode());
         static::assertStringContainsString('Aucune demande', $tester->getDisplay());
+    }
+
+    public function testRappelsDeNettoyageAffiches(): void
+    {
+        self::bootKernel();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $demande = new DemandeDonnees(DemandeDonneesType::EFFACEMENT_PARTIEL, str_repeat('a', 64), UserFactory::createOne(), new DateTimeImmutable('2026-11-01 10:00:00'));
+        $em->persist($demande);
+        $em->persist(new DemandeDonneesScenariste($demande, UserFactory::createOne(), 'personnage(s) : #1 Conan ; groupe(s) : aucun', new DateTimeImmutable('2026-11-01 10:00:00')));
+        $em->flush();
+        $tester = new CommandTester((new Application(self::$kernel))->find('app:donnees:traiter'));
+
+        $tester->execute(['--now' => '2026-12-15 10:00:00']);
+        static::assertStringContainsString('Rappels de nettoyage à envoyer aux scénaristes : 1', $tester->getDisplay());
+        static::assertCount(0, self::getMailerMessages());
+
+        $tester->execute(['--apply' => true, '--now' => '2026-12-15 10:00:00']);
+        static::assertStringContainsString('Rappels de nettoyage envoyés aux scénaristes : 1', $tester->getDisplay());
+        static::assertCount(1, self::getMailerMessages());
+
+        $tester->execute(['--apply' => true, '--now' => '2026-12-15 10:00:00']);
+        static::assertStringContainsString('envoyés aux scénaristes : 0', $tester->getDisplay());
     }
 }

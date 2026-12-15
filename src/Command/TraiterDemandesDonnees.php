@@ -55,25 +55,30 @@ final class TraiterDemandesDonnees extends Command
         }
 
         $resultats = $this->traitement->traiter($now, $apply);
+        $rappel = $this->traitement->rappeler($now, $apply);
 
         if ([] === $resultats) {
             $io->writeln('Aucune demande à traiter.');
-
-            return Command::SUCCESS;
+        } else {
+            $io->table(['Demande', 'Type', 'Statut actuel', 'Action prévue'], array_map(static fn (ResultatTraitement $r): array => [
+                $r->reference,
+                $r->type,
+                $r->statutAvant,
+                $r->libelle . (null !== $r->erreur ? ' (ERREUR : ' . $r->erreur . ')' : ''),
+            ], $resultats));
         }
 
-        $io->table(['Demande', 'Type', 'Statut actuel', 'Action prévue'], array_map(static fn (ResultatTraitement $r): array => [
-            $r->reference,
-            $r->type,
-            $r->statutAvant,
-            $r->libelle . (null !== $r->erreur ? ' (ERREUR : ' . $r->erreur . ')' : ''),
-        ], $resultats));
+        $io->writeln(sprintf($apply ? 'Rappels de nettoyage envoyés aux scénaristes : %d.' : 'Rappels de nettoyage à envoyer aux scénaristes : %d.', $rappel['rappels']));
 
         $erreurs = array_filter($resultats, static fn (ResultatTraitement $r): bool => null !== $r->erreur);
-        if ([] !== $erreurs) {
-            $io->error(sprintf('%d demande(s) en erreur, voir les logs.', count($erreurs)));
+        if ([] !== $erreurs || [] !== $rappel['erreurs']) {
+            $io->error(sprintf('%d demande(s) ou rappel(s) en erreur, voir les logs.', count($erreurs) + count($rappel['erreurs'])));
 
             return Command::FAILURE;
+        }
+
+        if ([] === $resultats) {
+            return Command::SUCCESS;
         }
 
         if ($apply) {

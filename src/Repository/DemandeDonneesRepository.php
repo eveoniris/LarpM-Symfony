@@ -10,6 +10,8 @@ use App\Enum\DemandeDonneesStatut;
 use App\Enum\DemandeDonneesType;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -96,6 +98,71 @@ class DemandeDonneesRepository extends ServiceEntityRepository
             ->orderBy('d.echeanceLe', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /** Filtres de la page admin, hors statut précis (la valeur d'un statut est aussi acceptée). */
+    public const array FILTRES = ['ouvertes', 'a_relancer', 'en_retard', 'validation', 'terminees', 'toutes'];
+
+    /**
+     * Liste admin paginée, triée par échéance (la plus proche d'abord).
+     *
+     * @return Paginator<DemandeDonnees>
+     */
+    public function rechercher(string $filtre, DateTimeImmutable $now, int $page, int $limit, bool $echeanceDesc = false): Paginator
+    {
+        $limit = min(100, max(1, $limit));
+        $queryBuilder = $this
+            ->createQueryBuilder('d')
+            ->orderBy('d.echeanceLe', $echeanceDesc ? 'DESC' : 'ASC')
+            ->addOrderBy('d.id', 'ASC')
+            ->setMaxResults($limit)
+            ->setFirstResult((max(1, $page) - 1) * $limit);
+
+        $this->appliquerFiltre($queryBuilder, $filtre, $now);
+
+        return new Paginator($queryBuilder);
+    }
+
+    /**
+     * Compteurs de l'en-tête de la page admin.
+     *
+     * @return array{ouvertes: int, suspendues: int, a_relancer: int, en_retard: int}
+     */
+    public function compter(DateTimeImmutable $now): array
+    {
+        $resultat = [];
+        foreach (['ouvertes' => 'ouvertes', 'suspendues' => DemandeDonneesStatut::SUSPENDUE->value, 'a_relancer' => 'a_relancer', 'en_retard' => 'en_retard'] as $cle => $filtre) {
+            $queryBuilder = $this->createQueryBuilder('d')->select('COUNT(d.id)');
+            $this->appliquerFiltre($queryBuilder, $filtre, $now);
+            $resultat[$cle] = (int) $queryBuilder->getQuery()->getSingleScalarResult();
+        }
+
+        return $resultat;
+    }
+
+    private function appliquerFiltre(QueryBuilder $queryBuilder, string $filtre, DateTimeImmutable $now): void
+    {
+        $statut = DemandeDonneesStatut::tryFrom($filtre);
+        if ($statut instanceof DemandeDonneesStatut) {
+            $queryBuilder->andWhere('d.statut = :statut')->setParameter('statut', $statut);
+
+            return;
+        }
+
+        match ($filtre) {
+            'a_relancer' => $queryBuilder
+                ->andWhere('d.statut = :suspendue AND d.relanceLe IS NOT NULL AND d.relanceLe <= :now')
+                ->setParameter('suspendue', DemandeDonneesStatut::SUSPENDUE)
+                ->setParameter('now', $now),
+            'en_retard' => $queryBuilder
+                ->andWhere('d.statut NOT IN (:finaux) AND d.echeanceLe < :now')
+                ->setParameter('finaux', self::statutsTermines())
+                ->setParameter('now', $now),
+            'validation' => $queryBuilder->andWhere('d.statut = :validation')->setParameter('validation', DemandeDonneesStatut::EN_COURS_VALIDATION),
+            'terminees' => $queryBuilder->andWhere('d.statut IN (:finaux)')->setParameter('finaux', self::statutsTermines()),
+            'toutes' => null,
+            default => $queryBuilder->andWhere('d.statut NOT IN (:finaux)')->setParameter('finaux', self::statutsTermines()),
+        };
     }
 
     /** @return list<DemandeDonneesStatut> */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Rgpd;
 
 use App\Entity\DemandeDonnees;
+use App\Entity\DemandeDonneesScenariste;
 use App\Entity\ExportDonnees;
 use App\Entity\User;
 use App\Enum\DonneesBloc;
@@ -143,8 +144,72 @@ final readonly class DemandeDonneesMailer
         $this->envoyer($scenariste->getEmail(), $scenariste->isUiBeta(), 'user/email/rgpd_notification_scenariste.twig', [
             'reference' => $demande->getReference(),
             'texte' => self::texteScenariste($demande->getReference(), $personnages, $groupes),
+            'urlNettoyage' => $this->router->generate('scenariste.nettoyage', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'contact' => self::CONTACT,
         ]);
+    }
+
+    /** Rappel unique envoyé au scénariste qui n'a pas coché « nettoyage fait » après 14 jours. */
+    public function envoyerRappelScenariste(User $scenariste, DemandeDonneesScenariste $suivi): void
+    {
+        $this->envoyer($scenariste->getEmail(), $scenariste->isUiBeta(), 'user/email/rgpd_rappel_scenariste.twig', [
+            'reference' => $suivi->getDemande()->getReference(),
+            'resume' => $suivi->getResume(),
+            'notifieLe' => $suivi->getNotifieLe(),
+            'urlNettoyage' => $this->router->generate('scenariste.nettoyage', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'contact' => self::CONTACT,
+        ]);
+    }
+
+    /** Refus de la demande par la gestion : le motif est rédigé par l'administrateur, jamais dans le sujet. */
+    public function envoyerRefus(User $user, DemandeDonnees $demande): void
+    {
+        $this->envoyer($user->getEmail(), $user->isUiBeta(), 'user/email/rgpd_refus.twig', [
+            'reference' => $demande->getReference(),
+            'type' => $demande->getType(),
+            'motif' => $demande->getMotifRefus(),
+            'urlPage' => $this->urlPage(),
+            'contact' => self::CONTACT,
+        ]);
+    }
+
+    /** Chemin (sans domaine) de la page de suivi du nettoyage, pour les notifications internes. */
+    public function cheminNettoyage(): string
+    {
+        return $this->router->generate('scenariste.nettoyage');
+    }
+
+    /**
+     * Résumé conservé pour le suivi : « personnage(s) : #id nom, ... ; groupe(s) : nom, ... ».
+     *
+     * @param list<string> $personnages libellés « #id nom »
+     * @param list<string> $groupes
+     */
+    public static function resumeScenariste(array $personnages, array $groupes): string
+    {
+        return sprintf(
+            'personnage(s) : %s ; groupe(s) : %s',
+            [] === $personnages ? 'aucun' : implode(', ', $personnages),
+            [] === $groupes ? 'aucun' : implode(', ', array_values(array_unique($groupes))),
+        );
+    }
+
+    /**
+     * Libellés de personnages d'un résumé produit par resumeScenariste().
+     *
+     * @return list<string>
+     */
+    public static function personnagesDuResume(string $resume): array
+    {
+        $debut = 'personnage(s) : ';
+        $partie = explode(' ; groupe(s) : ', $resume)[0];
+        if (!str_starts_with($partie, $debut)) {
+            return [];
+        }
+
+        $liste = substr($partie, strlen($debut));
+
+        return 'aucun' === $liste ? [] : explode(', ', $liste);
     }
 
     /**

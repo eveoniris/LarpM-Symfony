@@ -1,0 +1,176 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Demande {{ demande.reference }}{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' :
+        [
+            {'name' : 'Demandes de données personnelles', 'route' : path('admin.donnees.list')},
+            {'name' : demande.reference},
+        ]
+    } %}
+
+    {% set csrf = csrf_token('admin_donnees_' ~ demande.id) %}
+
+    <div class="card border-danger mb-3" data-role="admin">
+        <div class="card-header py-1">
+            <i class="fa fa-user-shield text-danger" style="margin-right: 5px;"></i>Demande {{ demande.reference }} : {{ demande.type.libelle }}
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Statut</dt>
+                <dd class="col-sm-8">{{ demande.statut.libelle }}</dd>
+                <dt class="col-sm-4">Demandée le</dt>
+                <dd class="col-sm-8">{{ demande.demandeeLe|date('d/m/Y H:i') }}</dd>
+                <dt class="col-sm-4">Confirmée le</dt>
+                <dd class="col-sm-8">{{ demande.confirmeeLe ? demande.confirmeeLe|date('d/m/Y H:i') : '-' }}</dd>
+                <dt class="col-sm-4">Échéance légale</dt>
+                <dd class="col-sm-8">{{ demande.echeanceLe|date('d/m/Y') }}{% if enRetard %} <span class="badge text-bg-danger">En retard</span>{% endif %}</dd>
+                <dt class="col-sm-4">Exécutée le</dt>
+                <dd class="col-sm-8">{{ demande.executeeLe ? demande.executeeLe|date('d/m/Y H:i') : '-' }}</dd>
+                <dt class="col-sm-4">Prochaine relance</dt>
+                <dd class="col-sm-8">{{ demande.relanceLe ? demande.relanceLe|date('d/m/Y') : '-' }}</dd>
+                <dt class="col-sm-4">Bloquée par</dt>
+                <dd class="col-sm-8">{% if blocage == 'participation' %}Participation à un GN à venir{% elseif blocage == 'heritier' %}Personnage avec héritier{% else %}-{% endif %}</dd>
+                {% if demande.motifRefus %}
+                    <dt class="col-sm-4">Motif du refus</dt>
+                    <dd class="col-sm-8">{{ demande.motifRefus|nl2br }}</dd>
+                {% endif %}
+                <dt class="col-sm-4">Compte</dt>
+                <dd class="col-sm-8">
+                    {% if demande.user %}
+                        <a href="{{ path('user.view', {'user': demande.user.id}) }}">Fiche du compte</a>
+                    {% else %}
+                        <span class="text-muted">Compte anonymisé</span>
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header py-1">Périmètre demandé</div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Blocs</dt>
+                <dd class="col-sm-8">{% if demande.type.value == 'effacement_total' %}Tous les blocs{% elseif blocs %}{{ blocs|join(', ') }}{% else %}-{% endif %}</dd>
+                <dt class="col-sm-4">Personnages</dt>
+                <dd class="col-sm-8">
+                    {% if choix %}
+                        <ul class="mb-0">
+                            {% for id, libelle in choix %}<li>Personnage #{{ id }} : {{ libelle }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if defaut %}Par défaut : {{ defaut }}{% elseif not choix %}-{% endif %}
+                </dd>
+                <dt class="col-sm-4">Export avant effacement</dt>
+                <dd class="col-sm-8">{% if exportAvant %}Oui{% if exportJours %}, lien valable {{ exportJours }} jour(s){% endif %}{% else %}Non{% endif %}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header py-1">Actions</div>
+        <div class="card-body">
+            {% if demande.statut.estTerminee %}
+                <p class="text-muted mb-0">Demande terminée : plus aucune action possible.</p>
+            {% else %}
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% if peutRelancer %}
+                        <form method="post" action="{{ path('admin.donnees.relancer', {'demande': demande.id}) }}"
+                              onsubmit="return confirm('Relancer {{ demande.reference }} maintenant ?');">
+                            <input type="hidden" name="_token" value="{{ csrf }}">
+                            <button type="submit" class="btn btn-sm btn-warning">Relancer maintenant</button>
+                        </form>
+                    {% endif %}
+                    {% if peutTraiter %}
+                        <form method="post" action="{{ path('admin.donnees.traiter', {'demande': demande.id}) }}"
+                              onsubmit="return confirm('Traiter {{ demande.reference }} maintenant ? Les règles habituelles (rétractation, participation à venir, héritier) s\'appliquent.');">
+                            <input type="hidden" name="_token" value="{{ csrf }}">
+                            <button type="submit" class="btn btn-sm btn-primary">Traiter maintenant</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ path('admin.donnees.refuser', {'demande': demande.id}) }}"
+                      onsubmit="return confirm('Refuser {{ demande.reference }} ? La personne sera prévenue par mail.');">
+                    <input type="hidden" name="_token" value="{{ csrf }}">
+                    <label for="motif" class="form-label mb-0">Motif du refus (envoyé à la personne)</label>
+                    <textarea id="motif" name="motif" class="form-control mb-2" rows="3" maxlength="2000" required></textarea>
+                    <button type="submit" class="btn btn-sm btn-danger">Refuser la demande</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if rapport %}
+        <div class="card mb-3">
+            <div class="card-header py-1">Rapport d'exécution</div>
+            <div class="card-body">
+                {% include 'mes_donnees/_rapport.twig' with {'rapport': rapport} only %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card mb-3">
+        <div class="card-header py-1">Exports liés</div>
+        <div class="card-body">
+            {% if exports %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Créé le</th><th>État</th><th>Expire le</th><th>Téléchargements</th><th>Dernier</th></tr></thead>
+                        <tbody>
+                        {% for ligne in exports %}
+                            {% set export = ligne.export %}
+                            <tr>
+                                <td>{{ export.creeLe|date('d/m/Y H:i') }}</td>
+                                <td>{% if export.revoqueLe %}Révoqué le {{ export.revoqueLe|date('d/m/Y') }}{% elseif ligne.valide %}Valide{% else %}Expiré{% endif %}</td>
+                                <td>{{ export.expireLe|date('d/m/Y H:i') }}</td>
+                                <td>{{ export.telechargements }}</td>
+                                <td>{{ export.dernierTelechargementLe ? export.dernierTelechargementLe|date('d/m/Y H:i') : '-' }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucun export.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header py-1">Scénaristes notifiés (nettoyage)</div>
+        <div class="card-body">
+            {% if scenaristes %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Scénariste</th><th>Notifié le</th><th>Suivi</th></tr></thead>
+                        <tbody>
+                        {% for suivi in scenaristes %}
+                            <tr>
+                                <td>
+                                    {% if suivi.scenariste %}
+                                        <a href="{{ path('user.view', {'user': suivi.scenariste.id}) }}">{{ suivi.scenariste.displayName }}</a>
+                                    {% else %}
+                                        <span class="text-muted">Compte supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ suivi.notifieLe|date('d/m/Y') }}</td>
+                                <td>
+                                    {% if suivi.estFait %}Fait le {{ suivi.nettoyageFaitLe|date('d/m/Y') }}
+                                    {% elseif suivi.rappelLe %}Rappelé le {{ suivi.rappelLe|date('d/m/Y') }}, en attente
+                                    {% else %}En attente{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucun scénariste notifié.</p>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

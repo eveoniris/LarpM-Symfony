@@ -10,6 +10,8 @@
 
     {{ texte }}
 
+    Quand c'est fait, cochez « Nettoyage fait » ici : {{ urlNettoyage }}
+
 {%- endautoescape -%}{%- endblock -%}
 
 {%- block body_html -%}
@@ -17,6 +19,8 @@
     <h1>Demande de suppression de données personnelles</h1>
 
     <p>{{ texte }}</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlNettoyage, 'linkText': 'Confirmer le nettoyage'} %}
 
     <hr style="margin-top: 30px;"/>
     <p style="font-size: 13px;">
