@@ -14,6 +14,9 @@
     {{ urlTelechargement }}
 
     Le lien expire le {{ expireLe|date('d/m/Y à H:i') }}. Passé ce délai, le fichier est supprimé.
+{% if avantEffacement|default(false) %}
+    Cet export précède l'effacement de vos données : téléchargez-le avant. L'effacement attend votre téléchargement, l'expiration du lien ou sa révocation, puis la fin du délai de rétractation de 24 heures.
+{% endif %}
     Vous pouvez aussi révoquer le lien à tout moment : {{ urlPage }}
 
     Le fichier contient des données personnelles : ne le partagez pas.
@@ -34,6 +37,13 @@
         Le lien expire le {{ expireLe|date('d/m/Y à H:i') }} ; passé ce délai, le fichier est supprimé.
         Vous pouvez le révoquer à tout moment depuis <a href="{{ urlPage }}">la page « Mes données »</a>.
     </p>
+
+    {% if avantEffacement|default(false) %}
+        <p style="font-size: 13px;">
+            <strong>Cet export précède l'effacement de vos données.</strong>
+            Téléchargez-le avant : l'effacement attend votre téléchargement, l'expiration du lien ou sa révocation, puis la fin du délai de rétractation de 24 heures.
+        </p>
+    {% endif %}
 
     <hr style="margin-top: 30px;"/>
     <p style="font-size: 13px;">

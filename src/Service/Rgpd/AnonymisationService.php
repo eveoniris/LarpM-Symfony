@@ -30,6 +30,7 @@ class AnonymisationService
     public const string ANONYMISE = 'anonymise';
     public const string CONSERVE = 'conserve';
     public const string EN_ATTENTE = 'en_attente';
+    public const string DESACTIVE = 'desactive';
 
     public const string PREFIXE_EMAIL = 'supprime-';
 
@@ -129,6 +130,51 @@ class AnonymisationService
         }
 
         return $rapport;
+    }
+
+    /**
+     * Désactivation du compte sans effacement : la personne ne peut plus se connecter, ses données restent.
+     *
+     * @return array{bloc: string, statut: string, detail: string, raison: string}
+     */
+    public function desactiverCompte(int $userId): array
+    {
+        $n = $this->connection->executeStatement('UPDATE user SET isEnabled = 0 WHERE id = :user', ['user' => $userId]);
+
+        return $this->ligne(
+            DonneesBloc::COMPTE->value,
+            self::DESACTIVE,
+            $n > 0 ? 'Compte désactivé : connexion impossible, données conservées' : 'Compte introuvable',
+            'Limitation du traitement à votre demande ; la réactivation passe par gestion@eveoniris.com',
+        );
+    }
+
+    /**
+     * Repli pour un personnage dont l'anonymisation est bloquée par un héritier sans réponse : le personnage
+     * est détaché du compte et ses textes sont retirés, mais son nom est conservé car l'héritier en dépend.
+     *
+     * @return array{bloc: string, statut: string, detail: string, raison: string}
+     */
+    public function repliHeritier(int $personnageId): array
+    {
+        $this->connection->beginTransaction();
+
+        try {
+            $this->connection->executeStatement('UPDATE personnage SET user_id = NULL WHERE id = :id', ['id' => $personnageId]);
+            $backgrounds = $this->retirerTextes($personnageId);
+            $this->connection->commit();
+        } catch (\Throwable $e) {
+            $this->connection->rollBack();
+
+            throw $e;
+        }
+
+        return $this->ligne(
+            sprintf('%s #%d', DonneesBloc::PERSONNAGES->value, $personnageId),
+            self::ANONYMISE,
+            sprintf('Personnage détaché du compte, matériel, photo, trombine et %d background(s) retirés', $backgrounds),
+            'Sans réponse sous 7 jours, personnage détaché de votre compte et textes retirés, nom conservé pour la continuité du jeu de l\'héritier',
+        );
     }
 
     /** @return list<array{bloc: string, statut: string, detail: string, raison: string}> */

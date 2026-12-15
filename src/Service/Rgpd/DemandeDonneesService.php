@@ -117,20 +117,30 @@ class DemandeDonneesService
     }
 
     /**
-     * La personne a cliqué sur le lien du mail. Un export seul est exécuté tout de suite.
+     * La personne a cliqué sur le lien du mail.
      *
-     * @return array{export: ExportDonnees, jeton: string}|null l'export prêt à envoyer par mail, pour un export seul
+     * Un export seul est exécuté tout de suite. Pour un effacement avec export préalable, l'export est
+     * généré maintenant (la demande reste confirmée, l'effacement attend le téléchargement, l'expiration
+     * ou la révocation du lien). Sinon rien n'est généré.
+     *
+     * @return array{export: ExportDonnees, jeton: string}|null l'export prêt à envoyer par mail
      */
     public function confirmer(DemandeDonnees $demande, ?DateTimeImmutable $now = null): ?array
     {
         $demande->confirmer($now);
         $this->entityManager->flush();
 
-        if (DemandeDonneesType::EXPORT !== $demande->getType()) {
-            return null;
+        if (DemandeDonneesType::EXPORT === $demande->getType()) {
+            return $this->executerExport($demande, $now);
         }
 
-        return $this->executerExport($demande, $now);
+        if ($demande->getType()->efface() && true === ($demande->getPerimetre()['export_avant'] ?? false)) {
+            $genere = $this->genererExport($demande, $now);
+
+            return ['export' => $genere['export'], 'jeton' => $genere['jeton']];
+        }
+
+        return null;
     }
 
     /**
@@ -139,6 +149,32 @@ class DemandeDonneesService
      * @return array{export: ExportDonnees, jeton: string}
      */
     public function executerExport(DemandeDonnees $demande, ?DateTimeImmutable $now = null): array
+    {
+        $genere = $this->genererExport($demande, $now);
+
+        if (DemandeDonneesType::EXPORT === $demande->getType()) {
+            $jours = (int) ($demande->getPerimetre()['export_jours'] ?? ExportDonnees::JOURS_DEFAUT);
+            $demande->setRapport([
+                [
+                    'bloc' => 'export',
+                    'statut' => 'exporte',
+                    'detail' => sprintf('Export généré (%d fichier(s), %d octets)', $genere['resume']['fichiers'], $genere['resume']['taille']),
+                    'raison' => 'Lien valable ' . $jours . ' jour(s)',
+                ],
+            ]);
+            $demande->marquerExecutee(false, null, $now);
+            $this->entityManager->flush();
+        }
+
+        return ['export' => $genere['export'], 'jeton' => $genere['jeton']];
+    }
+
+    /**
+     * Génère le zip et son lien sans toucher au statut de la demande.
+     *
+     * @return array{export: ExportDonnees, jeton: string, resume: array{fichiers: int, taille: int}}
+     */
+    private function genererExport(DemandeDonnees $demande, ?DateTimeImmutable $now): array
     {
         $userId = $demande->getUser()?->getId();
         if (null === $userId) {
@@ -150,20 +186,7 @@ class DemandeDonneesService
         $jours = (int) ($demande->getPerimetre()['export_jours'] ?? ExportDonnees::JOURS_DEFAUT);
         $resultat = $this->exportLien->creer($demande, $temporaire, $jours, $now);
 
-        if (DemandeDonneesType::EXPORT === $demande->getType()) {
-            $demande->setRapport([
-                [
-                    'bloc' => 'export',
-                    'statut' => 'exporte',
-                    'detail' => sprintf('Export généré (%d fichier(s), %d octets)', $resume['fichiers'], $resume['taille']),
-                    'raison' => 'Lien valable ' . $jours . ' jour(s)',
-                ],
-            ]);
-            $demande->marquerExecutee(false, null, $now);
-            $this->entityManager->flush();
-        }
-
-        return $resultat;
+        return ['export' => $resultat['export'], 'jeton' => $resultat['jeton'], 'resume' => ['fichiers' => $resume['fichiers'], 'taille' => $resume['taille']]];
     }
 
     public function annuler(DemandeDonnees $demande): void

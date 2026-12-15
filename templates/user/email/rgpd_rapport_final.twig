@@ -1,0 +1,65 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Votre demande de données personnelles a été traitée
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre demande a été traitée
+
+    Demande n° {{ reference }} : {{ type.libelle }}.
+
+    Rapport :
+{% for l in lignes %}
+    - {{ l.bloc }} : {{ l.statut }}. {{ l.detail }}{% if l.raison %} ({{ l.raison }}){% endif %}
+
+{% endfor %}
+{% if efface %}
+    Conservations prévues par la loi ou nécessaires à notre sécurité :
+    - pièces comptables et justificatifs de paiement : 10 ans (portés par HelloAsso et la comptabilité de l'association) ;
+    - historique de connexion et journal d'actions : 5 ans après la fin de la relation, puis purge automatique ;
+    - registre des demandes de données personnelles (sans donnée en clair) : 5 ans.
+{% endif %}
+    Une question : {{ contact }}
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre demande a été traitée</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong> : {{ type.libelle }}.</p>
+
+    <table style="border-collapse: collapse; width: 100%; font-size: 14px;">
+        <tr>
+            <th align="left" style="border-bottom: 1px solid #ccc; padding: 4px 6px;">Élément</th>
+            <th align="left" style="border-bottom: 1px solid #ccc; padding: 4px 6px;">Résultat</th>
+            <th align="left" style="border-bottom: 1px solid #ccc; padding: 4px 6px;">Détail</th>
+        </tr>
+        {% for l in lignes %}
+            <tr>
+                <td style="border-bottom: 1px solid #eee; padding: 4px 6px;">{{ l.bloc }}</td>
+                <td style="border-bottom: 1px solid #eee; padding: 4px 6px;">{{ l.statut }}</td>
+                <td style="border-bottom: 1px solid #eee; padding: 4px 6px;">{{ l.detail }}{% if l.raison %}<br/><em>{{ l.raison }}</em>{% endif %}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    {% if efface %}
+        <p style="font-size: 13px; margin-top: 20px;">
+            <strong>Conservations prévues par la loi ou nécessaires à notre sécurité</strong>
+        </p>
+        <ul style="font-size: 13px;">
+            <li>pièces comptables et justificatifs de paiement : 10 ans (portés par HelloAsso et la comptabilité de l'association) ;</li>
+            <li>historique de connexion et journal d'actions : 5 ans après la fin de la relation, puis purge automatique ;</li>
+            <li>registre des demandes de données personnelles (sans donnée en clair) : 5 ans.</li>
+        </ul>
+    {% endif %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>
+    </p>
+
+{%- endblock -%}

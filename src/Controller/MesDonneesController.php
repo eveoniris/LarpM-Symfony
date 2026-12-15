@@ -169,8 +169,17 @@ final class MesDonneesController extends AbstractController
         $export = $this->service->confirmer($demande);
 
         if (null !== $export) {
-            $this->mailer->envoyerExportPret($user, $demande, $export['export'], $export['jeton']);
-            $this->addFlash('success', sprintf('Demande %s confirmée : votre export est prêt, le lien de téléchargement vous a été envoyé par e-mail.', $demande->getReference()));
+            $avantEffacement = $demande->getType()->efface();
+            $this->mailer->envoyerExportPret($user, $demande, $export['export'], $export['jeton'], $avantEffacement);
+            $this->addFlash(
+                'success',
+                $avantEffacement
+                    ? sprintf(
+                        'Demande %s confirmée : votre export est prêt, le lien de téléchargement vous a été envoyé par e-mail. Téléchargez-le avant l\'effacement : celui-ci attend votre téléchargement, l\'expiration du lien ou sa révocation (et la fin du délai de rétractation de 24 h).',
+                        $demande->getReference(),
+                    )
+                    : sprintf('Demande %s confirmée : votre export est prêt, le lien de téléchargement vous a été envoyé par e-mail.', $demande->getReference()),
+            );
             $this->addFlash('export_lien', $this->generateUrl('mes_donnees.export', ['jeton' => $export['jeton']]));
         } elseif ($demande->getType()->efface()) {
             $this->addFlash('success', sprintf('Demande %s confirmée. L\'exécution est possible dans 24 h : vous pouvez annuler jusque-là.', $demande->getReference()));

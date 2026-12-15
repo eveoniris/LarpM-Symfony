@@ -235,6 +235,24 @@ class MesDonneesTest extends WebTestCase
         $this->assertSame(DemandeDonneesStatut::CONFIRMEE, $this->derniereDemande()->getStatut());
     }
 
+    public function testConfirmationDEffacementAvecExportGenereLExportSansExecuterLaDemande(): void
+    {
+        $this->client->loginUser($this->user);
+        $this->poster(['type' => 'effacement_total', 'export_avant' => '1', 'export_jours' => '7']);
+
+        $this->client->request('GET', $this->lienConfirmation());
+
+        $this->assertResponseStatusCodeSame(303);
+        $this->assertEmailCount(1);
+        $mail = $this->getMailerMessage(0);
+        $this->assertStringContainsString('prêt', (string) $mail->getSubject());
+        $this->assertStringContainsString('avant', (string) $mail->getTextBody());
+        $this->assertStringContainsString('attend votre téléchargement', (string) $mail->getTextBody());
+        $demande = $this->derniereDemande();
+        $this->assertSame(DemandeDonneesStatut::CONFIRMEE, $demande->getStatut());
+        $this->assertInstanceOf(ExportDonnees::class, $this->em()->getRepository(ExportDonnees::class)->findOneBy(['demande' => $demande->getId()]));
+    }
+
     public function testLienAltereRefuse(): void
     {
         $this->client->loginUser($this->user);

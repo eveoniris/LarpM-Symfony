@@ -1,0 +1,26 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Demande de suppression de données personnelles : {{ reference }}
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Demande de suppression de données personnelles
+
+    {{ texte }}
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Demande de suppression de données personnelles</h1>
+
+    <p>{{ texte }}</p>
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>
+    </p>
+
+{%- endblock -%}

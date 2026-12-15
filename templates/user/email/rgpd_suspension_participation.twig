@@ -1,0 +1,39 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    {% if relance %}Rappel : {% endif %}votre demande de données personnelles est en attente
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre demande est en attente
+
+    Demande n° {{ reference }} : {{ type.libelle }}.
+
+    Vous êtes inscrit(e) à un GN à venir : nous ne pouvons pas effacer vos données tant que la participation n'est pas annulée. Rien n'a été modifié.
+
+    Pour annuler votre participation, écrivez à {{ contact }} en indiquant le numéro de demande {{ reference }}. Le traitement reprendra ensuite automatiquement.
+    Vous pouvez aussi annuler votre demande depuis la page « Mes données » : {{ urlPage }}
+
+    Nous vous recontacterons le {{ relanceLe|date('d/m/Y') }} si la situation n'a pas changé.
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>{% if relance %}Rappel : {% endif %}votre demande est en attente</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong> : {{ type.libelle }}.</p>
+
+    <p>Vous êtes inscrit(e) à un GN à venir : nous ne pouvons pas effacer vos données tant que la participation n'est pas annulée. <strong>Rien n'a été modifié.</strong></p>
+
+    <p>Pour annuler votre participation, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a> en indiquant le numéro de demande <strong>{{ reference }}</strong>. Le traitement reprendra ensuite automatiquement.</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlPage, 'linkText': 'Voir ma demande'} %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Nous vous recontacterons le {{ relanceLe|date('d/m/Y') }} si la situation n'a pas changé. Vous pouvez aussi annuler votre demande depuis la page « Mes données ».
+    </p>
+
+{%- endblock -%}

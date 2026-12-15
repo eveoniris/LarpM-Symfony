@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\DemandeDonnees;
 use App\Entity\User;
 use App\Enum\DemandeDonneesStatut;
+use App\Enum\DemandeDonneesType;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -54,6 +55,27 @@ class DemandeDonneesRepository extends ServiceEntityRepository
             ->setParameter('suspendue', DemandeDonneesStatut::SUSPENDUE)
             ->setParameter('now', $now)
             ->orderBy('d.relanceLe', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Demandes d'effacement ou de désactivation confirmées ou suspendues, à traiter par la commande quotidienne.
+     *
+     * @return list<DemandeDonnees>
+     */
+    public function findATraiter(DateTimeImmutable $now): array
+    {
+        return $this
+            ->createQueryBuilder('d')
+            ->andWhere('d.statut IN (:statuts)')
+            ->andWhere('d.type IN (:types)')
+            ->andWhere('d.confirmeeLe IS NOT NULL')
+            ->andWhere('d.confirmeeLe <= :now')
+            ->setParameter('statuts', [DemandeDonneesStatut::CONFIRMEE, DemandeDonneesStatut::SUSPENDUE])
+            ->setParameter('types', [DemandeDonneesType::EFFACEMENT_PARTIEL, DemandeDonneesType::EFFACEMENT_TOTAL, DemandeDonneesType::DESACTIVATION])
+            ->setParameter('now', $now)
+            ->orderBy('d.id', 'ASC')
             ->getQuery()
             ->getResult();
     }
