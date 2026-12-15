@@ -38,9 +38,11 @@
                     <h5>{{ user.displayName }}</h5>
                 </div>
 
-                <div class="text-muted">
-                    Date d'enregistrement {{ user.creationDate|date('d/m/Y') }}
-                </div>
+                {% if not vueContact %}
+                    <div class="text-muted">
+                        Date d'enregistrement {{ user.creationDate|date('d/m/Y') }}
+                    </div>
+                {% endif %}
 
                 {% if is_granted('ROLE_ORGA', app.user) and not user.isEnabled %}
                     <div style="margin-bottom: 5px;">

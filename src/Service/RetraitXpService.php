@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\ExperienceGain;
+use App\Entity\XpReport;
 use App\Enum\LogActionType;
 use App\Repository\XpReportRepository;
 use DateTime;
@@ -56,6 +57,7 @@ final readonly class RetraitXpService
                 'xp_retire' => $gain->getXpGain(),
                 'motif' => 'Retrait du gain d\'XP : ' . $motif,
             ]);
+            $this->restaurerDonateur($report, 'Retrait du gain d\'XP : ' . $motif);
             $this->entityManager->remove($report);
         }
 
@@ -63,5 +65,33 @@ final readonly class RetraitXpService
         $this->entityManager->flush();
 
         return true;
+    }
+
+    /**
+     * Rend au mort l'XP vidé par un report (ajouté à son solde actuel) et supprime la ligne de débit. Sans effet si le
+     * report n'a rien vidé ou si c'est déjà fait : l'annulation et le retrait du gain peuvent tous deux y passer.
+     * Ne flushe pas.
+     */
+    public function restaurerDonateur(XpReport $report, string $motif): void
+    {
+        $usage = $report->getExperienceUsage();
+        $xpVide = $report->getXpVide() ?? 0;
+        $report->setExperienceUsage(null)->setXpVide(null);
+
+        $mort = $report->getPersonnageMort();
+        if ($xpVide > 0) {
+            $mort->setXp($mort->getXp() + $xpVide);
+        }
+        if (null === $usage) {
+            return;
+        }
+
+        $this->deletionLogContext->annotate($usage, LogActionType::XP_RETRAIT, [
+            'motif' => $motif,
+            'xp_restaure' => $xpVide,
+            'personnage_id' => $mort->getId(),
+        ]);
+        $mort->removeExperienceUsage($usage);
+        $this->entityManager->remove($usage);
     }
 }

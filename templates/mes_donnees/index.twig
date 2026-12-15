@@ -1,0 +1,239 @@
+{% extends "base.html.twig" %}
+
+{# Interface bêta (lm-design) : les composants lm-* s'ajoutent à Bootstrap, les autres comptes gardent le rendu Bootstrap. #}
+{% set beta = app.user is not null and app.user.uiBeta %}
+{% set ouverte = apercu.demandeOuverte %}
+{% set roleStatut = {
+	'en_attente_confirmation': 'warn',
+	'confirmee': 'info',
+	'en_cours_validation': 'info',
+	'suspendue': 'warn',
+	'executee': 'ok',
+	'executee_partiellement': 'ok',
+	'refusee': 'err',
+	'annulee': 'muted'
+} %}
+
+{% block title %}Mes données{% endblock title %}
+
+{% block body %}
+
+	{% include '_partials/breadcrumb.twig' with {'items' : [{'name' : 'Mes données'}]} %}
+
+	<header class="lm-page-head mb-3">
+		<h1 class="lm-page-title h4 mb-1">Mes données</h1>
+		<p class="lm-meta mb-0">Obtenir une copie de vos données, demander leur effacement ou désactiver votre compte.</p>
+	</header>
+
+
+	{% for lien in app.flashes('export_lien') %}
+		<div class="alert alert-success">
+			<a href="{{ lien }}" class="alert-link">Télécharger mon export maintenant</a>
+		</div>
+	{% endfor %}
+
+	<div class="card mb-3 lm-carte-verre">
+		<div class="card-body">
+			<h2 class="h5">Ce que nous conservons malgré une demande</h2>
+			<ul class="mb-2">
+				<li>Les données de jeu des autres joueurs (un personnage n'est jamais supprimé, il peut être détaché de votre compte ou anonymisé).</li>
+				<li>Les journaux de connexion et d'action, ainsi que le registre de vos demandes : 5 ans après la fin de la relation.</li>
+				<li>Les pièces comptables et justificatifs de paiement : 10 ans, tenus par HelloAsso et la comptabilité de l'association.</li>
+				<li>Pour la billetterie, une référence technique, le montant et la date du billet.</li>
+			</ul>
+			<p class="mb-0">Votre compte n'est pas supprimé mais anonymisé en cas d'effacement total. Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>. La réponse à une demande est donnée sous un mois au plus.</p>
+		</div>
+	</div>
+
+	{% if apercu.participationsAVenir > 0 %}
+		<div class="alert alert-danger" role="alert">
+			<strong>Participation à un GN à venir.</strong>
+			Vous êtes inscrit à {{ apercu.participationsAVenir }} GN à venir : tant que ces participations existent, un effacement est bloqué en totalité. Vous pouvez enregistrer la demande, mais son traitement attendra. Pour annuler votre participation, contactez <a href="mailto:{{ contact }}">{{ contact }}</a>.
+		</div>
+	{% endif %}
+
+	{% if ouverte %}
+		<div class="card mb-3 lm-carte-verre">
+			<div class="card-body">
+				<h2 class="h5">Demande en cours : {{ ouverte.reference }}</h2>
+				<p class="mb-2">
+					{{ ouverte.type.libelle }}
+					<span class="lm-badge" data-role="{{ roleStatut[ouverte.statut.value] }}">{{ ouverte.statut.libelle }}</span>
+				</p>
+				<p class="mb-2">Réponse due au plus tard le {{ ouverte.echeanceLe|date('d/m/Y') }}.</p>
+
+				{% if ouverte.statut.value == 'en_attente_confirmation' %}
+					<p>Un e-mail contenant un lien de confirmation vous a été envoyé (valable 48 h). Tant que vous ne l'avez pas ouvert, rien n'est exécuté.</p>
+				{% elseif ouverte.statut.value == 'confirmee' and ouverte.type.efface %}
+					<p>Confirmée le {{ ouverte.confirmeeLe|date('d/m/Y à H:i') }}. Délai de rétractation de 24 h : l'exécution est possible à partir du {{ ouverte.executableApres|date('d/m/Y à H:i') }}, vous pouvez annuler jusque-là (et ensuite tant que l'exécution n'a pas eu lieu).</p>
+				{% elseif ouverte.statut.value == 'suspendue' %}
+					<p>La demande est suspendue (participation à venir ou personnage avec héritier). Relance prévue le {{ ouverte.relanceLe ? ouverte.relanceLe|date('d/m/Y') : 'prochainement' }}. Contactez <a href="mailto:{{ contact }}">{{ contact }}</a> si besoin.</p>
+				{% endif %}
+
+				{% if ouverte.rapport %}
+					<h3 class="h6">Rapport</h3>
+					{% include 'mes_donnees/_rapport.twig' with {'rapport': ouverte.rapport} only %}
+				{% endif %}
+
+				<form method="post" action="{{ path('mes_donnees.annuler', {'id': ouverte.id}) }}" onsubmit="return confirm('Annuler cette demande ?');">
+					<input type="hidden" name="_token" value="{{ csrf_token('mes_donnees_annuler_' ~ ouverte.id) }}">
+					<button type="submit" class="{{ beta ? 'lm-btn lm-btn--danger' : 'btn btn-outline-danger' }}">Annuler la demande</button>
+				</form>
+			</div>
+		</div>
+	{% else %}
+		<form method="post" action="{{ path('mes_donnees.demande') }}" class="{{ beta ? 'lm-form' : '' }}">
+			<input type="hidden" name="_token" value="{{ csrf_token('mes_donnees_demande') }}">
+
+			<div class="card mb-3 lm-carte-verre">
+				<div class="card-body">
+					<h2 class="h5">Nouvelle demande</h2>
+					<p class="text-body-secondary">Un e-mail de confirmation vous sera envoyé : la demande n'est prise en compte qu'après clic sur le lien qu'il contient.</p>
+
+					<fieldset class="mb-3">
+						<legend class="h6">Type de demande</legend>
+						{% for type in types %}
+							<div class="form-check">
+								<input class="form-check-input" type="radio" name="type" id="type_{{ type.value }}" value="{{ type.value }}" {{ loop.first ? 'checked' }} required>
+								<label class="form-check-label" for="type_{{ type.value }}">
+									{{ type.libelle }}
+									<span class="d-block small text-body-secondary">
+										{% if type.value == 'export' %}Une archive de vos données personnelles, sans rien supprimer.
+										{% elseif type.value == 'effacement_partiel' %}Vous choisissez les blocs de données à effacer, ci-dessous.
+										{% elseif type.value == 'effacement_total' %}Tous les blocs sont effacés et le compte est anonymisé.
+										{% else %}Votre compte est désactivé, vos données restent conservées.{% endif %}
+									</span>
+								</label>
+							</div>
+						{% endfor %}
+					</fieldset>
+
+					<fieldset class="mb-3">
+						<legend class="h6">Blocs à effacer <span class="small text-body-secondary">(effacement partiel uniquement)</span></legend>
+						{% for bloc in blocs %}
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" name="blocs[]" id="bloc_{{ bloc.value }}" value="{{ bloc.value }}">
+								<label class="form-check-label" for="bloc_{{ bloc.value }}">{{ bloc.libelle }}</label>
+							</div>
+						{% endfor %}
+					</fieldset>
+
+					<fieldset class="mb-3">
+						<legend class="h6">Vos personnages <span class="small text-body-secondary">(effacement partiel ou total)</span></legend>
+
+						<div class="mb-3">
+							<label for="choix_defaut" class="form-label">Choix par défaut</label>
+							<select name="choix_defaut" id="choix_defaut" class="{{ beta ? 'lm-field' : 'form-select' }}">
+								{% for c in choix %}
+									<option value="{{ c.value }}" {{ c.value == 'conserver' ? 'selected' }}>{{ c.libelle }}</option>
+								{% endfor %}
+							</select>
+						</div>
+
+						{% if apercu.personnages is empty %}
+							<p class="mb-0">Aucun personnage n'est rattaché à votre compte.</p>
+						{% endif %}
+
+						{% for personnage in apercu.personnages %}
+							<div class="border rounded p-2 mb-2">
+								<div class="fw-semibold">
+									{{ personnage.nom }} <span class="text-body-secondary small">(n° {{ personnage.id }})</span>
+									{% if personnage.heritier %}<span class="lm-badge" data-role="warn">Héritier</span>{% endif %}
+								</div>
+								{% if personnage.heritier %}
+									<p class="small mb-1">Ce personnage a un héritier : l'option Anonymiser est suspendue tant que le joueur de l'héritier n'a pas fait la même demande. Contactez-le ou <a href="mailto:{{ contact }}">{{ contact }}</a>, ou choisissez une autre option.</p>
+								{% endif %}
+								<div class="d-flex flex-wrap gap-3">
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="choix[{{ personnage.id }}]" id="choix_{{ personnage.id }}_defaut" value="{{ choix[0].value }}" checked>
+										<label class="form-check-label" for="choix_{{ personnage.id }}_defaut">{{ choix[0].libelle }}</label>
+									</div>
+									{% for c in choix|slice(1) %}
+										<div class="form-check">
+											<input class="form-check-input" type="radio" name="choix[{{ personnage.id }}]" id="choix_{{ personnage.id }}_{{ c.value }}" value="{{ c.value }}">
+											<label class="form-check-label" for="choix_{{ personnage.id }}_{{ c.value }}">{{ c.libelle }}</label>
+										</div>
+									{% endfor %}
+								</div>
+							</div>
+						{% endfor %}
+					</fieldset>
+
+					<fieldset class="mb-3">
+						<legend class="h6">Export</legend>
+						<div class="form-check mb-2">
+							<input class="form-check-input" type="checkbox" name="export_avant" id="export_avant" value="1" checked>
+							<label class="form-check-label" for="export_avant">Recevoir d'abord un export de mes données (effacements)</label>
+						</div>
+						<label for="export_jours" class="form-label">Durée de validité du lien d'export (en jours, de {{ jours.min }} à {{ jours.max }})</label>
+						<input type="number" name="export_jours" id="export_jours" class="{{ beta ? 'lm-field' : 'form-control' }}" style="max-width: 8rem" min="{{ jours.min }}" max="{{ jours.max }}" value="{{ jours.defaut }}" required>
+					</fieldset>
+
+					<p class="small text-body-secondary">Après confirmation d'un effacement, vous disposez de 24 h pour annuler. L'exécution n'a lieu qu'ensuite.</p>
+
+					<button type="submit" class="{{ beta ? 'lm-btn lm-btn--primary' : 'btn btn-primary' }}">Envoyer la demande</button>
+				</div>
+			</div>
+		</form>
+	{% endif %}
+
+	{% if exports is not empty %}
+		<div class="card mb-3 lm-carte-verre">
+			<div class="card-body">
+				<h2 class="h5">Mes exports actifs</h2>
+				<p class="small text-body-secondary">Le lien de téléchargement vous a été envoyé par e-mail. Il n'est plus consultable ici.</p>
+				<div class="table-responsive">
+					<table class="table table-sm align-middle mb-0">
+						<thead>
+							<tr><th>Demande</th><th>Expire le</th><th>Téléchargements</th><th><span class="visually-hidden">Action</span></th></tr>
+						</thead>
+						<tbody>
+							{% for export in exports %}
+								<tr>
+									<td>{{ export.demande.reference }}</td>
+									<td>{{ export.expireLe|date('d/m/Y à H:i') }}</td>
+									<td>{{ export.telechargements }}{% if export.dernierTelechargementLe %} (dernier : {{ export.dernierTelechargementLe|date('d/m/Y') }}){% endif %}</td>
+									<td class="text-end">
+										<form method="post" action="{{ path('mes_donnees.export.revoquer', {'id': export.id}) }}" onsubmit="return confirm('Révoquer ce lien et supprimer le fichier ?');">
+											<input type="hidden" name="_token" value="{{ csrf_token('mes_donnees_revoquer_' ~ export.id) }}">
+											<button type="submit" class="{{ beta ? 'lm-btn lm-btn--sm lm-btn--danger' : 'btn btn-sm btn-outline-danger' }}">Révoquer</button>
+										</form>
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	{% endif %}
+
+	<div class="card mb-3 lm-carte-verre">
+		<div class="card-body">
+			<h2 class="h5">Historique de mes demandes</h2>
+			{% if demandes is empty %}
+				<p class="mb-0">Aucune demande pour le moment.</p>
+			{% else %}
+				<div class="table-responsive">
+					<table class="table table-sm align-middle mb-0">
+						<thead>
+							<tr><th>Demande</th><th>Type</th><th>Statut</th><th>Demandée le</th><th>Exécutée le</th></tr>
+						</thead>
+						<tbody>
+							{% for demande in demandes %}
+								<tr>
+									<td>{{ demande.reference }}</td>
+									<td>{{ demande.type.libelle }}</td>
+									<td><span class="lm-badge" data-role="{{ roleStatut[demande.statut.value] }}">{{ demande.statut.libelle }}</span></td>
+									<td>{{ demande.demandeeLe|date('d/m/Y') }}</td>
+									<td>{{ demande.executeeLe ? demande.executeeLe|date('d/m/Y') : '' }}</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% endif %}
+		</div>
+	</div>
+
+{% endblock body %}

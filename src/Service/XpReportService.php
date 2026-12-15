@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\ExperienceGain;
+use App\Entity\ExperienceUsage;
 use App\Entity\LogAction;
 use App\Entity\Personnage;
 use App\Entity\User;
@@ -66,6 +67,21 @@ final readonly class XpReportService
         $beneficiaire->addExperienceGain($gain);
         $beneficiaire->setXp($beneficiaire->getXp() + $xp);
 
+        // Le mort transmet son bonus : son XP restant est vidé, tracé par un usage qui nomme le bénéficiaire.
+        $xpVide = max(0, $mort->getXp());
+        $debit = null;
+        if ($xpVide > 0) {
+            $debit = (new ExperienceUsage())
+                ->setExplanation($this->libelleDebit($beneficiaire))
+                ->setOperationDate(new DateTime())
+                ->setXpUse($xpVide)
+                ->setPersonnageDonataire($beneficiaire)
+                ->setPersonnage($mort);
+            $mort->addExperienceUsage($debit);
+            $mort->setXp(0);
+            $this->entityManager->persist($debit);
+        }
+
         $report = (new XpReport())
             ->setPersonnageMort($mort)
             ->setPersonnageBeneficiaire($beneficiaire)
@@ -73,6 +89,8 @@ final readonly class XpReportService
             ->setXpBase($montants['base'])
             ->setXpReporte($xp)
             ->setExperienceGain($gain)
+            ->setExperienceUsage($debit)
+            ->setXpVide(null === $debit ? null : $xpVide)
             ->setForce($forcer)
             ->setMotif('' === $motif ? null : $motif)
             ->setAuteur($auteur);
@@ -85,6 +103,7 @@ final readonly class XpReportService
             'mode' => $mode,
             'xp_base' => $montants['base'],
             'xp_reporte' => $xp,
+            'xp_vide' => $xpVide,
             'force' => $forcer,
             'motif' => $motif,
         ]);
@@ -164,8 +183,19 @@ final readonly class XpReportService
         return XpReportCalculateur::PREFIXE_REPORT . mb_strcut($mort->getIdentity(withId: false), start: 0, length: $place) . $numeros;
     }
 
+    /** Libellé de l'usage qui vide l'XP du mort, raccourci comme celui du gain pour tenir en 100 octets. */
+    private function libelleDebit(Personnage $beneficiaire): string
+    {
+        $prefixe = 'Report d\'XP vers ';
+        $numero = null === $beneficiaire->getId() ? '' : \sprintf(' (perso %d)', $beneficiaire->getId());
+        $place = 100 - \strlen($prefixe) - \strlen($numero);
+
+        return $prefixe . mb_strcut($beneficiaire->getIdentity(withId: false), start: 0, length: $place) . $numero;
+    }
+
     /**
-     * Annule un report : le gain est retiré (suppression logique), le solde corrigé, la ligne xp_report supprimée.
+     * Annule un report : le gain est retiré (suppression logique), le solde corrigé, l'XP vidé rendu au mort,
+     * la ligne xp_report supprimée.
      * Le mort peut alors transmettre à nouveau et le bénéficiaire en recevoir un autre.
      *
      * @throws XpReportException
@@ -176,6 +206,10 @@ final readonly class XpReportService
         if ('' === $motif) {
             throw new XpReportException('Le motif de l\'annulation est obligatoire.');
         }
+
+        $xpRestaure = $report->getXpVide() ?? 0;
+        // Avant le retrait du gain, qui peut retrouver ce report et le restaurer lui-même (sans effet la seconde fois).
+        $this->retraitXpService->restaurerDonateur($report, 'Annulation du report d\'XP : ' . $motif);
 
         $gain = $report->getExperienceGain();
         if (null !== $gain && !$gain->isDeleted()) {
@@ -189,6 +223,7 @@ final readonly class XpReportService
             'mort_id' => $report->getPersonnageMort()->getId(),
             'beneficiaire_id' => $report->getPersonnageBeneficiaire()->getId(),
             'xp_retire' => $report->isDeclare() ? 0 : $report->getXpReporte(),
+            'xp_restaure' => $xpRestaure,
             'declare' => $report->isDeclare(),
             'motif' => $motif,
         ]);

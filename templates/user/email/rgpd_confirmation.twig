@@ -1,0 +1,50 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Confirmez votre demande concernant vos données personnelles
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Confirmer votre demande de données personnelles
+
+    Demande n° {{ reference }} : {{ type.libelle }}.
+
+    Pour la confirmer, ouvrez le lien suivant (vous devez être connecté) :
+    {{ urlConfirmation }}
+
+    Ce lien est valable jusqu'au {{ expireLe|date('d/m/Y à H:i') }}.
+{% if efface %}
+    Après confirmation, vous disposez de 24 heures pour changer d'avis : l'effacement n'est exécuté qu'à l'issue de ce délai, et vous pouvez annuler la demande depuis la page « Mes données ».
+{% endif %}
+    Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera fait.
+
+    Une question : {{ contact }}
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Confirmer votre demande</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong> : {{ type.libelle }}.</p>
+
+    <p>Pour la confirmer, cliquez sur le bouton ci-dessous (vous devez être connecté). Le lien est valable jusqu'au {{ expireLe|date('d/m/Y à H:i') }}.</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlConfirmation, 'linkText': 'Confirmer ma demande'} %}
+
+    {% if efface %}
+        <p style="font-size: 13px;">
+            <strong>Délai de rétractation de 24 heures.</strong>
+            Après confirmation, l'effacement n'est exécuté qu'à l'issue de 24 heures. Vous pouvez annuler la demande depuis la page « Mes données » pendant ce délai.
+        </p>
+    {% endif %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera fait.
+        <br/>
+        Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>
+    </p>
+
+{%- endblock -%}

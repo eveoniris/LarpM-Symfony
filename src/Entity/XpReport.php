@@ -49,6 +49,15 @@ class XpReport
     #[ORM\JoinColumn(name: 'experience_gain_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?ExperienceGain $experienceGain = null;
 
+    /** Ligne qui a vidé l'XP du mort au moment du report (null si déclaré ou si le mort n'avait plus d'XP). */
+    #[ORM\OneToOne(targetEntity: ExperienceUsage::class)]
+    #[ORM\JoinColumn(name: 'experience_usage_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?ExperienceUsage $experienceUsage = null;
+
+    /** XP du mort vidé par le report, rendu à l'annulation. */
+    #[ORM\Column(type: Types::INTEGER, nullable: true)]
+    private ?int $xpVide = null;
+
     /** Vrai si le scénariste a forcé le report malgré une participation déjà passée. */
     #[ORM\Column(name: '`force`', type: Types::BOOLEAN, options: ['default' => false])]
     private bool $force = false;
@@ -145,6 +154,30 @@ class XpReport
     public function setExperienceGain(?ExperienceGain $experienceGain): static
     {
         $this->experienceGain = $experienceGain;
+
+        return $this;
+    }
+
+    public function getExperienceUsage(): ?ExperienceUsage
+    {
+        return $this->experienceUsage;
+    }
+
+    public function setExperienceUsage(?ExperienceUsage $experienceUsage): static
+    {
+        $this->experienceUsage = $experienceUsage;
+
+        return $this;
+    }
+
+    public function getXpVide(): ?int
+    {
+        return $this->xpVide;
+    }
+
+    public function setXpVide(?int $xpVide): static
+    {
+        $this->xpVide = $xpVide;
 
         return $this;
     }

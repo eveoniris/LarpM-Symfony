@@ -15,7 +15,8 @@ class ExperienceUsage extends BaseExperienceUsage
         return [
             'personnage_id' => $this->personnage->getId(),
             'xp' => $this->xp_use,
-            'competence' => $this->getCompetence()->getId(),
+            'competence' => $this->getCompetence()?->getId(),
+            'donataire_id' => $this->getPersonnageDonataire()?->getId(),
         ];
     }
 }

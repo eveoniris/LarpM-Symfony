@@ -7,6 +7,7 @@ namespace App\EventListener;
 use App\Entity\LogAction;
 use App\Entity\User;
 use App\Enum\LogActionType;
+use App\Security\AccesMasqueException;
 use App\Security\AccesRefuseJournal;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +21,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
 /**
- * Trace les refus d'accès d'un utilisateur connecté.
+ * Trace les refus d'accès d'un utilisateur connecté, y compris ceux répondus en 404 (AccesMasqueException).
  *
  * Fichier (var/log/error_acces.log) : tous les refus. Base (log_action no_access) : seulement les refus sur
  * une URL portant un identifiant numérique (tentative d'accès à une ressource par incrément d'id), hors
@@ -43,7 +44,8 @@ final readonly class AccesRefuseListener implements EventSubscriberInterface
 
     public function onKernelException(ExceptionEvent $event): void
     {
-        if (!$event->getThrowable() instanceof AccessDeniedException) {
+        $exception = $event->getThrowable();
+        if (!$exception instanceof AccessDeniedException && !$exception instanceof AccesMasqueException) {
             return;
         }
 

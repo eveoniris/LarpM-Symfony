@@ -134,13 +134,18 @@
     {% endset %}
     {% if personnage.user %}
         {% set joueurHtml %}
-            <a href="{{ path('user.view',{'user': personnage.user.id}) }}">
+            {% set libelle %}
                 {% if personnage.user.etatCivil %}
                     {{ personnage.user.etatCivil.nom }} {{ personnage.user.etatCivil.prenom }}
                 {% else %}
                     {{ personnage.user.username }}
                 {% endif %}
-            </a>
+            {% endset %}
+            {% if is_granted('FICHE_COMPTE', personnage.user) %}
+                <a href="{{ path('user.view',{'user': personnage.user.id}) }}">{{ libelle }}</a>
+            {% else %}
+                {{ libelle }}
+            {% endif %}
         {% endset %}
     {% endif %}
 
@@ -153,7 +158,11 @@
     {# Scenariste #}
     {% set scenaristeHtml %}
         {% if personnage.scenariste.id is defined %}
-            <a href="{{ path('user.detail', {'user': personnage.scenariste.id}) }}">{{ personnage.scenariste.username }}</a>
+            {% if is_granted('FICHE_COMPTE', personnage.scenariste) %}
+                <a href="{{ path('user.detail', {'user': personnage.scenariste.id}) }}">{{ personnage.scenariste.username }}</a>
+            {% else %}
+                {{ personnage.scenariste.username }}
+            {% endif %}
         {% else %}
             <span class="text-danger">Ce personnage n'est pas lié à un scénariste</span>
         {% endif %}
@@ -182,10 +191,15 @@
                                 scénariste.
                             </div>
                         {% else %}
-                            <a href="{{ path('user.view',{'user': participant.groupeGn.groupe.scenariste.id}) }}">
+                            {% set libelle %}
                                 {{ participant.groupeGn.groupe.scenariste.etatCivil }}
                                 &nbsp;({{ participant.groupeGn.groupe.scenariste.email }})
-                            </a>
+                            {% endset %}
+                            {% if is_granted('FICHE_COMPTE', participant.groupeGn.groupe.scenariste) %}
+                                <a href="{{ path('user.view',{'user': participant.groupeGn.groupe.scenariste.id}) }}">{{ libelle }}</a>
+                            {% else %}
+                                {{ libelle }}
+                            {% endif %}
                         {% endif %}
                     {% else %}
                         Aucun
@@ -301,7 +315,7 @@
                         <tr>
                             <td>{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
                             <td>-{{ historique.xpUse }}</td>
-                            <td>{{ historique.competence.label }}</td>
+                            <td>{{ historique.libelle }}</td>
                         </tr>
                     {% else %}
                         {% include '_partials/noResultTableRow.twig' %}

@@ -66,9 +66,13 @@
                 </div>
                 <div class="col-md-10 px-2 py-1">
                     {% if participant.user.etatCivil %}
-                        <a href="{{ path('user.detail', {'user': participant.getUser.getId()}) }}">
+                        {% if is_granted('FICHE_COMPTE', participant.user) %}
+                            <a href="{{ path('user.detail', {'user': participant.getUser.getId()}) }}">
+                                {{ participant.user.etatCivil.nom }} {{ participant.user.etatCivil.prenom }}
+                            </a>
+                        {% else %}
                             {{ participant.user.etatCivil.nom }} {{ participant.user.etatCivil.prenom }}
-                        </a>
+                        {% endif %}
                     {% else %}
                         N'a pas encore rempli ses informations administratives
                     {% endif %}

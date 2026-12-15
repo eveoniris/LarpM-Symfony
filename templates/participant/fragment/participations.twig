@@ -90,8 +90,13 @@
             {% if showUser %}
                 <td class="col-4 align-middle">
                     {% if participant.user %}
-                        <i class="fa fa-user"></i> <a
-                        href="{{ path('user.detail',{'user': participant.user.id }) }}">{{ participant.personnage.nom }}{% if participant.personnage.surnom %} ({{ participant.personnage.surnom }}){% endif %}</a>
+                        {% set libelle %}{{ participant.personnage.nom }}{% if participant.personnage.surnom %} ({{ participant.personnage.surnom }}){% endif %}{% endset %}
+                        <i class="fa fa-user"></i>
+                        {% if is_granted('FICHE_COMPTE', participant.user) %}
+                            <a href="{{ path('user.detail',{'user': participant.user.id }) }}">{{ libelle }}</a>
+                        {% else %}
+                            {{ libelle }}
+                        {% endif %}
                     {% else %}
                         <div class="d-flex justify-content-center">
                             <span class="text-danger">-</span>

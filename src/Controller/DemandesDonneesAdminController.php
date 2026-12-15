@@ -1,0 +1,258 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Entity\DemandeDonnees;
+use App\Entity\DemandeDonneesScenariste;
+use App\Entity\ExportDonnees;
+use App\Entity\LogAction;
+use App\Entity\User;
+use App\Enum\DemandeDonneesStatut;
+use App\Enum\DonneesBloc;
+use App\Enum\LogActionType;
+use App\Enum\PersonnageChoix;
+use App\Repository\DemandeDonneesRepository;
+use App\Service\Rgpd\DemandeDonneesMailer;
+use App\Service\Rgpd\ResultatTraitement;
+use App\Service\Rgpd\TraitementDemandesService;
+use DateTime;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+/**
+ * Gestion et suivi des demandes de données personnelles (RGPD), menu Technique.
+ *
+ * Le registre ne contient ni e-mail ni nom civil : cette page n'en montre jamais, l'administrateur passe par la fiche
+ * du compte. Chaque action est journalisée (LogAction) sans donnée sur la personne.
+ */
+// @mago-expect lint:cyclomatic-complexity
+// @mago-expect lint:too-many-methods
+#[IsGranted('ROLE_ADMIN')]
+final class DemandesDonneesAdminController extends AbstractController
+{
+    /** Actions de traitement manuel affichées comme un succès. */
+    private const array ACTIONS_REUSSIES = [
+        ResultatTraitement::EXECUTEE,
+        ResultatTraitement::REPLI_HERITIER,
+        ResultatTraitement::SUSPENDUE_HERITIER,
+        ResultatTraitement::SUSPENDUE_PARTICIPATION,
+    ];
+
+    private const int PAR_PAGE = 25;
+    private const int MOTIF_MAX = 2000;
+
+    public function __construct(
+        private readonly DemandeDonneesRepository $repository,
+        private readonly TraitementDemandesService $traitement,
+        private readonly DemandeDonneesMailer $mailer,
+        private readonly EntityManagerInterface $entityManager,
+    ) {
+    }
+
+    #[Route('/admin/donnees-personnelles', name: 'admin.donnees.list', methods: ['GET'])]
+    public function listAction(Request $request): Response
+    {
+        $now = new DateTimeImmutable();
+        $filtre = $request->query->getString('filtre', 'ouvertes');
+        if (!in_array($filtre, DemandeDonneesRepository::FILTRES, true) && !DemandeDonneesStatut::tryFrom($filtre) instanceof DemandeDonneesStatut) {
+            $filtre = 'ouvertes';
+        }
+        $desc = 'desc' === $request->query->getString('tri');
+
+        return $this->render('admin/donnees/liste.twig', [
+            'paginator' => $this->repository->rechercher($filtre, $now, $request->query->getInt('page', 1), self::PAR_PAGE, $desc),
+            'compteurs' => $this->repository->compter($now),
+            'filtre' => $filtre,
+            'tri' => $desc ? 'desc' : 'asc',
+            'filtres' => $this->filtres(),
+            'now' => $now,
+        ]);
+    }
+
+    #[Route('/admin/donnees-personnelles/{demande}', name: 'admin.donnees.view', requirements: ['demande' => Requirement::DIGITS], methods: ['GET'])]
+    public function viewAction(#[MapEntity] DemandeDonnees $demande): Response
+    {
+        $perimetre = $demande->getPerimetre();
+        $blocs = [];
+        foreach ((array) ($perimetre['blocs'] ?? []) as $valeur) {
+            $blocs[] = DonneesBloc::tryFrom((string) $valeur)?->libelle() ?? (string) $valeur;
+        }
+        $choix = [];
+        foreach ((array) ($perimetre['personnages'] ?? []) as $id => $valeur) {
+            $choix[(int) $id] = PersonnageChoix::tryFrom((string) $valeur)?->libelle() ?? (string) $valeur;
+        }
+
+        $now = new DateTimeImmutable();
+        $exports = [];
+        foreach ($this->entityManager->getRepository(ExportDonnees::class)->findBy(['demande' => $demande], ['id' => 'ASC']) as $export) {
+            // Jamais le jeton : seule l'empreinte existe en base, et elle n'est pas montrée.
+            $exports[] = ['export' => $export, 'valide' => $export->estValide($now)];
+        }
+
+        return $this->render('admin/donnees/detail.twig', [
+            'demande' => $demande,
+            'blocs' => $blocs,
+            'choix' => $choix,
+            'defaut' => PersonnageChoix::tryFrom((string) ($perimetre['personnage_par_defaut'] ?? ''))?->libelle(),
+            'exportAvant' => true === ($perimetre['export_avant'] ?? false),
+            'exportJours' => $perimetre['export_jours'] ?? null,
+            'blocage' => $perimetre['blocage'] ?? null,
+            'exports' => $exports,
+            'scenaristes' => $this->entityManager->getRepository(DemandeDonneesScenariste::class)->findPourDemande($demande),
+            'rapport' => $demande->getRapport(),
+            'enRetard' => !$demande->getStatut()->estTerminee() && $demande->getEcheanceLe() < $now,
+            'peutRelancer' => $this->peutRelancer($demande),
+            'peutTraiter' => in_array($demande->getStatut(), [DemandeDonneesStatut::CONFIRMEE, DemandeDonneesStatut::SUSPENDUE], true),
+            'now' => $now,
+        ]);
+    }
+
+    #[Route('/admin/donnees-personnelles/{demande}/refuser', name: 'admin.donnees.refuser', requirements: ['demande' => Requirement::DIGITS], methods: ['POST'])]
+    public function refuserAction(#[MapEntity] DemandeDonnees $demande, Request $request): RedirectResponse
+    {
+        $this->verifierCsrf($demande, $request);
+
+        $motif = mb_substr(trim($request->request->getString('motif')), 0, self::MOTIF_MAX);
+        if ('' === $motif) {
+            $this->addFlash('error', 'Le motif du refus est obligatoire.');
+
+            return $this->versDetail($demande);
+        }
+        if ($demande->getStatut()->estTerminee()) {
+            $this->addFlash('error', sprintf('La demande %s est déjà terminée.', $demande->getReference()));
+
+            return $this->versDetail($demande);
+        }
+
+        $admin = $this->getUser();
+        $demande->refuser($motif, $admin instanceof User ? $admin : null);
+        $this->entityManager->flush();
+        $this->journaliser($demande, 'refus', $motif);
+
+        $personne = $demande->getUser();
+        if ($personne instanceof User) {
+            try {
+                $this->mailer->envoyerRefus($personne, $demande);
+                $this->addFlash('success', sprintf('Demande %s refusée, la personne a été prévenue par mail.', $demande->getReference()));
+            } catch (\Throwable) {
+                $this->addFlash('warning', sprintf('Demande %s refusée, mais le mail n\'a pas pu être envoyé : prévenez la personne à la main.', $demande->getReference()));
+            }
+        } else {
+            $this->addFlash('success', sprintf('Demande %s refusée (compte anonymisé, aucun mail envoyé).', $demande->getReference()));
+        }
+
+        return $this->versDetail($demande);
+    }
+
+    #[Route('/admin/donnees-personnelles/{demande}/relancer', name: 'admin.donnees.relancer', requirements: ['demande' => Requirement::DIGITS], methods: ['POST'])]
+    public function relancerAction(#[MapEntity] DemandeDonnees $demande, Request $request): RedirectResponse
+    {
+        $this->verifierCsrf($demande, $request);
+
+        if (!$this->peutRelancer($demande)) {
+            $this->addFlash('error', 'Seule une demande suspendue pour une participation à venir peut être relancée à la main (un blocage par héritier se replie tout seul à l\'échéance).');
+
+            return $this->versDetail($demande);
+        }
+
+        $now = new DateTimeImmutable();
+        $demande->relancerMaintenant($now);
+        $this->entityManager->flush();
+        $this->journaliser($demande, 'relance');
+        $this->traiterEtAfficher($demande, $now);
+
+        return $this->versDetail($demande);
+    }
+
+    #[Route('/admin/donnees-personnelles/{demande}/traiter', name: 'admin.donnees.traiter', requirements: ['demande' => Requirement::DIGITS], methods: ['POST'])]
+    public function traiterAction(#[MapEntity] DemandeDonnees $demande, Request $request): RedirectResponse
+    {
+        $this->verifierCsrf($demande, $request);
+
+        $this->journaliser($demande, 'traitement');
+        $this->traiterEtAfficher($demande, new DateTimeImmutable());
+
+        return $this->versDetail($demande);
+    }
+
+    private function peutRelancer(DemandeDonnees $demande): bool
+    {
+        return DemandeDonneesStatut::SUSPENDUE === $demande->getStatut() && 'heritier' !== ($demande->getPerimetre()['blocage'] ?? null);
+    }
+
+    /** Traite cette seule demande, hors commande quotidienne, et affiche le résultat en message. */
+    private function traiterEtAfficher(DemandeDonnees $demande, DateTimeImmutable $now): void
+    {
+        try {
+            $resultat = $this->traitement->traiterUne($demande, $now, true);
+        } catch (\Throwable $exception) {
+            $this->addFlash('error', sprintf('Traitement de %s en échec : %s', $demande->getReference(), $exception->getMessage()));
+
+            return;
+        }
+
+        $message = sprintf('%s : %s.', $resultat->reference, $resultat->libelle);
+        if (null !== $resultat->erreur) {
+            $this->addFlash('error', $message . ' ' . $resultat->erreur);
+        } elseif (in_array($resultat->action, self::ACTIONS_REUSSIES, true)) {
+            $this->addFlash('success', $message);
+        } else {
+            $this->addFlash('info', $message);
+        }
+    }
+
+    private function verifierCsrf(DemandeDonnees $demande, Request $request): void
+    {
+        if (!$this->isCsrfTokenValid(self::csrfId($demande), $request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Jeton CSRF invalide.');
+        }
+    }
+
+    public static function csrfId(DemandeDonnees $demande): string
+    {
+        return 'admin_donnees_' . $demande->getId();
+    }
+
+    private function versDetail(DemandeDonnees $demande): RedirectResponse
+    {
+        return $this->redirectToRoute('admin.donnees.view', ['demande' => $demande->getId()]);
+    }
+
+    private function journaliser(DemandeDonnees $demande, string $action, ?string $motif = null): void
+    {
+        $admin = $this->getUser();
+        $log = new LogAction();
+        $log->setDate(new DateTime());
+        $log->setType(LogActionType::DEMANDE_DONNEES);
+        $log->setUser($admin instanceof User ? $admin : null);
+        $log->setData(['demande' => $demande->getReference(), 'action' => $action] + (null === $motif ? [] : ['motif' => $motif]));
+        $this->entityManager->persist($log);
+        $this->entityManager->flush();
+    }
+
+    /** @return array<string, string> */
+    private function filtres(): array
+    {
+        return [
+            'ouvertes' => 'Ouvertes',
+            'a_relancer' => 'Suspendues à relancer',
+            'en_retard' => 'En retard',
+            'validation' => 'En attente de validation',
+            DemandeDonneesStatut::SUSPENDUE->value => 'Suspendues',
+            DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION->value => 'En attente de confirmation',
+            'terminees' => 'Terminées',
+            'toutes' => 'Toutes',
+        ];
+    }
+}

@@ -1,0 +1,44 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Votre demande de données personnelles est partiellement traitée
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre demande est partiellement traitée
+
+    Demande n° {{ reference }} : {{ type.libelle }}.
+
+    Les éléments qui ne dépendent de personne d'autre ont été traités. {{ nombre }} personnage(s) ont un héritier (relève ou substitution) : leur anonymisation attend que le joueur de l'héritier fasse la même demande.
+{% if compteDiffere %}
+    La clôture de votre compte est différée jusque-là, afin que vous puissiez encore vous connecter.
+{% endif %}
+    Vous pouvez contacter l'héritier ou {{ contact }} (indiquez le numéro de demande {{ reference }}), ou refaire une demande avec un autre choix pour ces personnages (annulez d'abord celle-ci depuis la page « Mes données » : {{ urlPage }}).
+
+    Sans réponse de votre part avant le {{ relanceLe|date('d/m/Y') }}, ces personnages seront détachés de votre compte et leurs textes retirés ; leur nom sera conservé pour ne pas casser le jeu de l'héritier.
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre demande est partiellement traitée</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong> : {{ type.libelle }}.</p>
+
+    <p>Les éléments qui ne dépendent de personne d'autre ont été traités. <strong>{{ nombre }} personnage(s)</strong> ont un héritier (relève ou substitution) : leur anonymisation attend que le joueur de l'héritier fasse la même demande.</p>
+
+    {% if compteDiffere %}
+        <p>La clôture de votre compte est différée jusque-là, afin que vous puissiez encore vous connecter.</p>
+    {% endif %}
+
+    <p>Vous pouvez contacter l'héritier ou <a href="mailto:{{ contact }}">{{ contact }}</a> (indiquez le numéro de demande <strong>{{ reference }}</strong>), ou refaire une demande avec un autre choix pour ces personnages (annulez d'abord celle-ci depuis la page « Mes données »).</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlPage, 'linkText': 'Voir ma demande'} %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Sans réponse de votre part avant le {{ relanceLe|date('d/m/Y') }}, ces personnages seront détachés de votre compte et leurs textes retirés ; leur nom sera conservé pour ne pas casser le jeu de l'héritier.
+    </p>
+
+{%- endblock -%}

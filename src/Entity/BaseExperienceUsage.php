@@ -17,6 +17,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 #[ORM\Table(name: 'experience_usage')]
 #[ORM\Index(columns: ['competence_id'], name: 'fk_experience_usage_competence1_idx')]
 #[ORM\Index(columns: ['competence_id'], name: 'fk_experience_usage_personnage1_idx')]
+#[ORM\Index(columns: ['personnage_donataire_id'], name: 'fk_experience_usage_donataire_idx')]
 #[ORM\InheritanceType('SINGLE_TABLE')]
 #[ORM\DiscriminatorColumn(name: 'discr', type: 'string')]
 #[ORM\DiscriminatorMap(['base' => 'BaseExperienceUsage', 'extended' => 'ExperienceUsage'])]
@@ -31,9 +32,19 @@ abstract class BaseExperienceUsage
     #[Column(type: Types::INTEGER)]
     protected int $xp_use;
 
+    /** Libellé d'un usage sans compétence (report d'XP à la mort), null pour un achat de compétence. */
+    #[Column(type: Types::STRING, length: 100, nullable: true)]
+    protected ?string $explanation = null;
+
+    /** Null pour un usage qui n'achète pas de compétence (XP vidé par un report à la mort). */
     #[ManyToOne(targetEntity: Competence::class, inversedBy: 'experienceUsages')]
-    #[JoinColumn(name: 'competence_id', referencedColumnName: 'id', nullable: false)]
-    protected Competence $competence;
+    #[JoinColumn(name: 'competence_id', referencedColumnName: 'id', nullable: true)]
+    protected ?Competence $competence = null;
+
+    /** Personnage qui a reçu le bonus quand cet usage vide l'XP d'un mort (report d'XP). */
+    #[ManyToOne(targetEntity: Personnage::class)]
+    #[JoinColumn(name: 'personnage_donataire_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    protected ?Personnage $personnageDonataire = null;
 
     #[ManyToOne(targetEntity: Personnage::class, inversedBy: 'experienceUsages')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id', nullable: false)]
@@ -82,9 +93,39 @@ abstract class BaseExperienceUsage
         return $this;
     }
 
-    public function getCompetence(): Competence
+    public function getCompetence(): ?Competence
     {
         return $this->competence;
+    }
+
+    public function setExplanation(?string $explanation): static
+    {
+        $this->explanation = null === $explanation ? null : mb_strcut($explanation, start: 0, length: 100);
+
+        return $this;
+    }
+
+    public function getExplanation(): ?string
+    {
+        return $this->explanation;
+    }
+
+    public function setPersonnageDonataire(?Personnage $personnageDonataire): static
+    {
+        $this->personnageDonataire = $personnageDonataire;
+
+        return $this;
+    }
+
+    public function getPersonnageDonataire(): ?Personnage
+    {
+        return $this->personnageDonataire;
+    }
+
+    /** Libellé affiché dans les historiques : la compétence achetée, sinon l'explication de l'usage. */
+    public function getLibelle(): string
+    {
+        return $this->competence?->getLabel() ?? $this->explanation ?? 'Usage sans compétence';
     }
 
     public function setPersonnage(?Personnage $personnage = null): static

@@ -1,0 +1,17 @@
+{# Rapport d'exécution d'une demande : une ligne par bloc. #}
+<div class="table-responsive">
+	<table class="table table-sm align-middle">
+		<thead>
+			<tr><th>Bloc</th><th>Résultat</th><th>Détail</th></tr>
+		</thead>
+		<tbody>
+			{% for ligne in rapport %}
+				<tr>
+					<td>{{ ligne.bloc|default('') }}</td>
+					<td>{{ ligne.statut|default('') }}</td>
+					<td>{{ ligne.detail|default('') }}{% if ligne.raison|default('') %} <span class="text-body-secondary">({{ ligne.raison }})</span>{% endif %}</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
