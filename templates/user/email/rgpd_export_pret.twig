@@ -1,0 +1,45 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Votre export de données est prêt
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre export de données est prêt
+
+    Demande n° {{ reference }}.
+
+    Téléchargez-le avec le lien suivant (vous devez être connecté avec le compte concerné) :
+    {{ urlTelechargement }}
+
+    Le lien expire le {{ expireLe|date('d/m/Y à H:i') }}. Passé ce délai, le fichier est supprimé.
+    Vous pouvez aussi révoquer le lien à tout moment : {{ urlPage }}
+
+    Le fichier contient des données personnelles : ne le partagez pas.
+
+    Une question : {{ contact }}
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre export est prêt</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong>. Cliquez sur le bouton ci-dessous pour télécharger vos données. Vous devez être connecté avec le compte concerné.</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlTelechargement, 'linkText': 'Télécharger mes données'} %}
+
+    <p style="font-size: 13px;">
+        Le lien expire le {{ expireLe|date('d/m/Y à H:i') }} ; passé ce délai, le fichier est supprimé.
+        Vous pouvez le révoquer à tout moment depuis <a href="{{ urlPage }}">la page « Mes données »</a>.
+    </p>
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Le fichier contient des données personnelles : ne le partagez pas.
+        <br/>
+        Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>
+    </p>
+
+{%- endblock -%}
