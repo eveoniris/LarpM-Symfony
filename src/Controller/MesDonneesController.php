@@ -35,12 +35,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * « Mes données » : demande d'export, d'effacement ou de désactivation par la personne elle-même (RGPD).
  *
- * Réservé à ROLE_BETA_TEST le temps du test. Toutes les actions sont limitées au propriétaire de la demande.
+ * Ouvert à tout compte connecté. Toutes les actions sont limitées au propriétaire de la demande.
  */
 // @mago-expect lint:too-many-methods
 // @mago-expect lint:cyclomatic-complexity
 #[IsGranted('ROLE_USER')]
-#[IsGranted('ROLE_BETA_TEST', message: 'Fonctionnalité en cours de test.')]
 final class MesDonneesController extends AbstractController
 {
     /** Validité du lien de confirmation envoyé par mail. */

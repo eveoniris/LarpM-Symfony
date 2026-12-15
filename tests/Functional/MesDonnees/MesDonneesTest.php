@@ -56,10 +56,9 @@ class MesDonneesTest extends WebTestCase
         parent::tearDown();
     }
 
-    // @mago-expect lint:no-boolean-flag-parameter
-    private function creerUtilisateur(bool $beta = true): User
+    private function creerUtilisateur(): User
     {
-        return UserFactory::createOne(['roles' => $beta ? ['ROLE_USER', 'ROLE_BETA_TEST'] : ['ROLE_USER']]);
+        return UserFactory::createOne(['roles' => ['ROLE_USER']]);
     }
 
     private function em(): EntityManagerInterface
@@ -177,15 +176,15 @@ class MesDonneesTest extends WebTestCase
         $this->assertResponseRedirects();
     }
 
-    public function testRefuseSansBeta(): void
+    public function testPageAccessibleSansRoleBeta(): void
     {
-        $this->client->loginUser($this->creerUtilisateur(false));
+        $this->client->loginUser($this->creerUtilisateur());
         $this->client->request('GET', '/mes-donnees');
 
-        $this->assertResponseRedirects('/access_denied');
+        $this->assertResponseIsSuccessful();
     }
 
-    public function testPageAccessibleAvecBeta(): void
+    public function testPageAfficheLeFormulaireEtLeContact(): void
     {
         $this->client->loginUser($this->user);
         $this->client->request('GET', '/mes-donnees');
