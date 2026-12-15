@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Service;
 
 use App\Entity\ExperienceGain;
+use App\Entity\ExperienceUsage;
 use App\Entity\LogAction;
 use App\Entity\Personnage;
 use App\Entity\XpReport;
@@ -192,6 +193,8 @@ final class XpReportServiceTest extends KernelTestCase
 
         $this->em()->clear();
         static::assertSame(10, $this->em()->find(Personnage::class, $nouveau->getId())->getXp());
+        static::assertSame(25, $this->em()->find(Personnage::class, $mort->getId())->getXp());
+        static::assertCount(0, $this->usagesDuMort($mort));
         static::assertTrue($this->em()->find(ExperienceGain::class, $gainId)->isDeleted());
         static::assertCount(0, $this->em()->getRepository(XpReport::class)->findAll());
         static::assertNotEmpty($this->em()->getRepository(LogAction::class)->findBy(['type' => LogActionType::XP_REPORT_ANNULE->value]));
@@ -199,8 +202,11 @@ final class XpReportServiceTest extends KernelTestCase
         // Le mort peut de nouveau transmettre.
         $mortRecharge = $this->em()->find(Personnage::class, $mort->getId());
         $nouveauRecharge = $this->em()->find(Personnage::class, $nouveau->getId());
-        $service->reporter($mortRecharge, $nouveauRecharge, XpReportCalculateur::MODE_TIERS, $mortRecharge->getUser());
+        $nouveauReport = $service->reporter($mortRecharge, $nouveauRecharge, XpReportCalculateur::MODE_TIERS, $mortRecharge->getUser());
         static::assertCount(1, $this->em()->getRepository(XpReport::class)->findAll());
+        static::assertSame(0, $mortRecharge->getXp());
+        static::assertSame(25, $nouveauReport->getXpVide());
+        static::assertCount(1, $this->usagesDuMort($mort));
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('modesDeRetrait')]
@@ -219,6 +225,9 @@ final class XpReportServiceTest extends KernelTestCase
         $this->em()->clear();
         static::assertSame(10, $this->em()->find(Personnage::class, $nouveau->getId())->getXp());
         static::assertCount(0, $this->em()->getRepository(XpReport::class)->findAll());
+        // Le mort retrouve son XP une seule fois.
+        static::assertSame(25, $this->em()->find(Personnage::class, $mort->getId())->getXp());
+        static::assertCount(0, $this->usagesDuMort($mort));
     }
 
     /** @return iterable<string, array{string}> */
@@ -226,5 +235,106 @@ final class XpReportServiceTest extends KernelTestCase
     {
         yield 'suppression logique' => [RetraitXpService::MODE_SOFT];
         yield 'suppression définitive' => [RetraitXpService::MODE_HARD];
+    }
+
+    /** @return list<ExperienceUsage> */
+    private function usagesDuMort(Personnage $mort): array
+    {
+        return $this->em()->getRepository(ExperienceUsage::class)->findBy(['personnage' => $mort->getId()]);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function modesDeReport(): iterable
+    {
+        yield 'tiers' => [XpReportCalculateur::MODE_TIERS];
+        yield 'moitié' => [XpReportCalculateur::MODE_MOITIE];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('modesDeReport')]
+    public function testLeReportVideLXpDuMortParUnUsageQuiNommeLeBeneficiaire(string $mode): void
+    {
+        $service = $this->service();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $beneficiaire = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+
+        $report = $service->reporter($mort, $beneficiaire, $mode, $joueur);
+
+        $this->em()->clear();
+        $mortApres = $this->em()->find(Personnage::class, $mort->getId());
+        static::assertSame(0, $mortApres->getXp());
+        // Le total acquis ne bouge pas : le débit est un usage, pas un gain retiré.
+        static::assertSame(25, $mortApres->getXpTotal());
+        $usages = $this->usagesDuMort($mort);
+        static::assertCount(1, $usages);
+        $debit = $usages[0];
+        static::assertSame(25, $debit->getXpUse());
+        static::assertNull($debit->getCompetence());
+        static::assertSame($beneficiaire->getId(), $debit->getPersonnageDonataire()?->getId());
+        static::assertStringEndsWith(\sprintf('(perso %d)', $beneficiaire->getId()), (string) $debit->getExplanation());
+        static::assertSame($debit->getLibelle(), $debit->getExplanation());
+
+        $reportApres = $this->em()->find(XpReport::class, $report->getId());
+        static::assertSame($debit->getId(), $reportApres->getExperienceUsage()?->getId());
+        static::assertSame(25, $reportApres->getXpVide());
+        // Le montant transmis est calculé sur les gains, avant le débit.
+        static::assertSame(XpReportCalculateur::MODE_TIERS === $mode ? 3 : 4, $reportApres->getXpReporte());
+        static::assertSame(8, (new XpReportCalculateur())->base($mortApres));
+    }
+
+    public function testUnMortSansXpNEstPasDebite(): void
+    {
+        $service = $this->service();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $mort->setXp(0);
+        $this->em()->flush();
+        $beneficiaire = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+
+        $report = $service->reporter($mort, $beneficiaire, XpReportCalculateur::MODE_TIERS, $joueur);
+
+        static::assertNull($report->getExperienceUsage());
+        static::assertNull($report->getXpVide());
+        static::assertSame(13, $beneficiaire->getXp());
+        $this->em()->clear();
+        static::assertSame(0, $this->em()->find(Personnage::class, $mort->getId())->getXp());
+        static::assertCount(0, $this->usagesDuMort($mort));
+
+        // L'annulation ne rend rien au mort.
+        $service->annuler($this->em()->find(XpReport::class, $report->getId()), $joueur, 'Erreur');
+        $this->em()->clear();
+        static::assertSame(0, $this->em()->find(Personnage::class, $mort->getId())->getXp());
+    }
+
+    public function testLAnnulationAjouteLXpVideAuSoldeActuelDuMort(): void
+    {
+        $service = $this->service();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $beneficiaire = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+        $report = $service->reporter($mort, $beneficiaire, XpReportCalculateur::MODE_TIERS, $joueur);
+
+        // Un gain arrivé entre-temps reste acquis.
+        $mort->setXp(2);
+        $this->em()->flush();
+        $service->annuler($report, $joueur, 'Erreur');
+
+        $this->em()->clear();
+        static::assertSame(27, $this->em()->find(Personnage::class, $mort->getId())->getXp());
+    }
+
+    public function testUneDeclarationNeDebitePasLeMort(): void
+    {
+        $service = $this->service();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $beneficiaire = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+
+        $report = $service->declarer($mort, $beneficiaire, XpReportCalculateur::MODE_TIERS, 3, 'Versé à la main', $joueur);
+
+        static::assertNull($report->getExperienceUsage());
+        $this->em()->clear();
+        static::assertSame(25, $this->em()->find(Personnage::class, $mort->getId())->getXp());
+        static::assertCount(0, $this->usagesDuMort($mort));
     }
 }

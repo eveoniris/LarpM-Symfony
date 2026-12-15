@@ -344,6 +344,29 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertTrue($em->find(Personnage::class, $mort->getId())->getVivant());
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
         static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+        // Le ressuscité retrouve l'XP vidé par le report.
+        static::assertSame(25, $em->find(Personnage::class, $mort->getId())->getXp());
+    }
+
+    public function testLesHistoriquesAffichentLeDebitDuMortSansCompetence(): void
+    {
+        $client = static::createClient();
+        $joueur = UserFactory::createOne();
+        $mort = $this->mort($joueur);
+        $autre = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
+        $client->loginUser($this->admin());
+        $this->poster($client, $this->page($client, $mort), $autre->getId());
+
+        $libelle = \sprintf('(perso %d)', $autre->getId());
+        foreach (['competences', 'general'] as $onglet) {
+            $crawler = $client->request('GET', \sprintf('/personnage/%d/detail/%s', $mort->getId(), $onglet));
+            static::assertResponseIsSuccessful();
+            static::assertStringContainsString($libelle, $crawler->text());
+        }
+
+        $crawler = $client->request('GET', '/admin/xp/usage');
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString($libelle, $crawler->text());
     }
 
     public function testTuerUnPersonnageMeneALEcranDuBonus(): void
