@@ -41,6 +41,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class DemandesDonneesAdminController extends AbstractController
 {
+    /** Actions de traitement manuel affichées comme un succès. */
+    private const array ACTIONS_REUSSIES = [
+        ResultatTraitement::EXECUTEE,
+        ResultatTraitement::REPLI_HERITIER,
+        ResultatTraitement::SUSPENDUE_HERITIER,
+        ResultatTraitement::SUSPENDUE_PARTICIPATION,
+    ];
+
     private const int PAR_PAGE = 25;
     private const int MOTIF_MAX = 2000;
 
@@ -197,11 +205,7 @@ final class DemandesDonneesAdminController extends AbstractController
         $message = sprintf('%s : %s.', $resultat->reference, $resultat->libelle);
         if (null !== $resultat->erreur) {
             $this->addFlash('error', $message . ' ' . $resultat->erreur);
-        } elseif (in_array(
-            $resultat->action,
-            [ResultatTraitement::EXECUTEE, ResultatTraitement::REPLI_HERITIER, ResultatTraitement::SUSPENDUE_HERITIER, ResultatTraitement::SUSPENDUE_PARTICIPATION],
-            true,
-        )) {
+        } elseif (in_array($resultat->action, self::ACTIONS_REUSSIES, true)) {
             $this->addFlash('success', $message);
         } else {
             $this->addFlash('info', $message);

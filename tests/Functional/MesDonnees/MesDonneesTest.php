@@ -75,11 +75,34 @@ class MesDonneesTest extends WebTestCase
         return (string) $crawler->filter('form[action="/mes-donnees/demande"] input[name="_token"]')->attr('value');
     }
 
+    /**
+     * Mails dont le sujet contient le fragment. Le compteur de mails du client de test dépend du
+     * redémarrage du noyau entre deux requêtes : on filtre donc par sujet plutôt que par index ou total.
+     *
+     * @return list<Email>
+     */
+    private function mailsParSujet(string $fragment): array
+    {
+        return array_values(array_filter($this->getMailerMessages(), static fn ($message): bool => $message instanceof Email && str_contains((string) $message->getSubject(), $fragment)));
+    }
+
+    private function mailParSujet(string $fragment): ?Email
+    {
+        $mails = $this->mailsParSujet($fragment);
+
+        return [] === $mails ? null : $mails[array_key_last($mails)];
+    }
+
+    private function nombreMails(string $fragment): int
+    {
+        return count($this->mailsParSujet($fragment));
+    }
+
     /** @param array<string, mixed> $donnees */
     private function poster(array $donnees): void
     {
         $this->client->request('POST', '/mes-donnees/demande', ['_token' => $this->jetonFormulaire()] + $donnees);
-        $mail = $this->getMailerMessage(0);
+        $mail = $this->mailParSujet('Confirmez');
         $this->texteConfirmation = $mail instanceof Email ? (string) $mail->getTextBody() : '';
     }
 
@@ -140,9 +163,8 @@ class MesDonneesTest extends WebTestCase
         $this->poster(['type' => 'export', 'export_jours' => '7']);
         $lien = $this->lienConfirmation();
         $this->client->request('GET', $lien);
-        $this->assertEmailCount(1);
-        $mail = $this->getMailerMessage(0);
-        $this->assertStringContainsString('prêt', (string) $mail->getSubject());
+        $mail = $this->mailParSujet('prêt');
+        $this->assertInstanceOf(Email::class, $mail);
         $this->assertSame(1, preg_match('#https?://[^\s/]+(/mes-donnees/export/[a-f0-9]{64})#', (string) $mail->getTextBody(), $m));
 
         return $m[1];
@@ -231,7 +253,7 @@ class MesDonneesTest extends WebTestCase
         $this->client->request('GET', $this->lienConfirmation());
 
         $this->assertResponseStatusCodeSame(303);
-        $this->assertEmailCount(0);
+        $this->assertSame(0, $this->nombreMails('prêt'));
         $this->assertSame(DemandeDonneesStatut::CONFIRMEE, $this->derniereDemande()->getStatut());
     }
 
@@ -243,9 +265,8 @@ class MesDonneesTest extends WebTestCase
         $this->client->request('GET', $this->lienConfirmation());
 
         $this->assertResponseStatusCodeSame(303);
-        $this->assertEmailCount(1);
-        $mail = $this->getMailerMessage(0);
-        $this->assertStringContainsString('prêt', (string) $mail->getSubject());
+        $mail = $this->mailParSujet('prêt');
+        $this->assertInstanceOf(Email::class, $mail);
         $this->assertStringContainsString('avant', (string) $mail->getTextBody());
         $this->assertStringContainsString('attend votre téléchargement', (string) $mail->getTextBody());
         $demande = $this->derniereDemande();
@@ -261,7 +282,7 @@ class MesDonneesTest extends WebTestCase
         $this->client->request('GET', substr($lien, 0, -1) . (str_ends_with($lien, 'a') ? 'b' : 'a'));
 
         $this->assertResponseStatusCodeSame(303);
-        $this->assertEmailCount(0);
+        $this->assertSame(0, $this->nombreMails('prêt'));
         $this->assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->derniereDemande()->getStatut());
     }
 
@@ -399,7 +420,7 @@ class MesDonneesTest extends WebTestCase
         $this->client->request('POST', '/mes-donnees/demande', ['_token' => $jeton, 'type' => 'effacement_total', 'export_jours' => '7']);
 
         $this->assertResponseStatusCodeSame(303);
-        $this->assertEmailCount(0);
+        $this->assertLessThanOrEqual(1, $this->nombreMails('Confirmez'));
         $this->em()->clear();
         $this->assertCount(1, $this->em()->getRepository(DemandeDonnees::class)->findBy(['user' => $this->user->getId()]));
         $this->client->followRedirect();

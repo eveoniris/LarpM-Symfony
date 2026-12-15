@@ -107,11 +107,12 @@ class DemandesDonneesAdminTest extends WebTestCase
 
     public function testJoueurEtScenaristeRefuses(): void
     {
-        foreach ([
+        $profils = [
             ['ROLE_USER'],
             ['ROLE_USER', 'ROLE_SCENARISTE'],
             ['ROLE_USER', 'ROLE_ORGA'],
-        ] as $roles) {
+        ];
+        foreach ($profils as $roles) {
             $this->client->loginUser(UserFactory::createOne(['roles' => $roles]));
             $this->client->request('GET', '/admin/donnees-personnelles');
             static::assertResponseRedirects('/access_denied');

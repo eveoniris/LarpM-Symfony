@@ -409,30 +409,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         $demandeCassee = $this->demande($casse, DemandeDonneesType::EFFACEMENT_PARTIEL, [DonneesBloc::IDENTITE]);
         $demandeBonne = $this->demande($bon, DemandeDonneesType::EFFACEMENT_PARTIEL, [DonneesBloc::IDENTITE]);
         $idCasse = $casse->getId();
-        $anonymisation = new class($this->db, $idCasse) extends AnonymisationService {
-            public function __construct(
-                Connection $connection,
-                private readonly int $idCasse,
-            ) {
-                parent::__construct($connection);
-            }
-
-            // @mago-expect lint:excessive-parameter-list
-            public function executer(
-                int $userId,
-                array $blocs,
-                array $choixPersonnages = [],
-                PersonnageChoix $choixParDefaut = PersonnageChoix::CONSERVER,
-                bool $simulation = false,
-                ?DateTimeImmutable $now = null,
-            ): array {
-                if ($userId === $this->idCasse) {
-                    throw new \RuntimeException('Panne simulée');
-                }
-
-                return parent::executer($userId, $blocs, $choixPersonnages, $choixParDefaut, $simulation, $now);
-            }
-        };
+        $anonymisation = new AnonymisationEchouante($this->db, $idCasse);
         $service = new TraitementDemandesService(
             $this->em,
             static::getContainer()->get(DemandeDonneesRepository::class),
