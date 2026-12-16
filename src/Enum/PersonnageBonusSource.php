@@ -10,4 +10,6 @@ enum PersonnageBonusSource: string
 
     case ESPECE = 'ESPECE';
     case ORIGINE = 'ORIGINE';
+    /** Bonus donné directement par un scénariste depuis la fiche du personnage. */
+    case MANUEL = 'MANUEL';
 }
