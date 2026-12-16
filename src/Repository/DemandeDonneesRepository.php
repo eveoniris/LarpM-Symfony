@@ -124,6 +124,26 @@ class DemandeDonneesRepository extends ServiceEntityRepository
     }
 
     /**
+     * Demandes (tous statuts) d'une personne retrouvée par une adresse e-mail exacte : empreinte du registre
+     * (adresse de connexion au moment de la demande, survit à l'anonymisation), adresse de connexion ou de contact actuelle.
+     *
+     * @return Paginator<DemandeDonnees>
+     */
+    public function rechercherParEmail(string $email, string $empreinte, int $limit = 50): Paginator
+    {
+        $queryBuilder = $this
+            ->createQueryBuilder('d')
+            ->leftJoin('d.user', 'u')
+            ->andWhere('d.identifiantPseudonyme = :empreinte OR LOWER(u.email) = :email OR LOWER(u.email_contact) = :email')
+            ->setParameter('empreinte', $empreinte)
+            ->setParameter('email', mb_strtolower(trim($email)))
+            ->orderBy('d.id', 'DESC')
+            ->setMaxResults(min(100, max(1, $limit)));
+
+        return new Paginator($queryBuilder);
+    }
+
+    /**
      * Compteurs de l'en-tête de la page admin.
      *
      * @return array{ouvertes: int, suspendues: int, a_relancer: int, en_retard: int}

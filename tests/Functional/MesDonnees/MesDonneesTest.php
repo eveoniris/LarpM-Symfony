@@ -347,8 +347,10 @@ class MesDonneesTest extends WebTestCase
         $this->client->loginUser($this->creerUtilisateur());
         $this->client->request('GET', $lien);
 
-        $this->assertRefuse();
+        // Refus expliqué (lien valide, mauvais compte) plutôt qu'une page d'accès refusé muette.
+        $this->assertResponseRedirects('/mes-donnees', 303);
         $this->assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->derniereDemande()->getStatut());
+        $this->assertSame(0, $this->nombreMails('prêt'));
     }
 
     public function testTelechargementDuZip(): void
