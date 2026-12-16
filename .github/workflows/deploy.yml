@@ -68,9 +68,6 @@ jobs:
           JWT_PASSPHRASE: ${{ secrets.JWT_PASSPHRASE }}
           # Variable (pas un secret) : 1 pour appliquer la Content-Security-Policy, vide ou 0 pour le mode rapport.
           CSP_ENFORCE: ${{ vars.CSP_ENFORCE }}
-          # Variable (pas un secret) : chemin absolu du site V1 qui reçoit une copie des fichiers déposés.
-          # Vide : dossier larpm voisin du dossier de déploiement (comportement historique).
-          V1_COPY_DIR: ${{ vars.V1_COPY_DIR }}
           RUN_MIGRATIONS: ${{ github.event.inputs.run_migrations || 'true' }}
           CLEAR_CACHE: ${{ github.event.inputs.clear_cache || 'true' }}
           DEPLOY_EVENT: ${{ github.event_name }}
@@ -81,11 +78,6 @@ jobs:
             exit 1
           fi
           case "$CSP_ENFORCE" in ''|0|1) ;; *) echo "::error::CSP_ENFORCE doit valoir 0 ou 1"; exit 1 ;; esac
-          case "$V1_COPY_DIR" in ''|/*) ;; *) echo "::error::V1_COPY_DIR doit être un chemin absolu"; exit 1 ;; esac
-          if printf '%s' "$V1_COPY_DIR" | grep -q '[^A-Za-z0-9/._-]'; then
-            echo "::error::V1_COPY_DIR ne doit contenir que lettres, chiffres, / . _ -"
-            exit 1
-          fi
 
           # Encode les secrets en base64 pour les transmettre sans risque de caractères
           # spéciaux/quoting. Vide si le secret n'est pas défini.
@@ -216,15 +208,6 @@ jobs:
               # (valeur déjà contrôlée côté runner : vide, 0 ou 1).
               printf 'CSP_ENFORCE=%s\n' '${CSP_ENFORCE:-0}' >> .env.prod.local
             fi
-
-            # Copie des fichiers déposés vers le site V1 (chemin absolu, déjà contrôlé côté runner).
-            # Hors du bloc des secrets : écrite à chaque déploiement.
-            V1_COPY_DIR_VAL='$V1_COPY_DIR'
-            if [ -z "\$V1_COPY_DIR_VAL" ]; then
-              V1_COPY_DIR_VAL="\$(cd .. && pwd)/larpm"
-            fi
-            sed -i '/^V1_COPY_DIR=/d' .env.prod.local 2>/dev/null || true
-            printf 'V1_COPY_DIR=%s\n' "\$V1_COPY_DIR_VAL" >> .env.prod.local
 
             echo "==> Dumping compiled env for production"
             APP_ENV=prod APP_DEBUG=0 \$COMPOSER_CMD dump-env prod
