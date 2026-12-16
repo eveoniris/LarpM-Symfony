@@ -21,6 +21,12 @@ enum DemandeDonneesType: string
     /** Désactivation du compte sans effacement (limitation du traitement). */
     case DESACTIVATION = 'desactivation';
 
+    /**
+     * Anonymisation d'un compte inactif par la purge automatique (app:comptes:purger) : jamais demandée
+     * par la personne, la ligne sert de registre et naît déjà exécutée.
+     */
+    case INACTIVITE = 'inactivite';
+
     public function libelle(): string
     {
         return match ($this) {
@@ -28,12 +34,25 @@ enum DemandeDonneesType: string
             self::EFFACEMENT_PARTIEL => 'Effacement partiel',
             self::EFFACEMENT_TOTAL => 'Effacement total et clôture du compte',
             self::DESACTIVATION => 'Désactivation du compte',
+            self::INACTIVITE => 'Anonymisation pour inactivité',
         };
     }
 
     /** Vrai si la demande supprime ou anonymise des données. */
     public function efface(): bool
     {
-        return self::EFFACEMENT_PARTIEL === $this || self::EFFACEMENT_TOTAL === $this;
+        return self::EFFACEMENT_PARTIEL === $this || self::EFFACEMENT_TOTAL === $this || self::INACTIVITE === $this;
+    }
+
+    /** Vrai si la personne peut choisir ce type sur la page « Mes données ». */
+    public function proposable(): bool
+    {
+        return self::INACTIVITE !== $this;
+    }
+
+    /** @return list<self> types proposés sur la page « Mes données » */
+    public static function proposables(): array
+    {
+        return array_values(array_filter(self::cases(), static fn (self $type): bool => $type->proposable()));
     }
 }

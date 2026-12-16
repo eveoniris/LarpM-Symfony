@@ -87,6 +87,7 @@ class TraitementDemandesService
             DemandeDonneesType::DESACTIVATION => $this->desactiver($demande, $user, $now, $appliquer),
             DemandeDonneesType::EFFACEMENT_PARTIEL, DemandeDonneesType::EFFACEMENT_TOTAL => $this->effacer($demande, $user, $now, $appliquer),
             DemandeDonneesType::EXPORT => $this->resultat($demande, ResultatTraitement::IGNOREE, 'un export est exécuté à la confirmation'),
+            DemandeDonneesType::INACTIVITE => $this->resultat($demande, ResultatTraitement::IGNOREE, 'une anonymisation pour inactivité est exécutée par app:comptes:purger'),
         };
 
         return $resultat->avecStatutAvant($avant);

@@ -80,7 +80,7 @@ final class MesDonneesController extends AbstractController
             'apercu' => $apercu,
             'demandes' => $this->demandeRepository->findBy(['user' => $user], ['demandeeLe' => 'DESC']),
             'exports' => $exports,
-            'types' => DemandeDonneesType::cases(),
+            'types' => DemandeDonneesType::proposables(),
             'blocs' => array_values(array_filter(DonneesBloc::cases(), static fn (DonneesBloc $b): bool => DonneesBloc::COMPTE !== $b)),
             'choix' => PersonnageChoix::cases(),
             'jours' => ['min' => ExportDonnees::JOURS_MIN, 'max' => ExportDonnees::JOURS_MAX, 'defaut' => ExportDonnees::JOURS_DEFAUT],
@@ -96,7 +96,7 @@ final class MesDonneesController extends AbstractController
 
         $type = DemandeDonneesType::tryFrom((string) $request->request->get('type'));
         $choixParDefaut = PersonnageChoix::tryFrom((string) $request->request->get('choix_defaut', PersonnageChoix::CONSERVER->value));
-        if (!$type instanceof DemandeDonneesType || !$choixParDefaut instanceof PersonnageChoix) {
+        if (!$type instanceof DemandeDonneesType || !$type->proposable() || !$choixParDefaut instanceof PersonnageChoix) {
             return $this->refuser('La demande contient une valeur inconnue, merci de recommencer.');
         }
 
