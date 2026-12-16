@@ -7,6 +7,8 @@ namespace App\Service;
 use App\Enum\DocumentType;
 use App\Enum\FolderType;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -25,6 +27,9 @@ final class FileUploader
         string $projectDirectory,
         SluggerInterface $slugger,
         private LoggerInterface $logger,
+        // Copie de chaque fichier déposé vers le site V1 (chemin absolu). Vide : pas de copie (dev, tests).
+        #[Autowire(env: 'V1_COPY_DIR')]
+        private string $v1CopyDirectory = '',
     ) {
         $this->storedFileName = '';
         $this->filePath = '';
@@ -87,22 +92,36 @@ final class FileUploader
         try {
             $file->move($this->filePath, $this->storedFileName);
 
-            // Keep for V1
-            if (str_contains(__FILE__, 'larpmanager')) {
-                $mainProdFile = $this->getProjectDirectory() . '../larpm/' . $folderType->value . $docType->value . '/' . $this->storedFileName;
-            } else {
-                $mainProdFile = $this->getProjectDirectory() . '../larpmanager/' . $folderType->value . $docType->value . '/' . $this->storedFileName;
-            }
-
-            if (!file_exists($mainProdFile)) {
-                $filesystem = new Filesystem();
-                $filesystem->copy($this->filePath . '/' . $this->storedFileName, $mainProdFile);
-            }
+            $this->copyToV1($folderType, $docType);
         } catch (FileException $e) {
             $this->logger->error($e);
         }
 
         return $this;
+    }
+
+    /**
+     * Copie le fichier déposé dans le dossier du site V1, sans écraser un fichier existant.
+     * Un échec est journalisé sans empêcher le dépôt, déjà fait.
+     */
+    private function copyToV1(FolderType $folderType, DocumentType $docType): void
+    {
+        if ('' === $this->v1CopyDirectory) {
+            return;
+        }
+
+        $target = rtrim($this->v1CopyDirectory, '/') . '/' . $folderType->value . $docType->value . '/' . $this->storedFileName;
+        if (file_exists($target)) {
+            return;
+        }
+
+        try {
+            (new Filesystem())->copy($this->getStoredFileWithPath(), $target);
+        } catch (IOException $e) {
+            // Une copie partielle ferait ignorer les dépôts suivants du même nom (file_exists).
+            @unlink($target);
+            $this->logger->error('Copie V1 impossible : ' . $e->getMessage());
+        }
     }
 
     public function getOriginalFilename(UploadedFile $file, bool $unSafe = false): string
