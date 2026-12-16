@@ -540,6 +540,8 @@ class ParticipantRepository extends BaseRepository
                 break;
         }
 
+        $attributes = $this->avecEmailDeContact($attributes, $alias);
+
         return parent::search($search, $attributes, $orderBy, $alias, $query);
     }
 
@@ -563,12 +565,25 @@ class ParticipantRepository extends BaseRepository
         // Next may be a LEFT join because it's can be null
         // $query->join($alias.'.territoire', 'territoire');
 
-        // Une recherche par e-mail porte aussi sur l'e-mail de contact du compte.
-        if (\is_string($attributes) && 'user.email as email' === $this->resolveSearchAttribute($attributes, $alias)) {
-            $attributes = ['user.email as email', 'user.email_contact as email_contact'];
-        }
+        $attributes = $this->avecEmailDeContact($attributes, $alias);
 
         return parent::search($search, $attributes, $orderBy, $alias, $query);
+    }
+
+    /**
+     * Une recherche par e-mail porte aussi sur l'e-mail de contact du compte.
+     *
+     * @param string|array<int|string, string|array<string, mixed>|null>|null $attributes
+     *
+     * @return string|array<int|string, string|array<string, mixed>|null>|null
+     */
+    private function avecEmailDeContact(string|array|null $attributes, string $alias): string|array|null
+    {
+        if (\is_string($attributes) && 'user.email as email' === $this->resolveSearchAttribute($attributes, $alias)) {
+            return ['user.email as email', 'user.email_contact as email_contact'];
+        }
+
+        return $attributes;
     }
 
     /**

@@ -13,7 +13,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
  * Suivi côté personne : accusé après confirmation, mail d'annulation, renvoi du lien, lien ouvert depuis un autre compte.
@@ -178,12 +180,24 @@ class MesDonneesSuiviTest extends WebTestCase
     {
         $this->demander('desactivation');
         $demande = $this->derniereDemande();
+        $avant = count($this->mailsParSujet('Confirmez'));
         $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
         $this->client->request('GET', '/mes-donnees');
 
-        $this->client->request('POST', '/mes-donnees/' . $demande->getId() . '/renvoyer', ['_token' => $this->jetonInvalide()]);
+        // Jeton CSRF valide dans la session de l'autre compte : seul le contrôle du propriétaire refuse.
+        $requete = new Request();
+        $requete->setSession($this->client->getRequest()->getSession());
+        $container = $this->client->getContainer();
+        $container->get('request_stack')->push($requete);
+        $jeton = $container
+            ->get(CsrfTokenManagerInterface::class)
+            ->getToken('mes_donnees_renvoyer_' . $demande->getId())
+            ->getValue();
+        $this->client->request('POST', '/mes-donnees/' . $demande->getId() . '/renvoyer', ['_token' => $jeton]);
 
-        static::assertContains($this->client->getResponse()->getStatusCode(), [302, 403]);
+        $reponse = $this->client->getResponse();
+        static::assertTrue(403 === $reponse->getStatusCode() || str_contains((string) $reponse->headers->get('Location'), 'access_denied'), 'refus attendu, reçu ' . $reponse->getStatusCode());
+        static::assertLessThanOrEqual($avant, count($this->mailsParSujet('Confirmez')));
     }
 
     public function testLienOuvertAvecLeCompteDUnAdministrateurExpliqueLeRefus(): void
@@ -207,6 +221,7 @@ class MesDonneesSuiviTest extends WebTestCase
         $this->client->request('GET', $lien);
         $this->client->followRedirect();
 
+        static::assertStringContainsString('n\'est pas valide', $this->page());
         static::assertStringContainsString('Renvoyer le lien de confirmation', $this->page());
         static::assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->derniereDemande()->getStatut());
     }

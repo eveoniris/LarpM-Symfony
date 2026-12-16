@@ -199,6 +199,9 @@ final class MesDonneesController extends AbstractController
                 $demande->getReference(),
                 DemandeDonneesMailer::CONTACT,
             ));
+            if ($demande->getType()->efface()) {
+                $this->envoyerSansBloquer(fn () => $this->mailer->envoyerAccuseConfirmation($user, $demande));
+            }
 
             return $this->redirectToRoute('mes_donnees.index', [], Response::HTTP_SEE_OTHER);
         }
