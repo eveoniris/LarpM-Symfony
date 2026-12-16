@@ -188,6 +188,33 @@ final readonly class DemandeDonneesMailer
         ]);
     }
 
+    /** Accusé après confirmation par la personne : ce qui va se passer, à partir de quand, comment annuler. */
+    public function envoyerAccuseConfirmation(User $user, DemandeDonnees $demande): void
+    {
+        $this->envoyer($user->getEmail(), $user->isUiBeta(), 'user/email/rgpd_accuse_confirmation.twig', [
+            'reference' => $demande->getReference(),
+            'type' => $demande->getType(),
+            'efface' => $demande->getType()->efface(),
+            'confirmeeLe' => $demande->getConfirmeeLe(),
+            'executableApres' => $demande->getExecutableApres(),
+            'exportAvant' => true === ($demande->getPerimetre()['export_avant'] ?? false),
+            'echeanceLe' => $demande->getEcheanceLe(),
+            'urlPage' => $this->urlPage(),
+            'contact' => self::CONTACT,
+        ]);
+    }
+
+    /** La personne a annulé sa demande depuis la page « Mes données ». */
+    public function envoyerAnnulation(User $user, DemandeDonnees $demande): void
+    {
+        $this->envoyer($user->getEmail(), $user->isUiBeta(), 'user/email/rgpd_annulation.twig', [
+            'reference' => $demande->getReference(),
+            'type' => $demande->getType(),
+            'urlPage' => $this->urlPage(),
+            'contact' => self::CONTACT,
+        ]);
+    }
+
     /** Chemin (sans domaine) de la page de suivi du nettoyage, pour les notifications internes. */
     public function cheminNettoyage(): string
     {

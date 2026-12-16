@@ -45,6 +45,26 @@
         </div>
     </form>
 
+    {# POST : l'adresse ne passe ni dans l'URL ni dans les journaux, et n'est pas réaffichée. #}
+    <form method="post" action="{{ path('admin.donnees.list') }}" class="row g-2 align-items-end mb-3" data-turbo="false">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin_donnees_recherche') }}">
+        <div class="col-12 col-md-7">
+            <label for="f-email" class="form-label mb-0">Retrouver les demandes d'une personne par e-mail</label>
+            <input type="email" id="f-email" name="email" class="form-control" required autocomplete="off"
+                   placeholder="Adresse de connexion ou de contact, saisie complète">
+        </div>
+        <div class="col-6 col-md-2">
+            <button type="submit" class="btn btn-secondary w-100">Rechercher</button>
+        </div>
+    </form>
+
+    {% if recherche|default(false) %}
+        <div class="alert alert-info py-2">
+            Demandes (tous statuts) liées à l'adresse saisie : adresse de connexion au moment de la demande, adresse de connexion ou de contact actuelle du compte.
+            <a href="{{ path('admin.donnees.list') }}" class="alert-link">Revenir à la liste</a>
+        </div>
+    {% endif %}
+
     {% include '_partials/pagination.html.twig' %}
 
     <div class="table-responsive">
@@ -87,7 +107,7 @@
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="8" class="text-center text-muted">Aucune demande pour ce filtre.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted">{{ recherche|default(false) ? 'Aucune demande pour cette adresse.' : 'Aucune demande pour ce filtre.' }}</td></tr>
             {% endfor %}
             </tbody>
         </table>

@@ -76,7 +76,23 @@
             {% if demande.statut.estTerminee %}
                 <p class="text-muted mb-0">Demande terminée : plus aucune action possible.</p>
             {% else %}
+                {% if situation %}
+                    <div class="alert alert-info py-2" data-situation>
+                        <p class="mb-1">{{ situation.texte }}</p>
+                        <p class="mb-0 small">
+                            <strong>Qui doit agir :</strong> {{ situation.qui }}
+                            {% if situation.date %} - <strong>date :</strong> {{ situation.date|date('d/m/Y H:i') }}{% endif %}
+                        </p>
+                    </div>
+                {% endif %}
                 <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% if peutRenvoyer %}
+                        <form method="post" action="{{ path('admin.donnees.renvoyer', {'demande': demande.id}) }}"
+                              onsubmit="return confirm('Renvoyer le mail de confirmation de {{ demande.reference }} à la personne ?');">
+                            <input type="hidden" name="_token" value="{{ csrf }}">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Renvoyer le mail de confirmation</button>
+                        </form>
+                    {% endif %}
                     {% if peutRelancer %}
                         <form method="post" action="{{ path('admin.donnees.relancer', {'demande': demande.id}) }}"
                               onsubmit="return confirm('Relancer {{ demande.reference }} maintenant ?');">

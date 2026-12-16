@@ -10,11 +10,14 @@ use App\Entity\ExportDonnees;
 use App\Entity\LogAction;
 use App\Entity\User;
 use App\Enum\DemandeDonneesStatut;
+use App\Enum\DemandeDonneesType;
 use App\Enum\DonneesBloc;
 use App\Enum\LogActionType;
 use App\Enum\PersonnageChoix;
 use App\Repository\DemandeDonneesRepository;
 use App\Service\Rgpd\DemandeDonneesMailer;
+use App\Service\Rgpd\DemandeDonneesService;
+use App\Service\Rgpd\LienConfirmationService;
 use App\Service\Rgpd\ResultatTraitement;
 use App\Service\Rgpd\TraitementDemandesService;
 use DateTime;
@@ -38,6 +41,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 // @mago-expect lint:cyclomatic-complexity
 // @mago-expect lint:too-many-methods
+// @mago-expect lint:kan-defect
 #[IsGranted('ROLE_ADMIN')]
 final class DemandesDonneesAdminController extends AbstractController
 {
@@ -52,18 +56,46 @@ final class DemandesDonneesAdminController extends AbstractController
     private const int PAR_PAGE = 25;
     private const int MOTIF_MAX = 2000;
 
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         private readonly DemandeDonneesRepository $repository,
         private readonly TraitementDemandesService $traitement,
         private readonly DemandeDonneesMailer $mailer,
         private readonly EntityManagerInterface $entityManager,
+        private readonly LienConfirmationService $lienConfirmation,
+        private readonly DemandeDonneesService $demandes,
     ) {
     }
 
-    #[Route('/admin/donnees-personnelles', name: 'admin.donnees.list', methods: ['GET'])]
+    #[Route('/admin/donnees-personnelles', name: 'admin.donnees.list', methods: ['GET', 'POST'])]
     public function listAction(Request $request): Response
     {
         $now = new DateTimeImmutable();
+
+        // Recherche par adresse e-mail (de connexion, de contact, ou celle de la demande) : en POST pour que l'adresse
+        // ne figure ni dans l'URL ni dans les journaux, et elle n'est jamais réaffichée.
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('admin_donnees_recherche', $request->request->getString('_token'))) {
+                throw new AccessDeniedHttpException('Jeton CSRF invalide.');
+            }
+            $email = trim($request->request->getString('email'));
+            if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->addFlash('error', 'Saisissez une adresse e-mail complète (recherche exacte).');
+
+                return $this->redirectToRoute('admin.donnees.list');
+            }
+
+            return $this->render('admin/donnees/liste.twig', [
+                'paginator' => $this->repository->rechercherParEmail($email, $this->demandes->pseudonymiser($email)),
+                'compteurs' => $this->repository->compter($now),
+                'filtre' => 'toutes',
+                'tri' => 'asc',
+                'filtres' => $this->filtres(),
+                'now' => $now,
+                'recherche' => true,
+            ]);
+        }
+
         $filtre = $request->query->getString('filtre', 'ouvertes');
         if (!in_array($filtre, DemandeDonneesRepository::FILTRES, true) && !DemandeDonneesStatut::tryFrom($filtre) instanceof DemandeDonneesStatut) {
             $filtre = 'ouvertes';
@@ -114,6 +146,8 @@ final class DemandesDonneesAdminController extends AbstractController
             'enRetard' => !$demande->getStatut()->estTerminee() && $demande->getEcheanceLe() < $now,
             'peutRelancer' => $this->peutRelancer($demande),
             'peutTraiter' => in_array($demande->getStatut(), [DemandeDonneesStatut::CONFIRMEE, DemandeDonneesStatut::SUSPENDUE], true),
+            'peutRenvoyer' => DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION === $demande->getStatut() && $demande->getUser() instanceof User,
+            'situation' => $this->situation($demande, $exports, $now),
             'now' => $now,
         ]);
     }
@@ -184,6 +218,129 @@ final class DemandesDonneesAdminController extends AbstractController
         $this->traiterEtAfficher($demande, new DateTimeImmutable());
 
         return $this->versDetail($demande);
+    }
+
+    /** Renvoie le lien de confirmation à la personne : l'administration ne confirme jamais à sa place. */
+    #[Route('/admin/donnees-personnelles/{demande}/renvoyer-confirmation', name: 'admin.donnees.renvoyer', requirements: ['demande' => Requirement::DIGITS], methods: ['POST'])]
+    public function renvoyerConfirmationAction(#[MapEntity] DemandeDonnees $demande, Request $request): RedirectResponse
+    {
+        $this->verifierCsrf($demande, $request);
+
+        if (DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION !== $demande->getStatut() || !$demande->getUser() instanceof User) {
+            $this->addFlash('error', sprintf('La demande %s n\'attend pas de confirmation : rien à renvoyer.', $demande->getReference()));
+
+            return $this->versDetail($demande);
+        }
+
+        try {
+            $expire = $this->lienConfirmation->envoyer($demande);
+            $this->addFlash('success', sprintf(
+                'Mail de confirmation de %s renvoyé à l\'adresse de connexion du compte (lien valable jusqu\'au %s). La personne doit l\'ouvrir en étant connectée avec son compte.',
+                $demande->getReference(),
+                $expire->format('d/m/Y H:i'),
+            ));
+        } catch (\Throwable) {
+            $this->addFlash('error', sprintf('Le mail de confirmation de %s n\'a pas pu être envoyé : réessayez plus tard.', $demande->getReference()));
+        }
+        $this->journaliser($demande, 'renvoi_confirmation');
+
+        return $this->versDetail($demande);
+    }
+
+    /**
+     * Pourquoi la demande en est là, qui doit agir et à partir de quand : affiché en tête des actions,
+     * notamment quand aucun bouton ne peut faire avancer la demande.
+     *
+     * @param list<array{export: ExportDonnees, valide: bool}> $exports
+     *
+     * @return array{texte: string, qui: string, date: ?\DateTimeInterface}|null
+     */
+    private function situation(DemandeDonnees $demande, array $exports, DateTimeImmutable $now): ?array
+    {
+        $statut = $demande->getStatut();
+        if ($statut->estTerminee()) {
+            return null;
+        }
+
+        if (!$demande->getUser() instanceof User) {
+            return ['texte' => 'Le compte n\'existe plus (anonymisé) : il n\'y a plus rien à exécuter. Refusez la demande avec un motif pour la clore.', 'qui' => 'Administration', 'date' => null];
+        }
+
+        $exportAvant = true === ($demande->getPerimetre()['export_avant'] ?? false);
+        $blocage = $demande->getPerimetre()['blocage'] ?? null;
+
+        return match (true) {
+            DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION === $statut => [
+                'texte' => 'La personne n\'a pas encore confirmé sa demande avec le lien reçu par e-mail (valable 48 h, connexion avec son compte obligatoire). Rien ne peut être exécuté avant, et l\'administration ne peut pas confirmer à sa place. Si le lien a expiré ou n\'est pas arrivé, renvoyez-le ; la personne peut aussi le faire depuis « Mes données ».',
+                'qui' => 'La personne concernée',
+                'date' => $demande->getDemandeeLe(),
+            ],
+            DemandeDonneesStatut::EN_COURS_VALIDATION === $statut => [
+                'texte' => 'Statut « en cours de validation » : aucun traitement automatique ni manuel ne reprend une demande dans ce statut. Refusez-la avec un motif, ou corrigez son statut en base après analyse.',
+                'qui' => 'Administration',
+                'date' => null,
+            ],
+            DemandeDonneesStatut::SUSPENDUE === $statut && 'heritier' === $blocage => [
+                'texte' => 'Suspendue : des personnages sont bloqués par un héritier. Sans réponse, le repli (personnage détaché, textes retirés) est appliqué automatiquement à la date indiquée.',
+                'qui' => 'Traitement quotidien (ou le joueur de l\'héritier)',
+                'date' => $demande->getRelanceLe(),
+            ],
+            DemandeDonneesStatut::SUSPENDUE === $statut => [
+                'texte' => 'Suspendue : participation à un GN à venir. La demande est réexaminée à la date de relance ; une fois la participation annulée ou le GN passé, « Relancer maintenant » la reprend.',
+                'qui' => 'Gestion des inscriptions, puis traitement quotidien',
+                'date' => $demande->getRelanceLe(),
+            ],
+            DemandeDonneesType::EXPORT === $demande->getType() => [
+                'texte' => 'Export confirmé mais jamais généré (échec lors de la confirmation). « Traiter maintenant » le génère et envoie le lien à la personne.',
+                'qui' => 'Administration',
+                'date' => null,
+            ],
+            DemandeDonneesType::DESACTIVATION === $demande->getType() => [
+                'texte' => 'Confirmée : le compte sera désactivé au prochain traitement quotidien, ou tout de suite avec « Traiter maintenant ».',
+                'qui' => 'Traitement quotidien',
+                'date' => $demande->getConfirmeeLe(),
+            ],
+            !$demande->peutEtreExecutee($now) => [
+                'texte' => 'Confirmée : délai de rétractation de 24 h en cours, la personne peut encore annuler. Exécution possible à partir de la date indiquée.',
+                'qui' => 'Traitement quotidien',
+                'date' => $demande->getExecutableApres(),
+            ],
+            $exportAvant && [] === $exports => [
+                'texte' => 'Export préalable demandé mais jamais généré (échec lors de la confirmation). « Traiter maintenant » le génère et l\'envoie à la personne ; l\'effacement attendra ensuite son téléchargement.',
+                'qui' => 'Administration',
+                'date' => null,
+            ],
+            $exportAvant && !$this->exportLibere($exports) => [
+                'texte' => 'Confirmée : l\'effacement attend que la personne télécharge son export préalable, ou que le lien expire ou soit révoqué (date indiquée).',
+                'qui' => 'La personne concernée',
+                'date' => $this->expirationExport($exports),
+            ],
+            default => [
+                'texte' => 'Confirmée et exécutable : le prochain traitement quotidien l\'exécutera (sauf participation à un GN à venir), ou tout de suite avec « Traiter maintenant ».',
+                'qui' => 'Traitement quotidien',
+                'date' => $demande->getExecutableApres(),
+            ],
+        };
+    }
+
+    /** @param list<array{export: ExportDonnees, valide: bool}> $exports */
+    private function exportLibere(array $exports): bool
+    {
+        foreach ($exports as $ligne) {
+            if ($ligne['export']->getTelechargements() > 0 || !$ligne['valide']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param list<array{export: ExportDonnees, valide: bool}> $exports */
+    private function expirationExport(array $exports): ?\DateTimeInterface
+    {
+        $dates = array_map(static fn (array $ligne): \DateTimeInterface => $ligne['export']->getExpireLe(), $exports);
+
+        return [] === $dates ? null : min($dates);
     }
 
     private function peutRelancer(DemandeDonnees $demande): bool
