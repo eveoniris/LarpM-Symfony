@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Repository\BaseUserRepository;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -87,6 +88,17 @@ abstract class BaseUser
 
     #[Column(name: 'lastConnectionDate', type: Types::DATETIME_MUTABLE, nullable: true)]
     protected ?DateTime $lastConnectionDate = null;
+
+    /**
+     * Dernière manifestation de la personne (connexion réussie hors prise de contrôle par un admin, demande
+     * de données personnelles) : point de départ du délai de purge des comptes inactifs.
+     */
+    #[Column(name: 'derniere_manifestation_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    protected ?DateTimeImmutable $derniereManifestationAt = null;
+
+    /** Date du mail d'alerte avant anonymisation pour inactivité ; remise à null par une manifestation. */
+    #[Column(name: 'alerte_inactivite_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    protected ?DateTimeImmutable $alerteInactiviteAt = null;
 
     #[Column(type: Types::INTEGER, nullable: true)]
     protected ?int $coeur = 0;
@@ -840,6 +852,30 @@ abstract class BaseUser
     public function setLastConnectionDate($lastConnectionDate): static
     {
         $this->lastConnectionDate = $lastConnectionDate;
+
+        return $this;
+    }
+
+    public function getDerniereManifestationAt(): ?DateTimeImmutable
+    {
+        return $this->derniereManifestationAt;
+    }
+
+    public function setDerniereManifestationAt(?DateTimeImmutable $derniereManifestationAt): static
+    {
+        $this->derniereManifestationAt = $derniereManifestationAt;
+
+        return $this;
+    }
+
+    public function getAlerteInactiviteAt(): ?DateTimeImmutable
+    {
+        return $this->alerteInactiviteAt;
+    }
+
+    public function setAlerteInactiviteAt(?DateTimeImmutable $alerteInactiviteAt): static
+    {
+        $this->alerteInactiviteAt = $alerteInactiviteAt;
 
         return $this;
     }

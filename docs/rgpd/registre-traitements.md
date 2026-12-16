@@ -9,6 +9,7 @@ Contact RGPD : gestion@eveoniris.com
 
 | Catégorie | Durée | Départ | Source / état |
 |---|---|---|---|
+| Compte sans état civil ou sans personnage | 12 mois sans manifestation (alerte à 11 mois), puis anonymisation | Dernière manifestation | Décision gestion, 2026-12-16 |
 | Profil, état civil, messages, logs de connexion et d'action, registre des demandes | 5 ans | Fin de la relation = dernière manifestation de la personne, sinon date de désactivation pour inactivité | Décision gestion, 2026-12-15 |
 | Pièces comptables et justificatifs de paiement | 10 ans | Clôture de l'exercice | Code de commerce L123-22 (citée par la CNIL), à confirmer. Hors LarpManager : HelloAsso et comptabilité de l'association |
 | Documents fiscaux | 6 ans (ou 10 ans pour les échéances après le 1er janvier 2027, sources divergentes) | Voir texte | Livre des procédures fiscales L102 B, à confirmer |
@@ -34,6 +35,20 @@ Contact RGPD : gestion@eveoniris.com
 
 - **Participation à un GN à venir** : blocage total. La personne contacte gestion@eveoniris.com pour annuler la participation (billet délié, remboursement ou non), puis le traitement reprend. Pas d'anonymisation automatique.
 - **Personnage avec héritier** : l'option supprimer / anonymiser le personnage reste suspendue tant que le joueur de l'héritier n'a pas fait la même demande. La personne peut contacter l'héritier ou gestion@eveoniris.com, ou choisir une autre option. Sans réponse sous 7 jours, le personnage est anonymisé (jamais supprimé).
+
+## Comptes inactifs (purge automatique)
+
+Commande `app:comptes:purger` (simulation par défaut, `--apply`, `--lot` 60 par défaut, `--now`), cron `bin/cron-comptes-inactifs.php` (constante `COMPTES_INACTIFS_APPLY` à `false` tant que la simulation n'est pas validée). Service `App\Service\Rgpd\ComptesInactifsService`.
+
+| Profil | Alerte par mail | Anonymisation |
+|---|---|---|
+| Compte sans état civil ou sans personnage (`personnage.user_id` ou `user.personnage_id`) | 11 mois après la dernière manifestation | 12 mois après, et au moins 30 jours après l'alerte réussie |
+| Compte avec état civil et personnage | 4 ans 11 mois | 5 ans, et au moins 30 jours après l'alerte réussie |
+
+- **Dernière manifestation** (`user.derniere_manifestation_at`) : connexion réussie (formulaire, remember_me, login de l'API ; pas la prise de contrôle par un admin), création d'une demande de données. Une manifestation remet `alerte_inactivite_at` à NULL. Initialisée par la migration `Version20261216100000` avec la trace la plus récente : création du compte, `lastConnectionDate`, connexion réussie de `login_history` (hors `switch_user`), inscription et fin de GN passées, `participant.billet_date` passée, message écrit, `api_client.last_used_at`, demande de données. Un compte sans aucune trace est traité comme ancien : alerte d'abord.
+- **Alerte** : jamais d'anonymisation sans alerte réussie ; si l'envoi échoue, `alerte_inactivite_at` n'est pas posée. Un compte sans adresse valide n'est ni alerté ni anonymisé. Une alerte antérieure au seuil du profil actuel ne compte pas.
+- **Exclusions** : rôle autre que `ROLE_USER` / `ROLE_BETA_TEST`, participation à un GN à venir (un GN sans aucune date compte comme à venir), demande de données ouverte, compte déjà anonymisé. Un compte désactivé (à la demande de la personne ou jamais confirmé) reste soumis au délai ; son mail l'invite à écrire à gestion@eveoniris.com.
+- **Action** : tous les blocs (A, B, C, E, G, billetterie, F), personnages **déliés** (nom et textes conservés, possible aussi avec un héritier). Une ligne `demande_donnees` de type `inactivite`, statut exécutée, identifiant pseudonymisé calculé avant l'anonymisation et rapport JSON, sert de registre. Pas de mail de rapport final ni de notification aux scénaristes.
 
 ## Information des scénaristes
 

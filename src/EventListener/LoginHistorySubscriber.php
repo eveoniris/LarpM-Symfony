@@ -64,7 +64,7 @@ final readonly class LoginHistorySubscriber implements EventSubscriberInterface
 
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
-        $method = $this->resolveMethod($event->getAuthenticator());
+        $method = self::resolveMethod($event->getAuthenticator());
         if (!$method instanceof LoginMethod) {
             return;
         }
@@ -80,7 +80,7 @@ final readonly class LoginHistorySubscriber implements EventSubscriberInterface
 
     public function onLoginFailure(LoginFailureEvent $event): void
     {
-        $method = $this->resolveMethod($event->getAuthenticator());
+        $method = self::resolveMethod($event->getAuthenticator());
         if (!$method instanceof LoginMethod) {
             return;
         }
@@ -120,7 +120,8 @@ final readonly class LoginHistorySubscriber implements EventSubscriberInterface
         $this->save($entry);
     }
 
-    private function resolveMethod(AuthenticatorInterface $authenticator): ?LoginMethod
+    /** Méthode à enregistrer pour un authenticator qui ouvre une session, null pour les autres (JWT à chaque requête). */
+    public static function resolveMethod(AuthenticatorInterface $authenticator): ?LoginMethod
     {
         if ($authenticator instanceof TraceableAuthenticator) {
             $authenticator = $authenticator->getAuthenticator();

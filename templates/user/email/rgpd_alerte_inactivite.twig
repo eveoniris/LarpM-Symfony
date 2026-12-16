@@ -1,0 +1,54 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Votre compte LarpManager sera anonymisé pour inactivité
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre compte va être anonymisé pour inactivité
+
+    Votre compte LarpManager n'a pas été utilisé depuis plus de {% if joueur %}4 ans et 11 mois{% else %}11 mois{% endif %}. Pour ne pas garder vos données personnelles plus longtemps que nécessaire, votre compte sera anonymisé à partir du {{ echeance|date('d/m/Y') }}.
+
+    Ce qui sera fait :
+    - votre identité, vos données de santé et restrictions alimentaires, vos coordonnées, vos messages et vos données de billetterie seront effacés ;
+    - vos personnages seront détachés de votre compte : leur nom et leur histoire restent dans l'univers du jeu ;
+    - votre compte sera anonymisé : vous ne pourrez plus vous y connecter et il ne permettra plus de vous identifier.
+
+{% if desactive %}
+    Votre compte est actuellement désactivé : pour le conserver, écrivez à {{ contact }} avant cette date.
+{% else %}
+    Pour conserver votre compte, il suffit de vous connecter avant cette date : {{ urlConnexion }}
+{% endif %}
+
+    Une question ? Écrivez à {{ contact }}.
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre compte va être anonymisé pour inactivité</h1>
+
+    <p>Votre compte LarpManager n'a pas été utilisé depuis plus de {% if joueur %}4 ans et 11 mois{% else %}11 mois{% endif %}. Pour ne pas garder vos données personnelles plus longtemps que nécessaire, votre compte sera anonymisé à partir du <strong>{{ echeance|date('d/m/Y') }}</strong>.</p>
+
+    <p>Ce qui sera fait :</p>
+    <ul>
+        <li>votre identité, vos données de santé et restrictions alimentaires, vos coordonnées, vos messages et vos données de billetterie seront effacés ;</li>
+        <li>vos personnages seront détachés de votre compte : leur nom et leur histoire restent dans l'univers du jeu ;</li>
+        <li>votre compte sera anonymisé : vous ne pourrez plus vous y connecter et il ne permettra plus de vous identifier.</li>
+    </ul>
+
+    {% if desactive %}
+        <p><strong>Votre compte est actuellement désactivé</strong> : pour le conserver, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a> avant cette date.</p>
+    {% else %}
+        <p><strong>Pour conserver votre compte, il suffit de vous connecter avant cette date.</strong></p>
+
+        {% include 'emails/button.twig' with {'linkHref': urlConnexion, 'linkText': 'Me connecter'} %}
+    {% endif %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">
+        Une question ? Écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>.
+    </p>
+
+{%- endblock -%}
