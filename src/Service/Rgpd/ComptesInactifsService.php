@@ -171,6 +171,7 @@ class ComptesInactifsService
         $connection->beginTransaction();
 
         try {
+            $this->verifierInchange($compte);
             $rapport = $this->anonymisation->executer($compte->id, DonneesBloc::cases(), [], PersonnageChoix::DELIER, false, $now);
             if ('demande' === ($rapport[0]['bloc'] ?? null)) {
                 throw new RuntimeException('Participation à un GN à venir : rien n\'a été modifié.');
@@ -208,6 +209,30 @@ class ComptesInactifsService
     }
 
     /**
+     * Le compte est verrouillé puis relu : une manifestation (qui efface l'alerte) ou une demande de données
+     * survenue depuis l'analyse annule l'anonymisation.
+     */
+    private function verifierInchange(CompteInactif $compte): void
+    {
+        $etat = $this->entityManager->getConnection()->fetchAssociative(
+            'SELECT u.derniere_manifestation_at AS derniere, u.alerte_inactivite_at AS alerte,'
+            . ' EXISTS (SELECT 1 FROM demande_donnees d WHERE d.user_id = u.id AND d.statut NOT IN (:termines)) AS demande_ouverte'
+            . ' FROM user u WHERE u.id = :user FOR UPDATE',
+            ['user' => $compte->id, 'termines' => self::statutsTermines()],
+            ['termines' => ArrayParameterType::STRING],
+        );
+
+        $inchange =
+            false !== $etat
+            && !(bool) $etat['demande_ouverte']
+            && self::memeDate(self::date($etat['derniere']), $compte->derniereManifestation)
+            && self::memeDate(self::date($etat['alerte']), $compte->alerte);
+        if (!$inchange) {
+            throw new RuntimeException('Compte modifié depuis l\'analyse (manifestation ou demande) : rien n\'a été modifié.');
+        }
+    }
+
+    /**
      * Comptes jamais vus, ou vus avant le plus court seuil d'alerte, ou déjà alertés ; hors comptes anonymisés.
      *
      * @return list<array<string, mixed>>
@@ -226,17 +251,12 @@ class ComptesInactifsService
             . ' AND (u.derniere_manifestation_at IS NULL OR u.derniere_manifestation_at <= :seuil OR u.alerte_inactivite_at IS NOT NULL)'
             . ' ORDER BY u.derniere_manifestation_at IS NOT NULL, u.derniere_manifestation_at, u.id';
 
-        $termines = array_values(array_map(
-            static fn (DemandeDonneesStatut $statut): string => $statut->value,
-            array_filter(DemandeDonneesStatut::cases(), static fn (DemandeDonneesStatut $statut): bool => $statut->estTerminee()),
-        ));
-
         return $this->entityManager->getConnection()->fetchAllAssociative(
             $sql,
             [
                 'infini' => '9999-12-31 00:00:00',
                 'now' => $now->format('Y-m-d H:i:s'),
-                'termines' => $termines,
+                'termines' => self::statutsTermines(),
                 'prefixe' => AnonymisationService::PREFIXE_EMAIL . '%',
                 'invalide' => '%@invalid',
                 'seuil' => $seuil->format('Y-m-d H:i:s'),
@@ -319,6 +339,20 @@ class ComptesInactifsService
         }
 
         return false;
+    }
+
+    /** @return list<string> */
+    private static function statutsTermines(): array
+    {
+        return array_values(array_map(
+            static fn (DemandeDonneesStatut $statut): string => $statut->value,
+            array_filter(DemandeDonneesStatut::cases(), static fn (DemandeDonneesStatut $statut): bool => $statut->estTerminee()),
+        ));
+    }
+
+    private static function memeDate(?DateTimeImmutable $a, ?DateTimeImmutable $b): bool
+    {
+        return $a?->format('Y-m-d H:i:s') === $b?->format('Y-m-d H:i:s');
     }
 
     private static function date(mixed $valeur): ?DateTimeImmutable

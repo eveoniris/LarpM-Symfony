@@ -253,6 +253,26 @@ final class ComptesInactifsServiceTest extends KernelTestCase
         static::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM demande_donnees WHERE type = 'inactivite' AND user_id = ?", [$user->getId()]));
     }
 
+    public function testManifestationApresLAnalyseAnnuleLAnonymisation(): void
+    {
+        $user = $this->compte(false, '-3 years', alerte: '-2 months');
+        $compte = $this->compteDans($this->service->analyser($this->t0), $user);
+        static::assertSame(ComptesInactifsService::ANONYMISER, $compte?->decision);
+
+        static::getContainer()
+            ->get(ManifestationService::class)
+            ->enregistrer((int) $user->getId(), $this->t0, true);
+
+        try {
+            $this->service->anonymiser($compte, $this->t0);
+            static::fail('Anonymisation attendue refusée.');
+        } catch (RuntimeException) {
+        }
+
+        static::assertStringStartsNotWith('supprime-', $this->ligne($user)['email']);
+        static::assertSame(0, (int) $this->db->fetchOne("SELECT COUNT(*) FROM demande_donnees WHERE type = 'inactivite' AND user_id = ?", [$user->getId()]));
+    }
+
     public function testLotBorneAnonymisationsEtAlertes(): void
     {
         $aAnonymiser = $this->compte(false, '-3 years', alerte: '-2 months');
