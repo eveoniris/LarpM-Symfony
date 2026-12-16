@@ -21,7 +21,7 @@
 		{{ form_row(case) }}
 		{% if (case.vars.attr['data-code'] ?? '') == constant('App\\Entity\\Restriction::CODE_AUTRE') %}
 			{% set mail = constant('App\\Entity\\Restriction::MAIL_GESTION') %}
-			<p class="{{ beta ? 'lm-help ms-4' : 'small text-muted ms-4' }}">Cochez « Autre » si votre allergie ou restriction n'est pas dans la liste, puis envoyez un mail à <a href="mailto:{{ mail }}">{{ mail }}</a> pour en préciser la nature.</p>
+			<p class="{{ beta ? 'lm-help ms-4' : 'small text-muted ms-4' }}">Cochez « Autre » seulement si aucune case ne s'approche de votre allergie ou restriction, puis envoyez un mail à <a href="mailto:{{ mail }}">{{ mail }}</a> pour en préciser la nature.</p>
 		{% endif %}
 	{% endfor %}
 	{% if categorie is not null %}</div>{% endif %}
