@@ -173,6 +173,21 @@ final readonly class DemandeDonneesMailer
         ]);
     }
 
+    /**
+     * Alerte avant anonymisation d'un compte inactif. L'échec de l'envoi remonte à l'appelant : sans alerte
+     * réussie, le compte n'est jamais anonymisé.
+     */
+    public function envoyerAlerteInactivite(User $user, string $adresse, DateTimeImmutable $echeance, bool $joueur, bool $desactive): void
+    {
+        $this->envoyer($adresse, $user->isUiBeta(), 'user/email/rgpd_alerte_inactivite.twig', [
+            'echeance' => $echeance,
+            'joueur' => $joueur,
+            'desactive' => $desactive,
+            'urlConnexion' => $this->router->generate('app_login', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'contact' => self::CONTACT,
+        ]);
+    }
+
     /** Chemin (sans domaine) de la page de suivi du nettoyage, pour les notifications internes. */
     public function cheminNettoyage(): string
     {
