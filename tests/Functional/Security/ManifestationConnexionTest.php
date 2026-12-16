@@ -12,7 +12,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * Une connexion réussie (web, API) repousse la purge des comptes inactifs et annule l'alerte ;
+ * Une connexion réussie (web, API, renouvellement du jeton) repousse la purge des comptes inactifs et annule l'alerte ;
  * un échec ou la prise de contrôle par un admin ne comptent pas.
  */
 #[Group('functional')]
@@ -53,6 +53,30 @@ final class ManifestationConnexionTest extends WebTestCase
         $user = $this->creerCompte('manif-api@example.com');
 
         $client->request('POST', '/api/login_check', [], [], ['CONTENT_TYPE' => 'application/json'], (string) json_encode(['username' => 'manif-api@example.com', 'password' => self::MOT_DE_PASSE]));
+        static::assertResponseIsSuccessful();
+
+        $ligne = $this->ligne($user);
+        static::assertGreaterThan('2026-01-01', (string) $ligne['derniere_manifestation_at']);
+        static::assertNull($ligne['alerte_inactivite_at']);
+    }
+
+    public function testRenouvellementDuJetonApiCompteCommeManifestation(): void
+    {
+        $client = static::createClient();
+        $user = $this->creerCompte('manif-refresh@example.com');
+        $client->request(
+            'POST',
+            '/api/login_check',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            (string) json_encode(['username' => 'manif-refresh@example.com', 'password' => self::MOT_DE_PASSE]),
+        );
+        /** @var array<string, string> $jetons */
+        $jetons = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->connexion()->executeStatement('UPDATE user SET derniere_manifestation_at = ?, alerte_inactivite_at = ? WHERE id = ?', [self::ANCIENNE, self::ALERTE, $user->getId()]);
+
+        $client->request('POST', '/api/token/refresh', [], [], ['CONTENT_TYPE' => 'application/json'], (string) json_encode(['refresh_token' => $jetons['refresh_token']]));
         static::assertResponseIsSuccessful();
 
         $ligne = $this->ligne($user);
