@@ -101,21 +101,22 @@ class TerritoireController extends AbstractController
     {
         $projectDir = $this->fileUploader->getProjectDirectory();
         $paths = [
-            'first' => __DIR__ . '/../../assets/img/blasons/',
-            'v2' => $projectDir . FolderType::Photos->value . DocumentType::Blason->value . '/',
-            'v1' => $projectDir . '/../larpmanager/private/img/blasons/',
-            'last' => $projectDir . '/../larpm/private/img/blasons/',
+            __DIR__ . '/../../assets/img/blasons/',
+            $projectDir . FolderType::Photos->value . DocumentType::Blason->value . '/',
         ];
 
-        foreach ($paths as $type => $path) {
+        $found = false;
+        foreach ($paths as $path) {
             $filename = $path . $territoire->getBlason();
 
             if (file_exists($filename)) {
+                $found = true;
                 break;
             }
-            if ('last' === $type) {
-                return $this->sendNoImageAvailable($filename);
-            }
+        }
+
+        if (!$found) {
+            return $this->sendNoImageAvailable($filename);
         }
 
         $response = new Response((string) file_get_contents($filename));

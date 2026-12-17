@@ -51,34 +51,32 @@ final class PersonnageDocumentController extends AbstractPersonnageController
             return $this->sendNoImageAvailable();
         }
 
-        // PROD path https://larpmanager.eveoniris.com/ => ???
-        // PROD lARPV2 https://larpm.eveoniris.com/ => ???
         $miniature = $request->query->get('miniature');
         $projectDir = $this->fileUploader->getProjectDirectory();
 
         $filename = $personnage->getTrombine($projectDir);
         if (!file_exists($filename)) {
-            // get old ?
+            // Anciens emplacements des trombines.
             $paths = [
-                'v2' => $projectDir . FolderType::Private->value . DocumentType::Image->value . '/',
-                'v22' => $projectDir . FolderType::Trombine->value . DocumentType::Photos->value . '/',
-                'v1' => $projectDir . '/../larpmanager/private/img/',
-                'last' => $projectDir . '/../larpm/private/img/',
+                $projectDir . FolderType::Private->value . DocumentType::Image->value . '/',
+                $projectDir . FolderType::Trombine->value . DocumentType::Photos->value . '/',
             ];
 
-            foreach ($paths as $type => $path) {
+            $found = false;
+            foreach ($paths as $path) {
                 $filename = $path . $personnage->getTrombineUrl();
                 if (!str_contains($personnage->getTrombineUrl(), '.')) {
                     $filename .= '.jpg';
                 }
 
                 if (file_exists($filename)) {
+                    $found = true;
                     break;
                 }
+            }
 
-                if ('last' === $type) {
-                    return $this->sendNoImageAvailable($filename);
-                }
+            if (!$found) {
+                return $this->sendNoImageAvailable($filename);
             }
         }
 

@@ -34,14 +34,9 @@ trait EntityFileUploadTrait
     {
         $projectDir ??= $this->projectDir ?? '';
 
-        $legacies = [
-            ['old' => false, 'doc' => false],
-            ['old' => false, 'doc' => true],
-            ['old' => true, 'doc' => true],
-            ['old' => true, 'doc' => false],
-        ];
-        foreach ($legacies as $legacy) {
-            $filename = $this->getDocumentFilePath($projectDir, $legacy['old'], $legacy['doc']) . $this->getDocumentUrl();
+        // Anciens documents : rangés dans « doc » au lieu du dossier du type.
+        foreach ([false, true] as $inDoc) {
+            $filename = $this->getDocumentFilePath($projectDir, $inDoc) . $this->getDocumentUrl();
             if (file_exists($filename)) {
                 return $filename;
             }
@@ -52,14 +47,9 @@ trait EntityFileUploadTrait
 
     public function getDocumentFilePath(
         ?string $projectDir = null,
-        bool $oldV1Prod = false,
         bool $inDocInsteadOfDocuments = false,
     ): string {
         $projectDir ??= $this->projectDir ?? '';
-
-        if ($oldV1Prod) {
-            $projectDir .= str_contains(__FILE__, 'larpmanager') ? '../larpm/' : '../larpmanager/';
-        }
 
         $type = $this->getDocumentType()->value;
         if ($inDocInsteadOfDocuments) {
@@ -173,19 +163,6 @@ trait EntityFileUploadTrait
     public function getDocumentMimeType(): string
     {
         return $this->mimetype ?? 'application/pdf';
-    }
-
-    public function getOldV1Document(?string $projectDir = null): string
-    {
-        $filename = $this->getDocumentFilePath($projectDir, true) . $this->getDocumentUrl();
-        if (DocumentType::Document->value === $this->getDocumentType()->value && !file_exists($filename)) {
-            $filename = $this->getDocumentFilePath($projectDir, true, true) . $this->getDocumentUrl();
-        }
-        if (DocumentType::Doc->value === $this->getDocumentType()->value && !file_exists($filename)) {
-            $filename = $this->getDocumentFilePath($projectDir, true, false) . $this->getDocumentUrl();
-        }
-
-        return $filename;
     }
 
     public function handleUpload(FileUploader $fileUploader): static
