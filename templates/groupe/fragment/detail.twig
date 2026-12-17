@@ -341,7 +341,10 @@
 
         {% if is_granted('ROLE_SCENARISTE', app.user) %}
             <div class="card text-bg mb-3 overflow-auto" data-turbo="false">
-                <div class="header"><h5>Bonus</h5></div>
+                <div class="header d-flex justify-content-between align-items-center">
+                    <h5>Bonus</h5>
+                    <a class="btn btn-sm btn-secondary" href="{{ path('groupe.bonus.add', {'groupe': groupe.id}) }}">Donner un bonus</a>
+                </div>
                 <div class="card-body">
                     <div class="list-group border-0">
                         {% for bonus in groupeService.getAllBonus(groupe) %}
@@ -357,13 +360,26 @@
                                     <br/>
                                     {{ bonus.description }}
                                 </div>
-                                {# Todo see how to display "type: origin/groupe/merveille/... #}
-                                {# see how to delete #}
                             </div>
                         {% else %}
                             <div class="list-group-item rounded-top-0">Aucun</div>
                         {% endfor %}
                     </div>
+                    {# Bonus donnés au groupe : listés depuis groupe_bonus, même inactifs, pour pouvoir les retirer #}
+                    {% if groupe.groupeBonus|length > 0 %}
+                        <div class="border-top mt-2 pt-2">
+                            <small class="text-muted">Donnés au groupe (s'appliquent à ses membres)</small>
+                            <ul class="list-unstyled mb-0">
+                                {% for groupeBonus in groupe.groupeBonus %}
+                                    <li class="d-flex justify-content-between align-items-center py-1">
+                                        <span>{{ groupeBonus.bonus.titre }}{% if not groupeBonus.valid %} <span class="badge text-bg-warning rounded-pill">Inactif</span>{% endif %}</span>
+                                        <a class="btn btn-sm btn-secondary"
+                                           href="{{ path('groupe.bonus.delete', {'groupe': groupe.id, 'groupeBonus': groupeBonus.id}) }}">Retirer</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         {% endif %}

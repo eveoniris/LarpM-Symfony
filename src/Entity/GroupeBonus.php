@@ -21,11 +21,11 @@ class GroupeBonus
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Groupe::class, cascade: ['persist', 'remove'], inversedBy: 'groupeBonus')]
+    #[ORM\ManyToOne(targetEntity: Groupe::class, cascade: ['persist'], inversedBy: 'groupeBonus')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Groupe $groupe = null;
 
-    #[ORM\ManyToOne(targetEntity: Bonus::class, cascade: ['persist', 'remove'], inversedBy: 'groupeBonus')]
+    #[ORM\ManyToOne(targetEntity: Bonus::class, cascade: ['persist'], inversedBy: 'groupeBonus')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Bonus $bonus = null;
 
