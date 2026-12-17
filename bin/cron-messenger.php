@@ -11,6 +11,7 @@ declare(strict_types=1);
 // 2. Lance app:messenger:alerte : mail aux super admins si des messages sont en échec ou si la file s'accumule.
 
 use App\Kernel;
+use App\Service\ModeMaintenance;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
@@ -37,6 +38,12 @@ return function (array $context): RunnerInterface {
 
         public function run(): int
         {
+            // Déploiement en cours : on ne démarre pas, la file sera reprise au prochain passage.
+            $maintenance = new ModeMaintenance(dirname(__DIR__));
+            if ($maintenance->estActif()) {
+                return 0;
+            }
+
             $output = new ConsoleOutput();
             $consume = new ArrayInput([
                 'command' => 'messenger:consume',
@@ -47,6 +54,11 @@ return function (array $context): RunnerInterface {
                 '--no-interaction' => true,
             ]);
             $exitCode = $this->application->run($consume, $output);
+
+            // Worker arrêté par le déploiement (ArretWorkerDeploiementSubscriber) : on sort sans rien charger d'autre.
+            if ($maintenance->estActif()) {
+                return $exitCode;
+            }
 
             $alerte = new ArrayInput(['command' => 'app:messenger:alerte', '--no-interaction' => true]);
 
