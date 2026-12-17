@@ -1,0 +1,18 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Personnage{% endblock title %}
+
+{% block body %}
+
+    <div class="well">
+        <div class="header">
+            <h5>Donner un bonus à {{ personnage.publicName }}</h5>
+        </div>
+        <p class="text-muted">
+            Le bonus s'applique comme les autres bonus du personnage (fiche, enveloppe, ressources).
+            Il reste actif jusqu'à ce qu'un scénariste le retire depuis la fiche.
+        </p>
+        {{ form(form) }}
+    </div>
+
+{% endblock body %}
