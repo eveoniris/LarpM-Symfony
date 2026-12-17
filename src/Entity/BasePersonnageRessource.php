@@ -25,7 +25,7 @@ abstract class BasePersonnageRessource
     #[Column(type: \Doctrine\DBAL\Types\Types::INTEGER, nullable: true)]
     protected ?int $nombre;
 
-    #[ManyToOne(targetEntity: Personnage::class, cascade: ['persist', 'remove'], inversedBy: 'personnageRessources')]
+    #[ManyToOne(targetEntity: Personnage::class, cascade: ['persist'], inversedBy: 'personnageRessources')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id', nullable: false)]
     protected ?Personnage $personnage;
 

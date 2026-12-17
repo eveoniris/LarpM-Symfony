@@ -26,7 +26,7 @@ abstract class BaseQualityValeur
     #[Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
     protected int $nombre;
 
-    #[ManyToOne(targetEntity: Quality::class, cascade: ['persist', 'remove'], inversedBy: 'qualityValeurs')]
+    #[ManyToOne(targetEntity: Quality::class, cascade: ['persist'], inversedBy: 'qualityValeurs')]
     #[JoinColumn(name: 'quality_id', referencedColumnName: 'id', nullable: false)]
     protected Quality $quality;
 
