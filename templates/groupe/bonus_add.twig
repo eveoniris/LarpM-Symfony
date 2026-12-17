@@ -1,0 +1,18 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Groupe{% endblock title %}
+
+{% block body %}
+
+    <div class="well">
+        <div class="header">
+            <h5>Donner un bonus au groupe {{ groupe.nom }}</h5>
+        </div>
+        <p class="text-muted">
+            Le bonus s'applique à tous les membres dont la dernière participation est dans ce groupe
+            (fiche, enveloppe, ressources). Il reste actif jusqu'à ce qu'un scénariste le retire.
+        </p>
+        {{ form(form) }}
+    </div>
+
+{% endblock body %}

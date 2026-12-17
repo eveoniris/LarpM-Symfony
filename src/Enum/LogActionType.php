@@ -96,6 +96,9 @@ enum LogActionType: string
     /** Action d'un administrateur sur une demande de données personnelles (data : demande, action, motif éventuel). Aucune donnée sur la personne. */
     case DEMANDE_DONNEES = 'demande_donnees';
 
+    /** Bonus donné à un groupe par un scénariste, appliqué à ses membres (data : groupe, bonus, titre). */
+    case BONUS_GROUPE_ADD = 'bonus_groupe_add';
+
     /** Bonus donné directement à un personnage par un scénariste (data : personnage, bonus, titre). */
     case BONUS_PERSONNAGE_ADD = 'bonus_personnage_add';
 }
