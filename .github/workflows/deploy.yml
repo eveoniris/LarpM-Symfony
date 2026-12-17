@@ -16,10 +16,18 @@ on:
         default: 'true'
         type: boolean
       clear_cache:
-        description: 'Vider le cache Symfony'
+        description: 'Vider le cache Symfony (mode sur place seulement)'
         required: true
         default: 'true'
         type: boolean
+      action:
+        description: 'deploy, ou rollback pour remettre la version précédente (mode release seulement)'
+        required: true
+        default: 'deploy'
+        type: choice
+        options:
+          - deploy
+          - rollback
 
 # Only one deploy runs at a time; later ones queue
 concurrency:
@@ -71,6 +79,12 @@ jobs:
           RUN_MIGRATIONS: ${{ github.event.inputs.run_migrations || 'true' }}
           CLEAR_CACHE: ${{ github.event.inputs.clear_cache || 'true' }}
           DEPLOY_EVENT: ${{ github.event_name }}
+          # Variables (pas des secrets). DEPLOY_MODE : vide ou « inplace » = déploiement sur place
+          # (historique), « release » = bin/deploy-release.sh (versions + lien symbolique).
+          # RELEASE_ROOT : dossier du mode release, relatif au dossier personnel (défaut lm-deploy).
+          DEPLOY_MODE: ${{ vars.DEPLOY_MODE }}
+          RELEASE_ROOT: ${{ vars.RELEASE_ROOT }}
+          DEPLOY_ACTION: ${{ github.event.inputs.action || 'deploy' }}
         run: |
           # Sans APP_SECRET, la prod retomberait sur la valeur factice versionnée dans .env.
           if [ -z "$APP_SECRET" ] || [ -z "$JWT_PASSPHRASE" ]; then
@@ -92,6 +106,35 @@ jobs:
           DISCORD_BOT_TOKEN_B64=$(printf '%s' "$DISCORD_BOT_TOKEN" | base64 | tr -d '\n')
           DISCORD_OAUTH_SECRET_B64=$(printf '%s' "$DISCORD_OAUTH_SECRET" | base64 | tr -d '\n')
           JWT_PASSPHRASE_B64=$(printf '%s' "$JWT_PASSPHRASE" | base64 | tr -d '\n')
+
+          case "$DEPLOY_MODE" in ''|inplace|release) ;; *) echo "::error::DEPLOY_MODE doit valoir inplace ou release"; exit 1 ;; esac
+          case "$DEPLOY_ACTION" in deploy|rollback) ;; *) echo "::error::action inconnue : $DEPLOY_ACTION"; exit 1 ;; esac
+
+          if [ "$DEPLOY_MODE" = "release" ]; then
+            RELEASE_ROOT=${RELEASE_ROOT:-lm-deploy}
+            if ! printf '%s' "$RELEASE_ROOT" | grep -qE '^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$' || printf '%s' "$RELEASE_ROOT" | grep -q '\.\.' || [ "$RELEASE_ROOT" = "." ]; then
+              echo "::error::RELEASE_ROOT doit être un chemin relatif simple (lettres, chiffres, . _ -)"
+              exit 1
+            fi
+            # Le script vient du checkout de prod sur le runner, jamais de la version qu'il construit.
+            # Les variables passent par l'entrée standard (pas par la ligne de commande, visible dans ps).
+            {
+              for name in RELEASE_ROOT DEPLOY_ACTION DEPLOY_EVENT RUN_MIGRATIONS CSP_ENFORCE \
+                MAILER_DSN_B64 APP_SECRET_B64 HELLOASSO_PLUS_API_KEY_B64 HELLOASSO_PLUS_ENABLED_B64 \
+                DATABASE_USER_B64 DATABASE_PASSWORD_B64 DISCORD_BOT_ID_B64 DISCORD_API_KEY_B64 \
+                DISCORD_BOT_TOKEN_B64 DISCORD_OAUTH_SECRET_B64 JWT_PASSPHRASE_B64; do
+                printf 'export %s=%q\n' "$name" "${!name}"
+              done
+              cat bin/deploy-release.sh
+            } | ssh "$SSH_USER@$SSH_HOST" bash -s
+            exit 0
+          fi
+
+          if [ "$DEPLOY_ACTION" = "rollback" ]; then
+            echo "::error::Le retour arrière n'existe qu'en mode release (variable DEPLOY_MODE)"
+            exit 1
+          fi
+
           ssh $SSH_USER@$SSH_HOST bash -s << ENDSSH
             set -e
 
