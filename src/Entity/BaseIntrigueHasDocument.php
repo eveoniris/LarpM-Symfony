@@ -21,7 +21,7 @@ abstract class BaseIntrigueHasDocument
     #[Id, Column(type: \Doctrine\DBAL\Types\Types::INTEGER), GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Intrigue::class, cascade: ['persist', 'remove'], inversedBy: 'intrigueHasDocuments')]
+    #[ORM\ManyToOne(targetEntity: Intrigue::class, cascade: ['persist'], inversedBy: 'intrigueHasDocuments')]
     #[ORM\JoinColumn(name: 'intrigue_id', referencedColumnName: 'id', nullable: false)]
     protected Intrigue $intrigue;
 

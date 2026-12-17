@@ -21,11 +21,11 @@ abstract class BaseIntrigueHasGroupeSecondaire
     #[Id, Column(type: \Doctrine\DBAL\Types\Types::INTEGER), GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Intrigue::class, cascade: ['persist', 'remove'], inversedBy: 'intrigueHasGroupeSecondaires')]
+    #[ORM\ManyToOne(targetEntity: Intrigue::class, cascade: ['persist'], inversedBy: 'intrigueHasGroupeSecondaires')]
     #[ORM\JoinColumn(name: 'intrigue_id', referencedColumnName: 'id', nullable: false)]
     protected Intrigue $intrigue;
 
-    #[ORM\ManyToOne(targetEntity: SecondaryGroup::class, cascade: ['persist', 'remove'], inversedBy: 'intrigueHasGroupeSecondaires')]
+    #[ORM\ManyToOne(targetEntity: SecondaryGroup::class, cascade: ['persist'], inversedBy: 'intrigueHasGroupeSecondaires')]
     #[ORM\JoinColumn(name: 'secondary_group_id', referencedColumnName: 'id', nullable: false)]
     protected SecondaryGroup $secondaryGroup;
 

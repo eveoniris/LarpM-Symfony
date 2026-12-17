@@ -26,7 +26,7 @@ abstract class BaseGroupeHasIngredient
     #[Column(type: Types::INTEGER)]
     protected int $quantite = 0;
 
-    #[ORM\ManyToOne(targetEntity: Groupe::class, cascade: ['persist', 'remove'], inversedBy: 'groupeHasIngredients')]
+    #[ORM\ManyToOne(targetEntity: Groupe::class, cascade: ['persist'], inversedBy: 'groupeHasIngredients')]
     #[ORM\JoinColumn(name: 'groupe_id', referencedColumnName: 'id')]
     protected Groupe $groupe;
 
