@@ -50,6 +50,18 @@ class LiensCompteTest extends WebTestCase
         static::assertSelectorExists('#lien-etat-civil[href="/user/etatCivil"]');
     }
 
+    public function testInscriptionSansLien(): void
+    {
+        $client = static::createClient();
+
+        $client->loginUser(UserFactory::createOne());
+        $client->request('GET', '/user/new/step3');
+
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextContains('body', 'données médicales sur votre état civil');
+        static::assertSelectorNotExists('.card a[href="/user/etatCivil"]');
+    }
+
     public function testRestrictionsEtParticipation(): void
     {
         $client = static::createClient();

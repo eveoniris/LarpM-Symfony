@@ -1,6 +1,7 @@
 {% set prochaineParticipation = app.user ? app.user.futurEvents|sort((a, b) => a.gn.dateDebut <=> b.gn.dateDebut)|first : null %}
-{% set lienEtatCivil = '<a href="' ~ path('user.etatCivil') ~ '">état civil</a>' %}
-{% set participation = prochaineParticipation
+{# Pendant l'inscription (sansLiens), pas de lien qui ferait quitter le parcours. #}
+{% set lienEtatCivil = sansLiens|default(false) ? 'état civil' : '<a href="' ~ path('user.etatCivil') ~ '">état civil</a>' %}
+{% set participation = prochaineParticipation and not sansLiens|default(false)
 	? '<a href="' ~ path('participant.index', {participant: prochaineParticipation.id}) ~ '">votre participation au prochain GN</a>'
 	: 'votre participation au prochain GN' %}
 {% include '_partials/cardNotif.twig' with
