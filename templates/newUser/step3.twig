@@ -9,7 +9,7 @@
 	</div>
   <div class="row">
   	<div class="col-md-6">
-		{% include 'user/_restrictions_info.twig' %}
+		{% include 'user/_restrictions_info.twig' with {sansLiens: true} %}
   	</div>
   	<div class="col-md-6">
 		{% include 'user/_restrictions_form.twig' %}

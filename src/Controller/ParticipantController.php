@@ -2378,6 +2378,8 @@ class ParticipantController extends AbstractController
     #[IsGranted(new MultiRolesExpression(Role::USER))]
     public function updateAction(Request $request, #[MapEntity] Participant $participant): RedirectResponse|Response
     {
+        $this->hasAccess($participant, [Role::ORGA, Role::ADMIN]);
+
         return $this->handleCreateOrUpdate($request, $participant, ParticipantType::class, routes: [
             'root' => 'participant.',
             'list' => false,

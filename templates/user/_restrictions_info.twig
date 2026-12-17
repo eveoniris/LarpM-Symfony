@@ -1,7 +1,14 @@
+{% set prochaineParticipation = app.user ? app.user.futurEvents|sort((a, b) => a.gn.dateDebut <=> b.gn.dateDebut)|first : null %}
+{# Pendant l'inscription (sansLiens), pas de lien qui ferait quitter le parcours. #}
+{% set lienEtatCivil = sansLiens|default(false) ? 'état civil' : '<a href="' ~ path('user.etatCivil') ~ '">état civil</a>' %}
+{% set participation = prochaineParticipation and not sansLiens|default(false)
+	? '<a href="' ~ path('participant.index', {participant: prochaineParticipation.id}) ~ '">votre participation au prochain GN</a>'
+	: 'votre participation au prochain GN' %}
 {% include '_partials/cardNotif.twig' with
 	{
 		'type' : 'info',
 		'content' : "<p>Ces informations sont transmises aux lieux de restauration des GN organisés par l'association Eve-Oniris auxquels vous participez.</p>
+		<p>Vous pouvez préciser des données médicales sur votre " ~ lienEtatCivil ~ " et votre couchage sur " ~ participation ~ ".</p>
 		<p><strong>Cette liste concerne les repas que vous prenez sur place auprès de la restauration.</strong></p>
 		<p>La restauration cuisine pour un grand nombre de personnes : elle travaille avec des catégories générales et ne peut pas suivre un régime détaillé pour chacun. Cochez la ou les cases les plus proches de votre besoin (par exemple « Fruits à coque », sans détailler chaque variété). Si une précision vous paraît indispensable, écrivez à <a href=\"mailto:gestion@eveoniris.com\">gestion@eveoniris.com</a>.</p>
 		<p>Ce sont des données de santé : elles ne servent qu'à la restauration et sont effacées six mois après votre dernier GN, ou six mois après votre saisie si elle est plus récente.</p>

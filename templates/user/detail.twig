@@ -14,7 +14,17 @@
     </ol>
 
     {% if isAdmin or canManage or isSelfUser or canReadSecret %}
-        <div class="m-2 d-flex justify-content-end gap-2">
+        <div class="m-2 d-flex flex-wrap justify-content-end gap-2">
+            {% if isSelfUser %}
+                <a class="btn btn-secondary" id="lien-etat-civil"
+                   href="{{ user.etatCivil ? path('etatCivil.detail', {'etatCivil': user.etatCivil.id}) : path('user.etatCivil') }}"><span
+                        class="fa fa-id-card" style="margin-right: 5px;"></span>
+                    Mon état civil</a>
+                <a class="btn btn-secondary" id="lien-mes-donnees"
+                   href="{{ path('mes_donnees.index') }}"><span
+                        class="fa fa-shield" style="margin-right: 5px;"></span>
+                    Mes données</a>
+            {% endif %}
             {% if isSelfUser or is_granted('ROLE_ADMIN') %}
                 <a class="btn btn-secondary" id="lien-connexions"
                    href="{{ path('user.connexions', {'user': user.id}) }}"><span
