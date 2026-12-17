@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Écran du scénariste : conceptions d'héritier signalées dans les retours de jeu, et décision (créer l'héritier, gérer plus
  * tard, clôturer). Réservé aux rôles qui valident (voir DepouillementVoter).
  *
- * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/plans/role-beta-test.md).
+ * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/beta/role-beta-test.md).
  */
 #[IsGranted('ROLE_BETA_TEST', message: 'Fonctionnalité en cours de test.')]
 final class DepouillementHeritierController extends AbstractDepouillementController

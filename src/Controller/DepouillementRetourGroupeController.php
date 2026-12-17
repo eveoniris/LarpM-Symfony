@@ -27,7 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Retour de jeu d'un groupe : le chef de groupe ou le joueur d'un titre ouvre le dossier de son groupe (le numéro est celui du
  * groupe, jamais choisi), puis le complète. Tous les titulaires saisissent le même retour tant qu'aucun tiers n'a repris le dossier.
  *
- * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/plans/role-beta-test.md).
+ * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/beta/role-beta-test.md).
  */
 #[IsGranted('ROLE_BETA_TEST', message: 'Fonctionnalité en cours de test.')]
 // @mago-expect lint:cyclomatic-complexity

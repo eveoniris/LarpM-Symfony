@@ -1,6 +1,6 @@
 # Plan : lien « détail » de la carte vers /territoire/{id} parfois inaccessible
 
-Statut global : **PLAN écrit 2026-11-06, rien investigué, rien codé**
+Statut global au 2026-12-17 : **correctif de la route en prod (commit 46347dcc)** ; restent la vérification (2, 3, 4b, 6), le redessin du zonage du 438 (5b) et le message au signaleur (8).
 
 ## Problème signalé
 
@@ -81,10 +81,10 @@ Il faut un exemple réel (id + code HTTP) avant d'aller plus loin.
 | 3 | Reproduire en local (comptes de test, mot de passe `azerty`) : territoire sans groupe, joueur simple vs scénariste ; écrire un test fonctionnel qui échoue | TODO | prévoir aussi le cas avec groupe (doit continuer à passer) |
 | 4 | Règle voulue : un joueur connecté voit la même page qu'avec un groupe, y compris sans groupe | FAIT (décision 2026-11-06) | pas de vue allégée ; vérifier seulement que le template supporte un groupe `null` |
 | 4b | Confirmer en prod que 438 a `geojson` NULL et si d'autres territoires sont dans ce cas | TODO | requête SQL lecture seule |
-| 5 | Corriger : restaurer la route `POST /world/countries/{territoire}/update` | CODÉ 2026-11-06, NON COMMITÉ | `#[IsGranted('ROLE_TERRITOIRE')]` (cartographe, orga, règle), JSON validé (400 sinon), couleur hex validée, réponse = `addGeoData`. JS : 3 callbacks de succès corrigés (`addSavedGeom`), outils de tracé territoire/région/fief limités à `ROLE_TERRITOIRE` (avant : ORGA ou SCENARISTE, or le scénariste n'a plus l'écriture). Pas de jeton CSRF (le JS n'en envoie pas). Tests `TerritoireZonageTest` + `TerritoireDetailAccesTest` OK, mago OK |
+| 5 | Corriger : restaurer la route `POST /world/countries/{territoire}/update` | FAIT, en prod (commit 46347dcc, 2026-11-06) | route dans `HomepageController` |
 | 5b | Redessiner le zonage de 438 (et des autres sans géométrie) une fois la route rétablie | TODO | action manuelle d'un cartographe |
 | 6 | Vérifier la carte : lien de la fenêtre pour plusieurs territoires, plusieurs rôles | TODO | |
-| 7 | Mago (format + lint) sur les fichiers touchés, tests, commit sans trailer Claude | TODO | |
+| 7 | Mago (format + lint) sur les fichiers touchés, tests, commit sans trailer Claude | FAIT avec le commit 46347dcc | |
 | 8 | Merge main puis déploiement prod, prévenir le signaleur | TODO | demander avant de pousser |
 
 ## Questions ouvertes

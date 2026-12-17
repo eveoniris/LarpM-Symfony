@@ -23,7 +23,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Le numéro n'est jamais choisi : c'est celui de son personnage. La suite est le parcours habituel du dépouillement,
  * dont les droits viennent de DepouillementVoter (le joueur saisit tant qu'aucun tiers n'a repris le dossier).
  *
- * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/plans/role-beta-test.md).
+ * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/beta/role-beta-test.md).
  */
 #[IsGranted('ROLE_BETA_TEST', message: 'Fonctionnalité en cours de test.')]
 final class DepouillementJoueurController extends AbstractDepouillementController

@@ -1,6 +1,6 @@
 # Plan : rulebook des règles de gameplay
 
-Statut : PLAN mis à jour 2026-11-06 après cadrage (stockage en base, édition en ligne en markdown pur). Rien codé.
+Statut au 2026-12-17 : étapes 1 à 8 codées et en prod (commits 01ccc413, 35d8820c, 63cf966f, 83554b57 du 2026-11-07). Reste 3bis (vérification puis bascule) et le fichier CODEOWNERS. Le tableau de suivi a été réconcilié avec main le 2026-12-17.
 
 ## Objectif
 
@@ -74,12 +74,12 @@ Cette vérification est une étape à part entière (3bis) du suivi.
 | Étape | Statut |
 |---|---|
 | 0 Cadrage | FAIT 2026-11-06 |
-| 1 Modèle + voter | CODÉ sur la branche `feat/rulebook` (3 entités, enum `RulebookStatut`, 3 repositories, `RulebookVoter`, migration `Version20261107122025` appliquée en local, tests unitaires). Non commité, non poussé. |
-| 2 Normalisation + rendu sûr | CODÉ sur `feat/rulebook` : `MarkdownNormalizer` (renvoie `MarkdownNettoye` avec le nombre de caractères nettoyés), `MarkdownRenderer` (commonmark GFM, `html_input: strip`, liens dangereux neutralisés), 32 tests verts. Non commité. À brancher sur l'enregistrement à l'étape 5 (message « N caractères retirés »). |
-| 3 Import initial | CODÉ sur `feat/rulebook` : `SpecParser`, `RulebookImportService`, commande `app:rulebook:importer <fichier> [--apply]` (simulation par défaut, ne remplace jamais une règle déjà en base). Testé sur la vraie spec : 23 règles, 13 domaines, appliqué en LOCAL seulement. 4 règles sans statut reconnu importées « À confirmer » (COND-01, GN-01, ORI-01, ORI-02), à trancher en 3bis. Le fichier doit être dans le dépôt monté dans le conteneur (pas `var/`). Non commité. |
+| 1 Modèle + voter | FAIT, en prod (commit 01ccc413) : 3 entités, enum `RulebookStatut`, `RulebookVoter`, migration `Version20261107122025`, tests unitaires. |
+| 2 Normalisation + rendu sûr | FAIT, en prod : `MarkdownNormalizer`, `MarkdownRenderer` (commonmark GFM, `html_input: strip`, liens dangereux neutralisés), branchés sur l'enregistrement. |
+| 3 Import initial | FAIT, en prod : commande `app:rulebook:importer <fichier> [--apply]`. 4 règles importées « À confirmer » (COND-01, GN-01, ORI-01, ORI-02), à trancher en 3bis. |
 | 3bis Vérification du rulebook importé, puis bascule (ancien fichier réduit à un pointeur) | TODO |
-| 4 Page de consultation | CODÉ sur `feat/rulebook` : `RulebookController` (`/rulebook`, `/rulebook/regle/{code}`), `RulebookRegleRepository::findConsultables`, templates `templates/rulebook/`, entrée « Rulebook » dans le menu. Accès = ROLE_BETA_TEST **et** (ROLE_SCENARISTE ou ROLE_REGLE) ; ROLE_ADMIN n'hérite pas de la bêta, il faut donc lui ajouter ROLE_BETA_TEST. Scénariste : version claire des règles publiées de statut public ; équipe règle : tout, filtre statut, recherche dans le détail. Une règle non visible répond 404. Tests fonctionnels d'accès par rôle. Non commité. Plus tard : retirer la contrainte bêta. |
-| 5 Édition en ligne | TODO |
-| 6 Cache local (export) | TODO |
-| 7 Lien tests + vérification | TODO |
-| 8 Processus | CODÉ (docs/rulebook-processus.md, app:rulebook:revue, modèle de PR ; CODEOWNERS non créé : handles GitHub de l équipe règle à fournir) |
+| 4 Page de consultation | FAIT, en prod : `/rulebook`, `/rulebook/regle/{code}`, menu Règles. Accès ROLE_BETA_TEST et (SCENARISTE ou REGLE). |
+| 5 Édition en ligne | FAIT, en prod (commit 63cf966f) : éditeur EasyMDE, aperçu, versions, historique, restauration admin. |
+| 6 Cache local (export) | FAIT, en prod (commit 83554b57) : commande `app:rulebook:exporter`, un fichier par domaine dans `docs/rulebook/` (gitignoré). |
+| 7 Lien tests + vérification | FAIT, en prod (commit 83554b57) : commande `app:rulebook:verifier`. |
+| 8 Processus | FAIT (docs/rulebook-processus.md, app:rulebook:revue, modèle de PR). Reste CODEOWNERS : handles GitHub de l'équipe règle à fournir. |

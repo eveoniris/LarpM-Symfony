@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
  * Base des contrôleurs du dépouillement d'enveloppes : outils communs.
  *
  * Fonctionnalité en cours de développement : chaque contrôleur concret doit porter lui-même
- * #[IsGranted('ROLE_BETA_TEST')] (voir docs/plans/role-beta-test.md). Symfony n'hérite PAS cet attribut d'une classe parente :
+ * #[IsGranted('ROLE_BETA_TEST')] (voir docs/beta/role-beta-test.md). Symfony n'hérite PAS cet attribut d'une classe parente :
  * placé ici il serait sans effet et laisserait les écrans ouverts (c'est ce que vérifie DepouillementAccesTest).
  */
 abstract class AbstractDepouillementController extends AbstractController
