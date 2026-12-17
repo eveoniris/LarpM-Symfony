@@ -20,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Validation d'un dépouillement par un scénariste, un wargame ou un admin, ou renvoi au dépouilleur pour correction.
  * Un dépouillement validé ne peut pas être rouvert.
  *
- * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/plans/role-beta-test.md).
+ * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/beta/role-beta-test.md).
  */
 #[IsGranted('ROLE_BETA_TEST', message: 'Fonctionnalité en cours de test.')]
 final class DepouillementValidationController extends AbstractDepouillementController

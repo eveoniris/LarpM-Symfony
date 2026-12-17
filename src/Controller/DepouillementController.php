@@ -22,7 +22,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Dépouillement des enveloppes de retour de jeu : page de travail d'un GN (liste, démarrage, suppression).
  * Le parcours par étapes est dans DepouillementParcoursController.
  *
- * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/plans/role-beta-test.md).
+ * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/beta/role-beta-test.md).
  */
 // @mago-expect lint:cyclomatic-complexity
 #[IsGranted('ROLE_BETA_TEST', message: 'Fonctionnalité en cours de test.')]

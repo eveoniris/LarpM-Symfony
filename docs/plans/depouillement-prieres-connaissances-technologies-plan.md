@@ -76,7 +76,7 @@ incohérence signalée sans bloquer, simulation sans écriture). Fichiers concer
 
 ### Phase 3 : cohérence avec le futur retour de jeu joueur
 
-Le plan `retour-de-jeu-joueur-plan.md` reprend ces mêmes éléments (langues, connaissances, technologies avec enseignant). Écrire le service
+Le plan `retour-de-jeu-g3c-plan.md` (qui remplace `retour-de-jeu-joueur-plan.md`) reprend ces mêmes éléments (langues, connaissances, technologies avec enseignant). Écrire le service
 d'application de la Phase 2 de façon à ce qu'il soit réutilisable tel quel par ce futur formulaire (un service commun, pas de copie).
 
 ## Points à surveiller
@@ -134,7 +134,7 @@ d'application de la Phase 2 de façon à ce qu'il soit réutilisable tel quel pa
 | 2b | Statut par élément (à décider, accepté, refusé) et décision du validateur avec remarque dans le rapport final, POUR CONNAISSANCES ET TECHNOLOGIES SEULEMENT, réservé au scénariste (le dépouilleur seul ne peut pas appliquer) | TODO | | affiche les conditions d'apprentissage (`transmission` de la connaissance ; rien côté technologie) |
 | 2c | Source de langue : liste des `LangueSourceType` + « Autre » en texte libre | TODO | | enum et rulebook à terme |
 | 2d | Application des éléments acceptés (connaissance, technologie, langue) et tests | TODO | | |
-| 3 | Service commun réutilisable par le futur retour de jeu joueur | TODO | | voir `retour-de-jeu-joueur-plan.md` |
+| 3 | Service commun réutilisable par le futur retour de jeu joueur | TODO | | voir `retour-de-jeu-g3c-plan.md` |
 
 Réponses du 2026-11-06 enregistrées (dont la décision 5 sur le périmètre et les rôles). Étape 0a faite le 2026-11-06 ; reste 0b (log et base de production : prières sans sphère) avant de conclure sur l'origine du signalement.
 
