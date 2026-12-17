@@ -8,6 +8,7 @@ use App\Entity\Bonus;
 use App\Entity\Espece;
 use App\Entity\EspeceBonus;
 use App\Entity\User;
+use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Enum\Status;
 use App\Form\Espece\EspeceType;
@@ -15,6 +16,7 @@ use App\Repository\BonusRepository;
 use App\Repository\EspeceRepository;
 use App\Repository\PersonnageRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\EspeceBonusPropagation;
 use App\Service\PagerService;
 use App\Service\PersonnageService;
 use DateTime;
@@ -142,6 +144,7 @@ class EspeceController extends AbstractController
         #[MapEntity]
         Espece $espece,
         BonusRepository $bonusRepository,
+        EspeceBonusPropagation $propagation,
     ): RedirectResponse|Response {
         $bonusChoices = $bonusRepository->findBy([], ['titre' => 'ASC']);
 
@@ -167,6 +170,13 @@ class EspeceController extends AbstractController
             /** @var Bonus $bonus */
             $bonus = $form->getData()['bonus'];
 
+            $dejaPresent = $espece->getEspeceBonus()->exists(static fn (int $cle, EspeceBonus $existant): bool => $existant->getBonus()?->getId() === $bonus->getId());
+            if ($dejaPresent) {
+                $this->addFlash('warning', 'Cette espèce a déjà ce bonus.');
+
+                return $this->redirectToRoute('espece.bonus', ['espece' => $espece->getId()], 303);
+            }
+
             $especeBonus = new EspeceBonus();
             $especeBonus
                 ->setEspece($espece)
@@ -174,10 +184,15 @@ class EspeceController extends AbstractController
                 ->setCreationDate(new DateTime())
                 ->setStatus(Status::ACTIVE);
 
+            $espece->addEspeceBonus($especeBonus);
             $this->entityManager->persist($especeBonus);
             $this->entityManager->flush();
 
-            $this->addFlash('success', 'Le bonus a été ajouté à l\'espèce.');
+            // Règle : le bonus profite à tous les membres vivants de l'espèce
+            $nombre = $propagation->propagerAjout($especeBonus);
+            $this->log(['espece' => $espece->getId(), 'bonus' => $bonus->getId(), 'action' => 'ajout', 'personnages' => $nombre], LogActionType::ESPECE_BONUS_PROPAGATION, true);
+
+            $this->addFlash('success', \sprintf('Le bonus a été ajouté à l\'espèce et donné à %d personnage(s) vivant(s).', $nombre));
 
             return $this->redirectToRoute('espece.bonus', ['espece' => $espece->getId()], 303);
         }
@@ -188,19 +203,38 @@ class EspeceController extends AbstractController
         ]);
     }
 
-    #[Route('/{espece}/bonus/{especeBonus}/delete', name: 'bonus.delete', requirements: ['espece' => Requirement::DIGITS, 'especeBonus' => Requirement::DIGITS])]
+    #[Route('/{espece}/bonus/{especeBonus}/delete', name: 'bonus.delete', requirements: ['espece' => Requirement::DIGITS, 'especeBonus' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(new MultiRolesExpression(Role::COHERENCE))]
     public function bonusDeleteAction(
+        Request $request,
         #[MapEntity]
         Espece $espece,
         #[MapEntity]
         EspeceBonus $especeBonus,
+        EspeceBonusPropagation $propagation,
     ): RedirectResponse {
-        $espece->removeEspeceBonus($especeBonus);
-        $this->entityManager->remove($especeBonus);
-        $this->entityManager->flush();
+        if ($especeBonus->getEspece()?->getId() !== $espece->getId()) {
+            throw $this->createNotFoundException();
+        }
 
-        $this->addFlash('success', 'Le bonus a été retiré de l\'espèce.');
+        if (!$this->isCsrfTokenValid('espece_bonus_delete_' . (int) $especeBonus->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $bonus = $especeBonus->getBonus();
+
+        // Règle : un bonus retiré de l'espèce l'est pour tous ses membres (tout ou rien)
+        $nombre = $this->entityManager->wrapInTransaction(function () use ($espece, $especeBonus, $bonus, $propagation): int {
+            $nombre = $bonus ? $propagation->propagerRetrait($espece, $bonus) : 0;
+            $espece->removeEspeceBonus($especeBonus);
+            $this->entityManager->remove($especeBonus);
+            $this->log(['espece' => $espece->getId(), 'bonus' => $bonus?->getId(), 'action' => 'retrait', 'personnages' => $nombre], LogActionType::ESPECE_BONUS_PROPAGATION);
+            $this->entityManager->flush();
+
+            return $nombre;
+        });
+
+        $this->addFlash('success', \sprintf('Le bonus a été retiré de l\'espèce et de %d personnage(s).', $nombre));
 
         return $this->redirectToRoute('espece.bonus', ['espece' => $espece->getId()], 303);
     }

@@ -101,9 +101,4 @@ class Document extends BaseDocument implements Stringable
 
         return $this;
     }
-
-    public function getOldV1Document(?string $projectDir = null): string
-    {
-        return $this->getDocumentFilePath($projectDir, true) . $this->getDocumentUrl();
-    }
 }

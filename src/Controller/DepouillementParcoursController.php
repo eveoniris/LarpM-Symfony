@@ -42,7 +42,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Parcours par étapes d'un dépouillement : reprise, étapes, fin de saisie.
  *
- * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/plans/role-beta-test.md).
+ * Fonctionnalité en cours de développement : réservée à ROLE_BETA_TEST (voir docs/beta/role-beta-test.md).
  */
 // @mago-expect lint:cyclomatic-complexity
 // @mago-expect lint:too-many-methods

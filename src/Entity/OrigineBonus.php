@@ -22,11 +22,11 @@ class OrigineBonus
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Territoire::class, cascade: ['persist', 'remove'], inversedBy: 'originesBonus')]
+    #[ORM\ManyToOne(targetEntity: Territoire::class, cascade: ['persist'], inversedBy: 'originesBonus')]
     #[JoinColumn(nullable: false)]
     private ?Territoire $territoire = null;
 
-    #[ORM\ManyToOne(targetEntity: Bonus::class, cascade: ['persist', 'remove'], inversedBy: 'originesBonus')]
+    #[ORM\ManyToOne(targetEntity: Bonus::class, cascade: ['persist'], inversedBy: 'originesBonus')]
     #[JoinColumn(nullable: false)]
     private ?Bonus $bonus = null;
 

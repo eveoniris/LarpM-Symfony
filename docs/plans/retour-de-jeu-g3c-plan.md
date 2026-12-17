@@ -1,7 +1,7 @@
 # G3c : retour de jeu déclaré par le joueur et le groupe, en complément du dépouillement
 
-Écrit le 2026-11-09. Statut au 2026-11-10 : étapes 1, 5, 6 faites, 2, 3, 4 et 7 partielles, 8 non faite (voir « Suivi d'avancement »). Ce plan précise et remplace les décisions de conception de `retour-de-jeu-joueur-plan.md`
-(qui garde l'inventaire du code et le détail de l'export CSV). Module de départ : le dépouillement d'enveloppes
+Écrit le 2026-11-09. Statut au 2026-11-10 : étapes 1, 5, 6 faites, 2, 3, 4 et 7 partielles, 8 non faite (voir « Suivi d'avancement »). Ce plan précise et remplace les décisions de conception de l'ancien `retour-de-jeu-joueur-plan.md`
+(supprimé le 2026-12-17 ; le détail de l'export CSV est repris en annexe ci-dessous, l'inventaire du code reste dans l'historique git). Module de départ : le dépouillement d'enveloppes
 (`depouillement-enveloppe-reprise.md`), déjà sur `main` et derrière `ROLE_BETA_TEST`.
 
 ## Décisions de l'utilisateur (2026-11-09)
@@ -122,3 +122,20 @@ wargame), puis test de forme des exports, puis étape 8.
 - Champ numérique `renommee_points` (-20 à 20) dans la déclaration du joueur, décision confirmer/refuser comme les autres champs. Appliqué à la validation (DepouillementSavoirsService) seulement si confirmé, une fois par GN (explication `LH<id> - Renommée déclarée`), colonne `personnage.renomme` mise à jour.
 - Marque `fin_opus_applique` posée à la validation (hors simulation) : DepouillementFinOpusService ne rejoue plus gemme, sel, fourrure, fruits ni décès si elle est présente. La réouverture d'un dossier validé reste interdite ; cette protection prépare une future réouverture.
 - Reste : recalcul SQL de `personnage.renomme` pour les soies validées avant le correctif (simulation puis validation).
+
+## Annexe : export CSV pour le rôle wargame (repris de `retour-de-jeu-joueur-plan.md`, 2026-12-17)
+
+Exigence de l'utilisateur : l'export doit CORRESPONDRE à l'import, pour échanger les fichiers dans les deux sens.
+
+- Format (celui de l'import des fiches de groupe) : UTF-8 avec BOM, séparateur `,`, guillemet `"`, en-têtes normalisés (minuscules,
+  sans accents) lus par préfixe comme `COLUMN_MAP` de `FicheRetourGroupeImportService`.
+- Export des fiches de groupe : symétrique de l'import, mêmes en-têtes, `groupe concerne` en « n° Nom », plus `groupe_numero` en entier
+  seul, lu en priorité par l'import (FAIT, PR #94 et commit `818d33b0`).
+- Export des retours joueurs : une ligne par retour, numéro de personnage en colonne dédiée (jamais déduit d'un libellé). Colonnes
+  visées : `submitted at`, `personnage_numero`, `personnage_nom`, `groupe_numero`, `groupe_nom`, `mort`, `mort_details`, `sorti_du_jeu`,
+  `sorti_details`, `competence_apprise`, `competence_enseignant_numero`, `sorts`, `langues`, `recettes`, `connaissances`, `technologies`
+  (listes en `libellé (enseignant n°N)` séparés par `|`), `constructions`, `eleves_enseignes`, `renommee_gain`, `renommee_perte`,
+  `descendants` (`nom (partenaire n°N)` séparés par `|`), `precisions`, `autres`, `statut`, `valide_par`, `valide_le`. Jamais le joueur ;
+  état civil réservé ADMIN/GESTION (décision du 2026-11-10).
+- Phase 2 optionnelle : import symétrique du retour joueur corrigé en tableur, simulation puis `--apply` (question 5 au responsable wargame).
+- Test indispensable : aller-retour export puis import qui relit exactement ce qui a été écrit (fait pour les fiches de groupe).

@@ -894,11 +894,6 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         /** @phpstan-ignore method.notFound */
         $documentMimeType = $entity->getDocumentMimeType() ?: 'application/pdf';
 
-        // TRY FROM 1 on first failed
-        if (!file_exists($filename) && method_exists($entity, 'getOldV1Document')) {
-            $filename = $entity->getOldV1Document();
-        }
-
         if (!$documentUrl || !file_exists($filename)) {
             throw new NotFoundHttpException("Le document n'existe pas " . $filename . ' - ' . $documentUrl . ' - ' . $documentLabel);
         }

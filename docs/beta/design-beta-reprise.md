@@ -99,4 +99,4 @@ BASE_URL=http://localhost TEST_USER=test@test.com TEST_PASSWORD=azerty npx playw
 - Mise en production sur demande : push de `main`, fusion dans `prod`, puis migration doctrine (aucune nouvelle migration dans ce chantier), `importmap:install`, `asset-map:compile`, `cache:clear --env=prod`.
 - **Boutons contour (outline)** : ceux de la branche dépouillement (boutons contour et pleins au style lm-design, fond de verre) sont à reporter dans le guide `/design`.
 - **Règle pour les ajouts futurs** : tout nouvel écran bêta se base sur le modèle du guide `/design` (composants `lm-*`, couleurs par rôle, verre dépoli, 375 px) et le guide est mis à jour en même temps.
-- **Rôle `ROLE_BETA_TEST`** : voir `role-beta-test.md` (en place, à fusionner ici si l'on veut un seul document).
+- **Rôle `ROLE_BETA_TEST`** : voir `docs/beta/role-beta-test.md` (en place, à fusionner ici si l'on veut un seul document).
