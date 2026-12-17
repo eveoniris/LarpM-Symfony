@@ -101,4 +101,7 @@ enum LogActionType: string
 
     /** Bonus donné directement à un personnage par un scénariste (data : personnage, bonus, titre). */
     case BONUS_PERSONNAGE_ADD = 'bonus_personnage_add';
+
+    /** Bonus ajouté ou retiré d'une espèce et propagé à ses membres (data : espece, bonus, action ajout/retrait, personnages). */
+    case ESPECE_BONUS_PROPAGATION = 'espece_bonus_propagation';
 }
