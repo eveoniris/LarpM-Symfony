@@ -34,11 +34,13 @@
                             {% endif %}
                             <span class="badge ms-2 {{ eb.status.value == 'ACTIVE' ? 'bg-success' : 'bg-warning' }}">{{ eb.status.value }}</span>
                         </div>
-                        <a href="{{ path('espece.bonus.delete', {'espece': espece.id, 'especeBonus': eb.id}) }}"
-                           class="btn btn-sm btn-danger"
-                           onclick="return confirm('Supprimer ce bonus de l\'espèce ?')">
-                            <i class="fa fa-trash"></i>
-                        </a>
+                        <form method="post" action="{{ path('espece.bonus.delete', {'espece': espece.id, 'especeBonus': eb.id}) }}"
+                              onsubmit="return confirm('Retirer ce bonus de l\'espèce et de tous ses membres ?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('espece_bonus_delete_' ~ eb.id) }}">
+                            <button type="submit" class="btn btn-sm btn-danger" title="Retirer de l'espèce et de tous ses membres">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </form>
                     </div>
                 {% else %}
                     <div class="list-group-item text-muted">Aucun bonus pour cette espèce.</div>
