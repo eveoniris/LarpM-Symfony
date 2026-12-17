@@ -7,7 +7,6 @@ namespace App\Service;
 use App\Enum\DocumentType;
 use App\Enum\FolderType;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\String\Slugger\SluggerInterface;
@@ -86,18 +85,6 @@ final class FileUploader
 
         try {
             $file->move($this->filePath, $this->storedFileName);
-
-            // Keep for V1
-            if (str_contains(__FILE__, 'larpmanager')) {
-                $mainProdFile = $this->getProjectDirectory() . '../larpm/' . $folderType->value . $docType->value . '/' . $this->storedFileName;
-            } else {
-                $mainProdFile = $this->getProjectDirectory() . '../larpmanager/' . $folderType->value . $docType->value . '/' . $this->storedFileName;
-            }
-
-            if (!file_exists($mainProdFile)) {
-                $filesystem = new Filesystem();
-                $filesystem->copy($this->filePath . '/' . $this->storedFileName, $mainProdFile);
-            }
         } catch (FileException $e) {
             $this->logger->error($e);
         }
