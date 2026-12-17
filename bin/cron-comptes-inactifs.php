@@ -10,9 +10,8 @@ declare(strict_types=1);
 // sans état civil ou sans personnage (4 ans 11 mois pour un joueur), puis anonymisation à 12 mois (5 ans), jamais moins
 // de 30 jours après l'alerte réussie. Au plus COMPTES_INACTIFS_LOT alertes et anonymisations par passage.
 //
-// SIMULATION PAR DÉFAUT : avec COMPTES_INACTIFS_APPLY à false, rien n'est écrit ni envoyé, la sortie du cron liste les
-// compteurs et les ids qui seraient traités. Passer COMPTES_INACTIFS_APPLY à true seulement après avoir relu une
-// simulation (php bin/console app:comptes:purger) et l'avoir fait valider par les orgas.
+// Envoi activé à partir de COMPTES_INACTIFS_DEBUT, après relecture d'une simulation (17/12/2026). Pour revenir à la
+// simulation (aucune écriture ni envoi), passer COMPTES_INACTIFS_APPLY à false et redéployer.
 
 use App\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -20,7 +19,10 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Runtime\RunnerInterface;
 
-const COMPTES_INACTIFS_APPLY = false;
+const COMPTES_INACTIFS_APPLY = true;
+
+// Aucun envoi ni anonymisation avant cette date : simulation jusque-là.
+const COMPTES_INACTIFS_DEBUT = '2026-12-20';
 
 const COMPTES_INACTIFS_LOT = 60;
 
@@ -41,7 +43,7 @@ return function (array $context): RunnerInterface {
         {
             return $this->application->run(new ArrayInput([
                 'command' => 'app:comptes:purger',
-                '--apply' => COMPTES_INACTIFS_APPLY,
+                '--apply' => COMPTES_INACTIFS_APPLY && date('Y-m-d') >= COMPTES_INACTIFS_DEBUT,
                 '--lot' => COMPTES_INACTIFS_LOT,
                 '--no-interaction' => true,
             ]), new ConsoleOutput());
