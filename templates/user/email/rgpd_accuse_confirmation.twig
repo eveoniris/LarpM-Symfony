@@ -1,0 +1,56 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Votre demande de données personnelles {{ reference }} est bien enregistrée
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre demande est confirmée
+
+    Demande n° {{ reference }} : {{ type.libelle }}, confirmée le {{ confirmeeLe|date('d/m/Y à H:i') }}.
+
+{% if efface %}
+    Ce qui va se passer : vos données seront effacées ou anonymisées selon les choix faits dans votre demande, par le traitement quotidien.
+    Exécution au plus tôt le {{ executableApres|date('d/m/Y à H:i') }} (délai de rétractation de 24 heures).
+    Vous pouvez annuler la demande depuis la page « Mes données » pendant ce délai, et ensuite tant qu'elle n'a pas été exécutée.
+{% if exportAvant %}
+    Vous avez demandé un export préalable : l'effacement attend que vous l'ayez téléchargé (ou que le lien expire ou soit révoqué).
+{% endif %}
+{% else %}
+    Ce qui va se passer : votre compte sera désactivé lors du prochain traitement quotidien, vos données restent conservées.
+    Vous pouvez annuler la demande depuis la page « Mes données » tant qu'elle n'a pas été exécutée.
+{% endif %}
+    Si vous êtes inscrit à un GN à venir, le traitement est suspendu jusqu'à la fin de cette participation : vous en serez prévenu.
+    Un e-mail récapitulatif vous sera envoyé une fois la demande traitée, au plus tard le {{ echeanceLe|date('d/m/Y') }}.
+
+    Votre page « Mes données » : {{ urlPage }}
+    Une question : {{ contact }} (indiquez le numéro de demande {{ reference }})
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre demande est confirmée</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong> : {{ type.libelle }}, confirmée le {{ confirmeeLe|date('d/m/Y à H:i') }}.</p>
+
+    {% if efface %}
+        <p><strong>Ce qui va se passer :</strong> vos données seront effacées ou anonymisées selon les choix faits dans votre demande, par le traitement quotidien.</p>
+        <p>Exécution au plus tôt le <strong>{{ executableApres|date('d/m/Y à H:i') }}</strong> (délai de rétractation de 24 heures). Vous pouvez annuler la demande depuis la page « Mes données » pendant ce délai, et ensuite tant qu'elle n'a pas été exécutée.</p>
+        {% if exportAvant %}
+            <p>Vous avez demandé un export préalable : l'effacement attend que vous l'ayez téléchargé (ou que le lien expire ou soit révoqué).</p>
+        {% endif %}
+    {% else %}
+        <p><strong>Ce qui va se passer :</strong> votre compte sera désactivé lors du prochain traitement quotidien, vos données restent conservées. Vous pouvez annuler la demande depuis la page « Mes données » tant qu'elle n'a pas été exécutée.</p>
+    {% endif %}
+
+    <p>Si vous êtes inscrit à un GN à venir, le traitement est suspendu jusqu'à la fin de cette participation : vous en serez prévenu.</p>
+    <p>Un e-mail récapitulatif vous sera envoyé une fois la demande traitée, au plus tard le {{ echeanceLe|date('d/m/Y') }}.</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlPage, 'linkText': 'Voir mes données'} %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">Une question : <a href="mailto:{{ contact }}">{{ contact }}</a> (indiquez le numéro de demande <strong>{{ reference }}</strong>)</p>
+
+{%- endblock -%}

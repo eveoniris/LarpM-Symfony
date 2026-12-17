@@ -63,9 +63,16 @@
 				<p class="mb-2">Réponse due au plus tard le {{ ouverte.echeanceLe|date('d/m/Y') }}.</p>
 
 				{% if ouverte.statut.value == 'en_attente_confirmation' %}
-					<p>Un e-mail contenant un lien de confirmation vous a été envoyé (valable 48 h). Tant que vous ne l'avez pas ouvert, rien n'est exécuté.</p>
+					<p>Un e-mail contenant un lien de confirmation vous a été envoyé (valable 48 h). Tant que vous ne l'avez pas ouvert, rien n'est exécuté : vous seul pouvez confirmer la demande, en étant connecté avec ce compte.</p>
+					<form method="post" action="{{ path('mes_donnees.renvoyer', {'id': ouverte.id}) }}" class="mb-3">
+						<input type="hidden" name="_token" value="{{ csrf_token('mes_donnees_renvoyer_' ~ ouverte.id) }}">
+						<button type="submit" class="{{ beta ? 'lm-btn lm-btn--sm' : 'btn btn-sm btn-outline-secondary' }}">Renvoyer le lien de confirmation</button>
+						<span class="small text-body-secondary d-block">Lien expiré ou e-mail non reçu (pensez aux indésirables) : un nouveau lien, valable 48 h, est envoyé à l'adresse de connexion du compte.</span>
+					</form>
 				{% elseif ouverte.statut.value == 'confirmee' and ouverte.type.efface %}
 					<p>Confirmée le {{ ouverte.confirmeeLe|date('d/m/Y à H:i') }}. Délai de rétractation de 24 h : l'exécution est possible à partir du {{ ouverte.executableApres|date('d/m/Y à H:i') }}, vous pouvez annuler jusque-là (et ensuite tant que l'exécution n'a pas eu lieu).</p>
+				{% elseif ouverte.statut.value == 'confirmee' and ouverte.type.value == 'desactivation' %}
+					<p>Confirmée le {{ ouverte.confirmeeLe|date('d/m/Y à H:i') }}. Votre compte sera désactivé lors du prochain traitement quotidien ; vous pouvez annuler jusque-là.</p>
 				{% elseif ouverte.statut.value == 'suspendue' %}
 					<p>La demande est suspendue (participation à venir ou personnage avec héritier). Relance prévue le {{ ouverte.relanceLe ? ouverte.relanceLe|date('d/m/Y') : 'prochainement' }}. Contactez <a href="mailto:{{ contact }}">{{ contact }}</a> si besoin.</p>
 				{% endif %}

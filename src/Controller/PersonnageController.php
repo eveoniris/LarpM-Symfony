@@ -858,7 +858,10 @@ class PersonnageController extends AbstractPersonnageController
                 'label' => 'Utilisateur',
                 'help' => 'Rattache le personnage à cet utilisateur sans toucher aux participations.',
                 'class' => User::class,
-                'choice_label' => static fn (User $u) => $u->getUsername() . ' - ' . $u->getEmail(),
+                // L'e-mail de contact figure dans le libellé pour que l'autocomplétion le trouve aussi.
+                'choice_label' => static fn (User $u) => (
+                    $u->getUsername() . ' - ' . $u->getEmail() . (\in_array($u->getEmailContact(), [null, '', $u->getEmail()], true) ? '' : ' (contact : ' . $u->getEmailContact() . ')')
+                ),
                 'query_builder' => static fn (UserRepository $ur) => $ur->createQueryBuilder('u')->orderBy('u.username', 'ASC'),
             ])
             ->add('transfert_user', SubmitType::class, [

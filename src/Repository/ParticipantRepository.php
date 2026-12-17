@@ -540,6 +540,8 @@ class ParticipantRepository extends BaseRepository
                 break;
         }
 
+        $attributes = $this->avecEmailDeContact($attributes, $alias);
+
         return parent::search($search, $attributes, $orderBy, $alias, $query);
     }
 
@@ -563,7 +565,25 @@ class ParticipantRepository extends BaseRepository
         // Next may be a LEFT join because it's can be null
         // $query->join($alias.'.territoire', 'territoire');
 
+        $attributes = $this->avecEmailDeContact($attributes, $alias);
+
         return parent::search($search, $attributes, $orderBy, $alias, $query);
+    }
+
+    /**
+     * Une recherche par e-mail porte aussi sur l'e-mail de contact du compte.
+     *
+     * @param string|array<int|string, string|array<string, mixed>|null>|null $attributes
+     *
+     * @return string|array<int|string, string|array<string, mixed>|null>|null
+     */
+    private function avecEmailDeContact(string|array|null $attributes, string $alias): string|array|null
+    {
+        if (\is_string($attributes) && 'user.email as email' === $this->resolveSearchAttribute($attributes, $alias)) {
+            return ['user.email as email', 'user.email_contact as email_contact'];
+        }
+
+        return $attributes;
     }
 
     /**
@@ -579,6 +599,7 @@ class ParticipantRepository extends BaseRepository
             'etatCivil.nom as lastname',
             'etatCivil.prenom as firstname',
             'user.email as email',
+            'user.email_contact as email_contact',
             'billet.label as billet',
             "CONCAT(etatCivil.nom, ' ', etatCivil.prenom) AS HIDDEN nomPrenom",
         ];
@@ -625,6 +646,7 @@ class ParticipantRepository extends BaseRepository
         $attribute = match ($this->getAttributeAsName($attribute)) {
             'user_id', 'username' => 'username',
             'email' => 'email',
+            'email_contact' => 'email_contact',
             'billet_id', 'billet' => 'billet',
             default => $attribute,
         };
@@ -643,6 +665,7 @@ class ParticipantRepository extends BaseRepository
             'lastname' => $this->translator->trans('Nom', domain: 'repository'),
             'firstname' => $this->translator->trans('Prénom', domain: 'repository'),
             'email' => $this->translator->trans('Email', domain: 'repository'),
+            'email_contact' => $this->translator->trans('Email de contact', domain: 'repository'),
             'billet' => $this->translator->trans('Billet', domain: 'repository'),
             'nomPrenom',
             'HIDDEN nomPrenom' => $this->translator->trans('Participant', domain: 'repository'),

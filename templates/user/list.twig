@@ -98,7 +98,10 @@
             <tr>
                 <td>{{ user.id }}</td>
                 <td>{{ user.username }}</td>
-                <td>{{ user.email }}</td>
+                <td>
+                    {{ user.email }}
+                    {% if user.emailContact and user.emailContact != user.email %}<br/><small class="text-muted">contact : {{ user.emailContact }}</small>{% endif %}
+                </td>
                 <td>
                     {% if not user.etatCivil %}
                         <span class="text-warning">Etat-civil non renseigné</span>

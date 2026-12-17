@@ -64,6 +64,11 @@ class UserRepository extends BaseRepository implements PasswordUpgraderInterface
             $query->leftJoin($alias . '.etatCivil', 'etatCivil');
         }
 
+        // Une recherche par e-mail porte aussi sur l'e-mail de contact (souvent celui que la personne communique).
+        if (\is_string($attributes) && $alias . '.email' === $this->resolveSearchAttribute($attributes, $alias)) {
+            $attributes = [$alias . '.email', $alias . '.email_contact'];
+        }
+
         return parent::search($search, $attributes, $orderBy, $alias, $query);
     }
 
@@ -75,6 +80,7 @@ class UserRepository extends BaseRepository implements PasswordUpgraderInterface
         return [
             self::SEARCH_ALL,
             $alias . '.email',
+            $alias . '.email_contact',
             $alias . '.roles',
             $alias . '.username',
             'etatCivil.nom as nom',
@@ -118,6 +124,7 @@ class UserRepository extends BaseRepository implements PasswordUpgraderInterface
     {
         return [
             'email' => $this->translator->trans('Email', domain: 'repository'),
+            'email_contact' => $this->translator->trans('Email de contact', domain: 'repository'),
             'roles' => $this->translator->trans('Roles', domain: 'repository'),
             'username' => $this->translator->trans('Pseudo', domain: 'repository'),
             'etatCivil.nom',

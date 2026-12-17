@@ -2,6 +2,7 @@
     {% set css = 'well' %}
 {% endif %}
 
+ {% set peutDonnerBonus = is_granted('ROLE_SCENARISTE') or is_granted('ROLE_ORGA') %}
  {% if isAdmin %}
      <div class="{{ css }} border-1 border-opacity-100 border-gamemaster card p-0" data-role="gm">
          <div class="header">
@@ -305,8 +306,12 @@
              </div>
 
              <div class="card mb-4">
-                 <div class="card-header">
-                     <h6>Bonus</h6>
+                 <div class="card-header d-flex justify-content-between align-items-center">
+                     <h6 class="mb-0">Bonus</h6>
+                     {% if peutDonnerBonus %}
+                         <a class="btn btn-sm btn-secondary"
+                            href="{{ path('personnage.bonus.add', {'personnage': personnage.id }) }}">Donner un bonus</a>
+                     {% endif %}
                  </div>
                  <div class="list-group border-0">
                      {% for bonus in personnageRessourceService.getAllBonus(personnage) %}
@@ -327,12 +332,29 @@
                                  <br/>
                                  {{ bonus.description }}
                              </div>
-                             {# Todo Add a delete button for Personnage bonus (from personage_bonus table)  #}
                          </div>
                      {% else %}
                          <div class="list-group-item rounded-top-0">Aucun</div>
                      {% endfor %}
                  </div>
+                 {# Bonus donnés par un scénariste : listés depuis personnage_bonus, même si le bonus n'est plus actif, pour pouvoir les retirer #}
+                 {% set bonusManuels = personnage.personnageBonus|filter(pb => pb.source and pb.source.value == 'MANUEL') %}
+                 {% if bonusManuels|length > 0 %}
+                     <div class="card-body border-top py-2">
+                         <small class="text-muted">Donnés par un scénariste</small>
+                         <ul class="list-unstyled mb-0">
+                             {% for personnageBonus in bonusManuels %}
+                                 <li class="d-flex justify-content-between align-items-center py-1">
+                                     <span>{{ personnageBonus.bonus.titre }}{% if not personnageBonus.valid %} <span class="badge text-bg-warning rounded-pill">Inactif</span>{% endif %}</span>
+                                     {% if peutDonnerBonus %}
+                                         <a class="btn btn-sm btn-secondary"
+                                            href="{{ path('personnage.bonus.delete', {'personnage': personnage.id, 'personnageBonus': personnageBonus.id }) }}">Retirer</a>
+                                     {% endif %}
+                                 </li>
+                             {% endfor %}
+                         </ul>
+                     </div>
+                 {% endif %}
              </div>
          </div>
      </div>

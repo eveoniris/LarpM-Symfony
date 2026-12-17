@@ -1,0 +1,33 @@
+{% extends "base.email.html.twig" %}
+
+{%- block subject -%}{%- autoescape false -%}
+    Votre demande de données personnelles {{ reference }} est annulée
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre demande est annulée
+
+    Demande n° {{ reference }} : {{ type.libelle }}.
+
+    Elle a été annulée depuis votre page « Mes données » : elle ne sera pas exécutée. Ce qui a déjà été exécuté avant l'annulation (export, personnages traités en partie) reste en l'état.
+    Vous pouvez faire une nouvelle demande à tout moment : {{ urlPage }}
+
+    Si vous n'êtes pas à l'origine de cette annulation, écrivez à {{ contact }} en indiquant le numéro de demande {{ reference }}.
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre demande est annulée</h1>
+
+    <p>Demande n° <strong>{{ reference }}</strong> : {{ type.libelle }}.</p>
+
+    <p>Elle a été annulée depuis votre page « Mes données » : elle ne sera pas exécutée. Ce qui a déjà été exécuté avant l'annulation (export, personnages traités en partie) reste en l'état.</p>
+
+    {% include 'emails/button.twig' with {'linkHref': urlPage, 'linkText': 'Voir mes données'} %}
+
+    <hr style="margin-top: 30px;"/>
+    <p style="font-size: 13px;">Si vous n'êtes pas à l'origine de cette annulation, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a> en indiquant le numéro de demande <strong>{{ reference }}</strong>.</p>
+
+{%- endblock -%}

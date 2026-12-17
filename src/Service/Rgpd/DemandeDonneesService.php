@@ -30,6 +30,7 @@ class DemandeDonneesService
         private readonly AnonymisationService $anonymisation,
         private readonly ExportDonneesService $exportDonnees,
         private readonly ExportLienService $exportLien,
+        private readonly ManifestationService $manifestation,
         #[Autowire('%kernel.secret%')]
         #[\SensitiveParameter]
         private readonly string $secret,
@@ -83,6 +84,10 @@ class DemandeDonneesService
         int $exportJours = ExportDonnees::JOURS_DEFAUT,
         ?DateTimeImmutable $now = null,
     ): DemandeDonnees {
+        if (!$type->proposable()) {
+            throw new \InvalidArgumentException(sprintf('Le type %s n\'est pas une demande de la personne.', $type->value));
+        }
+
         if ([] !== $this->repository->findOuvertesPourUser($user)) {
             throw new \DomainException('Une demande est déjà en cours pour ce compte.');
         }
@@ -112,6 +117,9 @@ class DemandeDonneesService
 
         $this->entityManager->persist($demande);
         $this->entityManager->flush();
+
+        // Une demande est une manifestation de la personne : elle repousse la purge des comptes inactifs.
+        $this->manifestation->enregistrer((int) $user->getId(), $now);
 
         return $demande;
     }

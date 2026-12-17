@@ -43,12 +43,14 @@ class TraitementDemandesService
     private const string BLOCAGE_PARTICIPATION = 'participation';
     private const string BLOCAGE_HERITIER = 'heritier';
 
+    // @mago-expect lint:excessive-parameter-list
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly DemandeDonneesRepository $repository,
         private readonly AnonymisationService $anonymisation,
         private readonly DemandeDonneesMailer $mailer,
         private readonly LoggerInterface $logger,
+        private readonly ?DemandeDonneesService $demandes = null,
     ) {
     }
 
@@ -86,10 +88,32 @@ class TraitementDemandesService
         $resultat = match ($demande->getType()) {
             DemandeDonneesType::DESACTIVATION => $this->desactiver($demande, $user, $now, $appliquer),
             DemandeDonneesType::EFFACEMENT_PARTIEL, DemandeDonneesType::EFFACEMENT_TOTAL => $this->effacer($demande, $user, $now, $appliquer),
-            DemandeDonneesType::EXPORT => $this->resultat($demande, ResultatTraitement::IGNOREE, 'un export est exécuté à la confirmation'),
+            DemandeDonneesType::EXPORT => $this->exporter($demande, $user, $now, $appliquer),
+            DemandeDonneesType::INACTIVITE => $this->resultat($demande, ResultatTraitement::IGNOREE, 'une anonymisation pour inactivité est exécutée par app:comptes:purger'),
         };
 
         return $resultat->avecStatutAvant($avant);
+    }
+
+    /**
+     * Export seul resté « confirmé » : sa génération a échoué à la confirmation (traitement manuel uniquement,
+     * la commande quotidienne ne prend pas les exports). La personne a déjà confirmé, on régénère et on envoie le lien.
+     */
+    private function exporter(DemandeDonnees $demande, User $user, DateTimeImmutable $now, bool $appliquer): ResultatTraitement
+    {
+        if (DemandeDonneesStatut::CONFIRMEE !== $demande->getStatut() || !$this->demandes instanceof DemandeDonneesService) {
+            return $this->resultat($demande, ResultatTraitement::IGNOREE, 'un export est exécuté à la confirmation');
+        }
+
+        if (!$appliquer) {
+            return $this->resultat($demande, ResultatTraitement::EXECUTEE, 'générerait l\'export non produit à la confirmation');
+        }
+
+        $genere = $this->demandes->executerExport($demande, $now);
+        $erreurs = [];
+        $this->envoyerSansEchec($erreurs, fn () => $this->mailer->envoyerExportPret($user, $demande, $genere['export'], $genere['jeton']));
+
+        return $this->resultat($demande, ResultatTraitement::EXECUTEE, 'export généré, lien envoyé à la personne', $this->erreurs($erreurs));
     }
 
     private function desactiver(DemandeDonnees $demande, User $user, DateTimeImmutable $now, bool $appliquer): ResultatTraitement
@@ -113,6 +137,10 @@ class TraitementDemandesService
 
         if (!$suspendue && !$demande->peutEtreExecutee($now)) {
             return $this->resultat($demande, ResultatTraitement::ATTEND_RETRACTATION, sprintf('attend la rétractation (jusqu\'au %s)', $demande->getExecutableApres()?->format('d/m/Y H:i')));
+        }
+
+        if (true === ($demande->getPerimetre()['export_avant'] ?? false) && $this->sansExport($demande) && $this->demandes instanceof DemandeDonneesService) {
+            return $this->genererExportManquant($demande, $user, $now, $appliquer);
         }
 
         if (true === ($demande->getPerimetre()['export_avant'] ?? false) && !$this->exportLibere($demande, $now)) {
@@ -139,6 +167,28 @@ class TraitementDemandesService
         }
 
         return $this->executer($demande, $user, $blocs, $choix, $defaut, $bloques, $now, $appliquer);
+    }
+
+    private function sansExport(DemandeDonnees $demande): bool
+    {
+        return 0 === $this->entityManager->getRepository(ExportDonnees::class)->count(['demande' => $demande]);
+    }
+
+    /**
+     * Export préalable demandé mais jamais produit (échec à la confirmation) : sans lui, l'effacement attendrait
+     * indéfiniment. On le génère et l'envoie ; l'effacement attend ensuite son téléchargement comme d'habitude.
+     */
+    private function genererExportManquant(DemandeDonnees $demande, User $user, DateTimeImmutable $now, bool $appliquer): ResultatTraitement
+    {
+        if (!$appliquer || !$this->demandes instanceof DemandeDonneesService) {
+            return $this->resultat($demande, ResultatTraitement::ATTEND_EXPORT, 'générerait l\'export préalable manquant, puis attendrait son téléchargement');
+        }
+
+        $genere = $this->demandes->executerExport($demande, $now);
+        $erreurs = [];
+        $this->envoyerSansEchec($erreurs, fn () => $this->mailer->envoyerExportPret($user, $demande, $genere['export'], $genere['jeton'], true));
+
+        return $this->resultat($demande, ResultatTraitement::ATTEND_EXPORT, 'export préalable manquant généré et envoyé, l\'effacement attend son téléchargement', $this->erreurs($erreurs));
     }
 
     /** L'export préalable a été téléchargé, ou son lien est expiré ou révoqué. Sans export du tout, on attend (prudence). */

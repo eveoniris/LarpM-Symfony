@@ -13,6 +13,7 @@ use App\Service\Rgpd\DemandeDonneesService;
 use App\Service\Rgpd\ExportLienService;
 use App\Tests\Factory\UserFactory;
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -231,6 +232,32 @@ class MesDonneesTest extends WebTestCase
         $this->assertNull($this->em()->getRepository(DemandeDonnees::class)->findOneBy(['user' => $this->user->getId()]));
     }
 
+    public function testInactiviteNiProposeeNiPostable(): void
+    {
+        $this->client->loginUser($this->user);
+        $this->client->request('GET', '/mes-donnees');
+        $this->assertSelectorNotExists('input[name="type"][value="inactivite"]');
+
+        $this->poster(['type' => 'inactivite']);
+
+        $this->assertResponseStatusCodeSame(303);
+        $this->assertSame(0, $this->nombreMails('Confirmez'));
+        $this->assertNull($this->em()->getRepository(DemandeDonnees::class)->findOneBy(['user' => $this->user->getId()]));
+    }
+
+    public function testUneDemandeEstUneManifestation(): void
+    {
+        $id = (int) $this->user->getId();
+        $connexion = static::getContainer()->get(Connection::class);
+        $connexion->executeStatement("UPDATE user SET derniere_manifestation_at = '2020-01-01 00:00:00', alerte_inactivite_at = '2020-12-01 00:00:00' WHERE id = ?", [$id]);
+
+        $this->creerDemande($this->user);
+
+        $ligne = $connexion->fetchAssociative('SELECT derniere_manifestation_at, alerte_inactivite_at FROM user WHERE id = ?', [$id]);
+        $this->assertGreaterThan('2026-01-01', (string) $ligne['derniere_manifestation_at']);
+        $this->assertNull($ligne['alerte_inactivite_at']);
+    }
+
     public function testConfirmationDExportSeulGenereLeZipEtEnvoieLeMailPret(): void
     {
         $this->client->loginUser($this->user);
@@ -320,8 +347,10 @@ class MesDonneesTest extends WebTestCase
         $this->client->loginUser($this->creerUtilisateur());
         $this->client->request('GET', $lien);
 
-        $this->assertRefuse();
+        // Refus expliqué (lien valide, mauvais compte) plutôt qu'une page d'accès refusé muette.
+        $this->assertResponseRedirects('/mes-donnees', 303);
         $this->assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->derniereDemande()->getStatut());
+        $this->assertSame(0, $this->nombreMails('prêt'));
     }
 
     public function testTelechargementDuZip(): void

@@ -28,6 +28,8 @@ final class RoutesPersonnageTest extends KernelTestCase
         yield 'personnage.add.priere' => ['personnage.add.priere', '/personnage/{personnage}/priere/{priere}/add'];
         yield 'personnage.add.sort' => ['personnage.add.sort', '/personnage/{personnage}/sort/{sort}/add'];
         yield 'personnage.add.technologie' => ['personnage.add.technologie', '/personnage/{personnage}/technologie/{technologie}/add'];
+        yield 'personnage.bonus.add' => ['personnage.bonus.add', '/personnage/{personnage}/bonus/add'];
+        yield 'personnage.bonus.delete' => ['personnage.bonus.delete', '/personnage/{personnage}/bonus/{personnageBonus}/delete'];
         yield 'personnage.admin.add' => ['personnage.admin.add', '/personnage/admin/add'];
         yield 'personnage.apprentissage' => ['personnage.apprentissage', '/personnage/{personnage}/apprentissage'];
         yield 'personnage.apprentissage.delete' => ['personnage.apprentissage.delete', '/personnage/{personnage}/apprentissage/{apprentissage}/delete'];
