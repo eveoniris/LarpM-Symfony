@@ -107,8 +107,8 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         $personnage = $participant?->getPersonnage();
         static::assertNotNull($personnage);
         static::assertSame('soldat', mb_strtolower($personnage->getClasse()->getLabelMasculin()));
-        static::assertSame('Jeune', $personnage->getAge()?->getLabel());
-        static::assertContains($personnage->getGenre()?->getLabel(), ['Masculin', 'Feminin']);
+        static::assertSame('Jeune', $personnage->getAge()->getLabel());
+        static::assertContains($personnage->getGenre()->getLabel(), ['Masculin', 'Feminin']);
         static::assertSame('Joueur sans fiche', $personnage->getNom());
         static::assertSame($secondaire->getId(), $participant->getPersonnageSecondaire()?->getId());
     }
