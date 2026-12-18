@@ -27,7 +27,7 @@ use Psr\Log\NullLogger;
 
 /**
  * Les données de référence des personnages par défaut sont retrouvées par libellé ou constante nommée,
- * avec une erreur explicite si elles manquent, et seulement s'il y a un participant à servir.
+ * avec une erreur explicite si elles manquent (sauf l'archétype par défaut du second personnage, facultatif), et seulement s'il y a un participant à servir.
  */
 #[Group('unit')]
 final class PersonnageVerrouillageGnServiceReferencesTest extends TestCase
@@ -59,12 +59,23 @@ final class PersonnageVerrouillageGnServiceReferencesTest extends TestCase
         $this->service($this->createStub(ClasseRepository::class), [new Participant()], null)->lockGnSetDefaultCharacter(new Gn());
     }
 
-    public function testLeSecondPersonnageSansArchetypeDeReferenceEchoueClairement(): void
+    public function testLeSecondPersonnageSansArchetypeParDefautNEstPasAttribueSansErreur(): void
     {
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage(\sprintf('archétype (PersonnageSecondaire) n°%d', PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID));
+        $participant = new Participant();
 
-        $this->service($this->createStub(ClasseRepository::class), [new Participant()], null)->lockGnSetDefaultSecondCharacter(new Gn());
+        $this->service($this->createStub(ClasseRepository::class), [$participant], null)->lockGnSetDefaultSecondCharacter(new Gn());
+
+        static::assertNull($participant->getPersonnageSecondaire());
+    }
+
+    public function testLeSecondPersonnageRecoitLArchetypeParDefautQuandIlExiste(): void
+    {
+        $participant = new Participant();
+        $archetype = new PersonnageSecondaire();
+
+        $this->service($this->createStub(ClasseRepository::class), [$participant], $archetype)->lockGnSetDefaultSecondCharacter(new Gn());
+
+        static::assertSame($archetype, $participant->getPersonnageSecondaire());
     }
 
     /** @param list<Participant> $participants */

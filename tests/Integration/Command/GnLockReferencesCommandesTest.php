@@ -126,6 +126,24 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         $this->commande('app:gn-lock-set-default-character')->execute([]);
     }
 
+    public function testSansArchetypeParDefautLePersonnageEstCreeSansErreurEtSansArchetype(): void
+    {
+        $this->referencesParDefaut(avecArchetypeParDefaut: false);
+        $gn = GnFactory::createOne(['actif' => true, 'xp_creation' => 20]);
+        $participant = ParticipantFactory::createOne(['gn' => $gn, 'user' => UserFactory::new(), 'groupeGn' => GroupeGnFactory::createOne(['gn' => $gn])]);
+        $this->em->flush();
+        $this->em->clear();
+
+        $tester = $this->commande('app:gn-lock-set-default-character');
+        $tester->execute([]);
+
+        $tester->assertCommandIsSuccessful();
+        $this->em->clear();
+        $participant = $this->em->find(Participant::class, $participant->getId());
+        static::assertNotNull($participant?->getPersonnage());
+        static::assertNull($participant->getPersonnageSecondaire());
+    }
+
     public function testSansParticipantAServirLesReferencesNeSontPasExigees(): void
     {
         GnFactory::createOne(['actif' => true]);
@@ -154,7 +172,7 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         static::assertContains($aquilonien->getId(), $langues);
     }
 
-    private function referencesParDefaut(bool $avecClasse = true): PersonnageSecondaire
+    private function referencesParDefaut(bool $avecClasse = true, bool $avecArchetypeParDefaut = true): PersonnageSecondaire
     {
         // Des enregistrements d'identifiants quelconques occupent les premiers rangs : rien ne doit en dépendre
         ClasseFactory::createOne(['label_masculin' => 'Autre']);
@@ -167,7 +185,8 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         // Archétypes de référence aux identifiants fixés par les constantes du service
         $this->em->flush();
         $secondaire = null;
-        foreach ([PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID, PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_COMPETENCES_ID] as $id) {
+        $ids = $avecArchetypeParDefaut ? [PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID] : [];
+        foreach ([...$ids, PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_COMPETENCES_ID] as $id) {
             $this->em->getConnection()->insert('personnage_secondaire', ['id' => $id, 'classe_id' => $soldat->getId(), 'discr' => 'extended']);
             $secondaire ??= $this->em->find(PersonnageSecondaire::class, $id);
         }

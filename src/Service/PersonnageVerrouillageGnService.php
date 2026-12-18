@@ -60,10 +60,10 @@ final class PersonnageVerrouillageGnService
      */
     public const int PERSONNAGE_SECONDAIRE_COMPETENCES_ID = 2;
 
-    /** Archétype (PersonnageSecondaire) attribué aux participants qui n'en ont pas, même remarque. */
+    /** Archétype (PersonnageSecondaire) attribué aux participants qui n'en ont pas, même remarque. Facultatif : s'il est absent, il n'est pas attribué, sans erreur. */
     public const int PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID = 1;
 
-    /** Territoire de repli des personnages par défaut dont le groupe n'a pas de territoire (obligatoire dans ce cas : un personnage a toujours un territoire). */
+    /** Territoire de repli des personnages par défaut dont le groupe n'a pas de territoire (obligatoire dans ce cas : `Personnage::$territoire` est typée non nullable). */
     public const int TERRITOIRE_REPLI_ID = 1;
 
     public function __construct(
@@ -510,10 +510,11 @@ final class PersonnageVerrouillageGnService
             return;
         }
 
-        $personnageSecondaire = $personnageSecondaireRepository->find(self::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID) ?? throw $this->referenceIntrouvable(\sprintf(
-            'archétype (PersonnageSecondaire) n°%d',
-            self::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID,
-        ));
+        // Archétype par défaut absent : on ne l'attribue pas (la colonne est facultative), sans erreur
+        $personnageSecondaire = $personnageSecondaireRepository->find(self::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID);
+        if (!$personnageSecondaire instanceof PersonnageSecondaire) {
+            return;
+        }
 
         // On force les personnages sans personnage secondaire à être soldat
         $cache = 0;
