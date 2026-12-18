@@ -185,6 +185,7 @@ readonly class RetourExportService
             'Constructions',
             'Renommée',
             'Renommée (points)',
+            'Descendants',
             'Précisions',
             'Autres informations',
             'Introuvables',
@@ -217,6 +218,7 @@ readonly class RetourExportService
                 self::texte($declaration->constructions),
                 self::texte($declaration->renommee),
                 $declaration->renommeePoints ?? '',
+                $this->descendants($dossier),
                 self::texte($declaration->precisions),
                 self::texte($declaration->autres),
                 self::texte($contenu->introuvables),
@@ -274,6 +276,22 @@ readonly class RetourExportService
         $valeur = null === $valeur ? '' : trim($valeur);
 
         return 1 === preg_match('/^[=+\-@\t\r]/', $valeur) ? "'" . $valeur : $valeur;
+    }
+
+    /**
+     * Conceptions signalées dans le retour : « nom envisagé (partenaire n°N) » séparés par « | ». Le partenaire est l'autre parent que le
+     * personnage du dossier ; jamais le joueur.
+     */
+    private function descendants(Depouillement $dossier): string
+    {
+        $numero = (int) $dossier->getNumero();
+        $libelles = [];
+        foreach ($dossier->getConceptions() as $conception) {
+            $partenaire = $conception->getParent1()->getId() === $numero ? $conception->getParent2() : $conception->getParent1();
+            $libelles[] = \sprintf('%s (partenaire n°%d)', trim((string) $conception->getNomPropose()) ?: 'sans nom', (int) $partenaire->getId());
+        }
+
+        return self::texte(implode(' | ', $libelles));
     }
 
     /**

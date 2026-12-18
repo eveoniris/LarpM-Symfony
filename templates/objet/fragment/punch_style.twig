@@ -1,0 +1,37 @@
+{# CSS commun de la zone de poinconnage (inclus dans le bloc <style> de printAll.twig et print.twig).
+   Cibles : .punch-recto / .punch-verso (cellules), .dot (repere). #}
+/* Zone de poinconnage : reglages uniques, a ajuster apres un essai papier.
+   L'etiquette est pliee sur le trait pointille central : la zone est placee
+   symetriquement de part et d'autre du pli (miroir horizontal), donc les deux
+   trous se superposent une fois plie. */
+.item {
+    --punch-size: 6mm;          /* diametre du trou */
+    --punch-offset: 3mm;        /* distance entre le pli et le bord du cercle */
+    --punch-margin: 1.5mm;      /* marge de securite sans texte autour du trou */
+    --punch-top: 8mm;           /* distance du haut de la cellule (padding et bordure inclus) au haut du cercle */
+    --punch-reserved: calc(var(--punch-offset) + var(--punch-size) + var(--punch-margin));
+}
+
+.punch-recto, .punch-verso {
+    position: relative;
+    box-sizing: border-box;
+}
+
+.dot {
+    position: absolute;
+    top: var(--punch-top);
+    width: var(--punch-size);
+    height: var(--punch-size);
+    box-sizing: border-box;
+    border: 1px dashed #000;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, .6);
+}
+
+/* Recto : cote droit (pres du pli). Verso : cote gauche (miroir). */
+.punch-recto .dot { right: var(--punch-offset); }
+.punch-verso .dot { left: var(--punch-offset); }
+
+/* Bande reservee : le texte ne peut pas passer sous le trou. */
+.punch-recto { padding-right: var(--punch-reserved); }
+.punch-verso { padding-left: var(--punch-reserved); }

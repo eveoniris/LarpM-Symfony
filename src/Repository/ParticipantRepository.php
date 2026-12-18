@@ -54,6 +54,45 @@ class ParticipantRepository extends BaseRepository
     }
 
     /**
+     * Membres d'une session de groupe avec tout ce que l'export CSV lit (compte, état civil, personnage, classe,
+     * croyances et niveaux de ferveur), en une seule requête : aucune lecture paresseuse pendant l'export.
+     *
+     * @return list<Participant>
+     */
+    public function findPourExportMembres(GroupeGn $session): array
+    {
+        /** @var list<Participant> */
+        return $this
+            ->getEntityManager()
+            ->createQueryBuilder()
+            ->select('pt', 'u', 'ec', 'p', 'pu', 'puec', 'pup', 'pupgn', 'ppt', 'pptgn', 'c', 'pr', 'r', 'rl')
+            ->from(Participant::class, 'pt')
+            ->innerJoin('pt.user', 'u')
+            ->leftJoin('u.etatCivil', 'ec')
+            ->leftJoin('pt.personnage', 'p')
+            // « sensible » se lit sur le compte du personnage (âge du joueur) : on le charge ici pour éviter une requête par membre
+            ->leftJoin('p.user', 'pu')
+            ->leftJoin('pu.etatCivil', 'puec')
+            ->leftJoin('pu.participants', 'pup')
+            ->leftJoin('pup.gn', 'pupgn')
+            // Participations du personnage : la date du premier GN se calcule sans requête supplémentaire
+            ->leftJoin('p.participants', 'ppt')
+            ->leftJoin('ppt.gn', 'pptgn')
+            ->leftJoin('p.classe', 'c')
+            ->leftJoin('p.personnagesReligions', 'pr')
+            ->leftJoin('pr.religion', 'r')
+            ->leftJoin('pr.religionLevel', 'rl')
+            ->andWhere('pt.groupeGn = :session')
+            ->setParameter('session', $session)
+            ->orderBy('ec.nom', 'ASC')
+            ->addOrderBy('ec.prenom', 'ASC')
+            ->addOrderBy('pt.id', 'ASC')
+            ->addOrderBy('r.label', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * @return array<int, Participant>
      */
     public function findAll(): array

@@ -25,7 +25,7 @@ class Message extends BaseMessage
         return null === $this->getUserRelatedByAuteur();
     }
 
-    /** Nom affiché pour l'expéditeur : personnage, sinon nom d'utilisateur, sinon « Équipe de gestion ». */
+    /** Nom affiché pour l'expéditeur : personnage selon le choix de l'auteur, sinon nom d'utilisateur, sinon « Équipe de gestion ». */
     public function getAuteurLabel(): string
     {
         $auteur = $this->getUserRelatedByAuteur();
@@ -33,6 +33,8 @@ class Message extends BaseMessage
             return self::SYSTEM_AUTEUR_LABEL;
         }
 
-        return $auteur->getPersonnage()?->getPublicName() ?? $auteur->getUserName();
+        $personnage = $auteur->getPersonnage();
+
+        return null === $personnage ? $auteur->getUserName() : $this->getAffichageExpediteur()->formater($personnage);
     }
 }
