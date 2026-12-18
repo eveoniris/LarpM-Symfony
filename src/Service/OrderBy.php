@@ -21,6 +21,9 @@ final class OrderBy
     /** @var array<string, string> */
     private array $orders = [];
 
+    /** @var array<string, string> */
+    private array $defaultOrders = [];
+
     public function __construct(
         private RequestStack $requestStack,
     ) {
@@ -143,6 +146,24 @@ final class OrderBy
     public function getOrders(): array
     {
         return $this->orders;
+    }
+
+    /**
+     * Tri par défaut déclaré par le contrôleur : repli quand le tri demandé dans la requête n'est pas exploitable.
+     *
+     * @return array<string, string>
+     */
+    public function getDefaultOrders(): array
+    {
+        return $this->defaultOrders;
+    }
+
+    /** @param array<string, string> $orders */
+    public function setDefaultOrders(array $orders): self
+    {
+        $this->defaultOrders = $orders;
+
+        return $this;
     }
 
     /** @param array<string, string> $ordersBy */
