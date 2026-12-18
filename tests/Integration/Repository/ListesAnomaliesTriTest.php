@@ -22,7 +22,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[Group('integration')]
 final class ListesAnomaliesTriTest extends KernelTestCase
 {
-    /** @param array<string, string> $parametres */
+    /**
+     * @param class-string          $entite
+     * @param array<string, string> $parametres
+     * @param array<string, string> $defauts
+     */
     private function requete(string $entite, array $parametres = [], array $defauts = []): string
     {
         self::bootKernel();
@@ -34,7 +38,8 @@ final class ListesAnomaliesTriTest extends KernelTestCase
         $orderBy = (new OrderBy($pile))->setDefaultOrders($defauts);
 
         $qb = $repository->search(null, BaseRepository::SEARCH_NOONE, $orderBy);
-        static::assertNotNull($qb->getQuery()->getAST());
+        // Analyse le DQL : une exception est levée s'il est invalide.
+        $qb->getQuery()->getAST();
 
         return $qb->getDQL();
     }
