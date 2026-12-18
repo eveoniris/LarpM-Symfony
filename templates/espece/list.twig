@@ -66,10 +66,12 @@
                                title="Personnages associés"
                                href="{{ path('espece.personnages',{'espece':espece.id}) }}"><i
                                         class="fa fa-users"></i> Personnages ({{ espece.personnages|length }})</a>
+                            {% if espece.id != humainId %}
                             <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                                title="Supprimer"
                                href="{{ path('espece.delete',{'espece':espece.id}) }}"><i
                                         class="fa fa-eraser"></i> Supprimer</a>
+                            {% endif %}
                         </div>
                     </div>
                 </td>

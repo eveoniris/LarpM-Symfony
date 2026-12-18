@@ -9,6 +9,7 @@ use App\Entity\Personnage;
 use App\Entity\PersonnagesReligions;
 use App\Entity\Priere;
 use App\Entity\Religion;
+use App\Entity\User;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Enum\TriggerType;
@@ -16,7 +17,9 @@ use App\Form\Personnage\PersonnageReligionType;
 use App\Repository\PriereRepository;
 use App\Repository\ReligionLevelRepository;
 use App\Security\MultiRolesExpression;
+use App\Security\Voter\PersonnageVoter;
 use App\Service\PagerService;
+use App\Service\PersonnageReligionNiveauService;
 use App\Service\PersonnageService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -192,6 +195,92 @@ final class PersonnageReligionController extends AbstractPersonnageController
             'religions' => $availableReligions,
             'pretreSansReligionFervente' => $pretreSansReligionFervente,
         ]);
+    }
+
+    /**
+     * Page où le joueur modifie d'un palier le niveau d'une de ses religions (règle REL-03).
+     */
+    #[Route('/{personnage}/religion/niveau', name: 'religion.niveau')]
+    public function religionNiveauAction(
+        #[MapEntity]
+        Personnage $personnage,
+        PersonnageReligionNiveauService $niveauService,
+    ): RedirectResponse|Response {
+        $this->denyUnlessJoueur($personnage);
+
+        $refus = [];
+        foreach ($personnage->getPersonnagesReligions() as $lien) {
+            $refus[$lien->getId()] = [
+                1 => $niveauService->refus($personnage, $lien, 1),
+                -1 => $niveauService->refus($personnage, $lien, -1),
+            ];
+        }
+
+        return $this->render('personnage/religion_niveau.twig', [
+            'personnage' => $personnage,
+            'refus' => $refus,
+            'dejaModifie' => $niveauService->aDejaModifie($personnage),
+            'verrouille' => $personnage->isModificationVerrouillee(),
+        ]);
+    }
+
+    /**
+     * Monte ou descend d'un palier le niveau d'une religion du personnage (règle REL-03, journalisé).
+     */
+    #[Route('/{personnage}/religion/{personnageReligion}/niveau/{sens}', name: 'religion.niveau.modifier', requirements: ['sens' => 'monter|descendre'], methods: ['POST'])]
+    public function religionNiveauModifierAction(
+        Request $request,
+        #[MapEntity]
+        Personnage $personnage,
+        #[MapEntity]
+        PersonnagesReligions $personnageReligion,
+        string $sens,
+        PersonnageReligionNiveauService $niveauService,
+    ): RedirectResponse {
+        $this->denyUnlessJoueur($personnage);
+
+        $retour = $this->redirectToRoute('personnage.religion.niveau', ['personnage' => $personnage->getId()], 303);
+
+        if (!$this->isCsrfTokenValid('religion_niveau_' . $personnageReligion->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Jeton de sécurité invalide, veuillez réessayer.');
+
+            return $retour;
+        }
+
+        if ($personnage->isModificationVerrouillee()) {
+            $this->addFlash('error', "Désolé, il n'est plus possible de modifier ce personnage.");
+
+            return $retour;
+        }
+
+        $pas = 'monter' === $sens ? 1 : -1;
+        $raison = $niveauService->refus($personnage, $personnageReligion, $pas);
+        if (null !== $raison) {
+            $this->addFlash('error', $raison);
+
+            return $retour;
+        }
+
+        $user = $this->getUser();
+        try {
+            $niveauService->appliquer($personnage, $personnageReligion, $pas, $user instanceof User ? $user : null);
+        } catch (\InvalidArgumentException $e) {
+            // requête simultanée : la modification de la période vient d'être prise par une autre requête
+            $this->addFlash('error', $e->getMessage());
+
+            return $retour;
+        }
+        $this->addFlash('success', 'Le niveau de votre religion a été modifié.');
+
+        return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'religions'], 303);
+    }
+
+    /** Réservé au joueur (interprète) du personnage, sans exception pour le staff. */
+    private function denyUnlessJoueur(Personnage $personnage): void
+    {
+        if (!$this->isGranted(PersonnageVoter::JOUEUR, $personnage)) {
+            throw $this->createAccessDeniedException();
+        }
     }
 
     /**

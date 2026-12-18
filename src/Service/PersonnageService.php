@@ -54,7 +54,12 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class PersonnageService
 {
+    public const string HUMAN_ESPECE_NOM = 'Humain';
+
     public const /* int */ MAX_PER_USER = 3;
+
+    /** Libellé de la langue donnée aux personnages qui n'en ont aucune. */
+    public const string LANGUE_PAR_DEFAUT_LABEL = 'Aquilonien';
 
     /** @var array<string, mixed> */
     public array $columnDefinitions = [
@@ -1014,9 +1019,27 @@ class PersonnageService
 
     public function getHumanEspece(): Espece
     {
+        return $this->findHumanEspece();
+    }
+
+    /** L'espèce par défaut (« Humain », sinon l'id 1) ne peut pas être supprimée. */
+    public function isHumanEspece(Espece $espece): bool
+    {
+        $human = $this->findHumanEspece();
+
+        return $human instanceof Espece && null !== $human->getId() && $human->getId() === $espece->getId();
+    }
+
+    public function getHumanEspeceId(): ?int
+    {
+        return $this->findHumanEspece()?->getId();
+    }
+
+    private function findHumanEspece(): ?Espece
+    {
         $especeRepository = $this->especeRepository;
 
-        return $especeRepository->findOneBy(['nom' => 'Humain']) ?? $especeRepository->findOneBy(['id' => 1]);
+        return $especeRepository->findOneBy(['nom' => self::HUMAN_ESPECE_NOM]) ?? $especeRepository->findOneBy(['id' => 1]);
     }
 
     /**
@@ -1080,8 +1103,8 @@ class PersonnageService
         $langueRepository = $this->langueRepository;
         $hasOne = false;
 
-        // On force les personnages sans langue à avoir Aquilonien (id=2)
-        $baseLangue = $langueRepository->find(2);
+        // On force les personnages sans langue à avoir Aquilonien (retrouvée par son libellé, pas par son identifiant)
+        $baseLangue = $langueRepository->findOneBy(['label' => self::LANGUE_PAR_DEFAUT_LABEL]);
 
         // Ajout des langues en fonction de l'origine du personnage
         $langue = $personnage->getOrigine()?->getLangue();

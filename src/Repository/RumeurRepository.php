@@ -69,7 +69,7 @@ class RumeurRepository extends BaseRepository
         $query ??= $this->createQueryBuilder($alias);
 
         $query->join($alias . '.user', 'user');
-        $query->join($alias . '.territoire', 'territoire');
+        $query->leftJoin($alias . '.territoire', 'territoire');
         $query->leftJoin($alias . '.gn', 'gn');
 
         return parent::search($search, $attributes, $orderBy, $alias, $query);

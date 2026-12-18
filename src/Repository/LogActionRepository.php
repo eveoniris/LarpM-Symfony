@@ -8,6 +8,7 @@ use App\Enum\LogActionType;
 use App\Security\IpAnonymizer;
 use App\Service\OrderBy;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Generator;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
@@ -195,6 +196,29 @@ class LogActionRepository extends BaseRepository
                 }
             }
         } while (\count($rows) === $batchSize);
+    }
+
+    /**
+     * Le personnage a-t-il modifié un niveau de religion à partir de la date donnée (depuis toujours si null) ?
+     *
+     * Le personnage est dans le JSON du log (`data.data.personnage_id`, voir PersonnageReligionNiveauService).
+     * SQL natif : filtre en base, sans hydrater les logs.
+     */
+    public function hasModificationNiveauReligion(int $personnageId, ?DateTimeInterface $depuis): bool
+    {
+        $sql = <<<'SQL'
+            SELECT 1 FROM log_action l
+            WHERE l.type = :type
+              AND JSON_UNQUOTE(JSON_EXTRACT(l.data, '$.data.personnage_id')) = :pid
+            SQL;
+        $params = ['type' => LogActionType::MODIFY_RELIGION_LEVEL->value, 'pid' => (string) $personnageId];
+
+        if (null !== $depuis) {
+            $sql .= ' AND l.date >= :depuis';
+            $params['depuis'] = $depuis->format('Y-m-d H:i:s');
+        }
+
+        return false !== $this->getEntityManager()->getConnection()->fetchOne($sql . ' LIMIT 1', $params);
     }
 
     public function getLastAgingActionDate(): ?int

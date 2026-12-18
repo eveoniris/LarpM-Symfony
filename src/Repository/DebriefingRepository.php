@@ -86,8 +86,8 @@ class DebriefingRepository extends BaseRepository
 
         return [
             'gn' => [
-                OrderBy::DESC => [$alias . '.gn' => OrderBy::ASC],
-                OrderBy::ASC => [$alias . '.gn' => OrderBy::DESC],
+                OrderBy::ASC => [$alias . '.gn' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.gn' => OrderBy::DESC],
             ],
             'groupe' => [
                 OrderBy::ASC => [$alias . '.groupe' => OrderBy::ASC],

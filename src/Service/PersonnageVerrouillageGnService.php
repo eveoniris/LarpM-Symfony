@@ -37,6 +37,35 @@ use Psr\Log\LoggerInterface;
  */
 final class PersonnageVerrouillageGnService
 {
+    /** Libellé (insensible à la casse) de la construction qui porte un sanctuaire. */
+    public const string CONSTRUCTION_SANCTUAIRE_LABEL = 'sanctuaire';
+
+    /** Rang (colonne `index`) du niveau de religion donné par un sanctuaire : le premier, « Pratiquant ». */
+    public const int RELIGION_NIVEAU_SANCTUAIRE_INDEX = 1;
+
+    /** Libellé (insensible à la casse) de la classe donnée aux joueurs sans personnage. */
+    public const string CLASSE_PAR_DEFAUT_LABEL = 'soldat';
+
+    /** Libellé de l'âge donné aux personnages créés par défaut. */
+    public const string AGE_PAR_DEFAUT_LABEL = 'Jeune';
+
+    /** Libellés des genres tirés au sort pour les personnages créés par défaut. */
+    public const string GENRE_MASCULIN_LABEL = 'Masculin';
+    public const string GENRE_FEMININ_LABEL = 'Feminin';
+
+    /**
+     * Archétype (PersonnageSecondaire) dont les compétences sont données aux personnages créés par défaut.
+     * Aucune colonne stable ne le désigne (il n'a ni code ni libellé propre) : identifiant de référence, à garder
+     * synchronisé avec les données de référence.
+     */
+    public const int PERSONNAGE_SECONDAIRE_COMPETENCES_ID = 2;
+
+    /** Archétype (PersonnageSecondaire) attribué aux participants qui n'en ont pas, même remarque. Facultatif : s'il est absent, il n'est pas attribué, sans erreur. */
+    public const int PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID = 1;
+
+    /** Territoire de repli des personnages par défaut dont le groupe n'a pas de territoire (obligatoire dans ce cas : `Personnage::$territoire` est typée non nullable). */
+    public const int TERRITOIRE_REPLI_ID = 1;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
@@ -287,7 +316,7 @@ final class PersonnageVerrouillageGnService
          * 28 => [40, 130],
          * ];*/
 
-        $religionLevel = $this->religionLevelRepository->findOneBy(['index' => 1]);
+        $religionLevel = null;
 
         /** @var Territoire[] $territoires */
         $territoires = $this->territoireRepository
@@ -295,7 +324,7 @@ final class PersonnageVerrouillageGnService
             ->join('t.constructions', 'c')
             ->where('t.sanctuaireReligion IS NOT NULL')
             ->andWhere('LOWER(c.label) = :label')
-            ->setParameter('label', 'sanctuaire')
+            ->setParameter('label', self::CONSTRUCTION_SANCTUAIRE_LABEL)
             ->getQuery()
             ->getResult();
 
@@ -342,6 +371,11 @@ final class PersonnageVerrouillageGnService
                         continue;
                     }
 
+                    $religionLevel ??= $this->religionLevelRepository->findOneBy(['index' => self::RELIGION_NIVEAU_SANCTUAIRE_INDEX]) ?? throw new \LogicException(\sprintf(
+                        'Niveau de religion de rang %d introuvable : impossible de donner les effets de sanctuaire.',
+                        self::RELIGION_NIVEAU_SANCTUAIRE_INDEX,
+                    ));
+
                     $personnageReligion = new PersonnagesReligions();
                     $personnageReligion->setPersonnage($personnage);
                     $personnageReligion->setReligion($religion);
@@ -360,26 +394,28 @@ final class PersonnageVerrouillageGnService
 
     public function lockGnSetDefaultCharacter(?Gn $gn = null): void
     {
-        $gnRepository = $this->gnRepository;
-        $classeRepository = $this->classeRepository;
-        $personnageSecondaireRepository = $this->entityManager->getRepository(PersonnageSecondaire::class);
-        $participantRepository = $this->participantRepository;
-        $gn ??= $gnRepository->findNext();
+        $gn ??= $this->gnRepository->findNext();
 
-        // Attribution par défaut
-        /** @var PersonnageSecondaire $personnageSecondaire */
-        $personnageSecondaire = $personnageSecondaireRepository->findOneBy(['id' => 2]);
+        $participants = $this->participantRepository->findAllWithoutPersonnage($gn);
+        if ([] === $participants) {
+            return;
+        }
 
+        // Données de référence résolues seulement s'il y a quelque chose à créer, avec une erreur claire si elles manquent
+        $personnageSecondaire = $this->entityManager->getRepository(PersonnageSecondaire::class)->find(self::PERSONNAGE_SECONDAIRE_COMPETENCES_ID) ?? throw $this->referenceIntrouvable(\sprintf(
+            'archétype (PersonnageSecondaire) n°%d',
+            self::PERSONNAGE_SECONDAIRE_COMPETENCES_ID,
+        ));
         // On force les joueurs sans personnage à être Soldat
-        $classe = $classeRepository->findOneBy(['id' => 14]); // Soldat
-        $cache = 0;
-        $age = $this->ageRepository->findOneBy(['id' => 1]);
-        $territoire = $this->territoireRepository->findOneBy(['id' => 1]);
-        $genreM = $this->entityManager->getRepository(Genre::class)->findOneBy(['id' => 1]);
-        $genreF = $this->entityManager->getRepository(Genre::class)->findOneBy(['id' => 2]);
+        $classe = $this->classeRepository->findOneByLabel(self::CLASSE_PAR_DEFAUT_LABEL) ?? throw $this->referenceIntrouvable(\sprintf('classe « %s »', self::CLASSE_PAR_DEFAUT_LABEL));
+        $age = $this->ageRepository->findOneBy(['label' => self::AGE_PAR_DEFAUT_LABEL]) ?? throw $this->referenceIntrouvable(\sprintf('âge « %s »', self::AGE_PAR_DEFAUT_LABEL));
+        $genreRepository = $this->entityManager->getRepository(Genre::class);
+        $genreM = $genreRepository->findOneBy(['label' => self::GENRE_MASCULIN_LABEL]) ?? throw $this->referenceIntrouvable(\sprintf('genre « %s »', self::GENRE_MASCULIN_LABEL));
+        $genreF = $genreRepository->findOneBy(['label' => self::GENRE_FEMININ_LABEL]) ?? throw $this->referenceIntrouvable(\sprintf('genre « %s »', self::GENRE_FEMININ_LABEL));
+        $territoire = $this->territoireRepository->find(self::TERRITOIRE_REPLI_ID);
 
         /** @var Participant $participant */
-        foreach ($participantRepository->findAllWithoutPersonnage($gn) as $participant) {
+        foreach ($participants as $participant) {
             if (!($personnage = $participant->getPersonnage())) {
                 $groupe = $participant->getGroupe();
 
@@ -392,7 +428,7 @@ final class PersonnageVerrouillageGnService
                     ->setGenre(1 === random_int(1, 2) ? $genreM : $genreF)
                     ->setUser($participant->getUser())
                     ->setXp($participant->getGn()->getXpCreation())
-                    ->setTerritoire($groupe?->getTerritoire() ?? $territoire);
+                    ->setTerritoire($groupe?->getTerritoire() ?? $territoire ?? throw $this->referenceIntrouvable(\sprintf('territoire n°%d', self::TERRITOIRE_REPLI_ID)));
 
                 // Langue
                 $this->personnageService->addDefaultLangue($personnage, false);
@@ -457,18 +493,32 @@ final class PersonnageVerrouillageGnService
         $this->entityManager->flush();
     }
 
+    private function referenceIntrouvable(string $description): \LogicException
+    {
+        return new \LogicException(\sprintf('Donnée de référence introuvable : %s. Vérifier les données de référence (voir les constantes de %s).', $description, self::class));
+    }
+
     public function lockGnSetDefaultSecondCharacter(?Gn $gn = null): void
     {
         $gnRepository = $this->gnRepository;
         $personnageSecondaireRepository = $this->entityManager->getRepository(PersonnageSecondaire::class);
         $participantRepository = $this->participantRepository;
         $gn ??= $gnRepository->findNext();
-        /** @var PersonnageSecondaire $personnageSecondaire */
-        $personnageSecondaire = $personnageSecondaireRepository->findOneBy(['id' => 1]);
+
+        $participants = $participantRepository->findAllWithoutPersonnageSecondaire($gn);
+        if ([] === $participants) {
+            return;
+        }
+
+        // Archétype par défaut absent : on ne l'attribue pas (la colonne est facultative), sans erreur
+        $personnageSecondaire = $personnageSecondaireRepository->find(self::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID);
+        if (!$personnageSecondaire instanceof PersonnageSecondaire) {
+            return;
+        }
 
         // On force les personnages sans personnage secondaire à être soldat
         $cache = 0;
-        foreach ($participantRepository->findAllWithoutPersonnageSecondaire($gn) as $participant) {
+        foreach ($participants as $participant) {
             $participant->setPersonnageSecondaire($personnageSecondaire);
             $this->entityManager->persist($participant);
 

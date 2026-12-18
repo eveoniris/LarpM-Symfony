@@ -14,6 +14,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Visibilité des deux liens d'une filiation existante. Les parents ne sont pas modifiables ici :
  * le choix des parents est filtré par genre et effacerait un parent qui ne correspond pas au filtre.
+ *
+ * @extends AbstractType<PersonnageLignee>
  */
 class PersonnageLigneeVisibiliteType extends AbstractType
 {

@@ -1,7 +1,7 @@
 parameters:
     level: 6
     phpVersion: 80500
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
     paths:
         - bin/
         - config/
@@ -25,12 +25,7 @@ parameters:
         # Install phpstan/phpstan-doctrine to fix this properly.
         - '#Call to an undefined method Doctrine\\ORM\\EntityRepository(<[^>]+>)?::#'
 
-        # Doctrine magic methods like findByLastName(), findByFirstName() work at runtime via __call()
-        - '#Call to an undefined method App\\Repository\\ParticipantRepository::findBy(LastName|FirstName)\(\)#'
-
         # Legacy methods on entities not yet migrated (partial Symfony migration)
-        - '#Call to an undefined method App\\Entity\\Participant::(removeGroupe|getTavernId|setTavernId)\(\)#'
-        - '#Call to an undefined method App\\Entity\\Groupe::(getExportValue|getParticipants|getBackground)\(\)#'
         - '#Call to an undefined method App\\Entity\\User::(getUserHasBillets|getGroupes|getParticipantByGroupe)\(\)#'
         - '#Call to an undefined method App\\Entity\\BaseAppelation::stepCount\(\)#'
 
