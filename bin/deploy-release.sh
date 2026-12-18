@@ -239,6 +239,9 @@ cd "$root"
 
 migrations_pending=false
 if [ "$RUN_MIGRATIONS" = true ]; then
+    # Base injoignable : échec ici, sans maintenance. Sinon up-to-date échouerait aussi, et l'erreur
+    # passerait pour des migrations en attente.
+    php "$release/bin/console" dbal:run-sql 'SELECT 1' >/dev/null || fail "Base de données injoignable, current inchangé"
     if ! APP_ENV=prod php "$release/bin/console" doctrine:migrations:up-to-date >/dev/null 2>&1; then
         migrations_pending=true
     fi
