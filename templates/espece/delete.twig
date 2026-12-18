@@ -1,0 +1,39 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Supprimer une espèce{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' :
+        [
+            {'name' : 'Liste des espèces', 'route': path('espece.list') },
+            {'name' : espece.label, 'route': path('espece.detail', {'espece': espece.id}) },
+            {'name' : 'Supprimer une espèce' }
+        ]
+    } %}
+
+    <div class="well well-sm">
+        <div class="header">
+            <h5>Supprimer une espèce</h5>
+        </div>
+
+        <h3 class="border-bottom pb-2">{{ espece.label }}</h3>
+
+        <div class="alert alert-warning" role="alert" id="espece-delete-warning">
+            Vous allez <strong>supprimer définitivement l'espèce {{ espece.label }}</strong>.
+            {% if nombre > 0 %}
+                Cette espèce sera retirée aux <strong>{{ nombre }} personnage{{ nombre > 1 ? 's' : '' }}</strong>
+                qui la possèdent, ainsi que les bonus d'espèce qu'elle leur donnait.
+            {% else %}
+                Aucun personnage ne possède cette espèce.
+            {% endif %}
+        </div>
+
+        <form method="post" action="{{ path('espece.delete', {'espece': espece.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('espece_delete_' ~ espece.id) }}">
+            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+            <a class="btn btn-secondary" href="{{ path('espece.detail', {'espece': espece.id}) }}">Annuler</a>
+        </form>
+    </div>
+
+{% endblock body %}

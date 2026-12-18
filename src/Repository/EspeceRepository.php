@@ -5,10 +5,22 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Espece;
+use App\Entity\Personnage;
 use App\Service\OrderBy;
 
 class EspeceRepository extends BaseRepository
 {
+    /**
+     * Nombre de personnages porteurs de l'espèce (un COUNT : une espèce peut en compter des milliers).
+     */
+    public function countPersonnages(Espece $espece): int
+    {
+        return (int) $this->getEntityManager()
+            ->createQuery('SELECT COUNT(DISTINCT p.id) FROM ' . Personnage::class . ' p JOIN p.especes e WHERE e = :espece')
+            ->setParameter('espece', $espece)
+            ->getSingleScalarResult();
+    }
+
     /** @return array<int, string> */
     public function searchAttributes(?string $alias = null, bool $withAlias = true): array
     {
