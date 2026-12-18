@@ -45,7 +45,7 @@ RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}
 KEEP_RELEASES=${KEEP_RELEASES:-3}
 
 # Dossiers et fichiers partagés, relatifs à la racine d'une version.
-SHARED_DIRS=(private var/log var/uploads var/share var/rgpd var/information assets/img/blasons assets/img/religions/stl config/jwt)
+SHARED_DIRS=(private var/log var/uploads var/share var/rgpd var/information assets/img/blasons assets/img/religions config/jwt)
 SHARED_FILES=(var/messenger_alerte.json .env.local .env.prod.local)
 # Fichiers de shared recopiés (pas liés) dans chaque version.
 COPIED_FILES=(public/.user.ini .ovhconfig)
