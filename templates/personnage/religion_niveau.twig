@@ -1,0 +1,55 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ personnage.publicName }}{% endblock title %}
+
+{% block body %}
+    <div class="container-fluid">
+
+        {% include 'personnage/fragment/breadcrumb.twig' with {'name': "Modifier le niveau d'une religion"} %}
+
+        <div class="well">
+            <div class="header">
+                <h5>Modifier le niveau d'une religion</h5>
+            </div>
+
+            {% include '_partials/cardNotif.twig' with {
+                'type' : 'warning',
+                'content' : "Entre deux GN, vous pouvez modifier une seule fois le niveau d'une seule de vos religions, d'un seul palier (en plus ou en moins). La modification est enregistrée dans le journal."} %}
+
+            {% if dejaModifie %}
+                <div class="lm-callout mb-3" data-role="warn">
+                    <p>Vous avez déjà utilisé votre modification depuis le début de votre dernier GN. Elle sera de nouveau possible au début du prochain GN que vous jouerez.</p>
+                </div>
+            {% endif %}
+
+            <ul class="list-group">
+                {% for lien in personnage.personnagesReligions %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            {{ lien.religion.label }}
+                            <span class="badge rounded-pill text-bg-secondary">{{ lien.religionLevel.label }}</span>
+                        </span>
+                        <span class="d-flex gap-2">
+                            {% for sens, libelle in {'monter': 'Monter d\'un niveau', 'descendre': 'Descendre d\'un niveau'} %}
+                                {% set raison = refus[lien.id][sens == 'monter' ? 1 : -1] %}
+                                <form method="post" data-turbo="false"
+                                      action="{{ path('personnage.religion.niveau.modifier', {'personnage': personnage.id, 'personnageReligion': lien.id, 'sens': sens}) }}"
+                                      onsubmit="return confirm('Confirmez-vous cette modification de niveau ? Vous ne pourrez plus en faire d\'autre avant le prochain GN.');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('religion_niveau_' ~ lien.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-secondary"
+                                            {% if raison is not null %}disabled title="{{ raison }}"{% endif %}>{{ libelle }}</button>
+                                </form>
+                            {% endfor %}
+                        </span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item">Votre personnage n'a aucune religion.</li>
+                {% endfor %}
+            </ul>
+
+            <div class="mt-3">
+                <a class="btn btn-secondary" href="{{ path('personnage.detail.tab', {'personnage': personnage.id, 'tab': 'religions'}) }}">Retour</a>
+            </div>
+        </div>
+    </div>
+{% endblock body %}
