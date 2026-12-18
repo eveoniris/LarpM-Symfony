@@ -9,6 +9,8 @@ use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Mime\Email;
@@ -42,7 +44,9 @@ class MessageAffichageExpediteurTest extends MessagesTestCase
         $form['new_message[title]'] = 'Sujet ' . $choix->value;
         $form['new_message[text]'] = 'Bonjour';
         $form['new_message[UserRelatedByDestinataire]'] = (string) $option->attr('value');
-        $form['new_message[affichageExpediteur]']->select($choix->value);
+        $champ = $form['new_message[affichageExpediteur]'];
+        static::assertInstanceOf(ChoiceFormField::class, $champ);
+        $champ->select($choix->value);
         $client->submit($form);
         static::assertResponseRedirects('/messagerie');
         static::assertCount(1, $this->adressesEnFile(), 'Un e-mail de notification est en file.');
@@ -73,6 +77,12 @@ class MessageAffichageExpediteurTest extends MessagesTestCase
         static::assertInstanceOf(SendEmailMessage::class, $envoi);
         $email = $envoi->getMessage();
         static::assertInstanceOf(Email::class, $email);
+
+        // Le gabarit n'est rendu qu'à l'envoi : on le rend ici pour lire les corps texte et HTML.
+        if ($email instanceof TemplatedEmail && null === $email->getHtmlBody()) {
+            $renderer = self::getContainer()->get('twig.mime_body_renderer');
+            $renderer->render($email);
+        }
 
         return $email;
     }

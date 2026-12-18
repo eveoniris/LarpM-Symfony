@@ -58,13 +58,14 @@ final class TriParDefautPagerTest extends KernelTestCase
         static::assertStringEndsWith('ORDER BY technologie.id ASC', $dql);
     }
 
-    /** @return iterable<string, array{class-string, string}> */
+    /** @return iterable<string, array{class-string<object>, string}> */
     public static function listesSansDefaut(): iterable
     {
         yield 'Connaissance' => [Connaissance::class, 'ORDER BY connaissance.label ASC'];
         yield 'Age' => [Age::class, 'ORDER BY age.minimumValue ASC'];
     }
 
+    /** @param class-string<object> $entite */
     #[DataProvider('listesSansDefaut')]
     public function testListeSansDefautNEstPasTrieeParId(string $entite, string $attendu): void
     {
