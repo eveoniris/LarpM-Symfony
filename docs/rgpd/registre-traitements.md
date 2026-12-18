@@ -31,6 +31,12 @@ Contact RGPD : gestion@eveoniris.com
 | G Autres | Messages, notifications, fichiers (`Document`, `DepouillementPhoto`), `Debriefing`, `FicheRetourGroupe`, `Intrigue`, `Rumeur`, `Relecture` | Messages et fichiers supprimés (par défaut) ; écrits d'orga conservés avec l'auteur retiré | Écrits d'orga anonymisés |
 | Billetterie | `Billet`, `BilletSync` (email, nom, `raw_data`) | Email, nom et données brutes vidés | Référence technique HelloAsso (ID event ou ID transaction, champ à venir), montant, date |
 
+## Exports de données par les scénaristes
+
+| Export | Finalité | Données | Destinataires | Réserve |
+|---|---|---|---|---|
+| CSV des membres d'une session de groupe (`groupe.membres.export`) | Préparer le GN : suivre la composition du groupe (classe, croyances, ferveur, ancienneté du personnage) | Participant, nom, prénom, email de connexion, chef de groupe, date du premier GN du personnage, personnage, classe, croyances et niveaux de ferveur, indicateur « sensible » (`Personnage::isSensible()`, vrai pour un joueur de moins de 18 ans : l'indicateur peut donc révéler un mineur) | Scénaristes et organisateurs (`ROLE_SCENARISTE`, `ROLE_ORGA`, `ROLE_ADMIN` par héritage) | Pas d'adresse, de téléphone, de santé ni de date de naissance. Fichier téléchargé sur le poste du destinataire : à supprimer après le GN |
+
 ## Cas bloquants
 
 - **Participation à un GN à venir** : blocage total. La personne contacte gestion@eveoniris.com pour annuler la participation (billet délié, remboursement ou non), puis le traitement reprend. Pas d'anonymisation automatique.
