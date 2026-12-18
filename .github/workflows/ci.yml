@@ -10,7 +10,7 @@
 #
 # BLOQUANT
 #   - Mago format                     : passe (« All files are already formatted »)
-#   - PHPCS PSR-12                    : passe (1490 fichiers)
+#   - PHPCS PSR-12                    : passe (1508 fichiers, mesure locale sur ce79db56)
 #   - PHPStan niveau 6                : 0 erreur avec phpstan-baseline.neon régénérée
 #                                       (2026-12-18, config inchangée, reportUnmatchedIgnoredErrors: true)
 #   - composer validate --check-lock  : passe (warnings « unbound constraints » tolérés, pas --strict)
@@ -164,7 +164,7 @@ jobs:
         continue-on-error: true
 
       - name: PHP CodeSniffer — PSR-12 check
-        # BLOQUANT : passe sur main (1490 fichiers).
+        # BLOQUANT : passe sur main (1508 fichiers).
         run: ./vendor/bin/phpcs
 
       - name: Warmup du cache dev (conteneur requis par PHPStan)
@@ -295,7 +295,8 @@ jobs:
 
       - name: Seuil de couverture (lignes)
         # BLOQUANT : empêche la régression. Seuil 59 % pour main (mesure 60,70 %) : 1,7 point de marge,
-        # soit environ 760 lignes non testées ajoutées avant rouge (à 60 %, la marge tombe à ~310 lignes).
+        # soit environ 760 lignes couvertes perdues, ou environ 1290 lignes non testées ajoutées avant rouge
+        # (à 60 % : environ 310 lignes couvertes perdues, ou environ 520 lignes non testées ajoutées).
         # Ne jamais baisser ce seuil ; le relever quand la couverture progresse.
         env:
           COVERAGE_MIN_LINES: "59"

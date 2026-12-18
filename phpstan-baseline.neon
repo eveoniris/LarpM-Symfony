@@ -1453,6 +1453,18 @@ parameters:
 			path: src/Enum/EtiquetteSituation.php
 
 		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\FiliationVisibilite'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/FiliationVisibilite.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\FiliationVisibilite'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/FiliationVisibilite.php
+
+		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\GroupeGnDemandeType'' and ''BackedEnum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
