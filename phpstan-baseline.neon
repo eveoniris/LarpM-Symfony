@@ -223,12 +223,6 @@ parameters:
 			path: src/Controller/DocumentController.php
 
 		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/EspeceController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
