@@ -193,13 +193,6 @@ class MessageController extends AbstractController
         ]);
     }
 
-    private function addPersonnageToText(Message $message): void
-    {
-        if ($personnage = $this->getUser()?->getPersonnage()) {
-            $message->setText(\sprintf('%s <strong>Envoyé par</strong><br />%s %s', $message->getText(), $personnage->getNom(), $personnage->getSurnom()));
-        }
-    }
-
     private function handleForm(
         Message $message,
         Request $request,
@@ -213,8 +206,6 @@ class MessageController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $message = $form->getData();
-
-            $this->addPersonnageToText($message);
 
             $entityManager->persist($message);
             $entityManager->flush();

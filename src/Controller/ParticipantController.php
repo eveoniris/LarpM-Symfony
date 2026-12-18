@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Age;
+use App\Entity\Background;
 use App\Entity\Classe;
 use App\Entity\ExperienceGain;
 use App\Entity\GroupeGn;
@@ -90,6 +91,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Service\Attribute\Required;
 
@@ -1099,6 +1101,46 @@ class ParticipantController extends AbstractController
             'groupeGn' => $groupeGn,
             'questions' => $questions,
             'invitations' => $invitations,
+        ]);
+    }
+
+    /**
+     * Consultation en lecture seule d'une participation à un GN terminé : le joueur retrouve son personnage, son groupe
+     * et les membres DE CE GN, les informations publiques du groupe et les backgrounds de ce GN visibles pour lui.
+     * Aucun formulaire ni lien d'action : seule la lecture est offerte ici.
+     */
+    #[Route('/participant/{participant}/archive', name: 'participant.archive', requirements: ['participant' => Requirement::DIGITS], methods: ['GET'])]
+    public function archiveAction(#[MapEntity] Participant $participant): Response
+    {
+        // Le joueur concerné ou l'équipe d'organisation, comme pour la page de participation
+        $this->hasAccess($participant, [Role::ORGA, Role::SCENARISTE]);
+
+        $gn = $participant->getGn();
+        if (!$gn?->isTermine()) {
+            return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
+        }
+
+        // Le groupe de l'époque est celui de la participation, jamais le groupe actuel du joueur
+        $groupeGn = $participant->getGroupeGn();
+        $groupe = $groupeGn?->getGroupe();
+        $personnage = $participant->getPersonnage();
+
+        $backgrounds = [];
+        if ($groupe) {
+            $backgrounds = $this->groupeService
+                ->getGroupeBackgroundsVisibleForCurrentUser($groupe)
+                ->filter(static fn (Background $background): bool => $background->getGn()?->getId() === $gn->getId())
+                ->getValues();
+        }
+
+        return $this->render('participant/archive.twig', [
+            'participant' => $participant,
+            'gn' => $gn,
+            'groupeGn' => $groupeGn,
+            'groupe' => $groupe,
+            'personnage' => $personnage,
+            'membres' => $groupeGn ? $groupeGn->getParticipants() : [],
+            'backgrounds' => $backgrounds,
         ]);
     }
 
