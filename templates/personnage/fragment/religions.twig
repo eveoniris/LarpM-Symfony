@@ -14,6 +14,13 @@
            href="{{ path('personnage.religion.add',{'personnage': personnage.id}) }}">
             <i class="fa-solid fa-person-praying"></i>
             Nouvelle</a>
+        {% if personnage.vivant and is_granted('PERSONNAGE_JOUEUR', personnage) %}
+            <a class="btn btn-secondary ms-2" data-bs-toggle="tooltip" data-bs-placement="bottom"
+               title="Monter ou descendre d'un niveau une de vos religions (une fois entre deux GN)"
+               href="{{ path('personnage.religion.niveau', {'personnage': personnage.id}) }}">
+                <i class="fa-solid fa-sliders"></i>
+                Modifier un niveau</a>
+        {% endif %}
     </div>
 
     <div class="card">
