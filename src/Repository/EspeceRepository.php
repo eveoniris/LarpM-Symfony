@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Espece;
+use App\Entity\EspeceBonus;
 use App\Entity\Personnage;
+use App\Entity\PersonnageBonus;
+use App\Enum\PersonnageBonusSource;
+use App\Enum\Status;
 use App\Service\OrderBy;
 
 class EspeceRepository extends BaseRepository
@@ -15,10 +19,37 @@ class EspeceRepository extends BaseRepository
      */
     public function countPersonnages(Espece $espece): int
     {
-        return (int) $this->getEntityManager()
+        return (int) $this
+            ->getEntityManager()
             ->createQuery('SELECT COUNT(DISTINCT p.id) FROM ' . Personnage::class . ' p JOIN p.especes e WHERE e = :espece')
             ->setParameter('espece', $espece)
             ->getSingleScalarResult();
+    }
+
+    /**
+     * Bonus actifs de l'espèce, avec le nombre de personnages qui les portent via l'espèce (une seule requête).
+     *
+     * @return list<array{especeBonus: EspeceBonus, personnages: int}>
+     */
+    public function findBonusActifsAvecPersonnages(Espece $espece): array
+    {
+        /** @var list<array{0: EspeceBonus, personnages: int|string}> $rows */
+        $rows = $this
+            ->getEntityManager()
+            ->createQuery(
+                'SELECT eb, b, (SELECT COUNT(DISTINCT IDENTITY(pb.personnage)) FROM '
+                . PersonnageBonus::class
+                . ' pb'
+                . ' WHERE pb.espece = eb.espece AND pb.bonus = eb.bonus AND (pb.source = :source OR pb.source IS NULL)) AS personnages'
+                . ' FROM '
+                . EspeceBonus::class
+                . ' eb JOIN eb.bonus b'
+                . ' WHERE eb.espece = :espece AND eb.status = :status ORDER BY b.titre ASC, eb.id ASC',
+            )
+            ->setParameters(['espece' => $espece, 'source' => PersonnageBonusSource::ESPECE->value, 'status' => Status::ACTIVE->value])
+            ->getResult();
+
+        return array_map(static fn (array $row): array => ['especeBonus' => $row[0], 'personnages' => (int) $row['personnages']], $rows);
     }
 
     /** @return array<int, string> */

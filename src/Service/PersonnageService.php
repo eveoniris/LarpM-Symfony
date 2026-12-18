@@ -54,6 +54,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class PersonnageService
 {
+    public const string HUMAN_ESPECE_NOM = 'Humain';
+
     public const /* int */ MAX_PER_USER = 3;
 
     /** @var array<string, mixed> */
@@ -1014,9 +1016,27 @@ class PersonnageService
 
     public function getHumanEspece(): Espece
     {
+        return $this->findHumanEspece();
+    }
+
+    /** L'espèce par défaut (« Humain », sinon l'id 1) ne peut pas être supprimée. */
+    public function isHumanEspece(Espece $espece): bool
+    {
+        $human = $this->findHumanEspece();
+
+        return $human instanceof Espece && null !== $human->getId() && $human->getId() === $espece->getId();
+    }
+
+    public function getHumanEspeceId(): ?int
+    {
+        return $this->findHumanEspece()?->getId();
+    }
+
+    private function findHumanEspece(): ?Espece
+    {
         $especeRepository = $this->especeRepository;
 
-        return $especeRepository->findOneBy(['nom' => 'Humain']) ?? $especeRepository->findOneBy(['id' => 1]);
+        return $especeRepository->findOneBy(['nom' => self::HUMAN_ESPECE_NOM]) ?? $especeRepository->findOneBy(['id' => 1]);
     }
 
     /**

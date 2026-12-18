@@ -38,7 +38,7 @@ class EspeceController extends AbstractController
     #[Route(name: 'index')]
     #[Route(name: 'list')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE), message: 'You are not allowed to access to this.')]
-    public function indexAction(Request $request, PagerService $pagerService, EspeceRepository $repository): Response
+    public function indexAction(Request $request, PagerService $pagerService, EspeceRepository $repository, PersonnageService $personnageService): Response
     {
         $pagerService->setRequest($request)->setRepository($repository);
 
@@ -47,6 +47,7 @@ class EspeceController extends AbstractController
         return $this->render('espece/list.twig', [
             'pagerService' => $pagerService,
             'paginator' => $repository->searchPaginated($pagerService),
+            'humainId' => $personnageService->getHumanEspeceId(),
         ]);
     }
 
@@ -78,6 +79,7 @@ class EspeceController extends AbstractController
         return $this->render('espece/detail.twig', [
             'espece' => $espece,
             'isAdmin' => $isAdmin,
+            'humainId' => $personnageService->getHumanEspeceId(),
         ]);
     }
 
@@ -90,8 +92,15 @@ class EspeceController extends AbstractController
 
     #[Route('/{espece}/delete', name: 'delete', requirements: ['espece' => Requirement::DIGITS], methods: ['GET', 'POST'])]
     #[IsGranted(new MultiRolesExpression(Role::COHERENCE))]
-    public function deleteAction(Request $request, #[MapEntity] Espece $espece, EspeceRepository $repository): RedirectResponse|Response
+    public function deleteAction(Request $request, #[MapEntity] Espece $espece, EspeceRepository $repository, PersonnageService $personnageService): RedirectResponse|Response
     {
+        // L'espèce par défaut est verrouillée : ni confirmation, ni suppression
+        if ($personnageService->isHumanEspece($espece)) {
+            $this->addFlash('error', "L'espèce par défaut « " . $espece->getLabel() . ' » ne peut pas être supprimée.');
+
+            return $this->redirectToRoute('espece.detail', ['espece' => $espece->getId()], 303);
+        }
+
         $nombre = $repository->countPersonnages($espece);
 
         if ($request->isMethod('POST')) {
@@ -99,7 +108,8 @@ class EspeceController extends AbstractController
                 throw $this->createAccessDeniedException('Jeton CSRF invalide.');
             }
 
-            // Règle : tout ou rien. Les personnages perdent l'espèce (et ses bonus), puis l'espèce disparaît.
+            // Règle : tout ou rien. Les personnages perdent l'espèce et les bonus qu'elle donnait (source ESPECE ou inconnue) ;
+            // les bonus d'autres sources (MANUEL, ORIGINE) sont conservés, seul leur lien vers l'espèce est coupé. EspeceBonus part en cascade.
             $this->entityManager->wrapInTransaction(function () use ($espece): void {
                 $this->entityManager
                     ->createQuery('DELETE FROM ' . PersonnageBonus::class . ' pb WHERE pb.espece = :espece AND (pb.source = :source OR pb.source IS NULL)')
@@ -122,6 +132,7 @@ class EspeceController extends AbstractController
         return $this->render('espece/delete.twig', [
             'espece' => $espece,
             'nombre' => $nombre,
+            'bonus' => $repository->findBonusActifsAvecPersonnages($espece),
         ]);
     }
 

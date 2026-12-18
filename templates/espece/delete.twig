@@ -29,6 +29,23 @@
             {% endif %}
         </div>
 
+        {% if bonus|length > 0 %}
+            <div class="alert alert-info" role="alert" id="espece-delete-bonus">
+                <strong>Bonus actifs de cette espèce, supprimés avec elle :</strong>
+                <ul class="mb-0 mt-2">
+                    {% for ligne in bonus %}
+                        <li>
+                            <span class="badge bg-secondary me-1">{{ ligne.especeBonus.bonus.type ? ligne.especeBonus.bonus.type.value : '?' }}</span>
+                            {{ ligne.especeBonus.bonus.titre ?? '-' }}
+                            {% if ligne.especeBonus.bonus.valeur is not null %}(valeur : {{ ligne.especeBonus.bonus.valeur }}){% endif %}
+                            : porté par {{ ligne.personnages }} personnage{{ ligne.personnages > 1 ? 's' : '' }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <small class="d-block mt-2">Les bonus d'une autre source (donnés à la main, d'origine) sont conservés.</small>
+            </div>
+        {% endif %}
+
         <form method="post" action="{{ path('espece.delete', {'espece': espece.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('espece_delete_' ~ espece.id) }}">
             <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
