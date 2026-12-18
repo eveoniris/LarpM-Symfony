@@ -75,11 +75,33 @@ class ReligionController extends AbstractController
     #[Route('/religion/{religion}/blason', name: 'religion.blason', methods: ['GET'])]
     public function blasonAction(#[MapEntity] Religion $religion): Response
     {
-        $blason = $religion->getBlason();
-        $filename = __DIR__ . '/../../assets/img/religions/' . $blason;
+        $blason = basename($religion->getBlason());
+        $filename = null;
+
+        if ('' !== $blason) {
+            // Dossier courant (religions), repli sur l'ancien dossier d'upload (blasons).
+            foreach (['religions', 'blasons'] as $dossier) {
+                $candidat = __DIR__ . '/../../assets/img/' . $dossier . '/' . $blason;
+                if (is_file($candidat)) {
+                    $filename = $candidat;
+
+                    break;
+                }
+            }
+        }
+
+        if (null === $filename) {
+            throw $this->createNotFoundException('Blason introuvable.');
+        }
+
+        $mime = match (strtolower(pathinfo($filename, \PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'bmp' => 'image/bmp',
+            default => 'image/png',
+        };
 
         $response = new Response((string) file_get_contents($filename));
-        $response->headers->set('Content-Type', 'image/png');
+        $response->headers->set('Content-Type', $mime);
 
         return $response;
     }
@@ -436,7 +458,7 @@ class ReligionController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $files = $request->files->get($form->getName());
 
-            $path = __DIR__ . '/../../assets/img/blasons/';
+            $path = __DIR__ . '/../../assets/img/religions/';
             $filename = $files['blason']->getClientOriginalName();
             $extension = $files['blason']->guessExtension();
 

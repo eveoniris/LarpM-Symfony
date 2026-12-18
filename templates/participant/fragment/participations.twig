@@ -78,8 +78,8 @@
                         <span class="text-muted">Aucun personnage</span>
                     {% else %}
                         {% if participant.session %}
-                            <div class="w-100 d-flex justify-content-center">
-                                <a class="btn btn-sm btn-secondary me-2"
+                            <div class="w-100 d-flex flex-wrap gap-2 justify-content-center">
+                                <a class="btn btn-sm btn-secondary"
                                    href="{{ path('participant.personnage.old', {'participant': participant.id}) }}">
                                     <i class="fa fa-clock-rotate-left"></i> Reprendre un ancien
                                 </a>

@@ -16,6 +16,7 @@ use App\Enum\PersonnageBonusSource;
 use App\Enum\TriggerType;
 use App\Repository\PersonnageRepository;
 use App\Service\FileUploader;
+use App\Service\XpReportCalculateur;
 use App\Trait\EntityFileUploadTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -1186,13 +1187,64 @@ class Personnage extends BasePersonnage implements Stringable
     {
         $total = 0;
         foreach ($this->getExperienceGains() as $gain) {
-            $pos = strpos((string) $gain->getExplanation(), 'Suppression de la compétence');
-            if (false === $pos) {
+            if (!str_contains((string) $gain->getExplanation(), XpReportCalculateur::LIBELLE_SUPPRESSION_COMPETENCE)) {
                 $total += $gain->getXpGain();
             }
         }
 
         return $total;
+    }
+
+    /** XP rendue par les retraits de compétence (gains « Suppression de la compétence ... »). */
+    public function getXpRembourse(): int
+    {
+        $total = 0;
+        foreach ($this->getExperienceGains() as $gain) {
+            if (str_contains((string) $gain->getExplanation(), XpReportCalculateur::LIBELLE_SUPPRESSION_COMPETENCE)) {
+                $total += $gain->getXpGain();
+            }
+        }
+
+        return $total;
+    }
+
+    /** XP réellement dépensée : les usages, moins ce que les retraits de compétence ont remboursé. */
+    public function getXpDepense(): int
+    {
+        $total = 0;
+        foreach ($this->getExperienceUsages() as $usage) {
+            $total += $usage->getXpUse();
+        }
+
+        return $total - $this->getXpRembourse();
+    }
+
+    /**
+     * Compétences détenues sans XP dépensée (don d'un administrateur, bonus), hors compétences de création : aucun usage payant
+     * n'existe pour elles, un retrait ne rembourse donc rien.
+     *
+     * @return list<Competence>
+     */
+    public function getCompetencesSansDepense(): array
+    {
+        $payees = [];
+        foreach ($this->getExperienceUsages() as $usage) {
+            if ($usage->getXpUse() > 0 && null !== $usage->getCompetence()) {
+                $payees[$usage->getCompetence()->getId()] = true;
+            }
+        }
+
+        $creations = $this->getClasse()->getCompetenceFamilyCreations();
+        $offertes = [];
+        foreach ($this->getCompetences() as $competence) {
+            // Les compétences de création (niveau 1 d'une famille de création de la classe) sont gratuites par règle.
+            $estCreation = Level::NIVEAU_1 === $competence->getLevel()?->getIndex() && $creations->contains($competence->getCompetenceFamily());
+            if (!$estCreation && !isset($payees[$competence->getId()])) {
+                $offertes[] = $competence;
+            }
+        }
+
+        return $offertes;
     }
 
     /**
