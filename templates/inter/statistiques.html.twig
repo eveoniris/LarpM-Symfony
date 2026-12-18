@@ -61,7 +61,7 @@
                             <span class="{{ beta ? 'lm-count' : 'badge text-bg-secondary' }}" title="Personnages">{{ famille.total }}</span>
                         </h5>
                     </div>
-                    <table class="table table-sm table-bordered mb-2">
+                    <div class="table-responsive"><table class="table table-sm table-bordered mb-2">
                         <tbody>
                         {% for index, niveau in niveaux %}
                             {% if famille.niveaux[index] is defined and (famille.niveaux[index] > 0 or index <= 4) %}
@@ -78,7 +78,7 @@
                             <td class="text-center col-3">{{ famille.total }}</td>
                         </tr>
                         </tfoot>
-                    </table>
+                    </table></div>
                     {% if famille.personnages is not empty %}
                         <details>
                             <summary class="small">Voir les {{ famille.total }} personnage(s)</summary>

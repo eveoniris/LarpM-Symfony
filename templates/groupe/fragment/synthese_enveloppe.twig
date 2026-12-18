@@ -6,7 +6,7 @@
         <div class="card mb-3">
             <div class="card-header"><strong>Richesse totale</strong></div>
             <div class="card-body p-2">
-                <table class="table table-sm mb-0">
+                <div class="table-responsive"><table class="table table-sm mb-0">
                     {% macro popa(pa) %}
                         {%- set po = ((pa - pa % 10) / 10)|round -%}
                         {%- set reste = pa % 10 -%}
@@ -46,7 +46,7 @@
                             <td class="text-end"><strong>{{ _self.popa(syntheseRichesse.total) }}</strong></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </div>
     </div>
@@ -58,7 +58,7 @@
                 {% if syntheseRessources is empty %}
                     <p class="text-muted mb-0">Aucune ressource</p>
                 {% else %}
-                    <table class="table table-sm mb-0">
+                    <div class="table-responsive"><table class="table table-sm mb-0">
                         <tbody>
                             {% for label, quantite in syntheseRessources %}
                             <tr>
@@ -67,7 +67,7 @@
                             </tr>
                             {% endfor %}
                         </tbody>
-                    </table>
+                    </table></div>
                 {% endif %}
             </div>
         </div>
@@ -80,7 +80,7 @@
                 {% if syntheseIngredients is empty %}
                     <p class="text-muted mb-0">Aucun ingrédient</p>
                 {% else %}
-                    <table class="table table-sm mb-0">
+                    <div class="table-responsive"><table class="table table-sm mb-0">
                         <tbody>
                             {% for label, quantite in syntheseIngredients %}
                             <tr>
@@ -89,7 +89,7 @@
                             </tr>
                             {% endfor %}
                         </tbody>
-                    </table>
+                    </table></div>
                 {% endif %}
             </div>
         </div>
