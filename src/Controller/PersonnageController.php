@@ -33,6 +33,7 @@ use App\Repository\TerritoireRepository;
 use App\Repository\UserRepository;
 use App\Repository\XpReportRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\FiliationVisibiliteService;
 use App\Service\ConsultationObjetService;
 use App\Service\CreationPersonnageService;
 use App\Service\XpReportCalculateur;
@@ -312,11 +313,21 @@ class PersonnageController extends AbstractPersonnageController
             // La suppression est tracée par DeletionLogListener ; on y ajoute les utilisateurs détachés
             $this->annotateDeletion($personnage, null, ['detached_user_ids' => $detachedUserIds]);
 
-            // Participations aux inter-jeux (entité InterJeuPersonnage sans relation inverse sur Personnage)
-            $this->entityManager->getConnection()->executeStatement('DELETE FROM inter_jeu_personnage WHERE personnage_id = :id', ['id' => $personnage->getId()]);
-
+            $personnageId = $personnage->getId();
             $this->entityManager->remove($personnage);
-            $this->entityManager->flush();
+
+            $this->entityManager->wrapInTransaction(function () use ($personnageId): void {
+                $connection = $this->entityManager->getConnection();
+                // Participations aux inter-jeux (entité InterJeuPersonnage sans relation inverse sur Personnage)
+                $connection->executeStatement('DELETE FROM inter_jeu_personnage WHERE personnage_id = :id', ['id' => $personnageId]);
+
+                // Chronologie : la collection ORM ne ramène que les lignes de discriminant « extended ».
+                // Une ligne d'un autre discriminant (héritée de l'ancien schéma) échappe au remove() et
+                // bloque la suppression du personnage (FK personnage_id en RESTRICT) : purge par SQL.
+                $connection->executeStatement('DELETE FROM personnages_chronologie WHERE personnage_id = :id', ['id' => $personnageId]);
+
+                $this->entityManager->flush();
+            });
 
             $this->addFlash('success', 'Le personnage a été supprimé.');
 
@@ -564,7 +575,7 @@ class PersonnageController extends AbstractPersonnageController
         #[MapEntity]
         Personnage $personnage,
         EnveloppeLigneRepository $enveloppeLigneRepository,
-        PersonnageRepository $personnageRepository,
+        FiliationVisibiliteService $filiationVisibilite,
         string $tab = 'general',
     ): Response {
         // Fiche publique: Disabled for now
@@ -580,7 +591,6 @@ class PersonnageController extends AbstractPersonnageController
             $this->entityManager->flush();
         }
 
-        $descendants = $personnageRepository->findDescendants($personnage);
         if (!$this->container->get('twig')->getLoader()->exists('personnage/fragment/tab_' . $tab . '.twig')) {
             $tab = 'general';
         }
@@ -590,7 +600,7 @@ class PersonnageController extends AbstractPersonnageController
 
         return $this->render('personnage/detail.twig', [
             'personnage' => $personnage,
-            'descendants' => $descendants,
+            'filiation' => $filiationVisibilite->filiation($personnage),
             'langueMateriel' => $personnage->getLangueMateriel(),
             'participant' => $personnage->getLastParticipant(),
             'tab' => $tab,

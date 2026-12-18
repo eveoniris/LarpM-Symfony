@@ -48,7 +48,7 @@ class BaseRelecture
     #[JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false)]
     protected ?User $user = null;
 
-    #[ManyToOne(targetEntity: Intrigue::class, cascade: ['persist', 'remove'], inversedBy: 'relectures')]
+    #[ManyToOne(targetEntity: Intrigue::class, cascade: ['persist'], inversedBy: 'relectures')]
     #[JoinColumn(name: 'intrigue_id', referencedColumnName: 'id', nullable: false)]
     protected Intrigue $intrigue;
 

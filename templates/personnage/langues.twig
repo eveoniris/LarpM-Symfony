@@ -33,7 +33,7 @@
                             {% endif %}
                         </div>
                         {% if personnageLangue.id is defined and personnageLangue.id %}
-                            <div class="d-flex gap-2">
+                            <div class="d-flex flex-wrap gap-2">
                                 <a class="btn btn-sm btn-secondary"
                                    href="{{ path('personnage.edit.langue', {'personnage': personnage.id, 'personnageLangue' : personnageLangue.id }) }}">Modifier la source</a>
                                 <a class="btn btn-sm btn-secondary"

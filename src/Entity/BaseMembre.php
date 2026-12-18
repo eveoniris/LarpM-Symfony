@@ -26,7 +26,7 @@ abstract class BaseMembre
     protected ?int $id = null;
 
     #[Column(type: Types::BOOLEAN, nullable: true)]
-    protected bool $secret = false;
+    protected ?bool $secret = false;
 
     #[ManyToOne(targetEntity: Personnage::class, inversedBy: 'membres')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id', nullable: false)]
@@ -98,7 +98,7 @@ abstract class BaseMembre
      */
     public function getSecret(): bool
     {
-        return $this->secret;
+        return (bool) $this->secret;
     }
 
     /**

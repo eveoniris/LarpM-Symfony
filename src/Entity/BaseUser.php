@@ -209,7 +209,7 @@ abstract class BaseUser
     #[JoinColumn(name: 'etat_civil_id', referencedColumnName: 'id')]
     protected ?EtatCivil $etatCivil = null;
 
-    #[ORM\ManyToOne(targetEntity: Personnage::class, cascade: ['persist', 'remove'], inversedBy: 'users')]
+    #[ORM\ManyToOne(targetEntity: Personnage::class, cascade: ['persist'], inversedBy: 'users')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id')]
     protected ?Personnage $personnage = null;
 

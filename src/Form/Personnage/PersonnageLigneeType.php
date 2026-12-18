@@ -6,10 +6,12 @@ namespace App\Form\Personnage;
 
 use App\Entity\Lignee;
 use App\Entity\Personnage;
+use App\Enum\FiliationVisibilite;
 use App\Repository\LigneeRepository;
 use App\Repository\PersonnageRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -45,6 +47,15 @@ class PersonnageLigneeType extends AbstractType
             'empty_data' => null,
             'class' => Lignee::class,
             'query_builder' => static fn (LigneeRepository $pr) => $pr->createQueryBuilder('p')->orderBy('p.nom', 'ASC'),
+        ])->add('parent1Visibilite', EnumType::class, [
+            'label' => 'Qui voit le lien avec le parent mâle ou ambigu',
+            'class' => FiliationVisibilite::class,
+            'choice_label' => static fn (FiliationVisibilite $visibilite): string => $visibilite->getLabel(),
+            'help' => "Secret : seuls ce parent et l'enfant le voient. Scénaristes seulement : caché aux joueurs.",
+        ])->add('parent2Visibilite', EnumType::class, [
+            'label' => 'Qui voit le lien avec le parent femelle ou ambigu',
+            'class' => FiliationVisibilite::class,
+            'choice_label' => static fn (FiliationVisibilite $visibilite): string => $visibilite->getLabel(),
         ]);
     }
 

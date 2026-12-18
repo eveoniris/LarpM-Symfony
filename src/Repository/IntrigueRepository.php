@@ -101,6 +101,14 @@ class IntrigueRepository extends BaseRepository
                 OrderBy::ASC => ['auteur.username' => OrderBy::ASC],
                 OrderBy::DESC => ['auteur.username' => OrderBy::DESC],
             ],
+            'dateCreation' => [
+                OrderBy::ASC => [$alias . '.date_creation' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.date_creation' => OrderBy::DESC],
+            ],
+            'dateUpdate' => [
+                OrderBy::ASC => [$alias . '.date_update' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.date_update' => OrderBy::DESC],
+            ],
         ];
     }
 

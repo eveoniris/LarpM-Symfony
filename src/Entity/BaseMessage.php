@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\AffichageExpediteur;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -47,6 +48,22 @@ class BaseMessage
     /** Message important : un bandeau le signale tant qu'il n'est pas lu. */
     #[Column(type: Types::BOOLEAN, options: ['default' => false])]
     protected bool $important = false;
+
+    /** Identité du personnage actif montrée au destinataire (surnom par défaut, comme avant le choix). */
+    #[Column(name: 'affichage_expediteur', type: Types::STRING, length: 16, enumType: AffichageExpediteur::class, options: ['default' => 'surnom'])]
+    protected AffichageExpediteur $affichageExpediteur = AffichageExpediteur::SURNOM;
+
+    public function getAffichageExpediteur(): AffichageExpediteur
+    {
+        return $this->affichageExpediteur;
+    }
+
+    public function setAffichageExpediteur(AffichageExpediteur $affichageExpediteur): static
+    {
+        $this->affichageExpediteur = $affichageExpediteur;
+
+        return $this;
+    }
 
     public function isImportant(): bool
     {

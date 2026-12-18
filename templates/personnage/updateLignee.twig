@@ -9,7 +9,7 @@
 	<div class="well">
 
 
-		<div class="header"><h5>Ajouter une lignée ou une généalogie</h5></div>
+		<div class="header"><h5>{{ edition|default(false) ? 'Visibilité de la filiation' : 'Ajouter une lignée ou une généalogie' }}</h5></div>
 		{% include '_partials/cardNotif.twig' with {'type' : 'warning', 'content' : "Les personnages qui ont atteint l'age mur ou vieux, soit plus de 46 ans, ne peuvent plus procréer "} %}
 		{{ form(form) }}
 	</div>

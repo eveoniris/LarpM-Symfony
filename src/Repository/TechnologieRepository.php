@@ -75,6 +75,10 @@ class TechnologieRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.label' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.label' => OrderBy::DESC],
             ],
+            $alias . '.secret' => [
+                OrderBy::ASC => [$alias . '.secret' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.secret' => OrderBy::DESC],
+            ],
             $alias . '.description' => [
                 OrderBy::ASC => [$alias . '.description' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.description' => OrderBy::DESC],

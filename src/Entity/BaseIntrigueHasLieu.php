@@ -21,11 +21,11 @@ abstract class BaseIntrigueHasLieu
     #[Id, Column(type: \Doctrine\DBAL\Types\Types::INTEGER), GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Intrigue::class, cascade: ['persist', 'remove'], inversedBy: 'intrigueHasLieus')]
+    #[ORM\ManyToOne(targetEntity: Intrigue::class, cascade: ['persist'], inversedBy: 'intrigueHasLieus')]
     #[ORM\JoinColumn(name: 'intrigue_id', referencedColumnName: 'id', nullable: false)]
     protected Intrigue $intrigue;
 
-    #[ORM\ManyToOne(targetEntity: Lieu::class, cascade: ['persist', 'remove'], inversedBy: 'intrigueHasLieus')]
+    #[ORM\ManyToOne(targetEntity: Lieu::class, cascade: ['persist'], inversedBy: 'intrigueHasLieus')]
     #[ORM\JoinColumn(name: 'lieu_id', referencedColumnName: 'id', nullable: false)]
     protected Lieu $lieu;
 

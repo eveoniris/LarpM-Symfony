@@ -1,0 +1,77 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ gn.label }}{% endblock title %}
+
+{% block body %}
+
+    {% include '_partials/breadcrumb.twig' with {'items' :
+        [
+            {'name' : 'Mes participations', 'route': path('homepage') },
+            {'name' : gn.label ~ ' (terminé)' },
+        ]
+    } %}
+
+    <div class="alert alert-info" role="alert">
+        <i class="fa fa-clock-rotate-left" aria-hidden="true"></i>
+        Participation à un jeu terminé, consultable en lecture seule. Vous ne voyez que ce qui concernait votre groupe lors de {{ gn.label }}.
+    </div>
+
+    <div class="well well-sm">
+        <div class="header"><h5>{{ gn.label }}</h5></div>
+        <ul class="list-group">
+            <li class="list-group-item">
+                <i class="fa fa-user" aria-hidden="true"></i> Personnage :
+                {% if personnage %}
+                    <a href="{{ path('personnage.detail', {'personnage': personnage.id}) }}">{{ personnage.nom }}{% if personnage.surnom %} ({{ personnage.surnom }}){% endif %}</a>
+                {% else %}
+                    aucun personnage
+                {% endif %}
+            </li>
+            <li class="list-group-item">
+                <i class="fa fa-users" aria-hidden="true"></i> Groupe :
+                {% if groupe %}{{ groupe.nom }}{% else %}aucun groupe lors de ce jeu{% endif %}
+            </li>
+        </ul>
+    </div>
+
+    {% if groupe %}
+        <div class="well well-sm">
+            <div class="header"><h5>Le groupe {{ groupe.nom }}</h5></div>
+            {% if groupe.description %}
+                {{ groupe.description|markdown_to_html }}
+            {% else %}
+                <p>Ce groupe n'a pas de description.</p>
+            {% endif %}
+        </div>
+
+        <div class="well well-sm">
+            <div class="header"><h5>Membres du groupe lors de {{ gn.label }}</h5></div>
+            <ul class="list-group">
+                {% for membre in membres %}
+                    <li class="list-group-item">
+                        {{ membre.user.displayName }}
+                        {% if membre.personnage %}
+                            : {{ membre.personnage.nom }}{% if membre.personnage.surnom %} ({{ membre.personnage.surnom }}){% endif %}
+                        {% endif %}
+                        {% if groupeGn.isResponsable(membre) %}<span class="badge text-bg-secondary">Chef de groupe</span>{% endif %}
+                    </li>
+                {% else %}
+                    <li class="list-group-item">Aucun membre enregistré.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="well well-sm">
+            <div class="header"><h5>Backgrounds de {{ gn.label }}</h5></div>
+            {% for background in backgrounds %}
+                <div class="mb-3">
+                    <h6>{{ background.titre|default('Sans titre') }}</h6>
+                    {{ background.text|markdown_to_html }}
+                </div>
+            {% else %}
+                <p>Aucun background visible pour ce jeu.</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+{% endblock %}

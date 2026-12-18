@@ -164,9 +164,9 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $personnageService->removeCompetence($personnage, $lastCompetence);
+            $rembourse = $personnageService->removeCompetence($personnage, $lastCompetence);
 
-            $this->addFlash('success', 'La compétence a été retirée');
+            $this->addFlash('success', 'La compétence a été retirée' . ($rembourse > 0 ? \sprintf(' et %d XP remboursée(s).', $rembourse) : ', aucune XP remboursée (compétence offerte).'));
 
             return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
         }

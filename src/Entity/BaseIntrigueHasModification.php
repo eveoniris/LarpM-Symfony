@@ -31,7 +31,7 @@ abstract class BaseIntrigueHasModification
     #[Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     protected DateTime $date;
 
-    #[ManyToOne(targetEntity: Intrigue::class, cascade: ['persist', 'remove'], inversedBy: 'intrigueHasModifications')]
+    #[ManyToOne(targetEntity: Intrigue::class, cascade: ['persist'], inversedBy: 'intrigueHasModifications')]
     #[JoinColumn(name: 'intrigue_id', referencedColumnName: 'id', nullable: false)]
     protected Intrigue $intrigue;
 

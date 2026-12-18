@@ -49,7 +49,7 @@
         </div>
     </div>
 
-    <div class="card mb-3">
+    <div class="card mb-3" data-role="admin">
         <div class="card-header py-1">Périmètre demandé</div>
         <div class="card-body">
             <dl class="row mb-0">
@@ -70,7 +70,7 @@
         </div>
     </div>
 
-    <div class="card mb-3">
+    <div class="card mb-3" data-role="admin">
         <div class="card-header py-1">Actions</div>
         <div class="card-body">
             {% if demande.statut.estTerminee %}
@@ -120,7 +120,7 @@
     </div>
 
     {% if rapport %}
-        <div class="card mb-3">
+        <div class="card mb-3" data-role="admin">
             <div class="card-header py-1">Rapport d'exécution</div>
             <div class="card-body">
                 {% include 'mes_donnees/_rapport.twig' with {'rapport': rapport} only %}
@@ -128,7 +128,7 @@
         </div>
     {% endif %}
 
-    <div class="card mb-3">
+    <div class="card mb-3" data-role="admin">
         <div class="card-header py-1">Exports liés</div>
         <div class="card-body">
             {% if exports %}
@@ -155,7 +155,7 @@
         </div>
     </div>
 
-    <div class="card mb-3">
+    <div class="card mb-3" data-role="admin">
         <div class="card-header py-1">Scénaristes notifiés (nettoyage)</div>
         <div class="card-body">
             {% if scenaristes %}
