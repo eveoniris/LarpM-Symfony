@@ -1116,7 +1116,7 @@ class ParticipantController extends AbstractController
         $this->hasAccess($participant, [Role::ORGA, Role::SCENARISTE]);
 
         $gn = $participant->getGn();
-        if (!$gn?->isTermine()) {
+        if (!$gn->isTermine()) {
             return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
         }
 

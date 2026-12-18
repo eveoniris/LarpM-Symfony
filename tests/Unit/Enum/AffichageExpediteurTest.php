@@ -38,6 +38,6 @@ class AffichageExpediteurTest extends TestCase
         foreach (AffichageExpediteur::cases() as $cas) {
             static::assertNotSame('', $cas->libelle());
         }
-        static::assertSame(['nom', 'surnom', 'les_deux'], array_column(AffichageExpediteur::cases(), 'value'));
+        static::assertSame(['nom', 'surnom', 'les_deux'], array_map(static fn (AffichageExpediteur $cas): string => $cas->value, AffichageExpediteur::cases()));
     }
 }
