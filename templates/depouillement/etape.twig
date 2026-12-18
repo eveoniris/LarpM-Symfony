@@ -131,7 +131,7 @@
 										</div>
 									</div>
 									{% if is_granted('DEPOUILLEMENT_PHOTO_MANAGE', photo) %}
-										<div class="card-footer d-flex gap-2 p-2">
+										<div class="card-footer d-flex flex-wrap gap-2 p-2">
 											<form method="post" action="{{ path('depouillement.photo.share', {'gn': gn.id, 'depouillement': depouillement.id, 'photo': photo.id}) }}">
 												<input type="hidden" name="_token" value="{{ csrf_token('depouillement_photo_' ~ photo.id) }}">
 												<button type="submit" class="btn btn-sm btn-outline-secondary" title="Le propriétaire de l'enveloppe (joueur ou chef de groupe) pourra voir cette photo">
@@ -383,7 +383,7 @@
 		</div>
 	</div>
 
-	<div class="d-flex justify-content-between gap-2 mb-3">
+	<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
 		{% if precedente %}
 			<a class="btn btn-secondary" href="{{ path('depouillement.etape', {'gn': gn.id, 'depouillement': depouillement.id, 'etape': precedente.value}) }}">
 				<i class="fa fa-arrow-left"></i> Précédent

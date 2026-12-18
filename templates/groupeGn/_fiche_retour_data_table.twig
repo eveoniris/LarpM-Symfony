@@ -24,7 +24,7 @@
     'poisson': 'Poisson',
     'vin': 'Vin',
 } %}
-<table class="table table-sm table-striped m-0">
+<div class="table-responsive"><table class="table table-sm table-striped m-0">
     <tbody>
     {% for key, label in labels %}
         {% set val = data[key]|default(0) %}
@@ -45,4 +45,4 @@
         </tr>
     {% endif %}
     </tbody>
-</table>
+</table></div>
