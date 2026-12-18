@@ -8,6 +8,7 @@ use App\Tests\Factory\EtatCivilFactory;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\ParticipantFactory;
 use App\Tests\Factory\UserFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -72,5 +73,42 @@ class ParticipantsCsvTest extends WebTestCase
         // Sans état civil : repli sur le nom d'utilisateur, comme la page.
         static::assertStringContainsString(';pseudo_0;sans-ec-0@example.test;', $csv);
         static::assertStringNotContainsString('autre-gn@example.test', $csv);
+    }
+
+    /**
+     * Le bouton « Télécharger la liste » est proposé aux orgas comme aux admins ; un simple joueur n'accède pas à la page.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function rolesAvecBouton(): iterable
+    {
+        yield 'orga' => ['ROLE_ORGA'];
+        yield 'admin' => ['ROLE_ADMIN'];
+    }
+
+    #[DataProvider('rolesAvecBouton')]
+    public function testLeBoutonDeTelechargementEstAffichePourOrgaEtAdmin(string $role): void
+    {
+        $client = static::createClient();
+        $gn = GnFactory::createOne();
+        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+
+        $client->request('GET', sprintf('/gn/%d/participants', $gn->getId()));
+
+        static::assertResponseIsSuccessful();
+        static::assertSelectorExists(sprintf('a[href="/gn/%d/participantsCSV"]', $gn->getId()));
+    }
+
+    public function testUnJoueurNeVoitNiLaPageNiLeBouton(): void
+    {
+        $client = static::createClient();
+        $gn = GnFactory::createOne();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+
+        $client->request('GET', sprintf('/gn/%d/participants', $gn->getId()));
+        static::assertResponseRedirects('/access_denied');
+
+        $client->request('GET', sprintf('/gn/%d/participantsCSV', $gn->getId()));
+        static::assertResponseRedirects('/access_denied');
     }
 }
