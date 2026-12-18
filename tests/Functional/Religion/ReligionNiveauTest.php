@@ -173,10 +173,10 @@ final class ReligionNiveauTest extends WebTestCase
         $this->client->loginUser(UserFactory::createOne());
 
         $this->client->request('GET', '/personnage/' . $personnage->getId() . '/religion/niveau');
-        static::assertResponseStatusCodeSame(403);
+        static::assertResponseRedirects('/access_denied');
 
         $this->client->request('POST', '/personnage/' . $personnage->getId() . '/religion/' . $lien->getId() . '/niveau/monter');
-        static::assertResponseStatusCodeSame(403);
+        static::assertResponseRedirects('/access_denied');
         static::assertSame(1, $this->niveau($lien));
         static::assertCount(0, $this->logs());
     }
@@ -192,7 +192,10 @@ final class ReligionNiveauTest extends WebTestCase
         static::assertSame(2, $this->niveau($lien));
 
         // la modification date d'il y a 30 jours ; un GN a commencé depuis : la fenêtre se rouvre
-        $this->em->createQuery('UPDATE ' . LogAction::class . ' la SET la.date = :d')->setParameter('d', new DateTime('-30 days'))->execute();
+        $this->em
+            ->createQuery('UPDATE ' . LogAction::class . ' la SET la.date = :d')
+            ->setParameter('d', new DateTime('-30 days'))
+            ->execute();
         $this->modifier($personnage, $lien, 'descendre');
         static::assertSame(2, $this->niveau($lien), 'aucun GN récent : toujours refusé');
 

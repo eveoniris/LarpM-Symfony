@@ -134,7 +134,10 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         $this->logsExistants = 1; // une autre requête vient de prendre la modification
 
         $manager = $this->createMock(EntityManagerInterface::class);
-        $manager->expects(self::once())->method('wrapInTransaction')->willReturnCallback(static fn (callable $f): mixed => $f());
+        $manager
+            ->expects(self::once())
+            ->method('wrapInTransaction')
+            ->willReturnCallback(static fn (callable $f): mixed => $f());
         $manager->expects(self::once())->method('lock')->with($personnage, LockMode::PESSIMISTIC_WRITE);
         $manager->expects(self::never())->method('persist');
 
@@ -156,13 +159,18 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         $manager = $this->createMock(EntityManagerInterface::class);
         $manager->method('wrapInTransaction')->willReturnCallback(static fn (callable $f): mixed => $f());
         $manager->expects(self::once())->method('lock');
-        $manager->expects(self::once())->method('persist')->with(self::callback(
-            static fn (object $log): bool => $log instanceof LogAction
-                && $log->getDate()->format('c') === $maintenant->format('c')
-                && 2 === $log->getData()['data']['nouveau_niveau']
-                && 1 === $log->getData()['data']['ancien_niveau']
-                && 7 === $log->getData()['data']['personnage_id'],
-        ));
+        $manager
+            ->expects(self::once())
+            ->method('persist')
+            ->with(self::callback(
+                static fn (object $log): bool => (
+                    $log instanceof LogAction
+                    && $log->getDate()->format('c') === $maintenant->format('c')
+                    && 2 === $log->getData()['data']['nouveau_niveau']
+                    && 1 === $log->getData()['data']['ancien_niveau']
+                    && 7 === $log->getData()['data']['personnage_id']
+                ),
+            ));
 
         $this->service($manager)->appliquer($personnage, $lien, 1, null, $maintenant);
 
@@ -180,12 +188,7 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         $niveaux = $this->createStub(ReligionLevelRepository::class);
         $niveaux->method('findOneBy')->willReturnCallback(fn (array $criteres): ?ReligionLevel => $this->niveaux[$criteres['index']] ?? null);
 
-        return new PersonnageReligionNiveauService(
-            $entityManager ?? $this->createStub(EntityManagerInterface::class),
-            $logs,
-            $niveaux,
-            $this->createStub(PersonnageService::class),
-        );
+        return new PersonnageReligionNiveauService($entityManager ?? $this->createStub(EntityManagerInterface::class), $logs, $niveaux, $this->createStub(PersonnageService::class));
     }
 
     private function personnage(): Personnage
@@ -214,7 +217,9 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
     private function jouer(Personnage $personnage, DateTime $debut, bool $billet): void
     {
         $gn = (new Gn())->setDateDebut($debut);
-        $participant = (new Participant())->setGn($gn)->setPersonnage($personnage);
+        $participant = (new Participant())
+            ->setGn($gn)
+            ->setPersonnage($personnage);
         if ($billet) {
             $participant->setBillet(new Billet());
         }

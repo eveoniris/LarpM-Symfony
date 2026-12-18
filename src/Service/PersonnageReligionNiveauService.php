@@ -64,10 +64,7 @@ final readonly class PersonnageReligionNiveauService
     /** La modification de cette période a-t-elle déjà été faite ? */
     public function aDejaModifie(Personnage $personnage, ?DateTimeInterface $maintenant = null): bool
     {
-        return $this->logActionRepository->hasModificationNiveauReligion(
-            (int) $personnage->getId(),
-            $this->getDebutDernierGnJoue($personnage, $maintenant),
-        );
+        return $this->logActionRepository->hasModificationNiveauReligion((int) $personnage->getId(), $this->getDebutDernierGnJoue($personnage, $maintenant));
     }
 
     /**
@@ -136,7 +133,7 @@ final readonly class PersonnageReligionNiveauService
                     return null;
                 }
             }
-            if ($actuel - 1 < 2) {
+            if (($actuel - 1) < 2) {
                 return 'Un prêtre doit garder une religion au niveau Fervent ou Fanatique pour recevoir ses prières.';
             }
         }
