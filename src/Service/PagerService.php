@@ -307,6 +307,8 @@ final class PagerService
     /** @param array<string, string> $orders */
     public function setDefaultOrdersBy(array $orders): self
     {
+        $this->orderBy->setDefaultOrders($orders);
+
         if (!empty($this->orderBy->getOrders())) {
             return $this;
         }
