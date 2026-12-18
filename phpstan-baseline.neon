@@ -49,10 +49,82 @@ parameters:
 			path: bin/cron-messenger.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Command/ApiClientCreateCommand.php
+
+		-
+			message: '#^Parameter \#3 \$gn of method App\\Service\\Api\\ApiClientManager\:\:create\(\) expects App\\Entity\\Gn\|null, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Command/ApiClientCreateCommand.php
+
+		-
+			message: '#^Cannot access offset 0 on list\<mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Command/GnRemoveLearning.php
+
+		-
+			message: '#^Cannot access offset 1 on list\<mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Command/GnRemoveLearning.php
+
+		-
+			message: '#^Method App\\Command\\MessengerAlerte\:\:lireEtat\(\) should return array\{date\: string, echecs\: int\}\|null but returns array\<mixed, mixed\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Command/MessengerAlerte.php
+
+		-
+			message: '#^Method App\\Command\\PrieresCorriger\:\:ids\(\) should return list\<int\> but returns array\<int\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Command/PrieresCorriger.php
+
+		-
+			message: '#^Parameter \#1 \$personnage of method App\\Command\\PrieresCorriger\:\:traiterPretrise\(\) expects App\\Entity\\Personnage, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Command/PrieresCorriger.php
+
+		-
+			message: '#^Parameter \#1 \$personnage of method App\\Command\\PrieresCorriger\:\:traiterPrieres\(\) expects App\\Entity\\Personnage, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Command/PrieresCorriger.php
+
+		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Classe\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Command/PrieresCorriger.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractApiJoueurChoixController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:hasTrigger\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractApiJoueurChoixController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isModificationVerrouillee\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractApiJoueurChoixController.php
+
+		-
+			message: '#^Method App\\Controller\\AbstractApiJoueurChoixController\:\:guardChoix\(\) should return App\\Entity\\Personnage\|Symfony\\Component\\HttpFoundation\\JsonResponse but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Controller/AbstractApiJoueurChoixController.php
 
 		-
 			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
@@ -61,8 +133,44 @@ parameters:
 			path: src/Controller/AbstractApiJoueurChoixController.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getDocumentExtension\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDocumentMimeType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setDeletedAt\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setProjectDir\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/AbstractController.php
+
+		-
 			message: '#^Method App\\Controller\\AbstractController\:\:ListSearchForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
+			count: 1
+			path: src/Controller/AbstractController.php
+
+		-
+			message: '#^Method App\\Controller\\AbstractController\:\:getSubscribedServices\(\) should return array\<string, string\> but returns array\<string\|Symfony\\Contracts\\Service\\Attribute\\SubscribedService\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Controller/AbstractController.php
+
+		-
+			message: '#^Parameter \#1 \$type of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:createForm\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\<object\>\>, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Controller/AbstractController.php
 
@@ -79,8 +187,62 @@ parameters:
 			path: src/Controller/AbstractDepouillementController.php
 
 		-
+			message: '#^Parameter \#3 \$coches of method App\\Service\\AjoutMasseOrchestrateur\:\:executer\(\) expects list\<int\>, array\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/AjoutMasseController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiAdminDonneesController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiAdminDonneesController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getRarete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiAdminDonneesController.php
+
+		-
+			message: '#^Parameter \#3 \$gn of method App\\Service\\Api\\ApiClientManager\:\:create\(\) expects App\\Entity\\Gn\|null, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiClientAdminController.php
+
+		-
+			message: '#^Parameter \#4 \$gn of class App\\Entity\\ApiClientRequest constructor expects App\\Entity\\Gn\|null, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiClientRequestController.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Entity\\User\:\:getParticipant\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurAnnuaireController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurCatalogueController.php
+
+		-
 			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
+			count: 1
+			path: src/Controller/ApiJoueurCatalogueController.php
+
+		-
+			message: '#^Parameter \#1 \$className of method Doctrine\\ORM\\EntityManagerInterface\:\:getRepository\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Controller/ApiJoueurCatalogueController.php
 
@@ -97,10 +259,208 @@ parameters:
 			path: src/Controller/ApiJoueurCatalogueController.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurCompetenceController.php
+
+		-
+			message: '#^Method App\\Controller\\ApiJoueurCompetenceController\:\:ownedPersonnage\(\) should return App\\Entity\\Personnage\|Symfony\\Component\\HttpFoundation\\JsonResponse but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Controller/ApiJoueurCompetenceController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getActif\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getCompetences\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateDebut\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateFin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getPersonnageLangues\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getPersonnagesReligions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUser\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Entity\\User\:\:getParticipant\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Parameter \#1 \$p of method App\\Controller\\ApiJoueurController\:\:summarizePersonnage\(\) expects App\\Entity\\Personnage, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getActif\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getAdresse\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getConditionsInscription\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateDebut\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateFin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateInstallationJoueur\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDateJeu\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDescription\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Entity\\User\:\:getParticipant\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurGnController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurLangueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:hasTrigger\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurLangueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isModificationVerrouillee\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurLangueController.php
+
+		-
+			message: '#^Method App\\Controller\\ApiJoueurLangueController\:\:guard\(\) should return App\\Entity\\Personnage\|Symfony\\Component\\HttpFoundation\\JsonResponse but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Controller/ApiJoueurLangueController.php
+
+		-
 			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/ApiJoueurLangueController.php
+
+		-
+			message: '#^Parameter \#1 \$personnage of method App\\Service\\ConsultationObjetService\:\:consulter\(\) expects App\\Entity\\Personnage, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurObjetController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurPotionController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:hasTrigger\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurPotionController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isModificationVerrouillee\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurPotionController.php
+
+		-
+			message: '#^Method App\\Controller\\ApiJoueurPotionController\:\:guard\(\) should return App\\Entity\\Personnage\|Symfony\\Component\\HttpFoundation\\JsonResponse but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Controller/ApiJoueurPotionController.php
 
 		-
 			message: '#^Parameter \#1 \$array of function array_filter expects array, Doctrine\\Common\\Collections\\ArrayCollection\<int, App\\Entity\\Potion\> given\.$#'
@@ -127,10 +487,40 @@ parameters:
 			path: src/Controller/ApiJoueurRetourController.php
 
 		-
+			message: '#^Parameter \#1 \$gn of method App\\Entity\\User\:\:getParticipant\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurRumeurController.php
+
+		-
 			message: '#^Using nullsafe method call on non\-nullable type DateTime\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/ApiJoueurRumeurController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getActiveTriggers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurTriggerController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurTriggerController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isModificationVerrouillee\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/ApiJoueurTriggerController.php
+
+		-
+			message: '#^Cannot cast App\\Enum\\TriggerType\|string to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: src/Controller/ApiJoueurTriggerController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -139,16 +529,40 @@ parameters:
 			path: src/Controller/ApiJoueurTriggerController.php
 
 		-
+			message: '#^Parameter \#1 \$appelations of method App\\Controller\\AppelationController\:\:sortAppelation\(\) expects array\<int, App\\Entity\\Appelation\>, array\<int, object\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/AppelationController.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Entity\\BaseBillet\:\:setGn\(\) expects App\\Entity\\Gn\|null, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/BilletController.php
+
+		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/BonusController.php
 
 		-
+			message: '#^Parameter \#4 \$classes of method App\\Controller\\ClasseController\:\:betaParameters\(\) expects array\<int, App\\Entity\\Classe\>, list\<object\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ClasseController.php
+
+		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/ClasseController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getIndex\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/CompetenceController.php
 
 		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
@@ -171,6 +585,12 @@ parameters:
 		-
 			message: '#^Method App\\Controller\\DebriefingController\:\:handleDocument\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
+			count: 1
+			path: src/Controller/DebriefingController.php
+
+		-
+			message: '#^Parameter \#1 \$groupe of method App\\Entity\\BaseDebriefing\:\:setGroupe\(\) expects App\\Entity\\Groupe\|null, object given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Controller/DebriefingController.php
 
@@ -203,6 +623,18 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Controller/DepouillementParcoursController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/DiscordAdminController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setDiscordIgnore\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/DiscordAdminController.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:addListener\(\)\.$#'
@@ -241,14 +673,56 @@ parameters:
 			path: src/Controller/GnController.php
 
 		-
+			message: '#^Parameter \#3 \$buildContext of method App\\Service\\PrintService\:\:streamFragments\(\) expects Closure\(object\)\: array\<string, mixed\>, Closure\(App\\Entity\\GroupeGn\)\: array\{groupe\: App\\Entity\\Groupe, richesse\: array\{groupe\: int, pj\: array\<string, int\>, total\: int, breakdown\: list\<array\{type\: string, source\: string, value\: int, detail\: string\}\>\}, ressources\: array\<string, int\>, ingredients\: array\<string, int\>, extends\: false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/GnController.php
+
+		-
 			message: '#^Method App\\Controller\\GnTimelineStepController\:\:verifier\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Controller/GnTimelineStepController.php
 
 		-
+			message: '#^Call to an undefined method object\:\:setCreatedBy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/GroupeController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setUpdatedAt\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/GroupeController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setUpdatedBy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/GroupeController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:toArray\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/GroupeController.php
+
+		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/Controller/GroupeController.php
+
+		-
+			message: '#^Parameter \#1 \$ficheRetourGroupe of method App\\Entity\\FicheRetourGroupeHistory\:\:setFicheRetourGroupe\(\) expects App\\Entity\\FicheRetourGroupe, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/GroupeController.php
+
+		-
+			message: '#^Parameter \#1 \$ingredient of method App\\Entity\\BaseGroupeHasIngredient\:\:setIngredient\(\) expects App\\Entity\\Ingredient\|null, object given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Controller/GroupeController.php
 
@@ -349,6 +823,54 @@ parameters:
 			path: src/Controller/Personnage/PersonnageCompetenceController.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/Personnage/PersonnageMagieController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/Personnage/PersonnageMagieController.php
+
+		-
+			message: '#^Parameter \#1 \$domaine of method App\\Service\\PersonnageService\:\:getSortsExemples\(\) expects App\\Entity\\Domaine, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/Personnage/PersonnageMagieController.php
+
+		-
+			message: '#^Parameter \#1 \$p of method App\\Entity\\Personnage\:\:isKnownPotion\(\) expects App\\Entity\\Potion, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/Personnage/PersonnageMagieController.php
+
+		-
+			message: '#^Parameter \#1 \$potion of method App\\Entity\\BasePersonnage\:\:addPotion\(\) expects App\\Entity\\Potion, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/Personnage/PersonnageMagieController.php
+
+		-
+			message: '#^Parameter \#1 \$religionLevel of method App\\Entity\\BasePersonnagesReligions\:\:setReligionLevel\(\) expects App\\Entity\\ReligionLevel\|null, object\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/Personnage/PersonnageReligionController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getGn\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/PersonnageController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setPersonnageReleve\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/PersonnageController.php
+
+		-
 			message: '#^Right side of && is always false\.$#'
 			identifier: booleanAnd.rightAlwaysFalse
 			count: 1
@@ -367,6 +889,54 @@ parameters:
 			path: src/Controller/RumeurController.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getCode\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getGroupe\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getNombreMembres\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getParticipant\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getPlaceTotal\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Service\\StatistiqueDashboardService\:\:getKpis\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/StatistiqueController.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Service\\StatistiqueDashboardService\:\:getRepartitions\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/StatistiqueController.php
+
+		-
 			message: '#^Method App\\Controller\\StockObjetController\:\:handleObjetPost\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -377,6 +947,12 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: src/Controller/TechnologieController.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function min expects non\-empty\-array, list\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/TerritoireController.php
 
 		-
 			message: '#^Unable to resolve the template type TDefault in call to method Symfony\\Component\\HttpFoundation\\InputBag\<string\>\:\:get\(\)$#'
@@ -1675,6 +2251,12 @@ parameters:
 			path: src/Enum/VisibilityType.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getPersonnage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/EventListener/AnomalieRecalculListener.php
+
+		-
 			message: '#^Class App\\Form\\AgeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1881,6 +2463,12 @@ parameters:
 		-
 			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterSourcesLangues\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Parameter \$max of class Symfony\\Component\\Validator\\Constraints\\Count constructor expects int\<0, max\>\|null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Form/Depouillement/ContenuJoueurType.php
 
@@ -3127,16 +3715,94 @@ parameters:
 			path: src/Repository/BaseRepository.php
 
 		-
+			message: '#^Parameter \#1 \$className of method Doctrine\\Persistence\\Mapping\\AbstractClassMetadataFactory\<Doctrine\\ORM\\Mapping\\ClassMetadata\>\:\:isTransient\(\) expects class\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/BaseRepository.php
+
+		-
+			message: '#^Parameter \#2 \$entityClass of method Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository\<object\>\:\:__construct\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/BaseRepository.php
+
+		-
+			message: '#^Method App\\Repository\\BilletSyncRepository\:\:countTarifs\(\) should return list\<array\{product\: string, price\: int\|null, nb\: int\}\> but returns array\<array\{product\: string, price\: int\|null, nb\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/BilletSyncRepository.php
+
+		-
+			message: '#^Method App\\Repository\\ConceptionRepository\:\:findAll\(\) should return array\<int, App\\Entity\\Conception\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/ConceptionRepository.php
+
+		-
+			message: '#^Method App\\Repository\\DepouillementEtiquetteRepository\:\:findAll\(\) should return array\<int, App\\Entity\\DepouillementEtiquette\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/DepouillementEtiquetteRepository.php
+
+		-
+			message: '#^Method App\\Repository\\DepouillementPhotoRepository\:\:findAll\(\) should return array\<int, App\\Entity\\DepouillementPhoto\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/DepouillementPhotoRepository.php
+
+		-
+			message: '#^Method App\\Repository\\DepouillementRepository\:\:findByEnveloppe\(\) should return App\\Entity\\Depouillement\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/DepouillementRepository.php
+
+		-
 			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DiscordGuild\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: src/Repository/DiscordGuildRepository.php
 
 		-
+			message: '#^Method App\\Repository\\EnveloppeLigneRepository\:\:findAll\(\) should return array\<int, App\\Entity\\EnveloppeLigne\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/EnveloppeLigneRepository.php
+
+		-
+			message: '#^Method App\\Repository\\EnveloppeLigneRepository\:\:findParPersonnage\(\) should return list\<App\\Entity\\EnveloppeLigne\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/EnveloppeLigneRepository.php
+
+		-
 			message: '#^Parameter \#1 \$array \(list\<object\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: src/Repository/EnveloppeLigneRepository.php
+
+		-
+			message: '#^Method App\\Repository\\FicheRetourGroupeHistoryRepository\:\:findByFiche\(\) should return array\<App\\Entity\\FicheRetourGroupeHistory\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/FicheRetourGroupeHistoryRepository.php
+
+		-
+			message: '#^Method App\\Repository\\FicheRetourGroupeHistoryRepository\:\:findInitialState\(\) should return App\\Entity\\FicheRetourGroupeHistory\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/FicheRetourGroupeHistoryRepository.php
+
+		-
+			message: '#^Method App\\Repository\\FicheRetourGroupeRepository\:\:findByGroupeGn\(\) should return App\\Entity\\FicheRetourGroupe\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/FicheRetourGroupeRepository.php
+
+		-
+			message: '#^Method App\\Repository\\GnRepository\:\:findFromFilter\(\) should return App\\Entity\\Gn\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 2
+			path: src/Repository/GnRepository.php
 
 		-
 			message: '#^PHPDoc tag @extends contains generic type App\\Repository\\BaseRepository\<App\\Entity\\InterJeu\> but class App\\Repository\\BaseRepository is not generic\.$#'
@@ -3229,14 +3895,38 @@ parameters:
 			path: src/Security/Voter/TerritoireVoter.php
 
 		-
+			message: '#^Parameter \#3 \$personnageIds of method App\\Service\\AjoutMasseNotifier\:\:prevenir\(\) expects list\<int\>, array\<int\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/AjoutMasseOrchestrateur.php
+
+		-
+			message: '#^Parameter \#1 \$personnage of method App\\Service\\AnomalieService\:\:anomaliesDuPersonnage\(\) expects App\\Entity\\Personnage, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/AnomalieService.php
+
+		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Competence\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Service/Competence/PretriseService.php
 
 		-
+			message: '#^Method App\\Service\\CompetenceService\:\:getMerveilleBonusDetails\(\) should return array\<int, array\{bonus\: App\\Entity\\Bonus, valeur\: int\}\> but returns list\<array\{bonus\: App\\Entity\\Bonus, valeur\: float\|int\<1, max\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/CompetenceService.php
+
+		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/Service/CompetenceService.php
+
+		-
+			message: '#^Static property App\\Service\\CompetenceService\:\:\$classesCompetencesFamilies \(array\<int, array\<string, mixed\>\>\) does not accept array\<int\|string, array\<string, mixed\>\>\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: src/Service/CompetenceService.php
 
@@ -3265,6 +3955,12 @@ parameters:
 			path: src/Service/ContenuJoueur.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/ContenuJoueurSerialiseur.php
+
+		-
 			message: '#^Parameter \#1 \$array \(list\<T of object\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -3287,6 +3983,54 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 1
 			path: src/Service/DepouillementApprentissageService.php
+
+		-
+			message: '#^Parameter \#1 \$depouillement of method App\\Service\\DepouillementPhotoService\:\:supprimerFichiers\(\) expects App\\Entity\\Depouillement, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/DepouillementService.php
+
+		-
+			message: '#^Parameter \#1 \$secondaryGroup of method App\\Entity\\DiscordRoleMapping\:\:setSecondaryGroup\(\) expects App\\Entity\\SecondaryGroup\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Discord/DiscordMappingService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/Discord/DiscordProvisioningService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/Discord/DiscordProvisioningService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isDiscordIgnore\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Service/Discord/DiscordProvisioningService.php
+
+		-
+			message: '#^Method App\\Service\\Discord\\DiscordProvisioningService\:\:targets\(\) should return list\<array\{App\\Entity\\SecondaryGroup, App\\Entity\\DiscordRoleMapping\|null\}\> but returns list\<array\{object, App\\Entity\\DiscordRoleMapping\|null\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/Discord/DiscordProvisioningService.php
+
+		-
+			message: '#^Parameter \#1 \$signature of function sodium_crypto_sign_verify_detached expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Discord/DiscordSignatureVerifier.php
+
+		-
+			message: '#^Parameter \#3 \$public_key of function sodium_crypto_sign_verify_detached expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Discord/DiscordSignatureVerifier.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
@@ -3379,6 +4123,18 @@ parameters:
 			path: src/Service/GroupeService.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:setLabel\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/Service/GroupeService.php
+
+		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
 			count: 1
@@ -3391,9 +4147,33 @@ parameters:
 			path: src/Service/GroupeService.php
 
 		-
+			message: '#^Method App\\Service\\GroupeService\:\:getLastDoneSessionGn\(\) should return App\\Entity\\Gn\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/GroupeService.php
+
+		-
 			message: '#^Offset ''id'' on non\-empty\-array\<string, mixed\> on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 3
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Parameter \#1 \$ingredient of method App\\Entity\\BaseGroupeHasIngredient\:\:setIngredient\(\) expects App\\Entity\\Ingredient\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Parameter \#1 \$ressource of method App\\Entity\\BaseGroupeHasRessource\:\:setRessource\(\) expects App\\Entity\\Ressource\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Parameter \#2 \$item of method App\\Service\\GroupeService\:\:addItemToAll\(\) expects App\\Entity\\Item, object given\.$#'
+			identifier: argument.type
+			count: 1
 			path: src/Service/GroupeService.php
 
 		-
@@ -3403,10 +4183,22 @@ parameters:
 			path: src/Service/HelloAsso/AttendeeMatcher.php
 
 		-
+			message: '#^Method App\\Service\\HelloAsso\\AttendeeMatcher\:\:matchBillet\(\) should return App\\Entity\\Billet\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/HelloAsso/AttendeeMatcher.php
+
+		-
 			message: '#^Offset ''status'' on non\-empty\-array\<mixed\> on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: src/Service/HelloAsso/MovementAttendees.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getBonus\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/HeritierService.php
 
 		-
 			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
@@ -3421,8 +4213,32 @@ parameters:
 			path: src/Service/LangueJoueursService.php
 
 		-
+			message: '#^Parameter \#1 \$destinataires of class App\\Service\\MessageMasseCibles constructor expects array\<int, App\\Service\\MessageMasseDestinataire\>, array\<int\|string, App\\Service\\MessageMasseDestinataire\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/MessageMasseResolver.php
+
+		-
+			message: '#^Parameter \#3 \$introuvables of class App\\Service\\MessageMasseCibles constructor expects list\<int\>, list\<''''\|int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/MessageMasseResolver.php
+
+		-
+			message: '#^Method App\\Service\\MessengerSurveillance\:\:destinataires\(\) should return list\<string\> but returns array\<string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/MessengerSurveillance.php
+
+		-
 			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
+			count: 1
+			path: src/Service/OrigineBonusReprise.php
+
+		-
+			message: '#^Parameter \#1 \$personnage of method App\\Service\\OrigineBonusReprise\:\:traiter\(\) expects App\\Entity\\Personnage, object given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Service/OrigineBonusReprise.php
 
@@ -3441,6 +4257,12 @@ parameters:
 		-
 			message: '#^Method App\\Service\\PagerService\:\:getRequest\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
+			count: 1
+			path: src/Service/PagerService.php
+
+		-
+			message: '#^Parameter \$type of method Symfony\\Component\\Form\\FormFactoryInterface\:\:create\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\<App\\Form\\Entity\\ListSearch\>\>, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Service/PagerService.php
 
@@ -3475,10 +4297,136 @@ parameters:
 			path: src/Service/PersonnageRessourceService.php
 
 		-
+			message: '#^Parameter \#1 \$ingredient of method App\\Entity\\BasePersonnageIngredient\:\:setIngredient\(\) expects App\\Entity\\Ingredient\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageRessourceService.php
+
+		-
+			message: '#^Parameter \#1 \$ressource of method App\\Entity\\BasePersonnageRessource\:\:setRessource\(\) expects App\\Entity\\Ressource\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageRessourceService.php
+
+		-
+			message: '#^Parameter \#2 \$item of method App\\Service\\PersonnageRessourceService\:\:addItemToAll\(\) expects App\\Entity\\Item, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageRessourceService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDiffusion\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getFirstCompetence\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getSecret\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Method App\\Service\\PersonnageService\:\:findHumanEspece\(\) should return App\\Entity\\Espece\|null but returns object\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Method App\\Service\\PersonnageService\:\:getLois\(\) should return array\<int, App\\Entity\\Loi\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Loi\> but returns array\<int, object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Method App\\Service\\PersonnageService\:\:languesDeBonus\(\) should return list\<array\{langue\: App\\Entity\\Langue, bonus\: App\\Entity\\Bonus\}\> but returns list\<array\{langue\: object, bonus\: App\\Entity\\Bonus\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Parameter \#1 \$d of method App\\Entity\\Personnage\:\:isKnownDomaine\(\) expects App\\Entity\\Domaine, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Parameter \#1 \$langue of method App\\Entity\\Personnage\:\:addLangueSource\(\) expects App\\Entity\\Langue, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Parameter \#1 \$langue of method App\\Entity\\Personnage\:\:isKnownLanguage\(\) expects App\\Entity\\Langue\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Parameter \#1 \$level of method App\\Entity\\BaseCompetence\:\:setLevel\(\) expects App\\Entity\\Level\|null, object\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Parameter \#2 \$competenceFamily of method App\\Service\\PersonnageService\:\:knownCompetenceFamily\(\) expects App\\Entity\\CompetenceFamily, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageService.php
+
+		-
+			message: '#^Parameter \#1 \$age of method App\\Entity\\BasePersonnage\:\:setAge\(\) expects App\\Entity\\Age\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageVerrouillageGnService.php
+
+		-
+			message: '#^Parameter \#1 \$religionLevel of method App\\Entity\\BasePersonnagesReligions\:\:setReligionLevel\(\) expects App\\Entity\\ReligionLevel\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageVerrouillageGnService.php
+
+		-
+			message: '#^Parameter \#1 \$territoire of method App\\Entity\\BasePersonnage\:\:setTerritoire\(\) expects App\\Entity\\Territoire\|null, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PersonnageVerrouillageGnService.php
+
+		-
 			message: '#^Parameter \#1 \$type of method App\\Entity\\Personnage\:\:hasCompetence\(\) expects App\\Enum\\CompetenceFamilyType\|string, App\\Entity\\Competence given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/PersonnageVerrouillageGnService.php
+
+		-
+			message: '#^Method App\\Service\\PremiereParticipation\:\:candidates\(\) should return list\<App\\Entity\\Participant\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/PremiereParticipation.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(object\)\: bool\)\|null, Closure\(App\\Entity\\Participant\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PremiereParticipation.php
+
+		-
+			message: '#^Parameter \#3 \$buildContext of method App\\Service\\PrintService\:\:streamFragments\(\) expects Closure\(object\)\: array\<string, mixed\>, Closure\(App\\Entity\\Personnage\)\: array\{personnage\: App\\Entity\\Personnage, extends\: false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/PrintService.php
+
+		-
+			message: '#^Method App\\Service\\ResultatApprentissages\:\:versTableau\(\) should return array\{ajoutes\: list\<string\>, ignores\: list\<string\>, anomalies\: list\<string\>, applique\: bool\} but returns array\{ajoutes\: list\<string\>, ignores\: array, anomalies\: array, applique\: bool\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/ResultatApprentissages.php
 
 		-
 			message: '#^Property App\\Service\\ResultatApprentissages\:\:\$anomalies type has no value type specified in iterable type array\.$#'
@@ -3511,6 +4459,30 @@ parameters:
 			path: src/Service/Rgpd/DemandeDonneesService.php
 
 		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/Rgpd/ExportDonneesService.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Rgpd/ExportDonneesService.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Rgpd/ExportDonneesService.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function stream_get_contents expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Rgpd/ExportDonneesService.php
+
+		-
 			message: '#^Parameter \#1 \$ancien of method App\\Service\\Rgpd\\TraitementDemandesService\:\:fusionner\(\) expects list\<array\{bloc\: string, statut\: string, detail\: string, raison\: string\}\>, array\<string, mixed\> given\.$#'
 			identifier: argument.type
 			count: 2
@@ -3533,6 +4505,18 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: src/Service/Rulebook/RulebookEditionService.php
+
+		-
+			message: '#^Parameter \#1 \$rows of method App\\Service\\StatistiqueDashboardService\:\:toSeries\(\) expects list\<array\{label\: string, value\: int\|string\}\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: src/Service/StatistiqueDashboardService.php
+
+		-
+			message: '#^Method App\\Service\\StatsService\:\:getPersonnagesExtractFamilies\(\) should return array\<App\\Entity\\CompetenceFamily\> but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/StatsService.php
 
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
@@ -3589,6 +4573,36 @@ parameters:
 			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
 
 		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Admin/RetraitXpTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:addCompetenceFamilyFavorite\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Classe/ClasseCompetenceBetaTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:executeStatement\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Functional/Classe/ClasseCompetenceBetaTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:addPersonnage\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Functional/Competence/CompetenceSecreteVisibiliteTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 7
+			path: tests/Functional/Competence/CompetenceSecreteVisibiliteTest.php
+
+		-
 			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -3643,6 +4657,42 @@ parameters:
 			path: tests/Functional/Depouillement/DepouillementPhotoTest.php
 
 		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Depouillement/RetourExportTest.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fgetcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Depouillement/RetourExportTest.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Depouillement/RetourExportTest.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Depouillement/RetourExportTest.php
+
+		-
+			message: '#^Cannot call method getRoleId\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Discord/DiscordAdminTest.php
+
+		-
+			message: '#^Cannot call method getType\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Discord/DiscordAdminTest.php
+
+		-
 			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 3
@@ -3681,6 +4731,36 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''800000000000000009'' and array\<string, array\{id\: string, type\: int, allow\: string, deny\: string\}\> will always evaluate to false\.$#'
 			identifier: method.impossibleType
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Cannot call method getCategoryId\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Cannot call method getChannelId\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Cannot call method getNumero\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Cannot call method getRoleId\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Cannot call method getSecondaryGroup\(\) on App\\Entity\\DiscordRoleMapping\|false\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: tests/Functional/Discord/DiscordProvisionTest.php
 
@@ -3769,6 +4849,12 @@ parameters:
 			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
 
 		-
+			message: '#^Parameter \#1 \$user of method Symfony\\Bundle\\FrameworkBundle\\KernelBrowser\:\:loginUser\(\) expects Symfony\\Component\\Security\\Core\\User\\UserInterface, object given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Functional/GroupeSecondaire/GroupeSecondaireListTest.php
+
+		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -3783,6 +4869,18 @@ parameters:
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
 			identifier: method.notFound
+			count: 1
+			path: tests/Functional/MesDonnees/MesDonneesTest.php
+
+		-
+			message: '#^Cannot access offset ''alerte_inactivite_at'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Functional/MesDonnees/MesDonneesTest.php
+
+		-
+			message: '#^Cannot access offset ''derniere_manifestation_at'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: tests/Functional/MesDonnees/MesDonneesTest.php
 
@@ -3805,6 +4903,12 @@ parameters:
 			path: tests/Functional/Message/MessageImportantTest.php
 
 		-
+			message: '#^Offset int\|null might not exist on non\-empty\-array\<int, App\\Service\\MessageMasseDestinataire\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Functional/Message/MessageMasseResolverTest.php
+
+		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Doctrine\\\\ORM\\\\EntityManagerInterface'' and Doctrine\\ORM\\EntityManager will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
@@ -3815,6 +4919,36 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Messenger/MessageNotificationSujetTest.php
+
+		-
+			message: '#^Cannot access property \$destinataires on App\\Service\\MessengerEchec\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
+
+		-
+			message: '#^Cannot access property \$erreur on App\\Service\\MessengerEchec\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Service\\MessengerEchec\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
+
+		-
+			message: '#^Offset int\<0, max\>\|null might not exist on list\<App\\Service\\MessengerEchec\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Functional/Participant/ChainePersonnagesImpressionTest.php
 
 		-
 			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
@@ -3835,10 +4969,28 @@ parameters:
 			path: tests/Functional/Participant/CreationPersonnageVeteranTest.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Functional/Participant/PersonnageAlternatifTest.php
+
+		-
 			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
 			identifier: method.nonObject
 			count: 4
 			path: tests/Functional/Participant/PersonnageNewXpReportTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Participant/TracabiliteChainePersonnagesTest.php
+
+		-
+			message: '#^Cannot call method setValue\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: tests/Functional/Personnage/LangueManagementTest.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
@@ -3877,6 +5029,18 @@ parameters:
 			path: tests/Functional/Religion/PretreReligionTest.php
 
 		-
+			message: '#^Cannot call method getMotif\(\) on App\\Entity\\RulebookRevision\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Rulebook/RulebookEditionTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getContent\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Security/AbstractApiJoueurChoixTestCase.php
+
+		-
 			message: '#^Method App\\Tests\\Functional\\Security\\ApiJoueurRetourTest\:\:joueur\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3887,6 +5051,24 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Security/IpBloqueeTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Security\\ManifestationConnexionTest\:\:ligne\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Functional/Security/ManifestationConnexionTest.php
+
+		-
+			message: '#^Cannot call method getId\(\) on App\\Entity\\Restriction\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Security/RestrictionGestionTest.php
+
+		-
+			message: '#^Cannot call method getExplanation\(\) on App\\Entity\\ExperienceGain\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Service/XpReportServiceTest.php
 
 		-
 			message: '#^Parameter \#3 \$repository of class App\\Service\\XpReportService constructor expects App\\Repository\\XpReportRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\XpReport\> given\.$#'
@@ -3901,10 +5083,40 @@ parameters:
 			path: tests/Functional/User/ChangePasswordTest.php
 
 		-
+			message: '#^Call to an undefined method object\:\:getEmail\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/User/FicheCompteAccesTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/User/FicheCompteAccesTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUsername\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/User/FicheCompteAccesTest.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Symfony\\Bundle\\FrameworkBundle\\KernelBrowser\:\:loginUser\(\) expects Symfony\\Component\\Security\\Core\\User\\UserInterface, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/User/FicheCompteAccesTest.php
+
+		-
 			message: '#^Method App\\Tests\\Functional\\User\\RoleBetaTestTest\:\:roles\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Functional/User/RoleBetaTestTest.php
+
+		-
+			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Command/ImporterDepouillementsTest.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\PersonnageTrigger\>\) of array_values is already a list, call has no effect\.$#'
@@ -3923,6 +5135,36 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: tests/Integration/Command/PurgerSimulationsDepouillementTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getDonnees\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Entity/DepouillementTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getHistories\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Entity/DepouillementTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getStatut\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Entity/DepouillementTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Entity/DepouillementTest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:isSimulation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Entity/DepouillementTest.php
 
 		-
 			message: '#^Property App\\Tests\\Integration\\Entity\\DepouillementTest\:\:\$repository \(App\\Repository\\DepouillementRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\>\.$#'
@@ -3973,6 +5215,12 @@ parameters:
 			path: tests/Integration/EventListener/OrigineBonusRepriseTest.php
 
 		-
+			message: '#^Parameter \#1 \$dejaChoisies of method App\\Repository\\RestrictionRepository\:\:createProposeesQueryBuilder\(\) expects array\<int, App\\Entity\\Restriction\>, array\<int, App\\Entity\\Restriction\|false\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Repository/RestrictionRepositoryTest.php
+
+		-
 			message: '#^Property App\\Tests\\Integration\\Repository\\RestrictionRepositoryTest\:\:\$repository \(App\\Repository\\RestrictionRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Restriction\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -3985,6 +5233,12 @@ parameters:
 			path: tests/Integration/Repository/VieillissementHeritierTest.php
 
 		-
+			message: '#^Cannot call method getMotif\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Integration/Service/ConceptionServiceTest.php
+
+		-
 			message: '#^Parameter \#1 \$depouillementRepository of class App\\Service\\DepouillementEnveloppeResolver constructor expects App\\Repository\\DepouillementRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3995,6 +5249,36 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
+
+		-
+			message: '#^Cannot call method getActionType\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Service/DepouillementValidationServiceTest.php
+
+		-
+			message: '#^Cannot call method getId\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Service/DepouillementValidationServiceTest.php
+
+		-
+			message: '#^Cannot call method getMotif\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: tests/Integration/Service/DepouillementValidationServiceTest.php
+
+		-
+			message: '#^Cannot call method getStatutApres\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Integration/Service/DepouillementValidationServiceTest.php
+
+		-
+			message: '#^Cannot call method getStatutAvant\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Integration/Service/DepouillementValidationServiceTest.php
 
 		-
 			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\LogAction\>\) of array_values is already a list, call has no effect\.$#'
@@ -4021,6 +5305,12 @@ parameters:
 			path: tests/Integration/Service/LitteratureTriggersTest.php
 
 		-
+			message: '#^Cannot access property \$value on App\\Enum\\TriggerType\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/Integration/Service/LitteratureTriggersTest.php
+
+		-
 			message: '#^Property App\\Tests\\Integration\\Service\\PersonnageServiceTest\:\:\$entityManager is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -4031,6 +5321,54 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Integration/Service/PiecesAttenduesTest.php
+
+		-
+			message: '#^Argument of an invalid type array\<string, mixed\>\|false supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''couchage'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''email'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:etatCivil\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:personnage\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Parameter \#3 \$choixPersonnages of method App\\Service\\Rgpd\\AnonymisationService\:\:executer\(\) expects array\<int, App\\Enum\\PersonnageChoix\>, array\<int\|string, App\\Enum\\PersonnageChoix\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''user_id'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Integration/Service/Rgpd/ComptesInactifsServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\ComptesInactifsServiceTest\:\:ligne\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/ComptesInactifsServiceTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\ExportDonnees'' and App\\Entity\\ExportDonnees will always evaluate to true\.$#'
@@ -4081,6 +5419,24 @@ parameters:
 			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
 
 		-
+			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:etatCivil\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:personnage\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
+			message: '#^Parameter \$choix of method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:demande\(\) expects array\<int, App\\Enum\\PersonnageChoix\>, array\<int\|string, App\\Enum\\PersonnageChoix\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
 			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -4103,6 +5459,18 @@ parameters:
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: tests/Unit/Enum/LangueSourceTypeTest.php
+
+		-
+			message: '#^Cannot call method getSource\(\) on App\\Entity\\PersonnageLangues\|false\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Unit/Enum/LangueSourceTypeTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\EventListener\\RestrictionsObligatoiresSubscriberTest\:\:messagesApresConnexion\(\) should return list\<string\> but returns array\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Unit/EventListener/RestrictionsObligatoiresSubscriberTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 24 and array\{pieces_argent\: ''Pièces d\\''argent'', pieces_or\: ''Pièces d\\''or'', nb_ingredients\: ''Nombre total d…'', nb_potions\: ''Nombre total de…'', armement\: ''Armement'', chevaux\: ''Chevaux'', fruits_legumes\: ''Fruits et légumes'', matieres_simples\: ''Métaux simples'', \.\.\.\} will always evaluate to true\.$#'
@@ -4129,10 +5497,22 @@ parameters:
 			path: tests/Unit/Service/DeletionSnapshotTest.php
 
 		-
+			message: '#^Parameter \#2 \$secret_key of function sodium_crypto_sign_detached expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/Unit/Service/Discord/DiscordSignatureVerifierTest.php
+
+		-
 			message: '#^Method App\\Tests\\Unit\\Service\\PersonnageServiceStaffTest\:\:staffRolesProvider\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Unit/Service/PersonnageServiceStaffTest.php
+
+		-
+			message: '#^Parameter \#10 \$classeRepository of class App\\Service\\PersonnageVerrouillageGnService constructor expects App\\Repository\\ClasseRepository, App\\Repository\\ClasseRepository\|PHPUnit\\Framework\\MockObject\\Stub given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Service/PersonnageVerrouillageGnServiceReferencesTest.php
 
 		-
 			message: '#^Method App\\Tests\\Unit\\Service\\PlusBilletterieClientTest\:\:client\(\) has parameter \$responses with no value type specified in iterable type array\.$#'
@@ -4147,10 +5527,22 @@ parameters:
 			path: tests/Unit/Service/PlusBilletterieClientTest.php
 
 		-
+			message: '#^Parameter \#1 \$priere of method App\\Entity\\BasePersonnage\:\:addPriere\(\) expects App\\Entity\\Priere, App\\Entity\\Priere\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Service/PrieresCorrectionServiceTest.php
+
+		-
 			message: '#^Method App\\Tests\\Unit\\Service\\XpReportCalculateurTest\:\:personnage\(\) has parameter \$gains with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Unit/Service/XpReportCalculateurTest.php
+
+		-
+			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Twig/GlobalsServicesTwigTest.php
 
 		-
 			message: '#^Call to function method_exists\(\) with ''Symfony\\\\Component\\\\Dotenv\\\\Dotenv'' and ''bootEnv'' will always evaluate to true\.$#'
