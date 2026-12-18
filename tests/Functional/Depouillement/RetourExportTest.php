@@ -9,6 +9,7 @@ use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\User;
 use App\Enum\DepouillementType;
+use App\Service\ConceptionService;
 use App\Service\DeclarationJoueur;
 use App\Service\DepouillementDeclarationService;
 use App\Service\DepouillementRetourGroupeService;
@@ -18,6 +19,7 @@ use App\Service\RetourExportService;
 use App\Service\RetourGroupe;
 use App\Tests\Factory\EtatCivilFactory;
 use App\Tests\Factory\FicheRetourGroupeFactory;
+use App\Tests\Factory\GenresDeReference;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
@@ -161,8 +163,11 @@ class RetourExportTest extends WebTestCase
 
     public function testLExportDesRetoursJoueursARempliCommeLEnTete(): void
     {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
         $joueur = UserFactory::createOne();
-        $personnage = PersonnageFactory::createOne(['user' => $joueur]);
+        $personnage = PersonnageFactory::createOne(['user' => $joueur, 'genre' => GenresDeReference::genre($em, 1)]);
+        $partenaire = PersonnageFactory::createOne(['genre' => GenresDeReference::genre($em, 2)]);
+        ParticipantFactory::createOne(['user' => UserFactory::createOne(), 'gn' => $this->gn, 'groupeGn' => $this->groupeGn, 'personnage' => $partenaire]);
         ParticipantFactory::createOne(['user' => $joueur, 'gn' => $this->gn, 'groupeGn' => $this->groupeGn, 'personnage' => $personnage]);
         $staff = $this->wargame();
         $dossier = static::getContainer()
@@ -173,6 +178,7 @@ class RetourExportTest extends WebTestCase
         $declaration->constructions = '=HYPERLINK("http://x")';
         $declaration->autres = "Ligne 1\nLigne 2, avec \"guillemets\"";
         static::getContainer()->get(DepouillementDeclarationService::class)->enregistrer($dossier, $declaration, $staff, false);
+        static::getContainer()->get(ConceptionService::class)->enregistrer($dossier, (string) $partenaire->getId(), $staff, nomPropose: 'Aldric');
         $export = static::getContainer()->get(RetourExportService::class);
 
         $lignes = $export->retoursJoueurs($this->gn);
@@ -184,6 +190,7 @@ class RetourExportTest extends WebTestCase
         static::assertSame((string) $personnage->getId(), (string) $ligne['Personnage n°']);
         static::assertSame(-2, $ligne['Renommée (points)']);
         static::assertSame('\'=HYPERLINK("http://x")', $ligne['Constructions']);
+        static::assertSame(\sprintf('Aldric (partenaire n°%d)', $partenaire->getId()), $ligne['Descendants']);
 
         // Le CSV se relit à l'identique, y compris retours à la ligne, virgules et guillemets.
         $flux = fopen('php://temp', 'r+');

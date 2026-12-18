@@ -78,7 +78,7 @@ PR #89 à #94 mergées, puis commits `ce1a9b09` et `818d33b0` (liens, `groupe_nu
 | 4 Retour de groupe (titres, ordres, validation wargame) | PARTIEL | EN ATTENTE du responsable wargame : phases d'ordres qui s'ouvrent une à une (les 3 champs restent affichés), champ constructions (n° expert) |
 | 5 Liens, compteur, clôture | FAIT | Compteur reçus/attendus, clôture avec motif, fiche personnage vers retour (staff bêta), dossier vers fiche et membres, suivi vers fiche |
 | 6 API joueur et groupe | FAIT | |
-| 7 Export CSV | PARTIEL | `groupe_numero` FAIT ; colonne joueur retirée par défaut, état civil réservé ADMIN/GESTION avec `?etat_civil=1` FAIT ; reste : test de forme des retours joueurs, import du retour joueur (phase 2, optionnel) |
+| 7 Export CSV | PARTIEL | `groupe_numero` FAIT ; colonne joueur retirée par défaut, état civil réservé ADMIN/GESTION avec `?etat_civil=1` FAIT ; test de forme des retours joueurs FAIT (`RetourExportTest`) ; colonne « Descendants » (`nom (partenaire n°N)` séparés par `\|`) FAIT le 2026-12-18 ; reste : colonnes `valide_par` / `valide_le` de l'annexe, import du retour joueur (phase 2, optionnel, question 5 au wargame) |
 | 8 Ouverture aux joueurs | NON FAIT | Fenêtre de saisie par GN, retrait de `ROLE_BETA_TEST`. Décision utilisateur requise |
 
 Décision du 2026-11-10 : les exports identifient le personnage (numéro, nom ou surnom), jamais le joueur ; l'état civil est une colonne
@@ -139,3 +139,8 @@ Exigence de l'utilisateur : l'export doit CORRESPONDRE à l'import, pour échang
   état civil réservé ADMIN/GESTION (décision du 2026-11-10).
 - Phase 2 optionnelle : import symétrique du retour joueur corrigé en tableur, simulation puis `--apply` (question 5 au responsable wargame).
 - Test indispensable : aller-retour export puis import qui relit exactement ce qui a été écrit (fait pour les fiches de groupe).
+
+## Suivi 2026-12-18 : export des descendants
+
+- `RetourExportService::retoursJoueurs` ajoute la colonne « Descendants » (conceptions signalées dans le dossier, partenaire = l'autre parent que le personnage du dossier, jamais le joueur). Test ajouté à `testLExportDesRetoursJoueursARempliCommeLEnTete` (écrit, non exécuté faute de MySQL).
+- Audit : le bloc « Déjà ajouté à votre fiche » (étape 2), la renommée déclarée (étape 3), l'étape Conceptions du parcours joueur et le test de forme de l'export existent déjà dans le code ; les lignes 2 et 3 du tableau ci-dessus sont à lire en conséquence.
