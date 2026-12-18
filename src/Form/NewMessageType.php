@@ -6,10 +6,12 @@ namespace App\Form;
 
 use App\Entity\Message;
 use App\Entity\User;
+use App\Enum\AffichageExpediteur;
 use App\Repository\UserRepository;
 use App\Twig\DestinataireExtension;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -46,6 +48,12 @@ class NewMessageType extends AbstractType
                 'placeholder' => 'Destinataire',
             ],
             'query_builder' => static fn (UserRepository $er) => $er->createQueryBuilder('u')->orderBy('u.username', 'ASC'),
+        ])->add('affichageExpediteur', EnumType::class, [
+            'class' => AffichageExpediteur::class,
+            'label' => 'Expéditeur affiché',
+            'choice_label' => static fn (AffichageExpediteur $choix): string => $choix->libelle(),
+            'expanded' => true,
+            'required' => true,
         ])->add('text', TextareaType::class, [
             'required' => true,
             'label' => 'Message',

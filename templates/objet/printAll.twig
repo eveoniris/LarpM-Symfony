@@ -39,36 +39,29 @@
             float: right !important;
         }
 
+        .recto, .verso {
+            overflow-wrap: anywhere;
+        }
+
+        .item > .table-responsive > table {
+            table-layout: fixed;
+            width: 100mm;
+        }
+
         .recto {
             border-right: 1px dashed #000;
+            box-sizing: border-box;
             width: 50mm;
             position: relative;
         }
 
         .verso {
+            box-sizing: border-box;
             width: 50mm;
             position: relative;
         }
 
-        .dot {
-            height: 5mm;
-            width: 5mm;
-            background-color: #bbb;
-            border-radius: 50%;
-            display: inline-block;
-            position: relative;
-            border: 1px dashed #777;
-        }
-
-        .recto .dot {
-            left: 40mm;
-            top: 0mm;
-        }
-
-        .verso .dot {
-            right: 0;
-            bottom: 5mm;
-        }
+        {% include 'objet/fragment/punch_style.twig' %}
 
         .item_left {
             font-size: 15px;

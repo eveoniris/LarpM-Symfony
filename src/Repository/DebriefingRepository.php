@@ -99,6 +99,18 @@ class DebriefingRepository extends BaseRepository
                 OrderBy::ASC => ['user.username' => OrderBy::ASC],
                 OrderBy::DESC => ['user.username' => OrderBy::DESC],
             ],
+            'titre' => [
+                OrderBy::ASC => [$alias . '.titre' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.titre' => OrderBy::DESC],
+            ],
+            'creation_date' => [
+                OrderBy::ASC => [$alias . '.creation_date' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.creation_date' => OrderBy::DESC],
+            ],
+            'update_date' => [
+                OrderBy::ASC => [$alias . '.update_date' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.update_date' => OrderBy::DESC],
+            ],
             'player.username' => [
                 OrderBy::ASC => ['player.username' => OrderBy::ASC],
                 OrderBy::DESC => ['player.username' => OrderBy::DESC],

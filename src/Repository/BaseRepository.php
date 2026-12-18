@@ -125,16 +125,27 @@ abstract class BaseRepository extends ServiceEntityRepository
 
         // Tri multiple demandé : seules les clés déclarées dans sortAttributes() sont retenues, et l'on trie toujours
         // par l'expression déclarée, jamais par la chaîne reçue.
-        if (!empty($orderBy->getOrders())) {
-            foreach ($orderBy->getOrders() as $by => $sort) {
+        // Si aucune clé demandée n'est déclarée (ex. colonne non triable), on retombe sur le tri par défaut du
+        // contrôleur plutôt que de laisser la requête sans ORDER BY.
+        foreach ([$orderBy->getOrders(), $orderBy->getDefaultOrders()] as $orders) {
+            $applied = false;
+            foreach ($orders as $by => $sort) {
                 $key = $this->resolveSortKey((string) $by, $alias);
                 if (null === $key) {
                     continue;
                 }
 
                 $this->addDeclaredOrder($query, $key, OrderBy::DESC === $sort ? OrderBy::DESC : OrderBy::ASC, $alias);
+                $applied = true;
             }
 
+            if ($applied) {
+                return $query;
+            }
+        }
+
+        // Tri demandé mais inexploitable et aucun tri par défaut utilisable : pas d'ORDER BY (comportement inchangé)
+        if (!empty($orderBy->getOrders())) {
             return $query;
         }
 
@@ -146,7 +157,13 @@ abstract class BaseRepository extends ServiceEntityRepository
             return $query;
         }
 
-        // Default order
+        // Default order : première clé métier (label, nom, titre...) d'abord, « id » en dernier comme départage stable
+        if (isset($sortAttributes['id'])) {
+            $idSort = $sortAttributes['id'];
+            unset($sortAttributes['id']);
+            $sortAttributes['id'] = $idSort;
+        }
+
         $asAttributes = $this->searchAttributesAs($alias);
         foreach ($sortAttributes as $sortDefinitions) {
             $attributeSort = $sortDefinitions[$orderBy->getSort()];
