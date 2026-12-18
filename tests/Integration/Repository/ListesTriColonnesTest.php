@@ -76,7 +76,22 @@ final class ListesTriColonnesTest extends KernelTestCase
     /** @return iterable<string, array{class-string}> */
     public static function repositoriesModifiesProvider(): iterable
     {
-        foreach ([Age::class, AutreMonde::class, Bonus::class, Cosmogonie::class, Debriefing::class, Document::class, Espece::class, Groupe::class, Intrigue::class, Level::class, Merveille::class, Rumeur::class, Technologie::class] as $entite) {
+        $entites = [
+            Age::class,
+            AutreMonde::class,
+            Bonus::class,
+            Cosmogonie::class,
+            Debriefing::class,
+            Document::class,
+            Espece::class,
+            Groupe::class,
+            Intrigue::class,
+            Level::class,
+            Merveille::class,
+            Rumeur::class,
+            Technologie::class,
+        ];
+        foreach ($entites as $entite) {
             yield $entite => [$entite];
         }
     }

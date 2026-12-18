@@ -1,0 +1,5 @@
+{# Visibilité d'un lien de filiation, montrée seulement aux scénaristes et orgas (filiation.vueComplete) #}
+{% if filiation.vueComplete and visibilite.value != 'PUBLIC' %}
+    <span class="badge {{ visibilite.value == 'SECRET' ? 'bg-warning text-dark' : 'bg-danger' }}" data-role="scenariste"
+          title="{{ visibilite.label }}">{{ visibilite.value == 'SECRET' ? 'Secret' : 'Scénaristes' }}</span>
+{% endif %}

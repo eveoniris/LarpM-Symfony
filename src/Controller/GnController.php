@@ -25,6 +25,7 @@ use App\Repository\PersonnageSecondaireRepository;
 use App\Repository\QuestionRepository;
 use App\Repository\UserRepository;
 use App\Security\MultiRolesExpression;
+use App\Service\FiliationVisibiliteService;
 use App\Service\CarteAlchimisteService;
 use App\Service\FicheRetourGroupeImportService;
 use App\Service\GnLockService;
@@ -735,6 +736,7 @@ class GnController extends AbstractController
         Environment $twig,
         LoiRepository $loiRepository,
         PersonnageRepository $personnageRepository,
+        FiliationVisibiliteService $filiationVisibilite,
     ): RedirectResponse|Response {
         $participant = $this->getUser()?->getParticipant($gn);
         $personnage = $participant?->getPersonnage();
@@ -752,7 +754,6 @@ class GnController extends AbstractController
         }
 
         $lois = $loiRepository->findAll();
-        $descendants = $personnageRepository->findDescendants($personnage);
         $titre = $personnageRepository->findTitre($personnage->getRenomme());
 
         $tab = $request->query->get('tab', 'general');
@@ -764,7 +765,7 @@ class GnController extends AbstractController
             'personnage' => $personnage,
             'participant' => $participant,
             'lois' => $lois,
-            'descendants' => $descendants,
+            'filiation' => $filiationVisibilite->filiation($personnage),
             'titre' => $titre,
             'tab' => $tab,
         ]);
