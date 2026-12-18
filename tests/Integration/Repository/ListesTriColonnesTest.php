@@ -91,7 +91,6 @@ final class ListesTriColonnesTest extends KernelTestCase
             Rumeur::class,
             Technologie::class,
         ];
-
         foreach ($entites as $entite) {
             yield $entite => [$entite];
         }
