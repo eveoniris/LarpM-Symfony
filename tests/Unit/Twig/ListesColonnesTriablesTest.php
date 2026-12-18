@@ -19,6 +19,7 @@ use App\Repository\MerveilleRepository;
 use App\Repository\RestrictionRepository;
 use App\Repository\RumeurRepository;
 use App\Repository\SecondaryGroupRepository;
+use App\Repository\TechnologieRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -29,9 +30,6 @@ use PHPUnit\Framework\TestCase;
  * listes paginées et vérifie que chaque `field` se résout en une clé déclarée (BaseRepository::resolveSortKey, donc
  * clé, clé préfixée par l'alias ou expression déclarée). Une colonne sans sens de tri (collection) ne doit pas avoir
  * de `field`.
- *
- * technologie/list est volontairement absente : la colonne « secret » y est déclarée par la PR #240 (issue/15-tri-technologies),
- * à ajouter à la table une fois #240 fusionnée.
  *
  * Seules les listes de la table ci-dessous sont couvertes : un template de liste dont le repository n'est pas celui du
  * même nom (ou qui ne passe pas par searchPaginated) doit y être ajouté avec son repository.
@@ -55,6 +53,7 @@ final class ListesColonnesTriablesTest extends TestCase
         'merveille/list.twig' => MerveilleRepository::class,
         'restriction/list.twig' => RestrictionRepository::class,
         'rumeur/list.twig' => RumeurRepository::class,
+        'technologie/list.twig' => TechnologieRepository::class,
     ];
 
     /** @return iterable<string, array{string, string, class-string<BaseRepository>}> */
