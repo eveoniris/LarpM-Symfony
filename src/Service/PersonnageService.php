@@ -56,6 +56,9 @@ class PersonnageService
 {
     public const /* int */ MAX_PER_USER = 3;
 
+    /** Libellé de la langue donnée aux personnages qui n'en ont aucune. */
+    public const string LANGUE_PAR_DEFAUT_LABEL = 'Aquilonien';
+
     /** @var array<string, mixed> */
     public array $columnDefinitions = [
         'colId' => [
@@ -1080,8 +1083,8 @@ class PersonnageService
         $langueRepository = $this->langueRepository;
         $hasOne = false;
 
-        // On force les personnages sans langue à avoir Aquilonien (id=2)
-        $baseLangue = $langueRepository->find(2);
+        // On force les personnages sans langue à avoir Aquilonien (retrouvée par son libellé, pas par son identifiant)
+        $baseLangue = $langueRepository->findOneBy(['label' => self::LANGUE_PAR_DEFAUT_LABEL]);
 
         // Ajout des langues en fonction de l'origine du personnage
         $langue = $personnage->getOrigine()?->getLangue();

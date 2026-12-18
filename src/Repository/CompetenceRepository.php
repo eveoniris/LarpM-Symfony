@@ -57,14 +57,15 @@ class CompetenceRepository extends BaseRepository
 
     public function level(QueryBuilder $query, LevelType|Level $level): QueryBuilder
     {
-        $query->andWhere($this->alias . '.level = :level');
-
-        $value = $level;
-        if ($level instanceof LevelType) {
-            $value = $level->getId();
+        if ($level instanceof Level) {
+            return $query->andWhere($this->alias . '.level = :level')->setParameter('level', $level);
         }
 
-        return $query->setParameter('level', $value);
+        // Par rang du niveau (colonne `index`), jamais par identifiant en base ; alias dédié pour ne pas heurter la jointure « level » de search()
+        return $query
+            ->join($this->alias . '.level', 'levelFiltre')
+            ->andWhere('levelFiltre.index = :levelIndex')
+            ->setParameter('levelIndex', $level->getIndex());
     }
 
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */
