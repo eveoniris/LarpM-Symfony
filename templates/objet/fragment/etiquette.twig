@@ -7,10 +7,8 @@
 {% if app.request.query.get('qrCode') == 1 or app.request.query.get('qrcode') == 1 %}
     {% set useQrCode = true %}
 {% endif %}
-{% set useDot = false %}
-{% if app.request.query.get('dot') == 1 or app.request.query.get('dot') == 1 %}
-    {% set useDot = true %}
-{% endif %}
+{# Repere de poinconnage affiche par defaut ; ?dot=0 pour le masquer. #}
+{% set useDot = app.request.query.get('dot') != '0' %}
 
 <div class="item {{ type }}">
     <div class="table-responsive">

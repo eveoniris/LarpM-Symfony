@@ -41,33 +41,56 @@
 
         .recto {
             border-right: 1px dashed #000;
+            box-sizing: border-box;
             width: 50mm;
             position: relative;
         }
 
         .verso {
+            box-sizing: border-box;
             width: 50mm;
             position: relative;
         }
 
-        .dot {
-            height: 5mm;
-            width: 5mm;
-            background-color: #bbb;
-            border-radius: 50%;
-            display: inline-block;
-            position: relative;
-            border: 1px dashed #777;
+        /* Zone de poinconnage : reglages uniques, a ajuster apres un essai papier.
+           L'etiquette est pliee sur le trait pointille central : la zone est placee
+           symetriquement de part et d'autre du pli (miroir horizontal), donc les deux
+           trous se superposent une fois plie. */
+        .item {
+            --punch-size: 6mm;          /* diametre du trou */
+            --punch-offset: 3mm;        /* distance entre le pli et le bord du cercle */
+            --punch-margin: 1.5mm;      /* marge de securite sans texte autour du trou */
+            --punch-top: 8mm;           /* distance du haut de l'etiquette au haut du cercle */
+            --punch-reserved: calc(var(--punch-offset) + var(--punch-size) + var(--punch-margin));
         }
 
+        .dot {
+            position: absolute;
+            top: var(--punch-top);
+            width: var(--punch-size);
+            height: var(--punch-size);
+            box-sizing: border-box;
+            border: 1px dashed #000;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, .6);
+        }
+
+        /* Recto : cote droit (pres du pli). Verso : cote gauche (miroir). */
         .recto .dot {
-            left: 40mm;
-            top: 0mm;
+            right: var(--punch-offset);
         }
 
         .verso .dot {
-            right: 0;
-            bottom: 5mm;
+            left: var(--punch-offset);
+        }
+
+        /* Bande reservee : le texte ne peut pas passer sous le trou. */
+        .recto {
+            padding-right: var(--punch-reserved);
+        }
+
+        .verso {
+            padding-left: var(--punch-reserved);
         }
 
         .item_left {
