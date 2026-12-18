@@ -35,6 +35,7 @@ use App\Repository\GroupeAllieRepository;
 use App\Repository\GroupeEnemyRepository;
 use App\Repository\GroupeRepository;
 use App\Repository\IngredientRepository;
+use App\Repository\ParticipantRepository;
 use App\Repository\RessourceRepository;
 use App\Repository\TerritoireRepository;
 use App\Security\MultiRolesExpression;
@@ -428,6 +429,81 @@ class GroupeController extends AbstractController
             'groupe' => $groupe,
             'form' => $form->createView(),
         ]);
+    }
+
+    /**
+     * Export CSV des membres d'une session du groupe (?groupeGn= ou ?gn=, par défaut la dernière session).
+     * Réservé aux scénaristes et organisateurs : le fichier contient des croyances et le statut « sensible » des personnages.
+     * Pas d'adresse, de téléphone ni de données de santé : seulement ce que l'issue demande.
+     */
+    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA), message: 'You are not allowed to access to this.')]
+    #[Route('/{groupe}/membres/export', name: 'membres.export', requirements: ['groupe' => '\d+'], methods: ['GET'])]
+    public function exportMembresAction(
+        #[MapEntity]
+        Groupe $groupe,
+        ParticipantRepository $participantRepository,
+    ): Response {
+        $session = $this->sessionDemandee($groupe) ?? $groupe->getNextSession();
+        if (!$session instanceof GroupeGn) {
+            throw $this->createNotFoundException('Ce groupe n\'a aucune session.');
+        }
+
+        $titre = 'eveoniris_groupe_' . $groupe->getId() . '_membres_gn_' . $session->getGn()->getId() . '_' . date('Ymd');
+        $participants = $participantRepository->findPourExportMembres($session);
+
+        return $this->sendCsv(
+            title: $titre,
+            header: [
+                'participant', 'nom', 'prenom', 'email', 'chef_de_groupe', 'sur_lh_depuis_gn', 'personnage_id', 'personnage',
+                'classe', 'croyances', 'sensible',
+            ],
+            dataProvider: array_map(static function (Participant $participant) use ($session): array {
+                $user = $participant->getUser();
+                $personnage = $participant->getPersonnage();
+                $croyances = [];
+                if ($personnage instanceof Personnage) {
+                    foreach ($personnage->getPersonnagesReligions() as $croyance) {
+                        $croyances[] = $croyance->getReligion()->getLabel() . ' (' . $croyance->getReligionLevel()->getLabel() . ')';
+                    }
+                }
+
+                return array_map(self::neutraliserFormule(...), [
+                    $participant->getId(),
+                    $user?->getEtatCivil()?->getNom() ?? '',
+                    $user?->getEtatCivil()?->getPrenom() ?? '',
+                    $user?->getEmail(),
+                    $session->isResponsable($participant) ? 'oui' : 'non',
+                    self::premierGn($personnage),
+                    $personnage?->getId() ?? '',
+                    $personnage?->getNom() ?? '',
+                    $personnage?->getClasse()->getLabel() ?? '',
+                    implode(' | ', $croyances),
+                    $personnage instanceof Personnage ? ($personnage->isSensible() ? 'oui' : 'non') : '',
+                ]);
+            }, $participants),
+        );
+    }
+
+    /** Date de début du premier GN auquel le personnage a participé (vide sans participation). */
+    private static function premierGn(?Personnage $personnage): string
+    {
+        $premier = null;
+        foreach ($personnage?->getParticipants() ?? [] as $participation) {
+            $debut = $participation->getGn()->getDateDebut();
+            if ($debut instanceof \DateTimeInterface && (null === $premier || $debut < $premier)) {
+                $premier = $debut;
+            }
+        }
+
+        return $premier?->format('Y-m-d') ?? '';
+    }
+
+    /** Une cellule qui commence par = + - @ serait exécutée comme formule par Excel : on la préfixe d'une apostrophe. */
+    private static function neutraliserFormule(mixed $valeur): string
+    {
+        $texte = \is_scalar($valeur) ? (string) $valeur : '';
+
+        return '' !== $texte && \in_array($texte[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'" . $texte : $texte;
     }
 
     #[Route('/{groupe}/description-membres', name: 'description.membres')]
