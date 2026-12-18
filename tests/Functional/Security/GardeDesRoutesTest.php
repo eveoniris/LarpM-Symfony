@@ -96,6 +96,8 @@ class GardeDesRoutesTest extends KernelTestCase
             'personnage.priere.detail',
             'personnage.religion.add',
             'personnage.religion.description',
+            'personnage.religion.niveau',
+            'personnage.religion.niveau.modifier',
             'personnage.sort.choose',
             'personnage.sort.detail',
             'personnage.sort.document',

@@ -7,8 +7,10 @@ namespace App\Controller;
 use App\Entity\Bonus;
 use App\Entity\Espece;
 use App\Entity\EspeceBonus;
+use App\Entity\PersonnageBonus;
 use App\Entity\User;
 use App\Enum\LogActionType;
+use App\Enum\PersonnageBonusSource;
 use App\Enum\Role;
 use App\Enum\Status;
 use App\Form\Espece\EspeceType;
@@ -36,7 +38,7 @@ class EspeceController extends AbstractController
     #[Route(name: 'index')]
     #[Route(name: 'list')]
     #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE), message: 'You are not allowed to access to this.')]
-    public function indexAction(Request $request, PagerService $pagerService, EspeceRepository $repository): Response
+    public function indexAction(Request $request, PagerService $pagerService, EspeceRepository $repository, PersonnageService $personnageService): Response
     {
         $pagerService->setRequest($request)->setRepository($repository);
 
@@ -45,6 +47,7 @@ class EspeceController extends AbstractController
         return $this->render('espece/list.twig', [
             'pagerService' => $pagerService,
             'paginator' => $repository->searchPaginated($pagerService),
+            'humainId' => $personnageService->getHumanEspeceId(),
         ]);
     }
 
@@ -76,6 +79,7 @@ class EspeceController extends AbstractController
         return $this->render('espece/detail.twig', [
             'espece' => $espece,
             'isAdmin' => $isAdmin,
+            'humainId' => $personnageService->getHumanEspeceId(),
         ]);
     }
 
@@ -86,18 +90,49 @@ class EspeceController extends AbstractController
         return $this->handleCreateOrUpdate($request, $espece, EspeceType::class);
     }
 
-    #[Route('/{espece}/delete', name: 'delete', requirements: ['espece' => Requirement::DIGITS])]
+    #[Route('/{espece}/delete', name: 'delete', requirements: ['espece' => Requirement::DIGITS], methods: ['GET', 'POST'])]
     #[IsGranted(new MultiRolesExpression(Role::COHERENCE))]
-    public function deleteAction(#[MapEntity] Espece $espece): RedirectResponse|Response
+    public function deleteAction(Request $request, #[MapEntity] Espece $espece, EspeceRepository $repository, PersonnageService $personnageService): RedirectResponse|Response
     {
-        return $this->genericDelete($espece, 'Supprimer une espece', "L'espèce a été supprimée", 'espece.list', [
-            ['route' => $this->generateUrl('espece.list'), 'name' => 'Liste des espèces'],
-            [
-                'route' => $this->generateUrl('espece.detail', ['espece' => $espece->getId()]),
-                'espece' => $espece->getId(),
-                'name' => $espece->getLabel(),
-            ],
-            ['name' => 'Supprimer une espèce'],
+        // L'espèce par défaut est verrouillée : ni confirmation, ni suppression
+        if ($personnageService->isHumanEspece($espece)) {
+            $this->addFlash('error', "L'espèce par défaut « " . $espece->getLabel() . ' » ne peut pas être supprimée.');
+
+            return $this->redirectToRoute('espece.detail', ['espece' => $espece->getId()], 303);
+        }
+
+        $nombre = $repository->countPersonnages($espece);
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('espece_delete_' . (int) $espece->getId(), $request->getPayload()->getString('_token'))) {
+                throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+            }
+
+            // Règle : tout ou rien. Les personnages perdent l'espèce et les bonus qu'elle donnait (source ESPECE ou inconnue) ;
+            // les bonus d'autres sources (MANUEL, ORIGINE) sont conservés, seul leur lien vers l'espèce est coupé. EspeceBonus part en cascade.
+            $this->entityManager->wrapInTransaction(function () use ($espece): void {
+                $this->entityManager
+                    ->createQuery('DELETE FROM ' . PersonnageBonus::class . ' pb WHERE pb.espece = :espece AND (pb.source = :source OR pb.source IS NULL)')
+                    ->setParameters(['espece' => $espece, 'source' => PersonnageBonusSource::ESPECE->value])
+                    ->execute();
+                $this->entityManager
+                    ->createQuery('UPDATE ' . PersonnageBonus::class . ' pb SET pb.espece = NULL WHERE pb.espece = :espece')
+                    ->setParameter('espece', $espece)
+                    ->execute();
+                $this->entityManager->getConnection()->executeStatement('DELETE FROM espece_personnage WHERE espece_id = :espece', ['espece' => $espece->getId()]);
+                $this->entityManager->remove($espece);
+                $this->entityManager->flush();
+            });
+
+            $this->addFlash('success', \sprintf("L'espèce a été supprimée et retirée de %d personnage(s).", $nombre));
+
+            return $this->redirectToRoute('espece.list', [], 303);
+        }
+
+        return $this->render('espece/delete.twig', [
+            'espece' => $espece,
+            'nombre' => $nombre,
+            'bonus' => $repository->findBonusActifsAvecPersonnages($espece),
         ]);
     }
 

@@ -18,6 +18,21 @@ class ClasseRepository extends BaseRepository
         return $this->findBy([], ['label_masculin' => 'ASC']);
     }
 
+    /** Classe désignée par son libellé masculin (insensible à la casse), plutôt que par son identifiant en base. */
+    public function findOneByLabel(string $label): ?Classe
+    {
+        $classe = $this
+            ->createQueryBuilder('c')
+            ->where('LOWER(c.label_masculin) = :label')
+            ->setParameter('label', mb_strtolower($label))
+            ->orderBy('c.id', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $classe instanceof Classe ? $classe : null;
+    }
+
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */
     public function search(
         mixed $search = null,

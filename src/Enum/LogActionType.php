@@ -36,6 +36,9 @@ enum LogActionType: string
     case ADD_POTION_DEPART = 'add_potion_depart';
     case ADD_RELIGION = 'add_religion';
     case LOCK_RELIGION = 'lock_religion';
+
+    /** Le joueur change d'un palier le niveau d'une religion de son personnage (data : personnage, religion, ancien et nouveau niveau, GN de départ). */
+    case MODIFY_RELIGION_LEVEL = 'modify_religion_level';
     case ADD_RENOMME = 'add_renomme';
     case DELETE_POTION_DEPART = 'delete_potion_depart';
     case ENTITY = 'entity';

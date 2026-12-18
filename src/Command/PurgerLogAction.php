@@ -31,7 +31,7 @@ final class PurgerLogAction extends Command
     private const int BATCH_SIZE = 5000;
 
     /** @var list<LogActionType> */
-    private const array PROTECTED_TYPES = [LogActionType::AGING_CHARACTERS];
+    private const array PROTECTED_TYPES = [LogActionType::AGING_CHARACTERS, LogActionType::MODIFY_RELIGION_LEVEL];
 
     public function __construct(
         private readonly LogActionRepository $repository,

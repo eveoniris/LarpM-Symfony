@@ -1915,7 +1915,7 @@ class ParticipantController extends AbstractController
 
         $niveau = (int) $request->query->get('niveau');
 
-        if ($participant->getPersonnage()?->getCompetenceNiveau(CompetenceFamilyType::ALCHEMY) < LevelType::getTypeId(LevelType::APPRENTICE)) {
+        if ($participant->getPersonnage()?->getCompetenceNiveau(CompetenceFamilyType::ALCHEMY) < LevelType::APPRENTICE->getIndex()) {
             $this->addFlash('error', 'Seul un alchimiste peu avoir des potions de départ');
 
             return $this->redirectToRoute('gn.personnage', ['gn' => $participant->getGn()->getId()], 303);
@@ -1998,7 +1998,7 @@ class ParticipantController extends AbstractController
             return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
         }
 
-        if ($personnage->getCompetenceNiveau(CompetenceFamilyType::ALCHEMY) < LevelType::APPRENTICE->value) {
+        if ($personnage->getCompetenceNiveau(CompetenceFamilyType::ALCHEMY) < LevelType::APPRENTICE->getIndex()) {
             $this->addFlash('error', 'Seul un alchimiste peu avoir des potions de départ');
 
             return $this->redirectToRoute('gn.personnage', ['gn' => $participant->getGn()->getId()], 303);

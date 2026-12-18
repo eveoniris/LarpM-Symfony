@@ -33,10 +33,12 @@
                        title="Personnages ayant cette espèce"
                        href="{{ path('espece.personnages',{'espece':espece.id}) }}"><i
                             class="fa fa-users"></i> Personnages</a>
+                    {% if espece.id != humainId %}
                     <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                        title="Supprimer"
                        href="{{ path('espece.delete',{'espece':espece.id}) }}"><i
                             class="fa fa-eraser"></i> Supprimer</a>
+                    {% endif %}
                     {% if isAdmin %}
                         <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                            title="Gérer les bonus"

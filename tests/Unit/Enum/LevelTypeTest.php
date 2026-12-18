@@ -38,6 +38,15 @@ class LevelTypeTest extends TestCase
         }
     }
 
+    /** Le rang est la source unique : la correspondance rang <-> niveau est un aller-retour exact. */
+    public function testGetFromIndexEstLaReciproqueDeGetIndex(): void
+    {
+        foreach (LevelType::cases() as $case) {
+            static::assertSame($case, LevelType::getFromIndex($case->getIndex()));
+            static::assertSame($case->getIndex(), LevelType::getTypeId($case));
+        }
+    }
+
     public function testGetIndexValues(): void
     {
         static::assertSame(1, LevelType::APPRENTICE->getIndex());
