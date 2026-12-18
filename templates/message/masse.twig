@@ -69,7 +69,7 @@
         {% if cibles.introuvables|length > 0 %}
             <div class="alert alert-warning">Identifiants introuvables : {{ cibles.introuvables|join(', ') }}</div>
         {% endif %}
-        <table class="table table-sm">
+        <div class="table-responsive"><table class="table table-sm">
             <thead><tr><th>Joueur</th><th>Personnages</th></tr></thead>
             <tbody>
             {% for d in cibles.destinataires %}
@@ -79,7 +79,7 @@
                 </tr>
             {% endfor %}
             </tbody>
-        </table>
+        </table></div>
         {% if apercu is not null %}
             <h6>Aperçu pour le premier joueur</h6>
             <div class="card"><div class="card-body">{{ apercu|raw }}</div></div>

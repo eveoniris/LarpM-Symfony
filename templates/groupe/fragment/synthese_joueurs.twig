@@ -5,11 +5,11 @@
         {% if joueurs.bons.totaux is empty %}
             <p>Aucun</p>
         {% else %}
-            <table class="table table-sm">
+            <div class="table-responsive"><table class="table table-sm">
                 {% for label, quantite in joueurs.bons.totaux %}
                     <tr><td>{{ label }}</td><td class="text-end"><strong>{{ quantite }}</strong></td></tr>
                 {% endfor %}
-            </table>
+            </table></div>
         {% endif %}
     </div>
     <div class="col col-md-4">
@@ -17,11 +17,11 @@
         {% if joueurs.materiel is empty %}
             <p>Aucun</p>
         {% else %}
-            <table class="table table-sm">
+            <div class="table-responsive"><table class="table table-sm">
                 {% for label, quantite in joueurs.materiel %}
                     <tr><td>{{ label }}</td><td class="text-end"><strong>{{ quantite }}</strong></td></tr>
                 {% endfor %}
-            </table>
+            </table></div>
         {% endif %}
     </div>
 </div>

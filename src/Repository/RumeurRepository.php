@@ -70,6 +70,7 @@ class RumeurRepository extends BaseRepository
 
         $query->join($alias . '.user', 'user');
         $query->leftJoin($alias . '.territoire', 'territoire');
+        $query->leftJoin($alias . '.gn', 'gn');
 
         return parent::search($search, $attributes, $orderBy, $alias, $query);
     }
@@ -106,6 +107,22 @@ class RumeurRepository extends BaseRepository
             'territoire.nom' => [
                 OrderBy::ASC => ['territoire.nom' => OrderBy::ASC],
                 OrderBy::DESC => ['territoire.nom' => OrderBy::DESC],
+            ],
+            'gn.label' => [
+                OrderBy::ASC => ['gn.label' => OrderBy::ASC],
+                OrderBy::DESC => ['gn.label' => OrderBy::DESC],
+            ],
+            'visibility' => [
+                OrderBy::ASC => [$alias . '.visibility' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.visibility' => OrderBy::DESC],
+            ],
+            'creationDate' => [
+                OrderBy::ASC => [$alias . '.creation_date' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.creation_date' => OrderBy::DESC],
+            ],
+            'updateDate' => [
+                OrderBy::ASC => [$alias . '.update_date' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.update_date' => OrderBy::DESC],
             ],
         ];
     }

@@ -16,7 +16,7 @@
             <p>Aucune demande en attente.</p>
         {% endif %}
         {% for demande in pending %}
-            <div class="card mb-3">
+            <div class="card mb-3" data-role="admin">
                 <div class="card-body">
                     <h5 class="card-title">{{ demande.name }}</h5>
                     <p class="text-muted small">

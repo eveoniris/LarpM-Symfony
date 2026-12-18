@@ -41,6 +41,10 @@ class EspeceRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.type' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.type' => OrderBy::DESC],
             ],
+            $alias . '.secret' => [
+                OrderBy::ASC => [$alias . '.secret' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.secret' => OrderBy::DESC],
+            ],
         ];
     }
 

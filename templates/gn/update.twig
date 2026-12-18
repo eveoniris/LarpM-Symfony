@@ -16,7 +16,7 @@
 		'form' : form}) }}
 
 	{% if is_granted('ROLE_ADMIN') and verrous is defined %}
-		<div class="card mt-3" id="gn_verrou">
+		<div class="card mt-3" data-role="admin" id="gn_verrou">
 			<div class="card-header">Verrouillage des groupes du GN</div>
 			<div class="card-body">
 				<p>

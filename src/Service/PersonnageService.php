@@ -1220,11 +1220,38 @@ class PersonnageService
         return $this->dataFormatterService->format($data);
     }
 
+    /** @return int XP réellement remboursée */
     public function removeCompetence(
         Personnage $personnage,
         Competence $competence,
         bool $gratuite = false,
-    ): CompetenceService {
-        return $this->getCompetenceHandler($personnage, $competence)->removeCompetence($gratuite ? CompetenceService::COUT_GRATUIT : $this->getCompetenceCout($personnage, $competence));
+    ): int {
+        $rembourse = $gratuite ? CompetenceService::COUT_GRATUIT : $this->getXpPayee($personnage, $competence);
+        $this->getCompetenceHandler($personnage, $competence)->removeCompetence($rembourse);
+
+        return $rembourse;
+    }
+
+    /**
+     * XP réellement payée pour détenir la compétence : le dernier usage enregistré, 0 pour une compétence offerte.
+     * Le remboursement ne doit pas recalculer le coût actuel (classe, bonus d'origine ou de merveille ont pu changer).
+     */
+    public function getXpPayee(Personnage $personnage, Competence $competence): int
+    {
+        $payee = 0;
+        $derniere = null;
+        foreach ($personnage->getExperienceUsages() as $usage) {
+            if ($usage->getCompetence()?->getId() !== $competence->getId()) {
+                continue;
+            }
+
+            $date = $usage->getOperationDate();
+            if (null === $derniere || $derniere <= $date) {
+                $derniere = $date;
+                $payee = $usage->getXpUse();
+            }
+        }
+
+        return $payee;
     }
 }

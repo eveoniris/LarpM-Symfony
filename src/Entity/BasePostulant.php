@@ -31,7 +31,7 @@ abstract class BasePostulant
     #[Column(type: Types::TEXT)]
     protected string $explanation;
     #[Column(type: Types::BOOLEAN, nullable: true)]
-    protected bool $waiting;
+    protected ?bool $waiting = false;
 
     #[ManyToOne(targetEntity: SecondaryGroup::class, inversedBy: 'postulants')]
     #[JoinColumn(name: 'secondary_group_id', referencedColumnName: 'id', nullable: false)]
@@ -136,7 +136,7 @@ abstract class BasePostulant
      */
     public function getWaiting(): bool
     {
-        return $this->waiting;
+        return (bool) $this->waiting;
     }
 
     /**
