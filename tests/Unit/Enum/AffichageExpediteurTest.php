@@ -26,7 +26,9 @@ class AffichageExpediteurTest extends TestCase
     #[DataProvider('rendus')]
     public function testFormater(AffichageExpediteur $choix, ?string $surnom, string $attendu): void
     {
-        $personnage = (new Personnage())->setNom('Aldric')->setSurnom($surnom);
+        $personnage = (new Personnage())
+            ->setNom('Aldric')
+            ->setSurnom($surnom);
 
         static::assertSame($attendu, $choix->formater($personnage));
     }

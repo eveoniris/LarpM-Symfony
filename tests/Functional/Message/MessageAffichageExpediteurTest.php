@@ -9,6 +9,8 @@ use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bridge\Twig\Mime\BodyRenderer;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Mime\Email;
@@ -73,6 +75,13 @@ class MessageAffichageExpediteurTest extends MessagesTestCase
         static::assertInstanceOf(SendEmailMessage::class, $envoi);
         $email = $envoi->getMessage();
         static::assertInstanceOf(Email::class, $email);
+
+        // Le gabarit n'est rendu qu'à l'envoi : on le rend ici pour lire les corps texte et HTML.
+        if ($email instanceof TemplatedEmail && null === $email->getHtmlBody()) {
+            $renderer = self::getContainer()->get('twig.mime_body_renderer');
+            static::assertInstanceOf(BodyRenderer::class, $renderer);
+            $renderer->render($email);
+        }
 
         return $email;
     }

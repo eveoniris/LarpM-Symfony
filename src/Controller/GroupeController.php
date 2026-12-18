@@ -454,8 +454,17 @@ class GroupeController extends AbstractController
         return $this->sendCsv(
             title: $titre,
             header: [
-                'participant', 'nom', 'prenom', 'email', 'chef_de_groupe', 'sur_lh_depuis_gn', 'personnage_id', 'personnage',
-                'classe', 'croyances', 'sensible',
+                'participant',
+                'nom',
+                'prenom',
+                'email',
+                'chef_de_groupe',
+                'sur_lh_depuis_gn',
+                'personnage_id',
+                'personnage',
+                'classe',
+                'croyances',
+                'sensible',
             ],
             dataProvider: array_map(static function (Participant $participant) use ($session): array {
                 $user = $participant->getUser();

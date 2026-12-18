@@ -62,10 +62,7 @@ class GroupeExportMembresCsvTest extends WebTestCase
         $contenu = (string) $client->getInternalResponse()->getContent();
         static::assertStringStartsWith("\xEF\xBB\xBF", $contenu);
         $lignes = array_map(static fn (string $l): array => str_getcsv($l, ';', '"', ''), array_values(array_filter(explode("\n", substr($contenu, 3)))));
-        static::assertSame(
-            ['participant', 'nom', 'prenom', 'email', 'chef_de_groupe', 'sur_lh_depuis_gn', 'personnage_id', 'personnage', 'classe', 'croyances', 'sensible'],
-            $lignes[0],
-        );
+        static::assertSame(['participant', 'nom', 'prenom', 'email', 'chef_de_groupe', 'sur_lh_depuis_gn', 'personnage_id', 'personnage', 'classe', 'croyances', 'sensible'], $lignes[0]);
         static::assertCount(2, $lignes);
         static::assertSame(['Durand', 'Alice', 'joueur@example.test'], \array_slice($lignes[1], 1, 3));
         static::assertSame('2022-05-06', $lignes[1][5]);
