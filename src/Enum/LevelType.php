@@ -14,16 +14,16 @@ enum LevelType: string
     case MASTER = 'Master'; // Maitre
     case GRAND_MASTER = 'Grand master'; // Grand Maitre
 
+    /** Niveau correspondant à un rang (1 = Apprenti ... 5 = Grand Maître), null si hors bornes. */
     public static function getFromIndex(int $index): ?self
     {
-        return match ($index) {
-            1 => self::APPRENTICE,
-            3 => self::EXPERT,
-            5 => self::GRAND_MASTER,
-            2 => self::INITIATED,
-            4 => self::MASTER,
-            default => null,
-        };
+        foreach (self::cases() as $case) {
+            if ($case->getIndex() === $index) {
+                return $case;
+            }
+        }
+
+        return null;
     }
 
     public static function getFromLabel(string $label): ?self
@@ -47,24 +47,30 @@ enum LevelType: string
         };
     }
 
-    public function getId(): int
+    /**
+     * Rang du niveau, identique à la colonne `index` de l'entité Level (et non à son identifiant en base).
+     * Source unique de la correspondance niveau <-> rang : le rang suit l'ordre de déclaration des cas.
+     */
+    public function getIndex(): int
     {
-        return self::getTypeId($this);
-    }
-
-    public static function getTypeId(self $type): int
-    {
-        return match ($type->value) {
-            self::APPRENTICE->value => 1,
-            self::EXPERT->value => 3,
-            self::GRAND_MASTER->value => 5,
-            self::INITIATED->value => 2,
-            self::MASTER->value => 4,
+        return match ($this) {
+            self::APPRENTICE => 1,
+            self::INITIATED => 2,
+            self::EXPERT => 3,
+            self::MASTER => 4,
+            self::GRAND_MASTER => 5,
         };
     }
 
-    public function getIndex(): int
+    /** @deprecated utiliser getIndex() : ce n'est pas un identifiant en base. */
+    public function getId(): int
     {
-        return self::getTypeId($this);
+        return $this->getIndex();
+    }
+
+    /** @deprecated utiliser getIndex() */
+    public static function getTypeId(self $type): int
+    {
+        return $type->getIndex();
     }
 }
