@@ -399,11 +399,16 @@
                                             {{ suzerain.idName }}
                                         </a>
                                         <br/>
-                                        Renommée de <span
+                                        Renommée actuelle du Suzerain : <span
                                         class="badge text-bg-secondary rounded-pill">
-                                            {{ suzerain.renomme }}</span> pour <span
+                                            {{ suzerain.renomme }}</span><br/>
+                                        Fiefs dirigés par le Suzerain : <span
                                         class="badge text-bg-secondary rounded-pill">
-                                            {{ groupeService.getRenommeRequired(territoire) }}</span> requise pour {{ max(territoire.territoires|length|default(1), 1) }} fiefs.
+                                            {{ groupeService.nombreFiefsDomaine(territoire) }}</span><br/>
+                                        Renommée requise : <span
+                                        class="badge text-bg-secondary rounded-pill">
+                                            {{ groupeService.getRenommeRequired(territoire) }}</span>
+                                        {% if groupeService.hasPalaisDomaine(territoire) %}(Palais présent : -5){% endif %}
                                         <br/>
                                         {% set infoStatut = groupeService.statutTerritoire(territoire).value %}
                                         {% if infoStatut == 'stable' %}
