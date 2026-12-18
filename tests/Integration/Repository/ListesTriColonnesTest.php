@@ -70,13 +70,29 @@ final class ListesTriColonnesTest extends KernelTestCase
 
         static::assertStringContainsString($attendu, $qb->getDQL());
         // Le DQL doit aussi être valide pour Doctrine (champs et jointures existants) : analyse sans connexion à la base.
-        static::assertNotNull($qb->getQuery()->getAST());
+        $qb->getQuery()->getAST(); // lève une exception si le DQL est invalide
     }
 
     /** @return iterable<string, array{class-string}> */
     public static function repositoriesModifiesProvider(): iterable
     {
-        foreach ([Age::class, AutreMonde::class, Bonus::class, Cosmogonie::class, Debriefing::class, Document::class, Espece::class, Groupe::class, Intrigue::class, Level::class, Merveille::class, Rumeur::class, Technologie::class] as $entite) {
+        $entites = [
+            Age::class,
+            AutreMonde::class,
+            Bonus::class,
+            Cosmogonie::class,
+            Debriefing::class,
+            Document::class,
+            Espece::class,
+            Groupe::class,
+            Intrigue::class,
+            Level::class,
+            Merveille::class,
+            Rumeur::class,
+            Technologie::class,
+        ];
+
+        foreach ($entites as $entite) {
             yield $entite => [$entite];
         }
     }
@@ -100,6 +116,6 @@ final class ListesTriColonnesTest extends KernelTestCase
         $qb = $repository->search(null, BaseRepository::SEARCH_NOONE, new OrderBy($pile));
 
         static::assertStringContainsString('ORDER BY', $qb->getDQL());
-        static::assertNotNull($qb->getQuery()->getAST());
+        $qb->getQuery()->getAST(); // lève une exception si le DQL est invalide
     }
 }
