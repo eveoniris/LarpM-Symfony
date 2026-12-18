@@ -85,6 +85,10 @@ class AgeRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.label' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.label' => OrderBy::DESC],
             ],
+            'description' => [
+                OrderBy::ASC => [$alias . '.description' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.description' => OrderBy::DESC],
+            ],
         ];
     }
 

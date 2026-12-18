@@ -58,6 +58,8 @@
             padding: 10px;
         }
 
+        {% include 'objet/fragment/punch_style.twig' %}
+
     </style>
 {% endblock style %}
 
@@ -70,7 +72,7 @@
             <div class="table-responsive">
             <table>
                 <tr>
-                    <td>
+                    <td class="punch-recto">
 
                         <div class="item-header">
                             <bold>{{ item.numero }}</bold>
@@ -80,10 +82,12 @@
                             {{ item.label }}
                         </div>
 
+                        <span class="dot"></span>
                     </td>
-                    <td>
+                    <td class="punch-verso">
 
                         {{ item.description|markdown_to_html }}
+                        <span class="dot"></span>
 
                     </td>
                 </tr>

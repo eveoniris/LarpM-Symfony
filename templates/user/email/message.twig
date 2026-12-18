@@ -17,6 +17,8 @@ Variables passed to this template:
 
     Vous avez reçu un nouveau message sur le larpmanager:
 
+    De {{ auteur|default('') }}
+
     {{ message|striptags }}
 
     __
@@ -28,6 +30,8 @@ Variables passed to this template:
 {%- block body_html -%}
 
     Vous avez reçu un nouveau message sur le larpmanager:<br/>
+
+    <strong>De {{ auteur|default('') }}</strong><br/>
 
     {{ message|markdown_to_html }}
 

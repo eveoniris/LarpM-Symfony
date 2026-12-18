@@ -280,11 +280,12 @@
                     <tbody>
                     {% set totalXpGain = 0 %}
                     {% for historique in personnage.experienceGains %}
-                        {% set totalXpGain = totalXpGain + historique.xpGain %}
+                        {% set estRemboursement = 'Suppression de la compétence' in (historique.explanation ?? '') %}
+                        {% if not estRemboursement %}{% set totalXpGain = totalXpGain + historique.xpGain %}{% endif %}
                         <tr>
                         <td>{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
                         <td>+{{ historique.xpGain }}</td>
-                        <td>{{ historique.explanation }}</td>
+                        <td>{{ historique.explanation }}{% if estRemboursement %} <em class="text-muted">(remboursement, déduit du total dépensé)</em>{% endif %}</td>
                         </tr>{% else %}
                         {% include '_partials/noResultTableRow.twig' %}
                     {% endfor %}
@@ -309,9 +310,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    {% set totalXpUse = 0 %}
                     {% for historique in personnage.experienceUsages %}
-                        {% set totalXpUse = totalXpUse + historique.xpUse %}
                         <tr>
                             <td>{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
                             <td>-{{ historique.xpUse }}</td>
@@ -320,11 +319,25 @@
                     {% else %}
                         {% include '_partials/noResultTableRow.twig' %}
                     {% endfor %}
+                    {% if personnage.xpRembourse != 0 %}
+                        <tr>
+                            <td></td>
+                            <td>+{{ personnage.xpRembourse }}</td>
+                            <td>Remboursé par des retraits de compétence</td>
+                        </tr>
+                    {% endif %}
                     <tr>
-                        <td>Total</td>
-                        <td>{{ totalXpUse }}</td>
+                        <td>Total dépensé</td>
+                        <td>{{ personnage.xpDepense }}</td>
                         <td></td>
                     </tr>
+                    {% for competence in personnage.competencesSansDepense %}
+                        <tr class="table-warning">
+                            <td></td>
+                            <td>0</td>
+                            <td>{{ competence.competenceFamily.label|default('') }} - {{ competence.level.label|default('') }} : aucune XP dépensée (don d'un administrateur, création ou bonus), un retrait ne rembourse rien</td>
+                        </tr>
+                    {% endfor %}
                     </tbody>
                 </table>
                 </div>
