@@ -73,7 +73,7 @@ class DebriefingRepository extends BaseRepository
         return [
             ...parent::searchAttributes(),
             $alias . '.titre',
-            'groupe.nom as groupe',
+            'groupe.nom as groupe_nom',
             'user.username as scriptwriter',
             'player.username as auteur',
         ];
@@ -89,9 +89,10 @@ class DebriefingRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.gn' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.gn' => OrderBy::DESC],
             ],
+            // Tri sur le nom du groupe (jointure « groupe »), sans redéclarer l'alias « groupe » dans le SELECT
             'groupe' => [
-                OrderBy::ASC => [$alias . '.groupe' => OrderBy::ASC],
-                OrderBy::DESC => [$alias . '.groupe' => OrderBy::DESC],
+                OrderBy::ASC => ['groupe.nom' => OrderBy::ASC],
+                OrderBy::DESC => ['groupe.nom' => OrderBy::DESC],
             ],
             ...parent::sortAttributes($alias),
             // using alias like "scriptwriter" require another template loop due to the added $query->select() entity
@@ -122,7 +123,7 @@ class DebriefingRepository extends BaseRepository
     {
         $attribute = match ($this->getAttributeAsName($attribute)) {
             'user_id', 'scriptwriter' => 'user',
-            'groupe_id' => 'groupe',
+            'groupe_id', 'groupe_nom' => 'groupe',
             'player_id', 'auteur' => 'player',
             default => $attribute,
         };
