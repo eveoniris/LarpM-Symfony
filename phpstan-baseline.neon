@@ -1,10 +1,142 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: bin/cron-comptes-inactifs.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{literal\-string&non\-falsy\-string, ''discord\:sync'', ''\-\-apply'', ''\-\-no\-interaction''\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: bin/cron-discord-sync.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{literal\-string&non\-falsy\-string, ''discord\:sync'', ''\-\-apply'', ''\-\-no\-interaction''\}\) to function array_filter does not contain falsy values, the array will always stay the same\.$#'
+			identifier: arrayFilter.same
+			count: 1
+			path: bin/cron-discord-sync.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: bin/cron-discord-sync.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{literal\-string&non\-falsy\-string, ''app\:gn\-timeline\:run'', ''\-\-apply'', ''\-\-no\-interaction''\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: bin/cron-gn-timeline.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{literal\-string&non\-falsy\-string, ''app\:gn\-timeline\:run'', ''\-\-apply'', ''\-\-no\-interaction''\}\) to function array_filter does not contain falsy values, the array will always stay the same\.$#'
+			identifier: arrayFilter.same
+			count: 1
+			path: bin/cron-gn-timeline.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: bin/cron-gn-timeline.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: bin/cron-messenger.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Classe\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Command/PrieresCorriger.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/AbstractApiJoueurChoixController.php
+
+		-
 			message: '#^Method App\\Controller\\AbstractController\:\:ListSearchForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Controller/AbstractController.php
+
+		-
+			message: '#^Instanceof between Symfony\\Component\\Form\\FormError and Symfony\\Component\\Form\\FormError will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Controller/AbstractDepouillementController.php
+
+		-
+			message: '#^Method App\\Controller\\AbstractDepouillementController\:\:flashErreurs\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/AbstractDepouillementController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: src/Controller/ApiJoueurCatalogueController.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: src/Controller/ApiJoueurCatalogueController.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to method Doctrine\\ORM\\EntityManagerInterface\:\:getRepository\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Controller/ApiJoueurCatalogueController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurLangueController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_filter expects array, Doctrine\\Common\\Collections\\ArrayCollection\<int, App\\Entity\\Potion\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurPotionController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Controller/ApiJoueurPotionController.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<T of object\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Controller/ApiJoueurRetourController.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\|null\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Controller/ApiJoueurRetourController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type DateTime\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/ApiJoueurRumeurController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/ApiJoueurTriggerController.php
 
 		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
@@ -43,14 +175,62 @@ parameters:
 			path: src/Controller/DebriefingController.php
 
 		-
+			message: '#^Method App\\Controller\\DepouillementHeritierController\:\:ecran\(\) has parameter \$formEnErreur with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/DepouillementHeritierController.php
+
+		-
+			message: '#^Method App\\Controller\\DepouillementHeritierController\:\:formulaire\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/DepouillementHeritierController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Gn\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/DepouillementJoueurController.php
+
+		-
+			message: '#^Method App\\Controller\\DepouillementParcoursController\:\:formulaireContenuJoueur\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/DepouillementParcoursController.php
+
+		-
+			message: '#^Method App\\Controller\\DepouillementParcoursController\:\:formulaireEtiquette\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/DepouillementParcoursController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:addListener\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Controller/DiscordController.php
+
+		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/DocumentController.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/DocumentController.php
+
+		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
 			identifier: argument.type
+			count: 1
+			path: src/Controller/EspeceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/EspeceController.php
 
@@ -67,8 +247,14 @@ parameters:
 			path: src/Controller/GnController.php
 
 		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
+			message: '#^Method App\\Controller\\GnTimelineStepController\:\:verifier\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/GnTimelineStepController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: src/Controller/GroupeController.php
 
@@ -109,14 +295,38 @@ parameters:
 			path: src/Controller/MerveilleController.php
 
 		-
+			message: '#^Parameter \#1 \$array \(array\{App\\Enum\\DonneesBloc\:\:IDENTITE, App\\Enum\\DonneesBloc\:\:SANTE, App\\Enum\\DonneesBloc\:\:COORDONNEES, App\\Enum\\DonneesBloc\:\:PERSONNAGES, App\\Enum\\DonneesBloc\:\:MESSAGES, App\\Enum\\DonneesBloc\:\:BILLETTERIE\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Controller/MesDonneesController.php
+
+		-
 			message: '#^Method App\\Controller\\MessageController\:\:handleForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Controller/MessageController.php
 
 		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
+			message: '#^Method App\\Controller\\ParticipantController\:\:ajouterChampBonusMort\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/ParticipantController.php
+
+		-
+			message: '#^Method App\\Controller\\ParticipantController\:\:anneeNaissance\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/ParticipantController.php
+
+		-
+			message: '#^Method App\\Controller\\ParticipantController\:\:recupererBonusMort\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/ParticipantController.php
+
+		-
+			message: '#^Method App\\Controller\\ParticipantController\:\:vueCreation\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
 			count: 1
 			path: src/Controller/ParticipantController.php
 
@@ -127,10 +337,28 @@ parameters:
 			path: src/Controller/ParticipantController.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Classe\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/ParticipantController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Groupe\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/ParticipantController.php
+
+		-
 			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/Personnage/PersonnageCompetenceController.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: src/Controller/PersonnageController.php
 
 		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
@@ -145,12 +373,6 @@ parameters:
 			path: src/Controller/RumeurController.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Gn\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: src/Controller/StatistiqueController.php
-
-		-
 			message: '#^Method App\\Controller\\StockObjetController\:\:handleObjetPost\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -163,16 +385,28 @@ parameters:
 			path: src/Controller/TechnologieController.php
 
 		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Controller/TrombinoscopeController.php
-
-		-
 			message: '#^Unable to resolve the template type TDefault in call to method Symfony\\Component\\HttpFoundation\\InputBag\<string\>\:\:get\(\)$#'
 			identifier: argument.templateType
 			count: 1
 			path: src/Controller/UserController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Controller/UserController.php
+
+		-
+			message: '#^Property App\\Entity\\ApiClient\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ApiClient.php
+
+		-
+			message: '#^Property App\\Entity\\ApiClientRequest\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ApiClientRequest.php
 
 		-
 			message: '#^Property App\\Entity\\BaseAge\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
@@ -305,6 +539,12 @@ parameters:
 			identifier: nullCoalesce.property
 			count: 1
 			path: src/Entity/BaseDomaine.php
+
+		-
+			message: '#^Method App\\Entity\\BaseFicheRetourGroupe\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/BaseFicheRetourGroupe.php
 
 		-
 			message: '#^Property App\\Entity\\BaseGn\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
@@ -511,6 +751,18 @@ parameters:
 			path: src/Entity/BaseToken.php
 
 		-
+			message: '#^Property App\\Entity\\BilletSync\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/BilletSync.php
+
+		-
+			message: '#^Property App\\Entity\\BilletTarif\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/BilletTarif.php
+
+		-
 			message: '#^Instanceof between App\\Enum\\BonusPeriode and App\\Enum\\BonusPeriode will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 2
@@ -529,16 +781,238 @@ parameters:
 			path: src/Entity/Bonus.php
 
 		-
+			message: '#^Method App\\Entity\\Competence\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Competence.php
+
+		-
+			message: '#^Property App\\Entity\\Conception\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Conception.php
+
+		-
+			message: '#^Method App\\Entity\\Connaissance\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Connaissance.php
+
+		-
 			message: '#^Method App\\Entity\\Connaissance\:\:getPrintLabel\(\) should return string\|null but returns Symfony\\Component\\String\\AbstractUnicodeString\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Entity/Connaissance.php
 
 		-
+			message: '#^Property App\\Entity\\CreaturePuissance\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/CreaturePuissance.php
+
+		-
+			message: '#^Property App\\Entity\\DemandeDonnees\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DemandeDonnees.php
+
+		-
+			message: '#^Property App\\Entity\\DemandeDonneesScenariste\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DemandeDonneesScenariste.php
+
+		-
+			message: '#^Method App\\Entity\\Depouillement\:\:getDonnees\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Depouillement.php
+
+		-
+			message: '#^Method App\\Entity\\Depouillement\:\:setDonnees\(\) has parameter \$donnees with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Depouillement.php
+
+		-
+			message: '#^Property App\\Entity\\Depouillement\:\:\$donnees type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Depouillement.php
+
+		-
+			message: '#^Property App\\Entity\\Depouillement\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Depouillement.php
+
+		-
+			message: '#^Property App\\Entity\\DepouillementEtiquette\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DepouillementEtiquette.php
+
+		-
+			message: '#^Method App\\Entity\\DepouillementHistory\:\:getDataAfter\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Method App\\Entity\\DepouillementHistory\:\:getDataBefore\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Method App\\Entity\\DepouillementHistory\:\:setDataAfter\(\) has parameter \$dataAfter with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Method App\\Entity\\DepouillementHistory\:\:setDataBefore\(\) has parameter \$dataBefore with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$dataAfter type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$dataBefore type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DepouillementHistory.php
+
+		-
+			message: '#^Property App\\Entity\\DepouillementPhoto\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DepouillementPhoto.php
+
+		-
+			message: '#^Property App\\Entity\\DiscordGuild\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DiscordGuild.php
+
+		-
+			message: '#^Property App\\Entity\\DiscordRoleMapping\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/DiscordRoleMapping.php
+
+		-
+			message: '#^Method App\\Entity\\Document\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Document.php
+
+		-
+			message: '#^Property App\\Entity\\EnveloppeLigne\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/EnveloppeLigne.php
+
+		-
+			message: '#^Property App\\Entity\\ExportDonnees\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/ExportDonnees.php
+
+		-
+			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:getDataAfter\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:getDataBefore\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:setDataAfter\(\) has parameter \$data_after with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:setDataBefore\(\) has parameter \$data_before with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$data_after type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$data_before type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/FicheRetourGroupeHistory.php
+
+		-
+			message: '#^Property App\\Entity\\FriseAge\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/FriseAge.php
+
+		-
+			message: '#^Property App\\Entity\\FriseEntree\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/FriseEntree.php
+
+		-
 			message: '#^Loose comparison using \!\= between null and non\-empty\-string will always evaluate to true\.$#'
 			identifier: notEqual.alwaysTrue
 			count: 1
 			path: src/Entity/Gn.php
+
+		-
+			message: '#^Method App\\Entity\\Gn\:\:getParticipantsWithoutEtatCivil\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Entity/Gn.php
+
+		-
+			message: '#^Property App\\Entity\\GnTimelineStep\:\:\$executedAt \(DateTimeImmutable\|null\) is never assigned DateTimeImmutable so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/GnTimelineStep.php
+
+		-
+			message: '#^Property App\\Entity\\GnTimelineStep\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/GnTimelineStep.php
+
+		-
+			message: '#^Property App\\Entity\\GnTimelineStep\:\:\$resultat \(string\|null\) is never assigned string so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/GnTimelineStep.php
 
 		-
 			message: '#^Property App\\Entity\\BaseGroupeGn\:\:\$agents \(int\) on left side of \?\?\= is not nullable\.$#'
@@ -563,6 +1037,42 @@ parameters:
 			identifier: nullCoalesce.property
 			count: 1
 			path: src/Entity/GroupeGn.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Groupe\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/Entity/GroupeGn.php
+
+		-
+			message: '#^Property App\\Entity\\InterJeuOrga\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/InterJeuOrga.php
+
+		-
+			message: '#^Property App\\Entity\\IpBloquee\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/IpBloquee.php
+
+		-
+			message: '#^Method App\\Entity\\Langue\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Langue.php
+
+		-
+			message: '#^Property App\\Entity\\LoginHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/LoginHistory.php
+
+		-
+			message: '#^Method App\\Entity\\Loi\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Loi.php
 
 		-
 			message: '#^Method App\\Entity\\Loi\:\:getPrintLabel\(\) should return string\|null but returns Symfony\\Component\\String\\AbstractUnicodeString\.$#'
@@ -601,8 +1111,14 @@ parameters:
 			path: src/Entity/Personnage.php
 
 		-
-			message: '#^Method App\\Entity\\Personnage\:\:getPrintLabel\(\) should return string\|null but returns Symfony\\Component\\String\\AbstractUnicodeString\.$#'
-			identifier: return.type
+			message: '#^Instanceof between App\\Entity\\Participant and App\\Entity\\Participant will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Entity/Personnage.php
+
+		-
+			message: '#^Method App\\Entity\\Personnage\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: src/Entity/Personnage.php
 
@@ -619,16 +1135,70 @@ parameters:
 			path: src/Entity/Personnage.php
 
 		-
+			message: '#^Property App\\Entity\\PersonnageAnomalie\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/PersonnageAnomalie.php
+
+		-
 			message: '#^Method App\\Entity\\PersonnageBackground\:\:getLabel\(\) should return string but returns App\\Entity\\Gn\|null\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Entity/PersonnageBackground.php
 
 		-
-			message: '#^Doctrine\\Common\\Collections\\ArrayCollection\<\*NEVER\*, \*NEVER\*\> does not accept array\<string, App\\Entity\\Restriction\|int\>\.$#'
-			identifier: offsetAssign.valueType
+			message: '#^Method App\\Entity\\Potion\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
-			path: src/Entity/Restauration.php
+			path: src/Entity/Potion.php
+
+		-
+			message: '#^Method App\\Entity\\Priere\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Priere.php
+
+		-
+			message: '#^Method App\\Entity\\Rule\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Rule.php
+
+		-
+			message: '#^Property App\\Entity\\RulebookDomaine\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/RulebookDomaine.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Entity/RulebookRegle.php
+
+		-
+			message: '#^Property App\\Entity\\RulebookRegle\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/RulebookRegle.php
+
+		-
+			message: '#^Property App\\Entity\\RulebookRevision\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/RulebookRevision.php
+
+		-
+			message: '#^Method App\\Entity\\Sort\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Sort.php
+
+		-
+			message: '#^Method App\\Entity\\Technologie\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/Technologie.php
 
 		-
 			message: '#^Property App\\Entity\\Territoire\:\:\$valideOrigineBonus in isset\(\) is not nullable nor uninitialized\.$#'
@@ -637,16 +1207,34 @@ parameters:
 			path: src/Entity/Territoire.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
+			message: '#^Property App\\Entity\\XpReport\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
 			count: 1
-			path: src/Entity/Territoire.php
+			path: src/Entity/XpReport.php
 
 		-
-			message: '#^Parameter \#1 \$array \(non\-empty\-list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ActionFinOpus'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
 			count: 1
-			path: src/Entity/User.php
+			path: src/Enum/ActionFinOpus.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ActionFinOpus'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ActionFinOpus.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ActionStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ActionStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ActionStatut'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ActionStatut.php
 
 		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\BonusApplication'' and ''BackedEnum'' will always evaluate to true\.$#'
@@ -709,6 +1297,90 @@ parameters:
 			path: src/Enum/CompetenceFamilyType.php
 
 		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ConceptionIssue'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ConceptionIssue.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ConceptionIssue'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ConceptionIssue.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ConceptionStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ConceptionStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ConceptionStatut'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/ConceptionStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DepouillementEtape'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DepouillementEtape.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DepouillementEtape'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DepouillementEtape.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DepouillementStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DepouillementStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DepouillementStatut'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DepouillementStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DepouillementType'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DepouillementType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DepouillementType'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DepouillementType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DiscordRoleType'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DiscordRoleType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\DiscordRoleType'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/DiscordRoleType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EnveloppeLigneNature'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EnveloppeLigneNature.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EnveloppeLigneNature'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EnveloppeLigneNature.php
+
+		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EspeceType'' and ''BackedEnum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -721,6 +1393,78 @@ parameters:
 			path: src/Enum/EspeceType.php
 
 		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteActionObjet'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteActionObjet.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteActionObjet'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteActionObjet.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteCouleur'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteCouleur.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteCouleur'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteCouleur.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteDestination'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteDestination.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteDestination'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteDestination.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteNature'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteNature.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteNature'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteNature.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteSituation'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteSituation.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\EtiquetteSituation'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/EtiquetteSituation.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\GroupeGnDemandeType'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/GroupeGnDemandeType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\GroupeGnDemandeType'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/GroupeGnDemandeType.php
+
+		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\InterJeuEtat'' and ''BackedEnum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -731,6 +1475,30 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: src/Enum/InterJeuEtat.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\InterJeuParticipantStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/InterJeuParticipantStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\InterJeuParticipantStatut'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/InterJeuParticipantStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\LangueSourceType'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/LangueSourceType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\LangueSourceType'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/LangueSourceType.php
 
 		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\LevelType'' and ''BackedEnum'' will always evaluate to true\.$#'
@@ -757,6 +1525,54 @@ parameters:
 			path: src/Enum/LogActionType.php
 
 		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\OrigineBonusRepriseMode'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/OrigineBonusRepriseMode.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\OrigineBonusRepriseMode'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/OrigineBonusRepriseMode.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\OrigineBonusRepriseStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/OrigineBonusRepriseStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\OrigineBonusRepriseStatut'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/OrigineBonusRepriseStatut.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\PersonnageBonusSource'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/PersonnageBonusSource.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\PersonnageBonusSource'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/PersonnageBonusSource.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\PersonnageRoleType'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/PersonnageRoleType.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\PersonnageRoleType'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/PersonnageRoleType.php
+
+		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\Role'' and ''BackedEnum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -769,16 +1585,16 @@ parameters:
 			path: src/Enum/Role.php
 
 		-
-			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\SortLevel'' and ''BackedEnum'' will always evaluate to true\.$#'
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\RulebookStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
-			path: src/Enum/SortLevel.php
+			path: src/Enum/RulebookStatut.php
 
 		-
-			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\SortLevel'' and ''UnitEnum'' will always evaluate to true\.$#'
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\RulebookStatut'' and ''UnitEnum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
-			path: src/Enum/SortLevel.php
+			path: src/Enum/RulebookStatut.php
 
 		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\Status'' and ''BackedEnum'' will always evaluate to true\.$#'
@@ -791,6 +1607,30 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: src/Enum/Status.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\SyncConfiance'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/SyncConfiance.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\SyncConfiance'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/SyncConfiance.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\SyncEtat'' and ''BackedEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/SyncEtat.php
+
+		-
+			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\SyncEtat'' and ''UnitEnum'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Enum/SyncEtat.php
 
 		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\TerritoireStatut'' and ''BackedEnum'' will always evaluate to true\.$#'
@@ -827,18 +1667,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: src/Enum/VisibilityType.php
-
-		-
-			message: '#^Class App\\Form\\AcceptAllianceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/AcceptAllianceType.php
-
-		-
-			message: '#^Class App\\Form\\AcceptPeaceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/AcceptPeaceType.php
 
 		-
 			message: '#^Class App\\Form\\AgeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -913,24 +1741,6 @@ parameters:
 			path: src/Form/Bonus/BonusType.php
 
 		-
-			message: '#^Class App\\Form\\BreakAllianceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/BreakAllianceType.php
-
-		-
-			message: '#^Class App\\Form\\CancelRequestedAllianceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/CancelRequestedAllianceType.php
-
-		-
-			message: '#^Class App\\Form\\CancelRequestedPeaceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/CancelRequestedPeaceType.php
-
-		-
 			message: '#^Class App\\Form\\ChronologieRemoveType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -949,70 +1759,16 @@ parameters:
 			path: src/Form/Classe/ClasseType.php
 
 		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 450\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/Classe/ClasseType.php
-
-		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 45\} given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Form/Classe/ClasseType.php
-
-		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 90\} given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Form/Classe/ClasseType.php
-
-		-
 			message: '#^Class App\\Form\\ClasseType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/ClasseType.php
 
 		-
-			message: '#^Class App\\Form\\CompetenceAttributeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/CompetenceAttributeType.php
-
-		-
 			message: '#^Class App\\Form\\CompetenceFamilyType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/CompetenceFamilyType.php
-
-		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 450\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/CompetenceFamilyType.php
-
-		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 45\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/CompetenceFamilyType.php
-
-		-
-			message: '#^Class App\\Form\\CompetenceFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/CompetenceFindType.php
-
-		-
-			message: '#^Class App\\Form\\CompetenceMinimalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/CompetenceMinimalType.php
-
-		-
-			message: '#^Class App\\Form\\CompetenceNiveauType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/CompetenceNiveauType.php
 
 		-
 			message: '#^Class App\\Form\\CompetenceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1025,12 +1781,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/ConnaissanceType.php
-
-		-
-			message: '#^Class App\\Form\\ConstructionDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/ConstructionDeleteType.php
 
 		-
 			message: '#^Class App\\Form\\ConstructionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1069,22 +1819,10 @@ parameters:
 			path: src/Form/Debriefing/DebriefingType.php
 
 		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 45\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/Debriefing/DebriefingType.php
-
-		-
 			message: '#^Class App\\Form\\DebriefingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/DebriefingType.php
-
-		-
-			message: '#^Class App\\Form\\DeclareWarType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/DeclareWarType.php
 
 		-
 			message: '#^Class App\\Form\\DeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1093,28 +1831,94 @@ parameters:
 			path: src/Form/DeleteType.php
 
 		-
-			message: '#^Class App\\Form\\DocumentDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Depouillement\\CompteursEnveloppeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/DocumentDeleteType.php
+			path: src/Form/Depouillement/CompteursEnveloppeType.php
 
 		-
-			message: '#^Class App\\Form\\DocumentFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Depouillement\\ContenuGroupeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/DocumentFindType.php
+			path: src/Form/Depouillement/ContenuGroupeType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\ContenuJoueurType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterActions\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterApprentissages\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterMort\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterPiecesJointes\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterSourcesLangues\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/ContenuJoueurType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\DeclarationJoueurType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/DeclarationJoueurType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\DepouillementEtiquetteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/DepouillementEtiquetteType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\DepouillementRemarquesType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/DepouillementRemarquesType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\DepouillementSimulationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/DepouillementSimulationType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\HeritiersType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/HeritiersType.php
+
+		-
+			message: '#^Class App\\Form\\Depouillement\\RetourGroupeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Depouillement/RetourGroupeType.php
 
 		-
 			message: '#^Class App\\Form\\DocumentType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/DocumentType.php
-
-		-
-			message: '#^Class App\\Form\\DomaineDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/DomaineDeleteType.php
 
 		-
 			message: '#^Class App\\Form\\DomaineType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1135,22 +1939,16 @@ parameters:
 			path: src/Form/EtatCivilType.php
 
 		-
-			message: '#^Class App\\Form\\FindGroupType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Frise\\FriseAgeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/FindGroupType.php
+			path: src/Form/Frise/FriseAgeType.php
 
 		-
-			message: '#^Class App\\Form\\FindJoueurType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Frise\\FriseEntreeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/FindJoueurType.php
-
-		-
-			message: '#^Class App\\Form\\FindPersonnageType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/FindPersonnageType.php
+			path: src/Form/Frise/FriseEntreeType.php
 
 		-
 			message: '#^Class App\\Form\\GenreType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1165,22 +1963,16 @@ parameters:
 			path: src/Form/Gn/GnDeleteType.php
 
 		-
+			message: '#^Class App\\Form\\Gn\\GnTimelineStepType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Gn/GnTimelineStepType.php
+
+		-
 			message: '#^Class App\\Form\\Gn\\GnType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Gn/GnType.php
-
-		-
-			message: '#^Class App\\Form\\GnInscriptionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/GnInscriptionType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/GnInscriptionType.php
 
 		-
 			message: '#^Class App\\Form\\Groupe\\GroupeCompositionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1234,12 +2026,6 @@ parameters:
 			message: '#^Class App\\Form\\Groupe\\GroupeLangueType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Groupe/GroupeLangueType.php
-
-		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 45\} given\.$#'
-			identifier: argument.type
-			count: 2
 			path: src/Form/Groupe/GroupeLangueType.php
 
 		-
@@ -1303,12 +2089,6 @@ parameters:
 			path: src/Form/GroupeGn/GroupeGnType.php
 
 		-
-			message: '#^Class App\\Form\\GroupeSecondaire\\GroupeSecondaireContacterType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/GroupeSecondaire/GroupeSecondaireContacterType.php
-
-		-
 			message: '#^Class App\\Form\\GroupeSecondaire\\GroupeSecondaireMaterielType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1361,12 +2141,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Intrigue/IntrigueDeleteType.php
-
-		-
-			message: '#^Class App\\Form\\Intrigue\\IntrigueFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Intrigue/IntrigueFindType.php
 
 		-
 			message: '#^Class App\\Form\\Intrigue\\IntrigueRelectureType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1425,12 +2199,6 @@ parameters:
 		-
 			message: '#^Class App\\Form\\LieuType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/Form/LieuType.php
-
-		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 45\} given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Form/LieuType.php
 
@@ -1501,12 +2269,6 @@ parameters:
 			path: src/Form/NewMessageType.php
 
 		-
-			message: '#^Class App\\Form\\NiveauType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/NiveauType.php
-
-		-
 			message: '#^Class App\\Form\\ObjetFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1549,18 +2311,6 @@ parameters:
 			path: src/Form/ParticipantType.php
 
 		-
-			message: '#^Class App\\Form\\PaysMinimalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PaysMinimalType.php
-
-		-
-			message: '#^Class App\\Form\\PaysType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PaysType.php
-
-		-
 			message: '#^Class App\\Form\\Personnage\\PersonnageChronologieType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1589,6 +2339,12 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Personnage/PersonnageItemType.php
+
+		-
+			message: '#^Class App\\Form\\Personnage\\PersonnageJetonType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Personnage/PersonnageJetonType.php
 
 		-
 			message: '#^Class App\\Form\\Personnage\\PersonnageLigneeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1621,12 +2377,6 @@ parameters:
 			path: src/Form/Personnage/PersonnageRichesseType.php
 
 		-
-			message: '#^Class App\\Form\\Personnage\\PersonnageTechnologieType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Personnage/PersonnageTechnologieType.php
-
-		-
 			message: '#^Class App\\Form\\Personnage\\PersonnageType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1655,12 +2405,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/PersonnageBackgroundType.php
-
-		-
-			message: '#^Class App\\Form\\PersonnageCompetenceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PersonnageCompetenceType.php
 
 		-
 			message: '#^Class App\\Form\\PersonnageDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1699,12 +2443,6 @@ parameters:
 			path: src/Form/PersonnageReligionType.php
 
 		-
-			message: '#^Class App\\Form\\PersonnageSecondaireChoiceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PersonnageSecondaireChoiceType.php
-
-		-
 			message: '#^Class App\\Form\\PersonnageSecondaireDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1721,12 +2459,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/PersonnageStatutType.php
-
-		-
-			message: '#^Class App\\Form\\PersonnageTransfertType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PersonnageTransfertType.php
 
 		-
 			message: '#^Class App\\Form\\PersonnageType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1747,12 +2479,6 @@ parameters:
 			path: src/Form/PersonnageUpdateDomaineType.php
 
 		-
-			message: '#^Class App\\Form\\PersonnageUpdateLangueType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PersonnageUpdateLangueType.php
-
-		-
 			message: '#^Class App\\Form\\PersonnageUpdateType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1765,52 +2491,22 @@ parameters:
 			path: src/Form/PersonnageXpType.php
 
 		-
-			message: '#^Parameter \#1 \$exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int\<1, max\>\|null, array\{max\: 100\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/PersonnageXpType.php
-
-		-
-			message: '#^Class App\\Form\\PostulantReponseType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PostulantReponseType.php
-
-		-
-			message: '#^Class App\\Form\\Potion\\PotionDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Potion/PotionDeleteType.php
-
-		-
 			message: '#^Class App\\Form\\Potion\\PotionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Potion/PotionType.php
 
 		-
-			message: '#^Class App\\Form\\PotionFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PotionFindType.php
-
-		-
-			message: '#^Class App\\Form\\PriereDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PriereDeleteType.php
-
-		-
-			message: '#^Class App\\Form\\PriereFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/PriereFindType.php
-
-		-
 			message: '#^Class App\\Form\\PriereType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/PriereType.php
+
+		-
+			message: '#^Class App\\Form\\Puissance\\CreaturePuissanceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Puissance/CreaturePuissanceType.php
 
 		-
 			message: '#^Class App\\Form\\Quality\\QualityDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1837,30 +2533,6 @@ parameters:
 			path: src/Form/Question/QuestionType.php
 
 		-
-			message: '#^Class App\\Form\\RefuseAllianceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/RefuseAllianceType.php
-
-		-
-			message: '#^Class App\\Form\\RefusePeaceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/RefusePeaceType.php
-
-		-
-			message: '#^Class App\\Form\\RegionMinimalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/RegionMinimalType.php
-
-		-
-			message: '#^Class App\\Form\\RegionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/RegionType.php
-
-		-
 			message: '#^Class App\\Form\\Religion\\ReligionBlasonType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1885,18 +2557,6 @@ parameters:
 			path: src/Form/Religion/ReligionType.php
 
 		-
-			message: '#^Class App\\Form\\ReligionBlasonType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/ReligionBlasonType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/ReligionBlasonType.php
-
-		-
 			message: '#^Class App\\Form\\ReligionLevelType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1913,18 +2573,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/ReligionType.php
-
-		-
-			message: '#^Class App\\Form\\RequestAllianceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/RequestAllianceType.php
-
-		-
-			message: '#^Class App\\Form\\RequestPeaceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/RequestPeaceType.php
 
 		-
 			message: '#^Class App\\Form\\RessourceType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -1957,12 +2605,6 @@ parameters:
 			path: src/Form/RestrictionType.php
 
 		-
-			message: '#^Class App\\Form\\Rule\\RuleDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Rule/RuleDeleteType.php
-
-		-
 			message: '#^Class App\\Form\\Rule\\RuleType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1975,28 +2617,10 @@ parameters:
 			path: src/Form/Rule/RuleUpdateType.php
 
 		-
-			message: '#^Class App\\Form\\RuleType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\RulebookRegleType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/RuleType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/RuleType.php
-
-		-
-			message: '#^Class App\\Form\\Rumeur\\RumeurDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Rumeur/RumeurDeleteType.php
-
-		-
-			message: '#^Class App\\Form\\Rumeur\\RumeurFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Rumeur/RumeurFindType.php
+			path: src/Form/RulebookRegleType.php
 
 		-
 			message: '#^Class App\\Form\\Rumeur\\RumeurType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -2005,40 +2629,10 @@ parameters:
 			path: src/Form/Rumeur/RumeurType.php
 
 		-
-			message: '#^Class App\\Form\\SearchObjetType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/SearchObjetType.php
-
-		-
-			message: '#^Class App\\Form\\SecondaryGroupFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/SecondaryGroupFindType.php
-
-		-
-			message: '#^Class App\\Form\\SortDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/SortDeleteType.php
-
-		-
-			message: '#^Class App\\Form\\SortFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/SortFindType.php
-
-		-
 			message: '#^Class App\\Form\\SortType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/SortType.php
-
-		-
-			message: '#^Class App\\Form\\SphereDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/SphereDeleteType.php
 
 		-
 			message: '#^Class App\\Form\\SphereType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -2063,12 +2657,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Stock/ObjetType.php
-
-		-
-			message: '#^Class App\\Form\\Technologie\\TechnologieDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Technologie/TechnologieDeleteType.php
 
 		-
 			message: '#^Class App\\Form\\Technologie\\TechnologieType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -2137,6 +2725,12 @@ parameters:
 			path: src/Form/Territoire/TerritoireIngredientsType.php
 
 		-
+			message: '#^Class App\\Form\\Territoire\\TerritoireLangueType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Territoire/TerritoireLangueType.php
+
+		-
 			message: '#^Class App\\Form\\Territoire\\TerritoireLoiType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -2165,18 +2759,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Territoire/TerritoireType.php
-
-		-
-			message: '#^Class App\\Form\\TerritoireBlasonType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/TerritoireBlasonType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/TerritoireBlasonType.php
 
 		-
 			message: '#^Class App\\Form\\TerritoireDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -2213,12 +2795,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/TitreType.php
-
-		-
-			message: '#^Class App\\Form\\TokenDeleteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/TokenDeleteType.php
 
 		-
 			message: '#^Class App\\Form\\TokenType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -2359,12 +2935,6 @@ parameters:
 			path: src/Form/Type/ObjetTagType.php
 
 		-
-			message: '#^Class App\\Form\\Type\\ObjetType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Type/ObjetType.php
-
-		-
 			message: '#^Class App\\Form\\Type\\ParticipantHasRestaurationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -2453,24 +3023,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/User/UserNewType.php
-
-		-
-			message: '#^Class App\\Form\\User\\UserPersonnageDefaultType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/User/UserPersonnageDefaultType.php
-
-		-
-			message: '#^Class App\\Form\\User\\UserPersonnageSecondaireType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/User/UserPersonnageSecondaireType.php
-
-		-
-			message: '#^Class App\\Form\\UserFindType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/UserFindType.php
 
 		-
 			message: '#^Class App\\Form\\UserRegisterType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -2569,16 +3121,34 @@ parameters:
 			path: src/Repository/BaseRepository.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
+			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DiscordGuild\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
 			count: 1
-			path: src/Repository/BaseRepository.php
+			path: src/Repository/DiscordGuildRepository.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<object\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Repository/EnveloppeLigneRepository.php
 
 		-
 			message: '#^PHPDoc tag @extends contains generic type App\\Repository\\BaseRepository\<App\\Entity\\InterJeu\> but class App\\Repository\\BaseRepository is not generic\.$#'
 			identifier: generics.notGeneric
 			count: 1
 			path: src/Repository/InterJeuRepository.php
+
+		-
+			message: '#^Offset ''ip'' on array\{q\?\: string, result\?\: string, method\?\: App\\Enum\\LoginMethod\|null, reason\?\: string, ip\: non\-empty\-string, from\?\: DateTimeImmutable\|null, to\?\: DateTimeImmutable\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Repository/LoginHistoryRepository.php
+
+		-
+			message: '#^Offset ''reason'' on array\{q\?\: string, result\?\: string, method\?\: App\\Enum\\LoginMethod\|null, reason\: non\-empty\-string, ip\?\: string, from\?\: DateTimeImmutable\|null, to\?\: DateTimeImmutable\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Repository/LoginHistoryRepository.php
 
 		-
 			message: '#^Method App\\Repository\\PersonnageRepository\:\:translateAttributes\(\) should return array\<string, string\> but returns array\<int\|string, string\>\.$#'
@@ -2617,28 +3187,46 @@ parameters:
 			path: src/Repository/UserRepository.php
 
 		-
-			message: '#^Class App\\Repository\\UserRepository01 has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Class App\\Security\\Voter\\DepouillementPhotoVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
 			count: 1
-			path: src/Repository/UserRepository01.php
+			path: src/Security/Voter/DepouillementPhotoVoter.php
 
 		-
-			message: '#^Class App\\Repository\\UserRepository01 has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Class App\\Security\\Voter\\DepouillementVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
 			count: 1
-			path: src/Repository/UserRepository01.php
+			path: src/Security/Voter/DepouillementVoter.php
 
 		-
-			message: '#^Class App\\Repository\\UserRepository01 has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Class App\\Security\\Voter\\InterJeuVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
 			count: 1
-			path: src/Repository/UserRepository01.php
+			path: src/Security/Voter/InterJeuVoter.php
 
 		-
-			message: '#^Class App\\Repository\\UserRepository01 has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Class App\\Security\\Voter\\PersonnageVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
 			count: 1
-			path: src/Repository/UserRepository01.php
+			path: src/Security/Voter/PersonnageVoter.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\RulebookVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/RulebookVoter.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\TerritoireVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/TerritoireVoter.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Competence\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Service/Competence/PretriseService.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -2656,13 +3244,25 @@ parameters:
 			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
-			path: src/Service/CompetenceService.php
+			path: src/Service/ConditionsService.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 3
-			path: src/Service/ConditionsService.php
+			message: '#^Property App\\Service\\ContenuGroupe\:\:\$compteurs type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ContenuGroupe.php
+
+		-
+			message: '#^Property App\\Service\\ContenuJoueur\:\:\$surplus type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ContenuJoueur.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<T of object\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/ContenuJoueurSerialiseur.php
 
 		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
@@ -2671,15 +3271,159 @@ parameters:
 			path: src/Service/DataFormatterService.php
 
 		-
+			message: '#^Property App\\Service\\DeletionLogContext\:\:\$annotations \(WeakMap\<object, array\{type\: App\\Enum\\LogActionType\|null, extra\: array\<string, mixed\>\}\>\) does not accept WeakMap\<object, array\{type\: App\\Enum\\LogActionType\|null, extra\: array\<string, mixed\>\}\>\.$#'
+			identifier: assign.propertyType
+			count: 3
+			path: src/Service/DeletionLogContext.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and App\\Entity\\Sphere will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Service/DepouillementApprentissageService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/EspeceBonusPropagation.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\EspeceBonus\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/EspeceBonusSynchronisation.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:applyRowData\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:extractGroupeNumero\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:isEmptyRow\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:normalizeHeaders\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:normalizeHeaders\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:parseCsv\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:parseExcel\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:parseFile\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:upsertFiche\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:upsertFiche\(\) has parameter \$ficheCache with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
+			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:upsertFiche\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/FicheRetourGroupeImportService.php
+
+		-
 			message: '#^Binary operation "\+\=" between array\<''''\|int, array\{nb\: int, label\: string\}\>\|int\|string and int results in an error\.$#'
 			identifier: assignOp.invalid
 			count: 1
 			path: src/Service/GroupeService.php
 
 		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Method App\\Service\\GroupeService\:\:getGroupeDebriefingsVisibleForCurrentUser\(\) return type with generic class Doctrine\\Common\\Collections\\ArrayCollection does not specify its types\: TKey, T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Offset ''id'' on non\-empty\-array\<string, mixed\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: src/Service/GroupeService.php
+
+		-
+			message: '#^Method App\\Service\\HelloAsso\\AttendeeMatcher\:\:match\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/HelloAsso/AttendeeMatcher.php
+
+		-
+			message: '#^Offset ''status'' on non\-empty\-array\<mixed\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Service/HelloAsso/MovementAttendees.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/HeritierService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{id\: int\|null, langue\: string, secret\: bool, total\: int\<1, max\>\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/LangueJoueursService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/OrigineBonusReprise.php
+
+		-
 			message: '#^Call to function is_numeric\(\) with int will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 2
+			count: 1
 			path: src/Service/PagerService.php
 
 		-
@@ -2719,16 +3463,82 @@ parameters:
 			path: src/Service/PersonnageRessourceService.php
 
 		-
-			message: '#^Method App\\Service\\PersonnageService\:\:createNewPersonnage\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/PersonnageService.php
+			message: '#^Offset ''id'' on non\-empty\-array\<string, mixed\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: src/Service/PersonnageRessourceService.php
 
 		-
 			message: '#^Parameter \#1 \$type of method App\\Entity\\Personnage\:\:hasCompetence\(\) expects App\\Enum\\CompetenceFamilyType\|string, App\\Entity\\Competence given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/PersonnageVerrouillageGnService.php
+
+		-
+			message: '#^Property App\\Service\\ResultatApprentissages\:\:\$anomalies type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ResultatApprentissages.php
+
+		-
+			message: '#^Property App\\Service\\ResultatApprentissages\:\:\$ignores type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/ResultatApprentissages.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<object\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/RetourExportService.php
+
+		-
+			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, list\<array\<string, string\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Rgpd/ComptesInactifsService.php
+
+		-
+			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, array\<int, array\<string, string\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Rgpd/DemandeDonneesService.php
+
+		-
+			message: '#^Parameter \#1 \$ancien of method App\\Service\\Rgpd\\TraitementDemandesService\:\:fusionner\(\) expects list\<array\{bloc\: string, statut\: string, detail\: string, raison\: string\}\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/Rgpd/TraitementDemandesService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{bloc\: string, statut\: string, detail\: string, raison\: string\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Service/Rgpd/TraitementDemandesService.php
+
+		-
+			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, list\<array\<string, string\>\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Service/Rgpd/TraitementDemandesService.php
+
+		-
+			message: '#^Caught class App\\Service\\Rulebook\\Throwable not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Service/Rulebook/RulebookEditionService.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: src/Service/XpReportCalculateur.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type DateTime\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/Service/XpReportCalculateur.php
 
 		-
 			message: '#^Method App\\Twig\\HighlightTwigExtension\:\:highlightFilter\(\) has parameter \$options with no value type specified in iterable type array\.$#'
@@ -2755,10 +3565,454 @@ parameters:
 			path: src/Twig/HighlightTwigExtension.php
 
 		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTextBody\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
+
+		-
+			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Depouillement/DepouillementContenuGroupeTest.php
+
+		-
+			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
+
+		-
+			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Functional/Depouillement/DepouillementDecisionTest.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 2
+			path: tests/Functional/Depouillement/DepouillementDeclarationListesTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DepouillementEtiquette\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Functional/Depouillement/DepouillementEtiquetteTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\BrowserKit\\AbstractBrowser\:\:loginUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Depouillement/DepouillementOrdresTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Participant\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DepouillementPhoto\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Functional/Depouillement/DepouillementPhotoTest.php
+
+		-
+			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: tests/Functional/Discord/DiscordBulkSyncTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}, 800000000000000002\: array\{\}, 800000000000000003\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordBulkSyncTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}, 800000000000000002\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordBulkSyncTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Functional/Discord/DiscordBulkSyncTest.php
+
+		-
+			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Functional/Discord/DiscordInteractionTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordInteractionTest.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''800000000000000009'' and array\<string, array\{id\: string, type\: int, allow\: string, deny\: string\}\> will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\{id\: string, type\: int, allow\: string, deny\: string\}\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Parameter \$channels of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, list\<array\{id\: string, name\: string, type\: int, parent_id\: string\|null\}\>\>, array\{900000000000000001\: array\{array\{id\: ''500000000000000002'', name\: ''1232\-confrerie\-du…'', type\: 4, parent_id\: null\}, array\{id\: ''500000000000000003'', name\: ''1232\-confrerie\-du…'', type\: 0, parent_id\: ''500000000000000002''\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Parameter \$roles of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, list\<array\{id\: string, name\: string\}\>\>, array\{900000000000000001\: array\{array\{id\: ''1'', name\: ''005''\}\}\} given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Parameter \$roles of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, list\<array\{id\: string, name\: string\}\>\>, array\{900000000000000001\: array\{array\{id\: ''500000000000000001'', name\: ''1232''\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordProvisionTest.php
+
+		-
+			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Functional/Discord/DiscordSyncTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{''100000000000000001'', ''100000000000000003''\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordSyncTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{''100000000000000002'', ''100000000000000099''\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordSyncTest.php
+
+		-
+			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Discord/DiscordSyncTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Gn will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Gn/BilletterieRapprochementTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Gn\\BilletterieRapprochementTest\:\:postTarifs\(\) has parameter \$tarifs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Gn/BilletterieRapprochementTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\User'' and App\\Entity\\User will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Gn/RestaurationPagesTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\:\:getQueryCount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Personnage\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
+
+		-
+			message: '#^Cannot call method upload\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/MesDonnees/MesDonneesTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with arguments 1, array\{\} and ''le lot est respecté'' will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Functional/Message/InformationEnvoyerTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Twig\\\\DestinataireExtension'' and App\\Twig\\DestinataireExtension will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Message/MessageDestinataireTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Service\\\\MailService'' and App\\Service\\MailService will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Message/MessageImportantTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Doctrine\\\\ORM\\\\EntityManagerInterface'' and Doctrine\\ORM\\EntityManager will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Message/MessagesTestCase.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Messenger/MessageNotificationSujetTest.php
+
+		-
+			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Functional/Participant/ChangementPrincipalTest.php
+
+		-
+			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
+
+		-
+			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: tests/Functional/Participant/CreationPersonnageVeteranTest.php
+
+		-
+			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: tests/Functional/Participant/PersonnageNewXpReportTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Functional/Personnage/ListesDePersonnagesTest.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Personnage/PersonnageTrombineUpdateTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with string will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Personnage/PersonnageTrombineUpdateTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Personnage\\XpReportScenaristeTest\:\:poster\(\) has parameter \$extra with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Personnage/XpReportScenaristeTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Personnage\\XpReportScenaristeTest\:\:soumettreStatut\(\) has parameter \$valeurs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Personnage/XpReportScenaristeTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Functional/Religion/PretreReligionTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\Security\\ApiJoueurRetourTest\:\:joueur\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/Security/ApiJoueurRetourTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Functional/Security/IpBloqueeTest.php
+
+		-
+			message: '#^Parameter \#3 \$repository of class App\\Service\\XpReportService constructor expects App\\Repository\\XpReportRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\XpReport\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Functional/Service/XpReportServiceTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\User\\ChangePasswordTest\:\:hashActuel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Functional/User/ChangePasswordTest.php
+
+		-
+			message: '#^Method App\\Tests\\Functional\\User\\RoleBetaTestTest\:\:roles\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Functional/User/RoleBetaTestTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\PersonnageTrigger\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Integration/Command/LitteratureRattraperTriggersTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Command\\PurgerLogActionTest\:\:ids\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/Command/PurgerLogActionTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\Command\\PurgerSimulationsDepouillementTest\:\:creer\(\) has parameter \$gn with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/Integration/Command/PurgerSimulationsDepouillementTest.php
+
+		-
+			message: '#^Property App\\Tests\\Integration\\Entity\\DepouillementTest\:\:\$repository \(App\\Repository\\DepouillementRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Entity/DepouillementTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Integration/EventListener/ChangementPrincipalOrigineTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage and ''le personnage n\\''est…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusFigeListenerTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\EventListener\\OrigineBonusIntegrationTestCase\:\:origineAvecBonus\(\) has parameter \$bonusAttributes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusIntegrationTestCase.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\EventListener\\OrigineBonusLectureTest\:\:titres\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusLectureTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusListenerTest.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusReleveSubstitutionTest.php
+
+		-
+			message: '#^Method App\\Tests\\Integration\\EventListener\\OrigineBonusRepriseTest\:\:lancer\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusRepriseTest.php
+
+		-
+			message: '#^Property App\\Tests\\Integration\\Repository\\RestrictionRepositoryTest\:\:\$repository \(App\\Repository\\RestrictionRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Restriction\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Repository/RestrictionRepositoryTest.php
+
+		-
+			message: '#^Property App\\Tests\\Integration\\Repository\\VieillissementHeritierTest\:\:\$repository \(App\\Repository\\PersonnageRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Personnage\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Integration/Repository/VieillissementHeritierTest.php
+
+		-
+			message: '#^Parameter \#1 \$depouillementRepository of class App\\Service\\DepouillementEnveloppeResolver constructor expects App\\Repository\\DepouillementRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
+
+		-
+			message: '#^Parameter \#5 \$apprentissageRepository of class App\\Service\\DepouillementApprentissageService constructor expects App\\Repository\\PersonnageApprentissageRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\PersonnageApprentissage\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\LogAction\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/Integration/Service/DepouillementValidationServiceTest.php
+
+		-
 			message: '#^Property App\\Tests\\Integration\\Service\\GroupeServiceTest\:\:\$entityManager is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
 			path: tests/Integration/Service/GroupeServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Integration/Service/LitteratureTriggersTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with arguments 1, \*NEVER\* and ''un rejeu ne redonne…'' will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Integration/Service/LitteratureTriggersTest.php
 
 		-
 			message: '#^Property App\\Tests\\Integration\\Service\\PersonnageServiceTest\:\:\$entityManager is never read, only written\.$#'
@@ -2767,22 +4021,136 @@ parameters:
 			path: tests/Integration/Service/PersonnageServiceTest.php
 
 		-
+			message: '#^Parameter \#1 \$depouillementRepository of class App\\Service\\DepouillementEnveloppeResolver constructor expects App\\Repository\\DepouillementRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Service/PiecesAttenduesTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\ExportDonnees'' and App\\Entity\\ExportDonnees will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Service/Rgpd/ExportLienServiceTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Service/Rgpd/NettoyageScenaristesTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTextBody\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Service/Rgpd/NettoyageScenaristesTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Service/Rgpd/NettoyageScenaristesTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getHtmlBody\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTextBody\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
+			identifier: method.notFound
+			count: 7
+			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Integration/Service/VieillissementTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with App\\Entity\\User will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Unit/Entity/NullableAliasSetterTest.php
+
+		-
+			message: '#^Parameter \#1 \$testsRefs of method App\\Entity\\RulebookRegle\:\:setTestsRefs\(\) expects list\<string\>, array\{3\: ''tests/A\.php'', 7\: ''tests/B\.php''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Unit/Entity/RulebookRegleTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''PARENTS'' and ''PARENTS'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/Enum/LangueSourceTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 24 and array\{pieces_argent\: ''Pièces d\\''argent'', pieces_or\: ''Pièces d\\''or'', nb_ingredients\: ''Nombre total d…'', nb_potions\: ''Nombre total de…'', armement\: ''Armement'', chevaux\: ''Chevaux'', fruits_legumes\: ''Fruits et légumes'', matieres_simples\: ''Métaux simples'', \.\.\.\} will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Unit/Service/ActionsFinOpusReglesTest.php
+
+		-
 			message: '#^Call to an undefined method App\\Entity\\Personnage\:\:method\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: tests/Unit/Service/ConditionsServiceTest.php
 
 		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{2\} and list\<string\> will always evaluate to false\.$#'
+			identifier: staticMethod.impossibleType
+			count: 1
+			path: tests/Unit/Service/DecisionsDeclarationTest.php
+
+		-
+			message: '#^Method Stringable@anonymous/tests/Unit/Service/DeletionSnapshotTest\.php\:130\:\:getNom\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Unit/Service/DeletionSnapshotTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\PersonnageServiceStaffTest\:\:staffRolesProvider\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/PersonnageServiceStaffTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\PlusBilletterieClientTest\:\:client\(\) has parameter \$responses with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/PlusBilletterieClientTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\PlusBilletterieClientTest\:\:json\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/PlusBilletterieClientTest.php
+
+		-
+			message: '#^Method App\\Tests\\Unit\\Service\\XpReportCalculateurTest\:\:personnage\(\) has parameter \$gains with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Unit/Service/XpReportCalculateurTest.php
+
+		-
 			message: '#^Call to function method_exists\(\) with ''Symfony\\\\Component\\\\Dotenv\\\\Dotenv'' and ''bootEnv'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: tests/bootstrap.php
-
-		-
-			message: '#^Class App\\Security\\Voter\\TerritoireVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/TerritoireVoter.php
 
 
 

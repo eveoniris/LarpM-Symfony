@@ -1,3 +1,42 @@
+# ──────────────────────────────────────────────────────────────────────
+# CI : ce qui bloque une PR et ce qui reste informatif
+#
+# Règle : un contrôle est BLOQUANT s'il passe sur main (ou s'il a été
+# rendu passant dans cette PR). Un contrôle qui échoue sur main reste
+# `continue-on-error: true`, avec la raison écrite à côté, jusqu'à ce
+# que sa dette soit résorbée.
+#
+# Mesures de référence : run 50103953764 sur main (2026-12-17), sauf mention.
+#
+# BLOQUANT
+#   - Mago format                     : passe (« All files are already formatted »)
+#   - PHPCS PSR-12                    : passe (1490 fichiers)
+#   - PHPStan niveau 6                : 0 erreur avec phpstan-baseline.neon régénérée
+#                                       (2026-12-18, config inchangée, reportUnmatchedIgnoredErrors: true)
+#   - composer validate --check-lock  : passe (warnings « unbound constraints » tolérés, pas --strict)
+#   - composer audit --abandoned=report : passe (aucun avis de sécurité). Choix assumé : un avis publié
+#                                       sur une dépendance met les PR au rouge jusqu'à mise à jour.
+#   - lint:yaml, lint:twig, lint:container, doctrine:schema:validate --skip-sync : passent
+#   - PHPUnit                         : passe (2812 tests, 9574 assertions)
+#   - Couverture des lignes           : seuil 59 % (mesure main : 60,11 % ; 26737/44481)
+#
+# NON BLOQUANT (continue-on-error, dette connue)
+#   - Mago lint                       : 94 erreurs, 903 avertissements ; linter-baseline.toml à rafraîchir
+#   - Mago analyze                    : 1427 erreurs ; baseline d'analyse à rafraîchir (binaire mago non
+#                                       téléchargeable hors CI, donc non régénérable en local)
+#   - PHP CS Fixer                    : 142 fichiers à reformater (mesuré en local, PHP 8.5) ; en CI,
+#                                       il s'arrête sur PHP 8.6 (non supporté par CS Fixer 3.95)
+#   - Migrations sur base vide        : non vérifié (pas de MySQL en local) ; base réelle larpm_migr_test
+#                                       (suffixe _test de doctrine.yaml), vérifiée par l'étape ; à rendre bloquant après un run vert
+#
+# NON AJOUTÉ
+#   - Job Playwright : prérequis manquants (pas de package-lock.json, pas de jeu de données de test).
+#                      Voir le plan dans le rapport de la PR.
+#
+# Versions : PHP 8.6 en CI (variable PHP_VERSION). La config PHPStan fixe phpVersion 8.5 pour l'analyse.
+# Pour reproduire en local : `composer install`, puis `vendor/bin/phpcs`, `vendor/bin/phpstan analyse`.
+# ──────────────────────────────────────────────────────────────────────
+
 name: CI
 
 on:
@@ -6,17 +45,28 @@ on:
   pull_request:
     branches: [ main ]
 
+# Le GITHUB_TOKEN ne lit que le dépôt : la CI ne publie rien.
+permissions:
+  contents: read
+
+# Sur une PR, la clé est le numéro de PR : un nouveau push annule les runs précédents de la même PR.
+# Ailleurs (main), la clé est le SHA et rien n'est annulé : chaque commit garde son résultat.
+# (GitHub ne garde qu'un run en attente par groupe ; une clé par ref ferait disparaître les fusions rapprochées.)
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   PHP_VERSION: "8.6"
 
 jobs:
   # ──────────────────────────────────────────────────
-  # Job 1: Mago — format / lint / analyze (priority)
+  # Job 1 : Mago (format bloquant, lint et analyze informatifs)
   # ──────────────────────────────────────────────────
   mago:
     name: Mago (format · lint · analyze)
     runs-on: ubuntu-latest
-    continue-on-error: true   # informational — never blocks tests
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -43,23 +93,26 @@ jobs:
         run: composer install --prefer-dist --no-progress --no-interaction --no-scripts
 
       - name: Mago — check formatting
+        # BLOQUANT : passe sur main.
         run: ./vendor/bin/mago format --dry-run
 
       - name: Mago — lint
+        # NON BLOQUANT : 94 erreurs sur main. Rendre bloquant après rafraîchissement de linter-baseline.toml.
         run: ./vendor/bin/mago lint --reporting-format=github
-        continue-on-error: true   # remove once linter baseline is clean
+        continue-on-error: true
 
       - name: Mago — analyze
+        # NON BLOQUANT : 1427 erreurs sur main. Rendre bloquant après rafraîchissement de la baseline d'analyse.
         run: ./vendor/bin/mago analyze --reporting-format=github
-        continue-on-error: true   # remove once analysis baseline is clean
+        continue-on-error: true
 
   # ──────────────────────────────────────────────────
-  # Job 2: Code style & static analysis (secondary)
+  # Job 2 : Style, validation composer, lint et analyse statique
   # ──────────────────────────────────────────────────
   lint:
     name: Lint & Static Analysis
     runs-on: ubuntu-latest
-    continue-on-error: true   # informational — never blocks tests
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -85,28 +138,58 @@ jobs:
         # et cet outil n'a besoin ni des assets JS ni du cache Symfony.
         run: composer install --prefer-dist --no-progress --no-interaction --no-scripts
 
+      - name: composer validate (lock à jour)
+        # BLOQUANT. Sans --strict : les warnings « unbound constraints » existent sur main.
+        run: composer validate --no-check-publish --check-lock
+
+      - name: composer audit (avis de sécurité)
+        # BLOQUANT. Choix assumé : un avis publié sur une dépendance met les PR au rouge tant que la
+        # dépendance n'est pas mise à jour. Les paquets abandonnés sont signalés sans bloquer.
+        run: composer audit --no-interaction --abandoned=report
+
+      - name: Lint YAML, Twig, conteneur, mapping Doctrine
+        # BLOQUANT : tous passent sur main. Le mapping est vérifié sans base (--skip-sync).
+        env:
+          APP_ENV: test
+        run: |
+          php bin/console lint:yaml config --env=test
+          php bin/console lint:twig templates --env=test
+          php bin/console lint:container --env=test
+          php bin/console doctrine:schema:validate --skip-sync --env=test
+
       - name: PHP CS Fixer — check style
+        # NON BLOQUANT : 142 fichiers à reformater sur main, et CS Fixer 3.95 refuse PHP 8.6 (sortie en code 1).
+        # Rendre bloquant après reformatage du code et exécution sur PHP 8.5.
         run: ./vendor/bin/php-cs-fixer fix --dry-run --diff --no-interaction
-        continue-on-error: true   # remove once codebase is clean
+        continue-on-error: true
 
       - name: PHP CodeSniffer — PSR-12 check
+        # BLOQUANT : passe sur main (1490 fichiers).
         run: ./vendor/bin/phpcs
 
+      - name: Warmup du cache dev (conteneur requis par PHPStan)
+        # Sans ce cache, l'extension Symfony de PHPStan échoue (App_KernelDevDebugContainer.xml absent).
+        env:
+          APP_ENV: dev
+        run: php bin/console cache:warmup --env=dev
+
       - name: PHPStan — static analysis (level 6)
+        # BLOQUANT : 0 erreur avec phpstan-baseline.neon régénérée. Les nouvelles erreurs bloquent.
+        # reportUnmatchedIgnoredErrors est activé : une entrée de baseline ou un @phpstan-ignore mort fait échouer.
+        env:
+          APP_ENV: dev
         run: |
-          # Generate baseline on first run if it doesn't exist yet:
-          # php -d memory_limit=-1 vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
           php -d memory_limit=-1 vendor/bin/phpstan analyse \
             --no-progress --error-format=github \
             --configuration=phpstan.dist.neon
-        continue-on-error: true   # remove once baseline is clean
 
   # ──────────────────────────────────────────────────
-  # Job 3: Tests (requires MySQL)
+  # Job 3 : Tests (MySQL requis)
   # ──────────────────────────────────────────────────
   tests:
     name: PHPUnit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     services:
       database:
@@ -134,7 +217,7 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           extensions: ctype, iconv, intl, pdo, pdo_mysql
           tools: composer:v2
-          # pcov mesure la couverture pendant la suite (rapport seulement, aucun seuil bloquant).
+          # pcov mesure la couverture pendant la suite (sert au seuil ci-dessous).
           coverage: pcov
 
       - name: Cache Composer packages
@@ -191,13 +274,14 @@ jobs:
           APP_ENV: test
         run: |
           # MySQL service pre-creates larpm_test as an empty DB.
-          # Build schema from entities directly — migrations are not designed for fresh-DB runs.
+          # Build schema from entities directly : migrations are not designed for fresh-DB runs.
           php bin/console doctrine:schema:create --env=test
 
       - name: Create required private directories
         run: mkdir -p private/doc private/img private/stock private/rule private/documents
 
       - name: Run PHPUnit
+        # BLOQUANT : 2812 tests passent sur main (« OK, but there were issues » : notices tolérées).
         env:
           APP_ENV: test
         run: php -d memory_limit=-1 ./vendor/bin/phpunit --log-junit var/log/junit.xml --coverage-text=var/log/coverage.txt --only-summary-for-coverage-text --colors=never --coverage-clover var/log/clover.xml
@@ -208,6 +292,39 @@ jobs:
           if [ -f var/log/coverage.txt ]; then
             { echo '### Couverture des tests'; echo '```'; cat var/log/coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Seuil de couverture (lignes)
+        # BLOQUANT : empêche la régression. Seuil 59 % pour main (mesure 60,11 %) : 1 point de marge,
+        # soit environ 830 lignes non testées ajoutées avant rouge (à 60 %, la marge tombait à ~80 lignes).
+        # Ne jamais baisser ce seuil ; le relever quand la couverture progresse.
+        env:
+          COVERAGE_MIN_LINES: "59"
+        run: |
+          set -euo pipefail
+          test -f var/log/coverage.txt
+          pct=$(grep -oE 'Lines: +[0-9]+(\.[0-9]+)?' var/log/coverage.txt | grep -oE '[0-9]+(\.[0-9]+)?')
+          echo "Couverture des lignes : ${pct} % (seuil ${COVERAGE_MIN_LINES} %)"
+          awk -v c="$pct" -v m="$COVERAGE_MIN_LINES" 'BEGIN { exit !(c + 0 >= m + 0) }' \
+            || { echo "::error::Couverture ${pct} % sous le seuil ${COVERAGE_MIN_LINES} %"; exit 1; }
+
+      - name: Migrations sur base vide + synchronisation du schéma
+        # NON BLOQUANT : non vérifié (pas de MySQL en local). Les migrations ne sont pas censées
+        # tourner sur une base vide (voir l'étape précédente). Rendre bloquant après un run vert.
+        continue-on-error: true
+        env:
+          APP_ENV: test
+        # En env test, doctrine.yaml ajoute le suffixe `_test%env(default::TEST_TOKEN)%` (TEST_TOKEN absent : `_test`).
+        # La base réellement visée est donc `larpm_migr_test` : on la crée, on l'autorise, et on vérifie son nom.
+        run: |
+          set -euo pipefail
+          mysql -h 127.0.0.1 -P 3306 -u root -proot -e "CREATE DATABASE IF NOT EXISTS larpm_migr_test; GRANT ALL PRIVILEGES ON larpm_migr_test.* TO 'admin'@'%'; FLUSH PRIVILEGES;"
+          export DATABASE_URL="mysql://admin:password@127.0.0.1:3306/larpm_migr?serverVersion=8.4&charset=utf8mb4"
+          mkdir -p var
+          php bin/console dbal:run-sql "SELECT DATABASE() AS base" --env=test > var/migr_db.txt
+          cat var/migr_db.txt
+          grep -q "larpm_migr_test" var/migr_db.txt
+          php bin/console doctrine:migrations:migrate --no-interaction --env=test
+          php bin/console doctrine:schema:validate --skip-mapping --env=test
 
       - name: Upload test results
         uses: actions/upload-artifact@v7

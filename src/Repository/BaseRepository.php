@@ -43,7 +43,6 @@ abstract class BaseRepository extends ServiceEntityRepository
         protected readonly TranslatorInterface $translator,
         protected readonly EntityManagerInterface $entityManager,
     ) {
-        /** @phpstan-ignore argument.type */
         parent::__construct($registry, static::getEntityClass());
         $this->alias = static::getEntityAlias();
     }
@@ -531,7 +530,6 @@ abstract class BaseRepository extends ServiceEntityRepository
             $class = $class instanceof Proxy ? (get_parent_class($class) ?: $class::class) : $class::class;
         }
 
-        /** @phpstan-ignore argument.type */
         return !$this->getEntityManager()->getMetadataFactory()->isTransient($class);
     }
 

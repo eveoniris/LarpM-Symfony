@@ -44,6 +44,8 @@ Il sert plus de 1 500 participants sur plusieurs saisons de jeu.
 
 Les contributions sont les bienvenues : ouvrez une issue ou une pull request. La liste des contributeurs est visible dans l'onglet [Contributors](https://github.com/eveoniris/LarpM-Symfony/graphs/contributors). L'installation en local est décrite ci-dessous.
 
+Avant d'ouvrir une pull request, la CI (`.github/workflows/ci.yml`) doit passer. Les contrôles bloquants sont le formatage Mago, PHPCS (PSR-12), PHPStan niveau 6, `composer validate` et `composer audit`, le lint YAML, Twig et conteneur (`php bin/console lint:container --env=test`), le mapping Doctrine et PHPUnit avec un seuil de couverture des lignes à 59 %. Les erreurs PHPStan déjà présentes sont listées dans `phpstan-baseline.neon` : seules les nouvelles erreurs bloquent. Pour vérifier en local : `composer install`, `php bin/console cache:warmup --env=dev`, puis `vendor/bin/phpcs` et `vendor/bin/phpstan analyse`. Les contrôles encore informatifs sont listés dans l'en-tête de `ci.yml`.
+
 ## Installation
 
 Vous aurez besoin de:
