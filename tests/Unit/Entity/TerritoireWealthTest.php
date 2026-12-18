@@ -71,13 +71,44 @@ class TerritoireWealthTest extends TestCase
     }
 
     #[Group('TERR-01')]
-    public function testRichesseStableIgnoresConstructionRevenue(): void
+    public function testRichesseStableAddsConstructionRevenue(): void
     {
         $t = $this->makeTerritoire(100, TerritoireStatut::STABLE);
-        $t->addConstruction($this->makeConstruction(10)); // Comptoir +10 (ignored for stable)
+        $t->addConstruction($this->makeConstruction(10));
+        $t->addConstruction($this->makeConstruction(5));
 
-        // Stable returns $this->tresor directly, constructions NOT added
-        static::assertSame(100, $t->getRichesse());
+        // Stable : trésor + revenus, sans division
+        static::assertSame(115, $t->getRichesse());
+    }
+
+    #[Group('TERR-01')]
+    public function testRichesseStableWithoutConstructionReturnsTresor(): void
+    {
+        $t = $this->makeTerritoire(40, TerritoireStatut::STABLE);
+
+        static::assertSame(40, $t->getRichesse());
+    }
+
+    #[Group('TERR-01')]
+    public function testRichesseNullTresorCountsAsZero(): void
+    {
+        $t = new Territoire();
+        $t->setStatut(TerritoireStatut::STABLE);
+        $t->addConstruction($this->makeConstruction(7));
+
+        static::assertSame(7, $t->getRichesse());
+        static::assertSame(0, (new Territoire())->getRichesse());
+    }
+
+    #[Group('TERR-01')]
+    public function testRichesseUnstableNullTresorHalvesRevenueOnly(): void
+    {
+        $t = new Territoire();
+        $t->setStatut(TerritoireStatut::INSTABLE);
+        $t->addConstruction($this->makeConstruction(7));
+
+        // ceil(7 / 2) = 4
+        static::assertSame(4.0, $t->getRichesse());
     }
 
     #[Group('TERR-01')]

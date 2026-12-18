@@ -328,19 +328,16 @@ class Territoire extends BaseTerritoire implements JsonSerializable, Stringable
     /**
      * Fourni la richesse d'un territoire, en fonction de son statut (1/2 si instable), et des constructions.
      */
-    public function getRichesse(): float|int|null
+    public function getRichesse(): float|int
     {
-        $tresor = $this->getTresor();
-        if (0 === $tresor) {
-            $tresor = 0;
-        }
+        $tresor = $this->getTresor() ?? 0;
 
         foreach ($this->getConstructions() as $construction) {
             $tresor += $construction->getRevenu();
         }
 
         // gestion de l'état du territoire
-        return $this->isStable() ? $this->tresor : ceil($tresor / 2);
+        return $this->isStable() ? $tresor : ceil($tresor / 2);
     }
 
     public function isStable(): bool
