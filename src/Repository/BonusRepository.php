@@ -66,6 +66,10 @@ class BonusRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.application' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.application' => OrderBy::DESC],
             ],
+            $alias . '.valeur' => [
+                OrderBy::ASC => [$alias . '.valeur' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.valeur' => OrderBy::DESC],
+            ],
         ];
     }
 

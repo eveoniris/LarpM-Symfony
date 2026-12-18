@@ -38,6 +38,18 @@ class LevelRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.label' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.label' => OrderBy::DESC],
             ],
+            'cout' => [
+                OrderBy::ASC => [$alias . '.cout' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.cout' => OrderBy::DESC],
+            ],
+            'coutFavori' => [
+                OrderBy::ASC => [$alias . '.cout_favori' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.cout_favori' => OrderBy::DESC],
+            ],
+            'coutMeconu' => [
+                OrderBy::ASC => [$alias . '.cout_meconu' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.cout_meconu' => OrderBy::DESC],
+            ],
         ];
     }
 
