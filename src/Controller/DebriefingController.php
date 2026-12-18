@@ -218,6 +218,8 @@ class DebriefingController extends AbstractController
         DebriefingRepository $debriefingRepository,
     ): Response {
         $pagerService->setRequest($request)->setRepository($debriefingRepository)->setLimit(25);
+        // GN le plus récent en premier par défaut (le sens de la clé « gn » de sortAttributes() est le sens réel).
+        $pagerService->setDefaultOrdersBy(['gn' => 'DESC', 'id' => 'DESC']);
 
         return $this->render('debriefing/list.twig', [
             'pagerService' => $pagerService,
