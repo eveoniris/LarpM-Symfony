@@ -220,7 +220,11 @@ final class ReligionNiveauTest extends WebTestCase
         static::assertCount(1, $this->logs());
     }
 
-    /** @return array{0: Personnage, 1: \App\Entity\User} */
+    /**
+     * @param array<string, mixed> $attributs
+     *
+     * @return array{0: Personnage, 1: \App\Entity\User}
+     */
     private function joueur(array $attributs = []): array
     {
         $user = UserFactory::createOne();
@@ -277,6 +281,6 @@ final class ReligionNiveauTest extends WebTestCase
     {
         $this->em->clear();
 
-        return array_values($this->em->getRepository(LogAction::class)->findBy(['type' => LogActionType::MODIFY_RELIGION_LEVEL->value]));
+        return $this->em->getRepository(LogAction::class)->findBy(['type' => LogActionType::MODIFY_RELIGION_LEVEL->value]);
     }
 }
