@@ -93,7 +93,12 @@ final class MailService
             return; // unable to send
         }
 
-        $notification = $this->getTemplatedEmail('user/email/message.twig', ['message' => $message->getText(), 'auteur' => $message->getAuteurLabel(), 'repondable' => !$message->isSystem(), 'uiBeta' => $destinataire?->isUiBeta() ?? false]);
+        $notification = $this->getTemplatedEmail('user/email/message.twig', [
+            'message' => $message->getText(),
+            'auteur' => $message->getAuteurLabel(),
+            'repondable' => !$message->isSystem(),
+            'uiBeta' => $destinataire?->isUiBeta() ?? false,
+        ]);
         // Le gabarit impose un sujet générique : on le remplace par le titre du message (ou l'expéditeur à défaut).
         $notification->subject($message->getTitle() ?: 'Nouveau message de ' . ($message->getUserRelatedByAuteur()?->getDisplayName() ?? Message::SYSTEM_AUTEUR_LABEL));
 

@@ -1,7 +1,9 @@
 framework:
     cache:
         # Unique name of your app: used to compute stable namespaces for cache keys.
-        #prefix_seed: your_vendor_name/app_name
+        # Fixé : sinon l'espace de noms dépend du dossier du projet, qui change à chaque version
+        # (déploiement par releases), et le cache partagé (limiteurs de débit) repartirait de zéro.
+        prefix_seed: eveoniris/larpmanager
 
         # The "app" cache stores to the filesystem by default.
         # The data in this cache should persist between deploys.

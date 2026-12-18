@@ -163,6 +163,14 @@ class DocumentRepository extends BaseRepository
                 OrderBy::DESC => [$alias . '.auteur' => OrderBy::DESC],
             ],
             // using alias like "scriptwriter" require another template loop due to the added $query->select() entity
+            'creation_date' => [
+                OrderBy::ASC => [$alias . '.creation_date' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.creation_date' => OrderBy::DESC],
+            ],
+            'update_date' => [
+                OrderBy::ASC => [$alias . '.update_date' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.update_date' => OrderBy::DESC],
+            ],
             'user.username' => [
                 OrderBy::ASC => ['user.username' => OrderBy::ASC],
                 OrderBy::DESC => ['user.username' => OrderBy::DESC],

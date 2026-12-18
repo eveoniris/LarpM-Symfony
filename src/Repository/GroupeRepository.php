@@ -175,6 +175,10 @@ class GroupeRepository extends BaseRepository
                 OrderBy::ASC => [$alias . '.numero' => OrderBy::ASC],
                 OrderBy::DESC => [$alias . '.numero' => OrderBy::DESC],
             ],
+            'pj' => [
+                OrderBy::ASC => [$alias . '.pj' => OrderBy::ASC],
+                OrderBy::DESC => [$alias . '.pj' => OrderBy::DESC],
+            ],
             'scenariste' => [
                 OrderBy::ASC => ['scenariste.username' => OrderBy::ASC],
                 OrderBy::DESC => ['scenariste.username' => OrderBy::DESC],

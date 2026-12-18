@@ -178,7 +178,9 @@ class RetourExportTest extends WebTestCase
         $declaration->constructions = '=HYPERLINK("http://x")';
         $declaration->autres = "Ligne 1\nLigne 2, avec \"guillemets\"";
         static::getContainer()->get(DepouillementDeclarationService::class)->enregistrer($dossier, $declaration, $staff, false);
-        static::getContainer()->get(ConceptionService::class)->enregistrer($dossier, (string) $partenaire->getId(), $staff, nomPropose: 'Aldric');
+        static::getContainer()
+            ->get(ConceptionService::class)
+            ->enregistrer($dossier, (string) $partenaire->getId(), $staff, nomPropose: 'Aldric');
         $export = static::getContainer()->get(RetourExportService::class);
 
         $lignes = $export->retoursJoueurs($this->gn);
