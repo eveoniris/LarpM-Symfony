@@ -82,4 +82,16 @@ final class ListesAnomaliesTriTest extends KernelTestCase
     {
         static::assertStringContainsString('ORDER BY', $this->requete(Debriefing::class));
     }
+
+    public function testLeTriParGroupeDesDebriefingsSeFaitSurLeNomDuGroupe(): void
+    {
+        $asc = $this->requete(Debriefing::class, ['order_by' => 'groupe', 'order_dir' => 'ASC']);
+        $desc = $this->requete(Debriefing::class, ['order_by' => 'groupe', 'order_dir' => 'DESC']);
+
+        static::assertStringContainsString('ORDER BY groupe.nom ASC', $asc);
+        static::assertStringContainsString('ORDER BY groupe.nom DESC', $desc);
+        // L'alias « groupe » est déjà celui de la jointure : il ne doit pas être redéclaré dans le SELECT.
+        static::assertStringNotContainsString('AS groupe,', $asc);
+        static::assertDoesNotMatchRegularExpression('/AS groupe(\s|,|$)/', $desc);
+    }
 }
