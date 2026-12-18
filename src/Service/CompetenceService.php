@@ -370,7 +370,6 @@ class CompetenceService
     private function isCompetenceFamilyTypeOf(string $type, Classe $classe, CompetenceFamily $competenceFamily): bool
     {
         if (!isset(self::$classesCompetencesFamilies[$classe->getId()][$type])) {
-            /** @phpstan-ignore assign.propertyType */
             self::$classesCompetencesFamilies[$classe->getId()][$type] = match ($type) {
                 'normale' => $classe->getCompetenceFamilyNormales(),
                 'meconnue' => ['*'], // not in others

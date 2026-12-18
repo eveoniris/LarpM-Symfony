@@ -146,7 +146,6 @@ class GroupeGnType extends AbstractType
                 $groupeGn,
             ),
             'constraints' => [
-                /* @phpstan-ignore argument.type */
                 new Assert\Callback(function (?Personnage $personnage, ExecutionContextInterface $context) use ($field, $groupeGn, $groupeGnRepository): void {
                     if (!$personnage) {
                         return;

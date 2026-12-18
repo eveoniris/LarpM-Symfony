@@ -383,7 +383,6 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
             try {
                 // Soft or hard delete ?
                 if (\is_object($entityToDelete) && method_exists($entityToDelete, 'getDeletedAt')) {
-                    /* @phpstan-ignore method.notFound */
                     $entityToDelete->setDeletedAt(new DateTime('NOW'));
                     $this->entityManager->persist($entityToDelete);
                 } else {
@@ -522,7 +521,6 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
             throw new RuntimeException('Entity must be a doctrine entity and have a repository');
         }
 
-        /** @phpstan-ignore argument.type */
         $form = $this->createForm($formClass, $entity);
         $isNew = !$this->entityManager->getUnitOfWork()->isInIdentityMap($entity);
 
@@ -884,14 +882,11 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
             : $this->fileUploader->getProjectDirectory();
 
         \assert(\is_object($entity));
-        /* @phpstan-ignore method.notFound */
         $entity->setProjectDir($projectDir);
         $filename = $entity->getDocument();
         $documentUrl = $entity->getDocumentUrl();
         $documentLabel = $entity->getPrintLabel() ?: $documentUrl ?: time();
-        /** @phpstan-ignore method.notFound */
         $documentExtention = $entity->getDocumentExtension() ?: '.pdf';
-        /** @phpstan-ignore method.notFound */
         $documentMimeType = $entity->getDocumentMimeType() ?: 'application/pdf';
 
         if (!$documentUrl || !file_exists($filename)) {
