@@ -76,7 +76,7 @@ final class ListesTriColonnesTest extends KernelTestCase
     /** @return iterable<string, array{class-string}> */
     public static function repositoriesModifiesProvider(): iterable
     {
-        foreach ([
+        $entites = [
             Age::class,
             AutreMonde::class,
             Bonus::class,
@@ -90,7 +90,8 @@ final class ListesTriColonnesTest extends KernelTestCase
             Merveille::class,
             Rumeur::class,
             Technologie::class,
-        ] as $entite) {
+        ];
+        foreach ($entites as $entite) {
             yield $entite => [$entite];
         }
     }
