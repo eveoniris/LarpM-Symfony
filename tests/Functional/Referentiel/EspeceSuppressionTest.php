@@ -157,7 +157,7 @@ class EspeceSuppressionTest extends WebTestCase
         $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_COHERENCE']]));
 
         $client->request('POST', '/espece/' . $especeId . '/delete', ['_token' => $this->jetonInvalide()]);
-        static::assertResponseStatusCodeSame(403);
+        static::assertResponseRedirects('/access_denied');
         static::assertNotNull(static::getContainer()->get(EntityManagerInterface::class)->find(Espece::class, $especeId));
     }
 
@@ -170,8 +170,8 @@ class EspeceSuppressionTest extends WebTestCase
         $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ORGA']]));
 
         $client->request('GET', '/espece/' . $especeId . '/delete');
-        static::assertResponseStatusCodeSame(403);
+        static::assertResponseRedirects('/access_denied');
         $client->request('POST', '/espece/' . $especeId . '/delete');
-        static::assertResponseStatusCodeSame(403);
+        static::assertResponseRedirects('/access_denied');
     }
 }
