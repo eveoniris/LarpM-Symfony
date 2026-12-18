@@ -103,6 +103,7 @@ final class RoutesPersonnageTest extends KernelTestCase
         yield 'personnage.update.heroisme' => ['personnage.update.heroisme', '/personnage/{personnage}/updateHeroisme'];
         yield 'personnage.update.ingredient' => ['personnage.update.ingredient', '/personnage/{personnage}/updateIngredient'];
         yield 'personnage.update.langue' => ['personnage.update.langue', '/personnage/{personnage}/updateLangue'];
+        yield 'personnage.update.lignee' => ['personnage.update.lignee', '/personnage/{personnage}/lignee/{personnageLignee}/update'];
         yield 'personnage.update.materiel' => ['personnage.update.materiel', '/personnage/{personnage}/updateMateriel'];
         yield 'personnage.update.origine' => ['personnage.update.origine', '/personnage/{personnage}/updateOrigine'];
         yield 'personnage.update.potion' => ['personnage.update.potion', '/personnage/{personnage}/updatePotion'];

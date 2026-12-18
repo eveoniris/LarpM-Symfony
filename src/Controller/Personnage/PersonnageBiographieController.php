@@ -12,6 +12,7 @@ use App\Entity\PersonnageLignee;
 use App\Enum\Role;
 use App\Form\Personnage\PersonnageChronologieType;
 use App\Form\Personnage\PersonnageLigneeType;
+use App\Form\Personnage\PersonnageLigneeVisibiliteType;
 use App\Form\PersonnageBackgroundType;
 use App\Security\MultiRolesExpression;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -151,6 +152,45 @@ final class PersonnageBiographieController extends AbstractPersonnageController
             'form' => $form->createView(),
             'personnage' => $personnage,
             'lignee' => $personnageLignee,
+        ]);
+    }
+
+    /**
+     * Règle la visibilité des deux liens d'une filiation existante (les parents ne changent pas ici).
+     */
+    #[Route('/{personnage}/lignee/{personnageLignee}/update', name: 'update.lignee', methods: ['GET', 'POST'])]
+    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
+    public function adminUpdateLigneeAction(
+        Request $request,
+        #[MapEntity]
+        Personnage $personnage,
+        #[MapEntity]
+        PersonnageLignee $personnageLignee,
+    ): RedirectResponse|Response {
+        if ($personnageLignee->getPersonnage()?->getId() !== $personnage->getId()) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = $this->createForm(PersonnageLigneeVisibiliteType::class, $personnageLignee)->add('save', SubmitType::class, [
+            'label' => 'Valider les modifications',
+            'attr' => ['class' => 'btn btn-secondary'],
+        ]);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->flush();
+
+            $this->addFlash('success', 'La visibilité de la filiation a été modifiée.');
+
+            return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'biographie'], 303);
+        }
+
+        return $this->render('personnage/updateLignee.twig', [
+            'form' => $form->createView(),
+            'personnage' => $personnage,
+            'lignee' => $personnageLignee,
+            'edition' => true,
         ]);
     }
 

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\FiliationVisibilite;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\Column;
@@ -41,6 +42,36 @@ abstract class BasePersonnageLignee
     #[ManyToOne(targetEntity: Lignee::class, inversedBy: 'personnageLignees')]
     #[JoinColumn(name: 'lignee_id', referencedColumnName: 'id', nullable: true)]
     protected ?Lignee $lignee;
+
+    #[Column(name: 'parent1_visibilite', type: Types::STRING, length: 20, enumType: FiliationVisibilite::class, options: ['default' => 'PUBLIC'])]
+    protected FiliationVisibilite $parent1Visibilite = FiliationVisibilite::PUBLIC;
+
+    #[Column(name: 'parent2_visibilite', type: Types::STRING, length: 20, enumType: FiliationVisibilite::class, options: ['default' => 'PUBLIC'])]
+    protected FiliationVisibilite $parent2Visibilite = FiliationVisibilite::PUBLIC;
+
+    public function getParent1Visibilite(): FiliationVisibilite
+    {
+        return $this->parent1Visibilite;
+    }
+
+    public function setParent1Visibilite(FiliationVisibilite $visibilite): static
+    {
+        $this->parent1Visibilite = $visibilite;
+
+        return $this;
+    }
+
+    public function getParent2Visibilite(): FiliationVisibilite
+    {
+        return $this->parent2Visibilite;
+    }
+
+    public function setParent2Visibilite(FiliationVisibilite $visibilite): static
+    {
+        $this->parent2Visibilite = $visibilite;
+
+        return $this;
+    }
 
     /**
      * Set the value of id.

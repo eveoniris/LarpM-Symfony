@@ -4,7 +4,7 @@
 {% endif %}
 
 <div class="{{ css }}">
-    {% if personnage.personnageLignee %}
+    {% if filiation is defined %}
         <div class="header">
             <h5>Lignée & Généalogie</h5>
         </div>
@@ -38,44 +38,58 @@
 
         <div class="panel-body">
             <div class="list-group">
-                {# Gestion de la lignée du personnage #}
-                {% if personnage.personnageLignee|length > 0 %}
-                    {% for lignage in personnage.personnageLignee %}
-                        {% if lignage.lignee %}
+                {# Gestion de la lignée du personnage : liens filtrés par FiliationVisibiliteService #}
+                {% set vueComplete = filiation.vueComplete %}
+                {% if filiation.lignages|length > 0 %}
+                    {% for lignage in filiation.lignages %}
+                        {% set lien = lignage.lien %}
+                        {% if lien.lignee or vueComplete %}
                             <div class="list-group-item d-flex justify-content-between">
                                 <div>
-                                    <strong>Lignée :</strong> <a
-                                            href="{{ path('lignee.detail', {'lignee':lignage.lignee.id}) }}"> {{ lignage.lignee.nom }}</a>
+                                    {% if lien.lignee %}
+                                        <strong>Lignée :</strong>
+                                        {% if is_granted('ROLE_SCENARISTE') %}
+                                            <a href="{{ path('lignee.detail', {'lignee': lien.lignee.id}) }}">{{ lien.lignee.nom }}</a>
+                                        {% else %}
+                                            {{ lien.lignee.nom }}
+                                        {% endif %}
+                                    {% else %}
+                                        <strong>Filiation</strong> <span class="text-muted small">(sans lignée)</span>
+                                    {% endif %}
                                 </div>
 
-                                {% if isAdmin %}
-                                    <a class="btn btn-secondary btn-sm" data-bs-toggle="tooltip"
-                                       data-bs-placement="bottom"
-                                       title="Supprimer"
-                                       href="{{ path('personnage.delete.lignee', {'personnage':personnage.id, 'personnageLignee': lignage.id}) }}"><i
-                                                class="fa fa-eraser"></i></a>
+                                {% if vueComplete %}
+                                    <div class="btn-group">
+                                        <a class="btn btn-secondary btn-sm" data-bs-toggle="tooltip"
+                                           data-bs-placement="bottom"
+                                           title="Régler la visibilité"
+                                           href="{{ path('personnage.update.lignee', {'personnage': personnage.id, 'personnageLignee': lien.id}) }}"><i
+                                                    class="fa fa-eye"></i></a>
+                                        <a class="btn btn-secondary btn-sm" data-bs-toggle="tooltip"
+                                           data-bs-placement="bottom"
+                                           title="Supprimer"
+                                           href="{{ path('personnage.delete.lignee', {'personnage': personnage.id, 'personnageLignee': lien.id}) }}"><i
+                                                    class="fa fa-eraser"></i></a>
+                                    </div>
                                 {% endif %}
                             </div>
                         {% endif %}
-                        <li class="list-group-item">
-                            <strong>Parents :</strong>
-                            <ul>
-                                {% if lignage.parent1 %}
-                                    <li>
-                                        <a href="{{ path('personnage.detail', {'personnage':lignage.parent1.id}) }}">{{ lignage.parent1.identity }}{% if lignage.parent2.surnom %} - {{ lignage.parent2.surnom }}{% endif %}</a>
-                                        - {{ lignage.parent1.agereel }} ans
-                                    </li>
-                                    {% if lignage.parent2 %}
+                        {% if lignage.parents|length > 0 %}
+                            <li class="list-group-item">
+                                <strong>Parents :</strong>
+                                <ul>
+                                    {% for parent in lignage.parents %}
                                         <li>
-                                            <a href="{{ path('personnage.detail', {'personnage':lignage.parent2.id}) }}">{{ lignage.parent2.identity }}{% if lignage.parent1.surnom %} - {{ lignage.parent2.surnom }}{% endif %}</a>
-                                            - {{ lignage.parent2.agereel }} ans
+                                            <a href="{{ path('personnage.detail', {'personnage': parent.personnage.id}) }}">{{ parent.personnage.identity }}{% if parent.personnage.surnom %} - {{ parent.personnage.surnom }}{% endif %}</a>
+                                            - {{ parent.personnage.agereel }} ans
+                                            {% include 'personnage/fragment/filiation_visibilite_badge.twig' with {visibilite: parent.visibilite} %}
                                         </li>
-                                    {% endif %}
-                                {% else %}
-                                    <li>Ni PJ, ni PNJ</li>
-                                {% endif %}
-                            </ul>
-                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% elseif vueComplete %}
+                            <li class="list-group-item"><strong>Parents :</strong> ni PJ, ni PNJ</li>
+                        {% endif %}
                     {% endfor %}
                 {% else %}
                     <p class="m-2 text-center">
@@ -85,13 +99,18 @@
                 {% set heritiersXp = xp_report_heritiers(personnage) %}
                 {% set bonusRecu = xp_report_recu(personnage) %}
                 {% if bonusRecu %}
+                    {# Le défunt peut être un parent dont le lien est caché au joueur : son nom n'est alors pas affiché #}
+                    {% set defuntMasque = not vueComplete and bonusRecu.personnageMort.id in filiation.parentsMasques %}
                     <li class="list-group-item">
                         <strong>Bonus d'XP reçu :</strong> {{ bonusRecu.xpReporte }} XP
-                        ({{ bonusRecu.mode == 'moitie' ? 'moitié, héritier' : 'tiers' }}) à la mort de
-                        <a href="{{ path('personnage.detail', {'personnage': bonusRecu.personnageMort.id}) }}">{{ bonusRecu.personnageMort.identity(false) }}</a>
-                        {% include 'personnage/fragment/xp_report_info.twig' with {defunt: bonusRecu.personnageMort, report: bonusRecu, ctx: 'recu'} %}
+                        {% if not defuntMasque %}
+                            ({{ bonusRecu.mode == 'moitie' ? 'moitié, héritier' : 'tiers' }}) à la mort de
+                            <a href="{{ path('personnage.detail', {'personnage': bonusRecu.personnageMort.id}) }}">{{ bonusRecu.personnageMort.identity(false) }}</a>
+                            {% include 'personnage/fragment/xp_report_info.twig' with {defunt: bonusRecu.personnageMort, report: bonusRecu, ctx: 'recu'} %}
+                        {% endif %}
                     </li>
                 {% endif %}
+                {% set heritiersXp = heritiersXp|filter(l => l.personnage.id not in filiation.enfantsMasques) %}
                 {% if heritiersXp|length > 0 %}
                     <li class="list-group-item">
                         <strong>Héritiers et bonus d'XP :</strong>
@@ -121,15 +140,15 @@
                         <span class="small text-muted">au tiers vers un autre personnage du joueur, ou à la moitié vers un héritier (lien de lignée)</span>
                     </li>
                 {% endif %}
-                {% if descendants|length > 0 %}
+                {% if filiation.enfants|length > 0 %}
                     <li class="list-group-item">
                         <strong>Enfants :</strong>
                         <ul>
-                            {% for descendant in descendants %}
+                            {% for enfant in filiation.enfants %}
                                 <li>
-                                    <a href="{{ path('personnage.detail', {'personnage':descendant.personnage.id}) }}">{{ descendant.personnage.identity }}
-                                        - {{ descendant.personnage.surnom }}</a>
-                                    - {{ descendant.personnage.agereel }} ans
+                                    <a href="{{ path('personnage.detail', {'personnage': enfant.personnage.id}) }}">{{ enfant.personnage.identity }}{% if enfant.personnage.surnom %} - {{ enfant.personnage.surnom }}{% endif %}</a>
+                                    - {{ enfant.personnage.agereel }} ans
+                                    {% include 'personnage/fragment/filiation_visibilite_badge.twig' with {visibilite: enfant.visibilite} %}
                                 </li>
                             {% endfor %}
                         </ul>
