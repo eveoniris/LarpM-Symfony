@@ -249,6 +249,25 @@ LEFT JOIN p2.participants pa2
         if (\array_key_exists('vivant', $criteria)) {
             $qb->andWhere('p.vivant = :vivant')->setParameter('vivant', $criteria['vivant'], 'boolean');
         }
+
+        if (\array_key_exists('bracelet', $criteria)) {
+            // bracelet est nullable : « non » regroupe aussi les personnages dont le bracelet n'a jamais été renseigné
+            $qb->andWhere($criteria['bracelet'] ? 'p.bracelet = true' : '(p.bracelet = false OR p.bracelet IS NULL)');
+        }
+
+        if (\array_key_exists('langue', $criteria)) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM App\Entity\PersonnageLangues pl WHERE pl.personnage = p AND pl.langue = :langueId)')
+                ->setParameter('langueId', $criteria['langue']);
+        }
+
+        if (\array_key_exists('origine', $criteria)) {
+            $qb->andWhere('p.territoire = :origineId')->setParameter('origineId', $criteria['origine']);
+        }
+
+        if (\array_key_exists('espece', $criteria)) {
+            $qb->andWhere('EXISTS (SELECT 1 FROM App\Entity\Espece esp JOIN esp.personnages pe WHERE esp.id = :especeId AND pe = p)')
+                ->setParameter('especeId', $criteria['espece']);
+        }
     }
 
     /**
