@@ -275,6 +275,16 @@ class Gn extends BaseGn implements Stringable
     }
 
     /**
+     * Le jeu est terminé : sa date de fin est renseignée et dépassée (un jeu sans date de fin n'est pas terminé).
+     */
+    public function isTermine(): bool
+    {
+        $dateFin = $this->getDateFin();
+
+        return null !== $dateFin && $dateFin < new DateTime('NOW');
+    }
+
+    /**
      * Fourni le nombre de billet vendu pour ce jeu.
      */
     public function getBilletCount(): int
