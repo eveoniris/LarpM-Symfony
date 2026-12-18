@@ -722,8 +722,18 @@ class PersonnageController extends AbstractPersonnageController
         $scenaristeDirect = $request->query->get('scenariste_direct')
             ? $this->entityManager->find('App\Entity\User', (int) $request->query->get('scenariste_direct'))
             : null;
+        $langue = isset($formData['langue'])
+            ? $this->entityManager->find(\App\Entity\Langue::class, $formData['langue'])
+            : null;
+        $origine = isset($formData['origine'])
+            ? $this->entityManager->find(\App\Entity\Territoire::class, $formData['origine'])
+            : null;
+        $espece = isset($formData['espece'])
+            ? $this->entityManager->find(\App\Entity\Espece::class, $formData['espece'])
+            : null;
         $sansJoueur = (bool) $request->query->get('sans_joueur');
         $vivant = $formData['vivant'] ?? null;
+        $bracelet = $formData['bracelet'] ?? null;
 
         // construit le formulaire contenant les filtres de recherche
         $form = $this->createForm(PersonnageFindType::class, null, [
@@ -735,6 +745,10 @@ class PersonnageController extends AbstractPersonnageController
                 'gn' => $gnFiltre,
                 'scenariste' => $scenariste,
                 'vivant' => $vivant,
+                'bracelet' => $bracelet,
+                'langue' => $langue,
+                'origine' => $origine,
+                'espece' => $espece,
             ],
             'method' => 'get',
             'csrf_protection' => false,
@@ -781,6 +795,18 @@ class PersonnageController extends AbstractPersonnageController
         }
         if ($vivant) {
             $criteria['vivant'] = 'vivants' === $vivant;
+        }
+        if (\in_array($bracelet, ['oui', 'non'], true)) {
+            $criteria['bracelet'] = 'oui' === $bracelet;
+        }
+        if ($langue) {
+            $criteria['langue'] = $langue->getId();
+        }
+        if ($origine) {
+            $criteria['origine'] = $origine->getId();
+        }
+        if ($espece) {
+            $criteria['espece'] = $espece->getId();
         }
 
         $repo = $this->entityManager->getRepository(Personnage::class);

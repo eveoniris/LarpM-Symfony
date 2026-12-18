@@ -36,7 +36,7 @@
 
         {% if displaySearchFilter and app.user is not null and app.user.uiBeta %}
             {# Interface bêta : recherche visible, autres filtres dans un panneau « Filtres (n) », puces des filtres actifs. #}
-            {% set _filters = {'type': 'Dans', 'religion': 'Religion', 'competence': 'Compétence', 'classe': 'Classe', 'groupe': 'Groupe', 'gn': 'GN', 'vivant': 'Statut', 'scenariste': 'Scénariste'} %}
+            {% set _filters = {'type': 'Dans', 'religion': 'Religion', 'competence': 'Compétence', 'classe': 'Classe', 'groupe': 'Groupe', 'gn': 'GN', 'vivant': 'Statut', 'bracelet': 'Bracelet', 'langue': 'Langue', 'origine': 'Origine', 'espece': 'Espèce', 'scenariste': 'Scénariste'} %}
             {% set _chips = [] %}
             {% for name, label in _filters %}
                 {% set _text = lmf.choiceLabel(attribute(form, name))|trim %}
@@ -90,6 +90,10 @@
                                 {{ form_widget(form.classe) }}
                                 {{ form_widget(form.groupe) }}
                                 {{ form_widget(form.vivant) }}
+                                {{ form_widget(form.bracelet) }}
+                                {{ form_widget(form.langue) }}
+                                {{ form_widget(form.origine) }}
+                                {{ form_widget(form.espece) }}
                                 {{ form_widget(form.scenariste) }}
                                 <div class="d-flex gap-1 btn-search">
                                     <button type="submit" class="btn btn-default" data-toggle="tooltip"
