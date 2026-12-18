@@ -35,6 +35,9 @@ fi
 # La console et Composer tournent toujours en prod, quelles que soient les variables du shell.
 export APP_ENV=prod APP_DEBUG=0
 
+# Dossiers en 755 et fichiers en 644 : Apache peut refuser ce qui est modifiable par le groupe.
+umask 022
+
 RELEASE_ROOT=${RELEASE_ROOT:-lm-deploy}
 DEPLOY_ACTION=${DEPLOY_ACTION:-deploy}
 DEPLOY_EVENT=${DEPLOY_EVENT:-workflow_dispatch}
@@ -42,7 +45,7 @@ RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}
 KEEP_RELEASES=${KEEP_RELEASES:-3}
 
 # Dossiers et fichiers partagés, relatifs à la racine d'une version.
-SHARED_DIRS=(private var/log var/uploads var/share assets/img/blasons assets/img/religions/stl config/jwt)
+SHARED_DIRS=(private var/log var/uploads var/share var/rgpd var/information assets/img/blasons assets/img/religions/stl config/jwt)
 SHARED_FILES=(var/messenger_alerte.json .env.local .env.prod.local)
 # Fichiers de shared recopiés (pas liés) dans chaque version.
 COPIED_FILES=(public/.user.ini .ovhconfig)
@@ -98,6 +101,8 @@ if [ "$DEPLOY_ACTION" = init ]; then
     for dir in "${SHARED_DIRS[@]}"; do
         mkdir -p "shared/$dir"
     done
+    # Clés JWT, exports RGPD et listes de comptes : accès limité au propriétaire.
+    chmod 700 shared/config/jwt shared/var/rgpd shared/var/information
     if [ ! -d repo.git ]; then
         git clone --bare "$REPO_URL" repo.git
     fi
@@ -160,7 +165,7 @@ trap cleanup EXIT
 
 log "Construction de $release"
 mkdir -p "$release"
-git --git-dir=repo.git archive "$sha" | tar -x -C "$release"
+git --git-dir=repo.git archive "$sha" | tar --no-same-permissions -x -C "$release"
 
 log "Liens vers shared"
 for dir in "${SHARED_DIRS[@]}"; do
