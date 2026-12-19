@@ -18,7 +18,7 @@
 		<div class="panel-body">Tous les personnages vont vieillir de 5 ans. Les personnages ayant déjà vieilli vont changer de classe d'age. Etes-vous certain de ce que vous faites ?</div>
 	</div>
 	
-	<div class="well bs-component">	
+	<div class="card card-body mb-3" data-role="admin">	
 		{{ form_start(form, {"attr": {"action": path('personnage.vieillir') }}) }}
 			<fieldset>
 				<legend>Vieillissement de tous les personnages</legend>

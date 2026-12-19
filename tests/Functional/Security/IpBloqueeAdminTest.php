@@ -133,7 +133,7 @@ class IpBloqueeAdminTest extends WebTestCase
         $client->request('GET', '/user/' . $cible->getId() . '/connexions');
 
         static::assertResponseIsSuccessful();
-        static::assertSelectorTextContains('.alert-danger', self::IP);
+        static::assertSelectorTextContains('.lm-callout[data-role="admin"]', self::IP);
     }
 
     public function testRedirectionExterneIgnoree(): void
