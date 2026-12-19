@@ -15,7 +15,7 @@
     {% set aCreer = lines|filter(l => l.status.value == 'planifie') %}
     {% set aRattacher = lines|filter(l => l.status.value == 'a_rattacher') %}
 
-    <div class="well bs-component">
+    <div class="card card-body mb-3" data-role="admin">
         <h3>{{ apply ? 'Provisionnement réalisé' : 'Simulation du provisionnement' }}</h3>
 
         {% if lines is empty %}

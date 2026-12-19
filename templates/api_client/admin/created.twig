@@ -14,7 +14,7 @@
         Copiez le secret maintenant : il ne sera plus jamais affiché. En cas de perte, il faudra révoquer l'application et en créer une autre.
     </div>
 
-    <div class="well bs-component">
+    <div class="card card-body mb-3" data-role="admin">
         <h3>{{ client.name }}</h3>
         {% if requester is defined %}
             <p>À transmettre par un moyen sûr à {{ requester.displayName }} ({{ requester.email }}).</p>

@@ -14,7 +14,7 @@
         <div class="alert alert-danger">{{ error }}</div>
     {% endfor %}
 
-    <div class="well bs-component">
+    <div class="card card-body mb-3" data-role="admin">
         <h3>Nouvelle application</h3>
         <form method="POST" action="{{ path('api.client.admin.new') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('api_client_new') }}">
