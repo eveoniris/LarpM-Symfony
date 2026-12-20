@@ -127,4 +127,23 @@ class PersonnageListTest extends WebTestCase
         // Page renders but the table body has no data rows for this scenariste
         static::assertSelectorNotExists('table tbody tr td a[href*="/personnage/"]');
     }
+
+    public function testNewFiltersRenderAndAcceptValues(): void
+    {
+        $client = static::createClient();
+        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
+
+        $client->loginUser($user);
+        $client->request('GET', '/personnage/list');
+        static::assertResponseIsSuccessful();
+        foreach (['bracelet', 'langue', 'origine', 'espece'] as $filtre) {
+            static::assertSelectorExists('select[name="personnage_find[' . $filtre . ']"]');
+        }
+
+        // Valeurs inconnues ou forgées : pas d'erreur SQL/DQL, le filtre est ignoré ou ne renvoie rien
+        $client->request('GET', '/personnage/list', [
+            'personnage_find' => ['bracelet' => 'oui', 'langue' => 999_999, 'origine' => 999_999, 'espece' => 999_999],
+        ]);
+        static::assertResponseIsSuccessful();
+    }
 }

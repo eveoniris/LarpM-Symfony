@@ -37,7 +37,7 @@
     <form method="POST" action="{{ path('discord.admin.guilde', {'guild': guild.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('discord_guilde_' ~ guild.id) }}">
 
-        <div class="well bs-component">
+        <div class="card card-body mb-3" data-role="admin">
             <h3>Guilde</h3>
             <div class="row g-2">
                 <div class="col-md-6">
@@ -52,7 +52,7 @@
             </div>
         </div>
 
-        <div class="well bs-component">
+        <div class="card card-body mb-3" data-role="admin">
             <h3>Rôles généraux</h3>
             {% if rolesError %}
                 <div class="alert alert-warning small">
@@ -76,7 +76,7 @@
             </div>
         </div>
 
-        <div class="well bs-component">
+        <div class="card card-body mb-3" data-role="admin">
             <h3>Groupes transverses</h3>
             <p class="text-muted small">
                 Un membre accepté d'un groupe, avec au moins un personnage vivant, reçoit le rôle correspondant.
@@ -119,7 +119,7 @@
         <a class="btn btn-secondary" href="{{ path('discord.admin') }}">Retour</a>
     </form>
 
-    <div class="well bs-component mt-3">
+    <div class="card card-body mt-3" data-role="admin">
         <h3>Provisionnement automatique</h3>
         <p class="text-muted small">
             Pour chaque groupe transverse sans rôle sur ce serveur : un numéro libre, un rôle de ce numéro, une catégorie
@@ -141,7 +141,7 @@
         </form>
     </div>
 
-    <div class="well bs-component mt-3">
+    <div class="card card-body mt-3" data-role="admin">
         <h3>Synchronisation des joueurs</h3>
         <p class="text-muted small">
             Aligne les rôles Discord de tous les comptes liés sur LarpManager (ajouts et retraits, rôles ci-dessus uniquement).

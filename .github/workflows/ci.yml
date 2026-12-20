@@ -11,7 +11,7 @@
 # BLOQUANT
 #   - Mago format                     : passe (« All files are already formatted »)
 #   - PHPCS PSR-12                    : passe (1508 fichiers, mesure locale sur ce79db56)
-#   - PHPStan niveau 6                : 0 erreur avec phpstan-baseline.neon régénérée
+#   - PHPStan niveau 7                : 0 erreur avec phpstan-baseline.neon régénérée
 #                                       (2026-12-18, config inchangée, reportUnmatchedIgnoredErrors: true)
 #   - composer validate --check-lock  : passe (warnings « unbound constraints » tolérés, pas --strict)
 #   - composer audit --abandoned=report : passe (aucun avis de sécurité). Choix assumé : un avis publié
@@ -173,7 +173,7 @@ jobs:
           APP_ENV: dev
         run: php bin/console cache:warmup --env=dev
 
-      - name: PHPStan — static analysis (level 6)
+      - name: PHPStan — static analysis (level 7)
         # BLOQUANT : 0 erreur avec phpstan-baseline.neon régénérée. Les nouvelles erreurs bloquent.
         # reportUnmatchedIgnoredErrors est activé : une entrée de baseline ou un @phpstan-ignore mort fait échouer.
         env:

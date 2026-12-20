@@ -4,7 +4,7 @@
 
 {% block body %}
     {% set queryBase = {'gn': gn.id, 'etat': etat ? etat.value : 'tous', 'confiance': confiance ? confiance.value : '', 'status': status, 'produit': produit, 'q': q} %}
-    <div class="well well-sm">
+    <div class="card card-body mb-3" data-role="admin">
         {% include '_partials/breadcrumb.twig' with {'items' : [
             {'name' : 'Liste des grandeurs nature', 'route': path('gn.list') },
             {'name' : gn.label, 'route': path('gn.detail', {'gn':gn.id}) },

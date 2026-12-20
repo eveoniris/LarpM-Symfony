@@ -10,13 +10,13 @@
         <li class="active">Demandes</li>
     </ol>
 
-    <div class="well bs-component">
+    <div class="card card-body mb-3" data-role="admin">
         <h3>Demandes en attente</h3>
         {% if pending is empty %}
             <p>Aucune demande en attente.</p>
         {% endif %}
         {% for demande in pending %}
-            <div class="card mb-3" data-role="admin">
+            <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title">{{ demande.name }}</h5>
                     <p class="text-muted small">
@@ -39,7 +39,7 @@
     </div>
 
     {% if done is not empty %}
-        <div class="well bs-component">
+        <div class="card card-body mb-3" data-role="admin">
             <h3>Dernières décisions</h3>
             <div class="table-responsive">
                 <table class="table table-striped table-sm">
