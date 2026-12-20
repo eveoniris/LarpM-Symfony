@@ -28,6 +28,14 @@ parameters:
         - message: '#^Property App\\Entity\\\w+::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
           identifier: property.unusedType
           path: src/Entity/*
+        # Tests : Form::offsetGet() de DomCrawler renvoie FormField|array<FormField>, mais les champs utilises sont toujours des champs simples.
+        - message: '#^Cannot call method (select|setValue|tick|untick|upload|disableValidation)\(\) on array<array<Symfony\\Component\\DomCrawler\\Field\\FormField>\|Symfony\\Component\\DomCrawler\\Field\\FormField>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+          identifier: method.nonObject
+          path: tests/*
+        # Tests : getMailerMessage() renvoie RawMessage|null, les tests de mails attendent un Email.
+        - message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage::(getTo|getSubject|getTextBody|getHtmlBody|getFrom|getCc|getBcc)\(\)\.$#'
+          identifier: method.notFound
+          path: tests/*
         # FormInterface / FormBuilderInterface : meme raison que ci-dessus, le generique TData reste non renseigne.
         - message: '#with generic interface Symfony\\Component\\Form\\(FormInterface|FormBuilderInterface) (does not specify its types|but does not specify its types)#'
           identifier: missingType.generics
