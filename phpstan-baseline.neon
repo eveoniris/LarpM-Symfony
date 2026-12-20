@@ -109,12 +109,6 @@ parameters:
 			path: src/Controller/AbstractController.php
 
 		-
-			message: '#^Method App\\Controller\\AbstractController\:\:ListSearchForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/AbstractController.php
-
-		-
 			message: '#^Method App\\Controller\\AbstractController\:\:getSubscribedServices\(\) should return array\<string, string\> but returns array\<string\|Symfony\\Contracts\\Service\\Attribute\\SubscribedService\>\.$#'
 			identifier: return.type
 			count: 1
@@ -129,12 +123,6 @@ parameters:
 		-
 			message: '#^Instanceof between Symfony\\Component\\Form\\FormError and Symfony\\Component\\Form\\FormError will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
-			count: 1
-			path: src/Controller/AbstractDepouillementController.php
-
-		-
-			message: '#^Method App\\Controller\\AbstractDepouillementController\:\:flashErreurs\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Controller/AbstractDepouillementController.php
 
@@ -223,12 +211,6 @@ parameters:
 			path: src/Controller/ApiJoueurTriggerController.php
 
 		-
-			message: '#^Parameter \#1 \$appelations of method App\\Controller\\AppelationController\:\:sortAppelation\(\) expects array\<int, App\\Entity\\Appelation\>, array\<int, object\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/AppelationController.php
-
-		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -265,40 +247,10 @@ parameters:
 			path: src/Controller/ConstructionController.php
 
 		-
-			message: '#^Method App\\Controller\\DebriefingController\:\:handleDocument\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/DebriefingController.php
-
-		-
-			message: '#^Method App\\Controller\\DepouillementHeritierController\:\:ecran\(\) has parameter \$formEnErreur with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/DepouillementHeritierController.php
-
-		-
-			message: '#^Method App\\Controller\\DepouillementHeritierController\:\:formulaire\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/DepouillementHeritierController.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Gn\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/DepouillementJoueurController.php
-
-		-
-			message: '#^Method App\\Controller\\DepouillementParcoursController\:\:formulaireContenuJoueur\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/DepouillementParcoursController.php
-
-		-
-			message: '#^Method App\\Controller\\DepouillementParcoursController\:\:formulaireEtiquette\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/DepouillementParcoursController.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:addListener\(\)\.$#'
@@ -343,20 +295,8 @@ parameters:
 			path: src/Controller/GnController.php
 
 		-
-			message: '#^Method App\\Controller\\GnTimelineStepController\:\:verifier\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/GnTimelineStepController.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: src/Controller/GroupeController.php
-
-		-
-			message: '#^Parameter \#1 \$ingredient of method App\\Entity\\BaseGroupeHasIngredient\:\:setIngredient\(\) expects App\\Entity\\Ingredient\|null, object given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Controller/GroupeController.php
 
@@ -385,12 +325,6 @@ parameters:
 			path: src/Controller/IndexController.php
 
 		-
-			message: '#^Method App\\Controller\\LangueController\:\:handleDocument\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/LangueController.php
-
-		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -401,36 +335,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: src/Controller/MesDonneesController.php
-
-		-
-			message: '#^Method App\\Controller\\MessageController\:\:handleForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/MessageController.php
-
-		-
-			message: '#^Method App\\Controller\\ParticipantController\:\:ajouterChampBonusMort\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Method App\\Controller\\ParticipantController\:\:anneeNaissance\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Method App\\Controller\\ParticipantController\:\:recupererBonusMort\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Method App\\Controller\\ParticipantController\:\:vueCreation\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/ParticipantController.php
 
 		-
 			message: '#^Parameter \$routes of method App\\Controller\\AbstractController\:\:handleCreateOrUpdate\(\) expects array\<string, string\>, array\<string, string\|false\> given\.$#'
@@ -455,18 +359,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Controller/Personnage/PersonnageCompetenceController.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Controller/Personnage/PersonnageMagieController.php
-
-		-
-			message: '#^Parameter \#1 \$domaine of method App\\Service\\PersonnageService\:\:getSortsExemples\(\) expects App\\Entity\\Domaine, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageMagieController.php
 
 		-
 			message: '#^Right side of && is always false\.$#'
@@ -499,12 +391,6 @@ parameters:
 			path: src/Controller/StatistiqueController.php
 
 		-
-			message: '#^Method App\\Controller\\StockObjetController\:\:handleObjetPost\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/StockObjetController.php
-
-		-
 			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
 			identifier: argument.type
 			count: 2
@@ -527,18 +413,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/UserController.php
-
-		-
-			message: '#^Property App\\Entity\\ApiClient\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/ApiClient.php
-
-		-
-			message: '#^Property App\\Entity\\ApiClientRequest\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/ApiClientRequest.php
 
 		-
 			message: '#^Property App\\Entity\\BaseAge\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
@@ -877,18 +751,6 @@ parameters:
 			path: src/Entity/BaseToken.php
 
 		-
-			message: '#^Property App\\Entity\\BilletSync\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/BilletSync.php
-
-		-
-			message: '#^Property App\\Entity\\BilletTarif\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/BilletTarif.php
-
-		-
 			message: '#^Instanceof between App\\Enum\\BonusPeriode and App\\Enum\\BonusPeriode will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 2
@@ -913,12 +775,6 @@ parameters:
 			path: src/Entity/Competence.php
 
 		-
-			message: '#^Property App\\Entity\\Conception\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/Conception.php
-
-		-
 			message: '#^Method App\\Entity\\Connaissance\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -931,94 +787,10 @@ parameters:
 			path: src/Entity/Connaissance.php
 
 		-
-			message: '#^Property App\\Entity\\CreaturePuissance\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/CreaturePuissance.php
-
-		-
-			message: '#^Property App\\Entity\\DemandeDonnees\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DemandeDonnees.php
-
-		-
-			message: '#^Property App\\Entity\\DemandeDonneesScenariste\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DemandeDonneesScenariste.php
-
-		-
-			message: '#^Property App\\Entity\\Depouillement\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/Depouillement.php
-
-		-
-			message: '#^Property App\\Entity\\DepouillementEtiquette\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DepouillementEtiquette.php
-
-		-
-			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DepouillementHistory.php
-
-		-
-			message: '#^Property App\\Entity\\DepouillementPhoto\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DepouillementPhoto.php
-
-		-
-			message: '#^Property App\\Entity\\DiscordGuild\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DiscordGuild.php
-
-		-
-			message: '#^Property App\\Entity\\DiscordRoleMapping\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/DiscordRoleMapping.php
-
-		-
 			message: '#^Method App\\Entity\\Document\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Entity/Document.php
-
-		-
-			message: '#^Property App\\Entity\\EnveloppeLigne\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/EnveloppeLigne.php
-
-		-
-			message: '#^Property App\\Entity\\ExportDonnees\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/ExportDonnees.php
-
-		-
-			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
-
-		-
-			message: '#^Property App\\Entity\\FriseAge\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/FriseAge.php
-
-		-
-			message: '#^Property App\\Entity\\FriseEntree\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/FriseEntree.php
 
 		-
 			message: '#^Loose comparison using \!\= between null and non\-empty\-string will always evaluate to true\.$#'
@@ -1034,12 +806,6 @@ parameters:
 
 		-
 			message: '#^Property App\\Entity\\GnTimelineStep\:\:\$executedAt \(DateTimeImmutable\|null\) is never assigned DateTimeImmutable so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/GnTimelineStep.php
-
-		-
-			message: '#^Property App\\Entity\\GnTimelineStep\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
 			identifier: property.unusedType
 			count: 1
 			path: src/Entity/GnTimelineStep.php
@@ -1081,28 +847,10 @@ parameters:
 			path: src/Entity/GroupeGn.php
 
 		-
-			message: '#^Property App\\Entity\\InterJeuOrga\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/InterJeuOrga.php
-
-		-
-			message: '#^Property App\\Entity\\IpBloquee\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/IpBloquee.php
-
-		-
 			message: '#^Method App\\Entity\\Langue\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Entity/Langue.php
-
-		-
-			message: '#^Property App\\Entity\\LoginHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/LoginHistory.php
 
 		-
 			message: '#^Method App\\Entity\\Loi\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
@@ -1171,12 +919,6 @@ parameters:
 			path: src/Entity/Personnage.php
 
 		-
-			message: '#^Property App\\Entity\\PersonnageAnomalie\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/PersonnageAnomalie.php
-
-		-
 			message: '#^Method App\\Entity\\PersonnageBackground\:\:getLabel\(\) should return string but returns App\\Entity\\Gn\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -1201,28 +943,10 @@ parameters:
 			path: src/Entity/Rule.php
 
 		-
-			message: '#^Property App\\Entity\\RulebookDomaine\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/RulebookDomaine.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: src/Entity/RulebookRegle.php
-
-		-
-			message: '#^Property App\\Entity\\RulebookRegle\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/RulebookRegle.php
-
-		-
-			message: '#^Property App\\Entity\\RulebookRevision\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/RulebookRevision.php
 
 		-
 			message: '#^Method App\\Entity\\Sort\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
@@ -1241,12 +965,6 @@ parameters:
 			identifier: isset.initializedProperty
 			count: 1
 			path: src/Entity/Territoire.php
-
-		-
-			message: '#^Property App\\Entity\\XpReport\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
-			identifier: property.unusedType
-			count: 1
-			path: src/Entity/XpReport.php
 
 		-
 			message: '#^Call to function is_subclass_of\(\) with ''App\\\\Enum\\\\ActionFinOpus'' and ''BackedEnum'' will always evaluate to true\.$#'
@@ -1723,36 +1441,6 @@ parameters:
 			path: src/EventListener/AnomalieRecalculListener.php
 
 		-
-			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterActions\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Depouillement/ContenuJoueurType.php
-
-		-
-			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterApprentissages\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Depouillement/ContenuJoueurType.php
-
-		-
-			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterMort\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Depouillement/ContenuJoueurType.php
-
-		-
-			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterPiecesJointes\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Depouillement/ContenuJoueurType.php
-
-		-
-			message: '#^Method App\\Form\\Depouillement\\ContenuJoueurType\:\:ajouterSourcesLangues\(\) has parameter \$builder with generic interface Symfony\\Component\\Form\\FormBuilderInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Depouillement/ContenuJoueurType.php
-
-		-
 			message: '#^Parameter \$max of class Symfony\\Component\\Validator\\Constraints\\Count constructor expects int\<0, max\>\|null, int given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2011,18 +1699,6 @@ parameters:
 			path: src/Service/DepouillementApprentissageService.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getLabel\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Service/Discord/DiscordProvisioningService.php
-
-		-
-			message: '#^Call to an undefined method object\:\:isDiscordIgnore\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Service/Discord/DiscordProvisioningService.php
-
-		-
 			message: '#^Parameter \#1 \$signature of function sodium_crypto_sign_verify_detached expects non\-empty\-string, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2191,12 +1867,6 @@ parameters:
 			path: src/Service/PagerService.php
 
 		-
-			message: '#^Method App\\Service\\PagerService\:\:getForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/PagerService.php
-
-		-
 			message: '#^Method App\\Service\\PagerService\:\:getRequest\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
@@ -2211,12 +1881,6 @@ parameters:
 		-
 			message: '#^Property App\\Service\\PagerService\:\:\$entityManager is never read, only written\.$#'
 			identifier: property.onlyWritten
-			count: 1
-			path: src/Service/PagerService.php
-
-		-
-			message: '#^Property App\\Service\\PagerService\:\:\$form with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Service/PagerService.php
 
@@ -2237,30 +1901,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 3
 			path: src/Service/PersonnageRessourceService.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getFirstCompetence\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Service/PersonnageService.php
-
-		-
-			message: '#^Method App\\Service\\PersonnageService\:\:getLois\(\) should return array\<int, App\\Entity\\Loi\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Loi\> but returns array\<int, object\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Service/PersonnageService.php
-
-		-
-			message: '#^Parameter \#1 \$d of method App\\Entity\\Personnage\:\:isKnownDomaine\(\) expects App\\Entity\\Domaine, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageService.php
-
-		-
-			message: '#^Parameter \#2 \$competenceFamily of method App\\Service\\PersonnageService\:\:knownCompetenceFamily\(\) expects App\\Entity\\CompetenceFamily, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageService.php
 
 		-
 			message: '#^Parameter \#1 \$type of method App\\Entity\\Personnage\:\:hasCompetence\(\) expects App\\Enum\\CompetenceFamilyType\|string, App\\Entity\\Competence given\.$#'
