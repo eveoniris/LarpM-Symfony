@@ -26,10 +26,9 @@ class AttendeeMatcher
     }
 
     /**
-     * @return array{user: ?User, billet: ?Billet, confiance: SyncConfiance}
-     */
-    /**
      * @param list<BilletTarif>|null $tarifs tarifs du GN déjà chargés (sinon lus ici)
+     *
+     * @return array{user: ?User, billet: ?Billet, confiance: SyncConfiance}
      */
     public function match(Gn $gn, Attendee $attendee, ?string $declaredEmail = null, ?array $tarifs = null): array
     {

@@ -57,9 +57,15 @@ class FicheRetourGroupeHistory
     #[Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $import_original_filename = null;
 
+    /**
+     * @var array<string, mixed>|null
+     */
     #[Column(type: Types::JSON, nullable: true)]
     private ?array $data_before = null;
 
+    /**
+     * @var array<string, mixed>
+     */
     #[Column(type: Types::JSON)]
     private array $data_after = [];
 
@@ -151,11 +157,17 @@ class FicheRetourGroupeHistory
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getDataBefore(): ?array
     {
         return $this->data_before;
     }
 
+    /**
+     * @param array<string, mixed>|null $data_before
+     */
     public function setDataBefore(?array $data_before): static
     {
         $this->data_before = $data_before;
@@ -163,11 +175,17 @@ class FicheRetourGroupeHistory
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getDataAfter(): array
     {
         return $this->data_after;
     }
 
+    /**
+     * @param array<string, mixed> $data_after
+     */
     public function setDataAfter(array $data_after): static
     {
         $this->data_after = $data_after;

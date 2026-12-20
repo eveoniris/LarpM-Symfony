@@ -71,7 +71,7 @@ class DepouillementEtiquetteTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return array_values($em->getRepository(DepouillementEtiquette::class)->findAll());
+        return $em->getRepository(DepouillementEtiquette::class)->findAll();
     }
 
     public function testLEtapeContenuAfficheLeFormulaireEtLaListeVide(): void

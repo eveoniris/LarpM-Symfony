@@ -137,7 +137,11 @@ final class ContenuJoueur
     /** @var list<Potion> */
     public array $ivoirePotions = [];
 
-    /** Surplus trouvé dans l'enveloppe, à reverser dans l'enveloppe de groupe. @var array<string, int> */
+    /**
+     * Surplus trouvé dans l'enveloppe, à reverser dans l'enveloppe de groupe.
+     *
+     * @var array<string, int>
+     */
     public array $surplus = [];
 
     /** Le dépouilleur a enregistré les décisions sur les actions (sinon elles sont pré-sélectionnées d'après les ressources trouvées). */

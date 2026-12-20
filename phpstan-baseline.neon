@@ -673,12 +673,6 @@ parameters:
 			path: src/Entity/BaseDomaine.php
 
 		-
-			message: '#^Method App\\Entity\\BaseFicheRetourGroupe\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/BaseFicheRetourGroupe.php
-
-		-
 			message: '#^Property App\\Entity\\BaseGn\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 1
@@ -955,24 +949,6 @@ parameters:
 			path: src/Entity/DemandeDonneesScenariste.php
 
 		-
-			message: '#^Method App\\Entity\\Depouillement\:\:getDonnees\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Depouillement.php
-
-		-
-			message: '#^Method App\\Entity\\Depouillement\:\:setDonnees\(\) has parameter \$donnees with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Depouillement.php
-
-		-
-			message: '#^Property App\\Entity\\Depouillement\:\:\$donnees type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Depouillement.php
-
-		-
 			message: '#^Property App\\Entity\\Depouillement\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
 			identifier: property.unusedType
 			count: 1
@@ -983,42 +959,6 @@ parameters:
 			identifier: property.unusedType
 			count: 1
 			path: src/Entity/DepouillementEtiquette.php
-
-		-
-			message: '#^Method App\\Entity\\DepouillementHistory\:\:getDataAfter\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/DepouillementHistory.php
-
-		-
-			message: '#^Method App\\Entity\\DepouillementHistory\:\:getDataBefore\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/DepouillementHistory.php
-
-		-
-			message: '#^Method App\\Entity\\DepouillementHistory\:\:setDataAfter\(\) has parameter \$dataAfter with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/DepouillementHistory.php
-
-		-
-			message: '#^Method App\\Entity\\DepouillementHistory\:\:setDataBefore\(\) has parameter \$dataBefore with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/DepouillementHistory.php
-
-		-
-			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$dataAfter type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/DepouillementHistory.php
-
-		-
-			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$dataBefore type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/DepouillementHistory.php
 
 		-
 			message: '#^Property App\\Entity\\DepouillementHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
@@ -1061,42 +1001,6 @@ parameters:
 			identifier: property.unusedType
 			count: 1
 			path: src/Entity/ExportDonnees.php
-
-		-
-			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:getDataAfter\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
-
-		-
-			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:getDataBefore\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
-
-		-
-			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:setDataAfter\(\) has parameter \$data_after with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
-
-		-
-			message: '#^Method App\\Entity\\FicheRetourGroupeHistory\:\:setDataBefore\(\) has parameter \$data_before with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
-
-		-
-			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$data_after type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
-
-		-
-			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$data_before type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/FicheRetourGroupeHistory.php
 
 		-
 			message: '#^Property App\\Entity\\FicheRetourGroupeHistory\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
@@ -1981,12 +1885,6 @@ parameters:
 			path: src/Repository/BilletTarifRepository.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DiscordGuild\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: src/Repository/DiscordGuildRepository.php
-
-		-
 			message: '#^Offset ''ip'' on array\{q\?\: string, result\?\: string, method\?\: App\\Enum\\LoginMethod\|null, reason\?\: string, ip\: non\-empty\-string, from\?\: DateTimeImmutable\|null, to\?\: DateTimeImmutable\|null\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -2003,30 +1901,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/Repository/PersonnageRepository.php
-
-		-
-			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Repository/UserRepository.php
-
-		-
-			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Repository/UserRepository.php
-
-		-
-			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#1 \$criteria with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Repository/UserRepository.php
-
-		-
-			message: '#^Class App\\Repository\\UserRepository has PHPDoc tag @method for method findOneBy\(\) parameter \#2 \$orderBy with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Repository/UserRepository.php
 
 		-
 			message: '#^Method App\\Repository\\UserRepository\:\:translateAttributes\(\) should return array\<string, string\> but returns array\<int\|string, string\>\.$#'
@@ -2113,26 +1987,8 @@ parameters:
 			path: src/Service/ConditionsService.php
 
 		-
-			message: '#^Property App\\Service\\ContenuGroupe\:\:\$compteurs type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/ContenuGroupe.php
-
-		-
-			message: '#^Property App\\Service\\ContenuJoueur\:\:\$surplus type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/ContenuJoueur.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: src/Service/ContenuJoueurSerialiseur.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<T of object\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
 			count: 1
 			path: src/Service/ContenuJoueurSerialiseur.php
 
@@ -2183,12 +2039,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: src/Service/EspeceBonusPropagation.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\EspeceBonus\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: src/Service/EspeceBonusSynchronisation.php
 
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
@@ -2285,12 +2135,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 3
 			path: src/Service/GroupeService.php
-
-		-
-			message: '#^Method App\\Service\\HelloAsso\\AttendeeMatcher\:\:match\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/HelloAsso/AttendeeMatcher.php
 
 		-
 			message: '#^Instanceof between App\\Entity\\BilletSync and App\\Entity\\BilletSync will always evaluate to true\.$#'
@@ -2437,24 +2281,6 @@ parameters:
 			path: src/Service/PrintService.php
 
 		-
-			message: '#^Method App\\Service\\ResultatApprentissages\:\:versTableau\(\) should return array\{ajoutes\: list\<string\>, ignores\: list\<string\>, anomalies\: list\<string\>, applique\: bool\} but returns array\{ajoutes\: list\<string\>, ignores\: array, anomalies\: array, applique\: bool\}\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Service/ResultatApprentissages.php
-
-		-
-			message: '#^Property App\\Service\\ResultatApprentissages\:\:\$anomalies type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/ResultatApprentissages.php
-
-		-
-			message: '#^Property App\\Service\\ResultatApprentissages\:\:\$ignores type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/ResultatApprentissages.php
-
-		-
 			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, list\<array\<string, string\>\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2531,18 +2357,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: src/Service/XpReportCalculateur.php
-
-		-
-			message: '#^Method App\\Twig\\HighlightTwigExtension\:\:highlightFilter\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Twig/HighlightTwigExtension.php
-
-		-
-			message: '#^Method App\\Twig\\HighlightTwigExtension\:\:highlightFilter\(\) has parameter \$words with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Twig/HighlightTwigExtension.php
 
 		-
 			message: '#^Method App\\Twig\\HighlightTwigExtension\:\:highlightFilter\(\) never returns array\<int, string\> so it can be removed from the return type\.$#'
@@ -2635,12 +2449,6 @@ parameters:
 			path: tests/Functional/Depouillement/DepouillementDeclarationListesTest.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DepouillementEtiquette\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementEtiquetteTest.php
-
-		-
 			message: '#^Call to an undefined method Symfony\\Component\\BrowserKit\\AbstractBrowser\:\:loginUser\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -2651,12 +2459,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\DepouillementPhoto\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementPhotoTest.php
 
 		-
 			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
@@ -2995,12 +2797,6 @@ parameters:
 			path: tests/Functional/Personnage/LangueManagementTest.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: tests/Functional/Personnage/ListesDePersonnagesTest.php
-
-		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -3023,12 +2819,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: tests/Functional/Religion/PretreReligionTest.php
 
 		-
 			message: '#^Cannot call method getMotif\(\) on App\\Entity\\RulebookRevision\|false\.$#'
@@ -3121,12 +2911,6 @@ parameters:
 			path: tests/Integration/Command/ImporterDepouillementsTest.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\PersonnageTrigger\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: tests/Integration/Command/LitteratureRattraperTriggersTest.php
-
-		-
 			message: '#^Method App\\Tests\\Integration\\Command\\PurgerLogActionTest\:\:ids\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3155,12 +2939,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: tests/Integration/EventListener/ChangementPrincipalOrigineTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage and ''le personnage n\\''est…'' will always evaluate to true\.$#'
@@ -3261,12 +3039,6 @@ parameters:
 		-
 			message: '#^Cannot call method getStatutAvant\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementValidationServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<App\\Entity\\LogAction\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
 			count: 1
 			path: tests/Integration/Service/DepouillementValidationServiceTest.php
 

@@ -19,6 +19,9 @@ final class HighlightTwigExtension extends AbstractExtension
     }
 
     /**
+     * @param array<int, string>|string|null $words
+     * @param array<string, mixed> $options
+     *
      * @return array<int, string>|string|null
      */
     public function highlightFilter(mixed $text, array|string|null $words, array $options = []): array|string|null

@@ -93,7 +93,7 @@ class DepouillementPhotoTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return array_values($em->getRepository(DepouillementPhoto::class)->findAll());
+        return $em->getRepository(DepouillementPhoto::class)->findAll();
     }
 
     public function testEnvoiDePlusieursPhotosPuisAffichageProtege(): void

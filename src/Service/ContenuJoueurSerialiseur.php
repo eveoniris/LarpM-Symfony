@@ -185,6 +185,6 @@ readonly class ContenuJoueurSerialiseur
             return [];
         }
 
-        return array_values($this->entityManager->getRepository($classe)->findBy(['id' => $ids]));
+        return $this->entityManager->getRepository($classe)->findBy(['id' => $ids]);
     }
 }
