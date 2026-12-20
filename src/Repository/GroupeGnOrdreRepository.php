@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\GroupeGnOrdre;
+
 /**
  * LarpManager\Repository\GroupeGnOrdreRepository.
  *
  * @author Kevin F.
+ *
+ * @extends BaseRepository<GroupeGnOrdre>
  */
 class GroupeGnOrdreRepository extends BaseRepository
 {

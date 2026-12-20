@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\FriseEntree;
+
+/**
+ * @extends BaseRepository<FriseEntree>
+ */
 class FriseEntreeRepository extends BaseRepository
 {
     /** @return array<int, string> */

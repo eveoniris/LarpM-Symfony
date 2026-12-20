@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\GroupeAllie;
+
 /**
  * LarpManager\Repository\GnRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<GroupeAllie>
  */
 class GroupeAllieRepository extends BaseRepository
 {

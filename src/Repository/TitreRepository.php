@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\Titre;
 
 /**
  * LarpManager\Repository\TitreRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Titre>
  */
 class TitreRepository extends BaseRepository
 {

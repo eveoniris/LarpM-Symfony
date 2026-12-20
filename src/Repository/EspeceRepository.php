@@ -12,6 +12,9 @@ use App\Enum\PersonnageBonusSource;
 use App\Enum\Status;
 use App\Service\OrderBy;
 
+/**
+ * @extends BaseRepository<Espece>
+ */
 class EspeceRepository extends BaseRepository
 {
     /**

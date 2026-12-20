@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\AutreMonde;
 
+/**
+ * @extends BaseRepository<AutreMonde>
+ */
 class AutreMondeRepository extends BaseRepository
 {
     /** @return array<string, array<string, mixed>> */

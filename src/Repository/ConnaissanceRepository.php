@@ -10,6 +10,9 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
 use SensitiveParameter;
 
+/**
+ * @extends BaseRepository<Connaissance>
+ */
 class ConnaissanceRepository extends BaseRepository
 {
     /** @return list<Connaissance> */

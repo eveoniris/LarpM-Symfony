@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Participant;
+use App\Entity\Question;
 
+/**
+ * @extends BaseRepository<Question>
+ */
 class QuestionRepository extends BaseRepository
 {
     /**

@@ -56,9 +56,15 @@ class DepouillementHistory
     #[ORM\Column(type: Types::STRING, length: 20, nullable: true, enumType: DepouillementStatut::class)]
     private ?DepouillementStatut $statutApres = null;
 
+    /**
+     * @var array<string, mixed>|null
+     */
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $dataBefore = null;
 
+    /**
+     * @var array<string, mixed>|null
+     */
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $dataAfter = null;
 
@@ -140,11 +146,17 @@ class DepouillementHistory
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getDataBefore(): ?array
     {
         return $this->dataBefore;
     }
 
+    /**
+     * @param array<string, mixed>|null $dataBefore
+     */
     public function setDataBefore(?array $dataBefore): static
     {
         $this->dataBefore = $dataBefore;
@@ -152,11 +164,17 @@ class DepouillementHistory
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getDataAfter(): ?array
     {
         return $this->dataAfter;
     }
 
+    /**
+     * @param array<string, mixed>|null $dataAfter
+     */
     public function setDataAfter(?array $dataAfter): static
     {
         $this->dataAfter = $dataAfter;

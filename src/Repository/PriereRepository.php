@@ -8,6 +8,9 @@ use App\Entity\Priere;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Priere>
+ */
 class PriereRepository extends BaseRepository
 {
     /**

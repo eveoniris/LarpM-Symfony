@@ -14,8 +14,12 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\LogAction;
 
 // @mago-expect lint:too-many-methods
+/**
+ * @extends BaseRepository<LogAction>
+ */
 class LogActionRepository extends BaseRepository
 {
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

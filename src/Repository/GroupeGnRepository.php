@@ -13,6 +13,9 @@ use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<GroupeGn>
+ */
 class GroupeGnRepository extends BaseRepository
 {
     public function countTitres(Personnage $personnage, ?Gn $gn = null, ?GroupeGn $excludeGroupeGn = null): int

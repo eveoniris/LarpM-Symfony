@@ -23,6 +23,7 @@ final class PagerService
     /** @var string|array<string, mixed>|null */
     private string|array|null $searchType;
     private Request $request;
+    /** @var BaseRepository<object>|null */
     private ?BaseRepository $repository = null;
 
     public function __construct(
@@ -255,11 +256,17 @@ final class PagerService
         return $this->form;
     }
 
+    /**
+     * @return BaseRepository<object>|null
+     */
     public function getRepository(): ?BaseRepository
     {
         return $this->repository;
     }
 
+    /**
+     * @param BaseRepository<object> $repository
+     */
     public function setRepository(BaseRepository $repository): self
     {
         $this->repository = $repository;

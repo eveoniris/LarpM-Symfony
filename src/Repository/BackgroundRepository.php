@@ -13,6 +13,8 @@ use InvalidArgumentException;
  * LarpManager\Repository\BackgroundRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Background>
  */
 class BackgroundRepository extends BaseRepository
 {

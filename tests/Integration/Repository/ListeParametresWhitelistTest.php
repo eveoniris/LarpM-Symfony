@@ -32,7 +32,11 @@ final class ListeParametresWhitelistTest extends KernelTestCase
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
     }
 
-    /** @param class-string $entite */
+    /**
+     * @param class-string $entite
+     *
+     * @return BaseRepository<object>
+     */
     private function repository(string $entite): BaseRepository
     {
         $repository = $this->em->getRepository($entite);

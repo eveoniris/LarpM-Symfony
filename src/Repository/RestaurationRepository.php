@@ -11,6 +11,8 @@ use App\Entity\Restriction;
  * LarpManager\Repository\RestaurationRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Restauration>
  */
 class RestaurationRepository extends BaseRepository
 {

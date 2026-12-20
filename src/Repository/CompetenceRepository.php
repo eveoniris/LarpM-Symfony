@@ -15,6 +15,9 @@ use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\ORM\QueryBuilder;
 use SensitiveParameter;
 
+/**
+ * @extends BaseRepository<Competence>
+ */
 class CompetenceRepository extends BaseRepository
 {
     public function competenceFamily(QueryBuilder $query, CompetenceFamily $competenceFamily): QueryBuilder

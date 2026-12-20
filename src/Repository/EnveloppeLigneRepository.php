@@ -7,6 +7,9 @@ namespace App\Repository;
 use App\Entity\EnveloppeLigne;
 use App\Entity\Personnage;
 
+/**
+ * @extends BaseRepository<EnveloppeLigne>
+ */
 class EnveloppeLigneRepository extends BaseRepository
 {
     /**

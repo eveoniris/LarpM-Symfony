@@ -192,6 +192,6 @@ final class PretreReligionTest extends WebTestCase
         $libelles = array_map(static fn (Priere $priere): string => $priere->getLabel(), $relu->getPrieres()->toArray());
         sort($libelles);
 
-        return array_values($libelles);
+        return $libelles;
     }
 }

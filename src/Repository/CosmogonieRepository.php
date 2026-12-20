@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\Cosmogonie;
 
+/**
+ * @extends BaseRepository<Cosmogonie>
+ */
 class CosmogonieRepository extends BaseRepository
 {
     /** @return array<string, array<string, mixed>> */

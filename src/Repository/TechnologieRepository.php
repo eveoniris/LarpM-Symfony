@@ -9,6 +9,9 @@ use App\Enum\CompetenceFamilyType;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Technologie>
+ */
 class TechnologieRepository extends BaseRepository
 {
     /**

@@ -9,6 +9,9 @@ use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
 // @mago-expect lint:too-many-methods
+/**
+ * @extends BaseRepository<Restriction>
+ */
 class RestrictionRepository extends BaseRepository
 {
     /** @return array<int, Restriction> */

@@ -6,6 +6,9 @@ namespace App\Repository;
 
 use App\Entity\DepouillementPhoto;
 
+/**
+ * @extends BaseRepository<DepouillementPhoto>
+ */
 class DepouillementPhotoRepository extends BaseRepository
 {
     /**
