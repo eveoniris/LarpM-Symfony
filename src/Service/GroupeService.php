@@ -795,6 +795,9 @@ readonly class GroupeService
         return null !== $groupe && !$this->filterVisibilityForCurrentUser($groupe, new ArrayCollection([$data]))->isEmpty();
     }
 
+    /**
+     * @return ArrayCollection<int, mixed>
+     */
     public function getGroupeDebriefingsVisibleForCurrentUser(Groupe $groupe): ArrayCollection
     {
         return $this->filterVisibilityForCurrentUser($groupe, $groupe->getDebriefings());

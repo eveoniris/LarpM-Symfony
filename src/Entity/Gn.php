@@ -188,6 +188,9 @@ class Gn extends BaseGn implements Stringable
         return $participants;
     }
 
+    /**
+     * @return Collection<int, Participant>
+     */
     public function getParticipantsWithoutEtatCivil(): Collection
     {
         $participants = new ArrayCollection();

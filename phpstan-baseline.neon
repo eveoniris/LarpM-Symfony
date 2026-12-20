@@ -427,38 +427,14 @@ parameters:
 			path: src/Entity/BaseAppelation.php
 
 		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseAttributeType\:\:\$competenceAttributes with type array\<App\\Entity\\CompetenceAttribute\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\CompetenceAttribute\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseAttributeType.php
-
-		-
-			message: '#^Property App\\Entity\\BaseAttributeType\:\:\$competenceAttributes with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Entity/BaseAttributeType.php
-
-		-
 			message: '#^Property App\\Entity\\BaseAttributeType\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 1
 			path: src/Entity/BaseAttributeType.php
 
 		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseBillet\:\:\$participants with type array\<App\\Entity\\Participant\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Participant\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\|null\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseBillet.php
-
-		-
 			message: '#^Property App\\Entity\\BaseBillet\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
-			count: 1
-			path: src/Entity/BaseBillet.php
-
-		-
-			message: '#^Property App\\Entity\\BaseBillet\:\:\$participants with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Entity/BaseBillet.php
 
@@ -473,66 +449,6 @@ parameters:
 			identifier: property.unusedType
 			count: 1
 			path: src/Entity/BaseBonus.php
-
-		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseClasse\:\:\$groupeClasses with type array\<App\\Entity\\GroupeClasse\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeClasse\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseClasse.php
-
-		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseClasse\:\:\$personnages with type array\<App\\Entity\\Personnage\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Personnage\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseClasse.php
-
-		-
-			message: '#^Property App\\Entity\\BaseClasse\:\:\$groupeClasses with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Entity/BaseClasse.php
-
-		-
-			message: '#^Property App\\Entity\\BaseClasse\:\:\$personnages with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Entity/BaseClasse.php
-
-		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseCompetence\:\:\$competenceAttributes with type array\<App\\Entity\\CompetenceAttribute\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\CompetenceAttribute\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseCompetence.php
-
-		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseCompetence\:\:\$experienceUsages with type array\<App\\Entity\\ExperienceUsage\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\ExperienceUsage\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseCompetence.php
-
-		-
-			message: '#^PHPDoc tag @var for property App\\Entity\\BaseCompetence\:\:\$personnageSecondaireCompetences with type array\<App\\Entity\\PersonnageSecondaireCompetence\>\|Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageSecondaireCompetence\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: src/Entity/BaseCompetence.php
-
-		-
-			message: '#^Property App\\Entity\\BaseCompetence\:\:\$competenceAttributes with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Entity/BaseCompetence.php
-
-		-
-			message: '#^Property App\\Entity\\BaseCompetence\:\:\$experienceUsages with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Entity/BaseCompetence.php
-
-		-
-			message: '#^Property App\\Entity\\BaseCompetence\:\:\$personnageSecondaireCompetences with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Entity/BaseCompetence.php
 
 		-
 			message: '#^Property App\\Entity\\BaseConnaissance\:\:\$label \(string\) on left side of \?\? is not nullable\.$#'
@@ -769,38 +685,14 @@ parameters:
 			path: src/Entity/Bonus.php
 
 		-
-			message: '#^Method App\\Entity\\Competence\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Competence.php
-
-		-
-			message: '#^Method App\\Entity\\Connaissance\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Connaissance.php
-
-		-
 			message: '#^Method App\\Entity\\Connaissance\:\:getPrintLabel\(\) should return string\|null but returns Symfony\\Component\\String\\AbstractUnicodeString\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Entity/Connaissance.php
 
 		-
-			message: '#^Method App\\Entity\\Document\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Document.php
-
-		-
 			message: '#^Loose comparison using \!\= between null and non\-empty\-string will always evaluate to true\.$#'
 			identifier: notEqual.alwaysTrue
-			count: 1
-			path: src/Entity/Gn.php
-
-		-
-			message: '#^Method App\\Entity\\Gn\:\:getParticipantsWithoutEtatCivil\(\) return type with generic interface Doctrine\\Common\\Collections\\Collection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Entity/Gn.php
 
@@ -847,18 +739,6 @@ parameters:
 			path: src/Entity/GroupeGn.php
 
 		-
-			message: '#^Method App\\Entity\\Langue\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Langue.php
-
-		-
-			message: '#^Method App\\Entity\\Loi\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Loi.php
-
-		-
 			message: '#^Method App\\Entity\\Loi\:\:getPrintLabel\(\) should return string\|null but returns Symfony\\Component\\String\\AbstractUnicodeString\.$#'
 			identifier: return.type
 			count: 1
@@ -901,12 +781,6 @@ parameters:
 			path: src/Entity/Personnage.php
 
 		-
-			message: '#^Method App\\Entity\\Personnage\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Personnage.php
-
-		-
 			message: '#^PHPDoc tag @var with type App\\Enum\\CompetenceFamilyType is not subtype of native type App\\Enum\\CompetenceFamilyType\:\:AGILITY\|App\\Enum\\CompetenceFamilyType\:\:ARMOR\|App\\Enum\\CompetenceFamilyType\:\:FORGE\|App\\Enum\\CompetenceFamilyType\:\:ONE_HANDED_WEAPON\|App\\Enum\\CompetenceFamilyType\:\:POLEARMS\|App\\Enum\\CompetenceFamilyType\:\:PROTECTION\|App\\Enum\\CompetenceFamilyType\:\:RANGED_WEAPONS\|App\\Enum\\CompetenceFamilyType\:\:RESISTANCE\|App\\Enum\\CompetenceFamilyType\:\:SAVAGERY\|App\\Enum\\CompetenceFamilyType\:\:SNEAK_ATTACK\|App\\Enum\\CompetenceFamilyType\:\:STRATEGY\|App\\Enum\\CompetenceFamilyType\:\:SURVIVAL\|App\\Enum\\CompetenceFamilyType\:\:TWO_HANDED_WEAPON\.$#'
 			identifier: varTag.nativeType
 			count: 1
@@ -925,40 +799,10 @@ parameters:
 			path: src/Entity/PersonnageBackground.php
 
 		-
-			message: '#^Method App\\Entity\\Potion\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Potion.php
-
-		-
-			message: '#^Method App\\Entity\\Priere\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Priere.php
-
-		-
-			message: '#^Method App\\Entity\\Rule\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Rule.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: src/Entity/RulebookRegle.php
-
-		-
-			message: '#^Method App\\Entity\\Sort\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Sort.php
-
-		-
-			message: '#^Method App\\Entity\\Technologie\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Entity/Technologie.php
 
 		-
 			message: '#^Property App\\Entity\\Territoire\:\:\$valideOrigineBonus in isset\(\) is not nullable nor uninitialized\.$#'
@@ -1597,42 +1441,6 @@ parameters:
 			path: src/Repository/UserRepository.php
 
 		-
-			message: '#^Class App\\Security\\Voter\\DepouillementPhotoVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/DepouillementPhotoVoter.php
-
-		-
-			message: '#^Class App\\Security\\Voter\\DepouillementVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/DepouillementVoter.php
-
-		-
-			message: '#^Class App\\Security\\Voter\\InterJeuVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/InterJeuVoter.php
-
-		-
-			message: '#^Class App\\Security\\Voter\\PersonnageVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/PersonnageVoter.php
-
-		-
-			message: '#^Class App\\Security\\Voter\\RulebookVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/RulebookVoter.php
-
-		-
-			message: '#^Class App\\Security\\Voter\\TerritoireVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Security/Voter/TerritoireVoter.php
-
-		-
 			message: '#^Parameter \#3 \$personnageIds of method App\\Service\\AjoutMasseNotifier\:\:prevenir\(\) expects list\<int\>, array\<int\> given\.$#'
 			identifier: argument.type
 			count: 2
@@ -1723,67 +1531,7 @@ parameters:
 			path: src/Service/FicheRetourGroupeImportService.php
 
 		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:applyRowData\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
 			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:extractGroupeNumero\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:isEmptyRow\(\) has parameter \$row with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:normalizeHeaders\(\) has parameter \$row with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:normalizeHeaders\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:parseCsv\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:parseExcel\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:parseFile\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:upsertFiche\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:upsertFiche\(\) has parameter \$ficheCache with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Method App\\Service\\FicheRetourGroupeImportService\:\:upsertFiche\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Service/FicheRetourGroupeImportService.php
@@ -1797,12 +1545,6 @@ parameters:
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
-			count: 1
-			path: src/Service/GroupeService.php
-
-		-
-			message: '#^Method App\\Service\\GroupeService\:\:getGroupeDebriefingsVisibleForCurrentUser\(\) return type with generic class Doctrine\\Common\\Collections\\ArrayCollection does not specify its types\: TKey, T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/Service/GroupeService.php
 
@@ -2227,12 +1969,6 @@ parameters:
 			path: tests/Functional/Gn/BilletterieRapprochementTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Gn\\BilletterieRapprochementTest\:\:postTarifs\(\) has parameter \$tarifs with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Gn/BilletterieRapprochementTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\User'' and App\\Entity\\User will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
@@ -2359,18 +2095,6 @@ parameters:
 			path: tests/Functional/Personnage/PersonnageTrombineUpdateTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Personnage\\XpReportScenaristeTest\:\:poster\(\) has parameter \$extra with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Personnage\\XpReportScenaristeTest\:\:soumettreStatut\(\) has parameter \$valeurs with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
 			message: '#^Cannot call method getMotif\(\) on App\\Entity\\RulebookRevision\|false\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2381,12 +2105,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Security/AbstractApiJoueurChoixTestCase.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Security\\ApiJoueurRetourTest\:\:joueur\(\) has parameter \$roles with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/Security/ApiJoueurRetourTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
@@ -2449,28 +2167,10 @@ parameters:
 			path: tests/Functional/User/FicheCompteAccesTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\User\\RoleBetaTestTest\:\:roles\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Functional/User/RoleBetaTestTest.php
-
-		-
 			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, object given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Integration/Command/ImporterDepouillementsTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Command\\PurgerLogActionTest\:\:ids\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Integration/Command/PurgerLogActionTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Command\\PurgerSimulationsDepouillementTest\:\:creer\(\) has parameter \$gn with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: tests/Integration/Command/PurgerSimulationsDepouillementTest.php
 
 		-
 			message: '#^Cannot call method getStatutApres\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
@@ -2497,18 +2197,6 @@ parameters:
 			path: tests/Integration/EventListener/OrigineBonusFigeListenerTest.php
 
 		-
-			message: '#^Method App\\Tests\\Integration\\EventListener\\OrigineBonusIntegrationTestCase\:\:origineAvecBonus\(\) has parameter \$bonusAttributes with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Integration/EventListener/OrigineBonusIntegrationTestCase.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\EventListener\\OrigineBonusLectureTest\:\:titres\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Integration/EventListener/OrigineBonusLectureTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
 			identifier: staticMethod.impossibleType
 			count: 1
@@ -2519,12 +2207,6 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: tests/Integration/EventListener/OrigineBonusReleveSubstitutionTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\EventListener\\OrigineBonusRepriseTest\:\:lancer\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Integration/EventListener/OrigineBonusRepriseTest.php
 
 		-
 			message: '#^Parameter \#1 \$dejaChoisies of method App\\Repository\\RestrictionRepository\:\:createProposeesQueryBuilder\(\) expects array\<int, App\\Entity\\Restriction\>, array\<int, App\\Entity\\Restriction\|false\> given\.$#'
@@ -2767,40 +2449,16 @@ parameters:
 			path: tests/Unit/Service/Discord/DiscordSignatureVerifierTest.php
 
 		-
-			message: '#^Method App\\Tests\\Unit\\Service\\PersonnageServiceStaffTest\:\:staffRolesProvider\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Unit/Service/PersonnageServiceStaffTest.php
-
-		-
 			message: '#^Parameter \#10 \$classeRepository of class App\\Service\\PersonnageVerrouillageGnService constructor expects App\\Repository\\ClasseRepository, App\\Repository\\ClasseRepository\|PHPUnit\\Framework\\MockObject\\Stub given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Service/PersonnageVerrouillageGnServiceReferencesTest.php
 
 		-
-			message: '#^Method App\\Tests\\Unit\\Service\\PlusBilletterieClientTest\:\:client\(\) has parameter \$responses with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Unit/Service/PlusBilletterieClientTest.php
-
-		-
-			message: '#^Method App\\Tests\\Unit\\Service\\PlusBilletterieClientTest\:\:json\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Unit/Service/PlusBilletterieClientTest.php
-
-		-
 			message: '#^Parameter \#1 \$priere of method App\\Entity\\BasePersonnage\:\:addPriere\(\) expects App\\Entity\\Priere, App\\Entity\\Priere\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Service/PrieresCorrectionServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Unit\\Service\\XpReportCalculateurTest\:\:personnage\(\) has parameter \$gains with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: tests/Unit/Service/XpReportCalculateurTest.php
 
 		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'

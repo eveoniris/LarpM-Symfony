@@ -17,6 +17,9 @@ use PHPUnit\Framework\TestCase;
 #[Group('unit')]
 final class XpReportCalculateurTest extends TestCase
 {
+    /**
+     * @param array<int, array{0: string, 1: int}> $gains
+     */
     private function personnage(array $gains): Personnage
     {
         $personnage = new Personnage();

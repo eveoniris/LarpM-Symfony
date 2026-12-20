@@ -20,6 +20,10 @@ parameters:
         - src/Manager/RandomColor.php
 
     ignoreErrors:
+        # Voters Symfony : le generique TAttribute/TSubject de Voter n est pas renseigne (mago analyze refuse @extends sur les generiques Symfony).
+        - message: '#^Class .+ extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types: TAttribute, TSubject$#'
+          identifier: missingType.generics
+          path: src/Security/Voter/*
         # Types de formulaire Symfony : le generique TData d AbstractType n est pas renseigne (mago analyze le refuse, donc pas de @extends).
         - message: '#^Class .+ extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types: TData$#'
           identifier: missingType.generics

@@ -46,21 +46,21 @@ class BaseCompetence
     protected ?bool $secret = null;
 
     /**
-     * @var Collection<int, CompetenceAttribute>|CompetenceAttribute[]
+     * @var Collection<int, CompetenceAttribute>
      */
     #[OneToMany(mappedBy: 'competence', targetEntity: CompetenceAttribute::class, cascade: ['all'])]
     #[JoinColumn(name: 'id', referencedColumnName: 'competence_id', nullable: false)]
     protected Collection $competenceAttributes;
 
     /**
-     * @var Collection<int, ExperienceUsage>|ExperienceUsage[]
+     * @var Collection<int, ExperienceUsage>
      */
     #[OneToMany(mappedBy: 'competence', targetEntity: ExperienceUsage::class, cascade: ['all'])]
     #[JoinColumn(name: 'id', referencedColumnName: 'competence_id', nullable: false)]
     protected Collection $experienceUsages;
 
     /**
-     * @var Collection<int, PersonnageSecondaireCompetence>|PersonnageSecondaireCompetence[]
+     * @var Collection<int, PersonnageSecondaireCompetence>
      */
     #[OneToMany(mappedBy: 'competence', targetEntity: PersonnageSecondaireCompetence::class, cascade: ['persist'])]
     #[JoinColumn(name: 'id', referencedColumnName: 'competence_id', nullable: false)]

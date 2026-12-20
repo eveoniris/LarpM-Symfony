@@ -53,6 +53,9 @@ abstract class OrigineBonusIntegrationTestCase extends KernelTestCase
         return $this->em->find($classe, $id) ?? throw new LogicException($classe . ' #' . (string) $id . ' introuvable après rechargement.');
     }
 
+    /**
+     * @param array<string, mixed> $bonusAttributes
+     */
     protected function origineAvecBonus(array $bonusAttributes = []): Territoire
     {
         $origine = TerritoireFactory::createOne();

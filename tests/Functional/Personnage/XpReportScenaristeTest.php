@@ -73,6 +73,9 @@ class XpReportScenaristeTest extends WebTestCase
         return $client->request('GET', \sprintf('/personnage/%d/xp-report/scenariste', $mort->getId()));
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function poster(KernelBrowser $client, Crawler $crawler, int $cibleId, array $extra = []): void
     {
         $token = $crawler->filter('input[name=_token]')->first()->attr('value');
@@ -305,6 +308,9 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
     }
 
+    /**
+     * @param array<string, mixed> $valeurs
+     */
     private function soumettreStatut(KernelBrowser $client, Personnage $personnage, array $valeurs): void
     {
         EspeceFactory::findOrCreate(['nom' => 'Humain']);

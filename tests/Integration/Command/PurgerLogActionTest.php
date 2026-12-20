@@ -52,7 +52,11 @@ class PurgerLogActionTest extends KernelTestCase
         return $jeu;
     }
 
-    /** @param array<string, LogAction> $jeu @return array<string, int|null> */
+    /**
+     * @param array<string, LogAction> $jeu
+     *
+     * @return array<string, int|null>
+     */
     private function ids(array $jeu): array
     {
         return array_map(static fn (LogAction $log): ?int => $log->getId(), $jeu);
