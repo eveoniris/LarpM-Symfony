@@ -2011,24 +2011,6 @@ parameters:
 			path: src/Twig/HighlightTwigExtension.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTextBody\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
-
-		-
 			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2057,24 +2039,6 @@ parameters:
 			identifier: method.notFound
 			count: 7
 			path: tests/Functional/Competence/CompetenceSecreteVisibiliteTest.php
-
-		-
-			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementContenuGroupeTest.php
-
-		-
-			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 6
-			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
-
-		-
-			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
 
 		-
 			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
@@ -2209,12 +2173,6 @@ parameters:
 			path: tests/Functional/Discord/DiscordProvisionTest.php
 
 		-
-			message: '#^Cannot call method tick\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Discord/DiscordProvisionTest.php
-
-		-
 			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\{id\: string, type\: int, allow\: string, deny\: string\}\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -2305,18 +2263,6 @@ parameters:
 			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
 
 		-
-			message: '#^Cannot call method upload\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
 			message: '#^Cannot access offset ''alerte_inactivite_at'' on array\<string, mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -2359,12 +2305,6 @@ parameters:
 			path: tests/Functional/Message/MessagesTestCase.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Functional/Messenger/MessageNotificationSujetTest.php
-
-		-
 			message: '#^Cannot access property \$destinataires on App\\Service\\MessengerEchec\|false\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -2395,46 +2335,16 @@ parameters:
 			path: tests/Functional/Participant/ChainePersonnagesImpressionTest.php
 
 		-
-			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Participant/ChangementPrincipalTest.php
-
-		-
-			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 8
-			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
-
-		-
-			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: tests/Functional/Participant/CreationPersonnageVeteranTest.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
 			identifier: method.notFound
 			count: 2
 			path: tests/Functional/Participant/PersonnageAlternatifTest.php
 
 		-
-			message: '#^Cannot call method select\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: tests/Functional/Participant/PersonnageNewXpReportTest.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Participant/TracabiliteChainePersonnagesTest.php
-
-		-
-			message: '#^Cannot call method setValue\(\) on array\<array\<Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
-			identifier: method.nonObject
-			count: 5
-			path: tests/Functional/Personnage/LangueManagementTest.php
 
 		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
@@ -2773,48 +2683,6 @@ parameters:
 			path: tests/Integration/Service/Rgpd/ExportLienServiceTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Integration/Service/Rgpd/NettoyageScenaristesTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTextBody\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Integration/Service/Rgpd/NettoyageScenaristesTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: tests/Integration/Service/Rgpd/NettoyageScenaristesTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getHtmlBody\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getSubject\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTextBody\(\)\.$#'
-			identifier: method.notFound
-			count: 5
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage\:\:getTo\(\)\.$#'
-			identifier: method.notFound
-			count: 7
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
 			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:etatCivil\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
 			identifier: return.type
 			count: 1
@@ -2945,15 +2813,3 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: tests/bootstrap.php
-
-
-
-
-
-
-
-
-
-
-
-
