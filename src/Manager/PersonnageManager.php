@@ -322,7 +322,7 @@ final class PersonnageManager
     /**
      * Tri sur Id.
      *
-     * @return number
+     * @return int
      */
     public static function sortById(Personnage $a, Personnage $b)
     {
@@ -332,7 +332,7 @@ final class PersonnageManager
     /**
      * Tri sur Id Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByIdDesc(Personnage $a, Personnage $b)
     {
@@ -342,7 +342,7 @@ final class PersonnageManager
     /**
      * Tri sur Classe.
      *
-     * @return number
+     * @return int
      */
     public static function sortByClasse(Personnage $a, Personnage $b)
     {
@@ -352,7 +352,7 @@ final class PersonnageManager
     /**
      * Tri sur Classe Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByClasseDesc(Personnage $a, Personnage $b)
     {
@@ -362,7 +362,7 @@ final class PersonnageManager
     /**
      * Tri sur Groupe.
      *
-     * @return number
+     * @return int
      */
     public static function sortByGroupe(Personnage $a, Personnage $b)
     {
@@ -372,7 +372,7 @@ final class PersonnageManager
     /**
      * Tri sur Groupe Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByGroupeDesc(Personnage $a, Personnage $b)
     {
@@ -382,7 +382,7 @@ final class PersonnageManager
     /**
      * Tri sur Renommée.
      *
-     * @return number
+     * @return int
      */
     public static function sortByRenomme(Personnage $a, Personnage $b)
     {
@@ -392,7 +392,7 @@ final class PersonnageManager
     /**
      * Tri sur Groupe Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByRenommeDesc(Personnage $a, Personnage $b)
     {
@@ -402,7 +402,7 @@ final class PersonnageManager
     /**
      * Tri sur points d'expérience.
      *
-     * @return number
+     * @return int
      */
     public static function sortByXp(Personnage $a, Personnage $b)
     {
@@ -412,7 +412,7 @@ final class PersonnageManager
     /**
      * Tri sur points d'expérience Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByXpDesc(Personnage $a, Personnage $b)
     {
@@ -422,7 +422,7 @@ final class PersonnageManager
     /**
      * Tri sur Pugilat.
      *
-     * @return number
+     * @return int
      */
     public static function sortByPugilat(Personnage $a, Personnage $b)
     {
@@ -432,7 +432,7 @@ final class PersonnageManager
     /**
      * Tri sur Pugilat Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByPugilatDesc(Personnage $a, Personnage $b)
     {
@@ -442,7 +442,7 @@ final class PersonnageManager
     /**
      * Tri sur Heroisme.
      *
-     * @return number
+     * @return int
      */
     public static function sortByHeroisme(Personnage $a, Personnage $b)
     {
@@ -452,7 +452,7 @@ final class PersonnageManager
     /**
      * Tri sur Heroisme Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByHeroismeDesc(Personnage $a, Personnage $b)
     {
@@ -462,7 +462,7 @@ final class PersonnageManager
     /**
      * Tri sur User Full Name.
      *
-     * @return number
+     * @return int
      */
     public static function sortByUser(Personnage $a, Personnage $b)
     {
@@ -472,7 +472,7 @@ final class PersonnageManager
     /**
      * Tri sur User Full Name Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByUserDesc(Personnage $a, Personnage $b)
     {
@@ -482,7 +482,7 @@ final class PersonnageManager
     /**
      * Tri sur HasAnomalie.
      *
-     * @return number
+     * @return int
      */
     public static function sortByHasAnomalie(Personnage $a, Personnage $b)
     {
@@ -492,7 +492,7 @@ final class PersonnageManager
     /**
      * Tri sur HasAnomalieDesc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByHasAnomalieDesc(Personnage $a, Personnage $b)
     {
@@ -502,7 +502,7 @@ final class PersonnageManager
     /**
      * Tri sur Status Code.
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusCode(Personnage $a, Personnage $b)
     {
@@ -512,7 +512,7 @@ final class PersonnageManager
     /**
      * Tri sur Status Code Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusCodeDesc(Personnage $a, Personnage $b)
     {
@@ -522,7 +522,7 @@ final class PersonnageManager
     /**
      * Tri sur Status On Active GN.
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusOnActiveGn(Personnage $a, Personnage $b)
     {
@@ -532,7 +532,7 @@ final class PersonnageManager
     /**
      * Tri sur Status On Active GN Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusOnActiveGnDesc(Personnage $a, Personnage $b)
     {
@@ -542,7 +542,7 @@ final class PersonnageManager
     /**
      * Tri sur Nom.
      *
-     * @return number
+     * @return int
      */
     public static function sortByNom(Personnage $a, Personnage $b)
     {
@@ -552,7 +552,7 @@ final class PersonnageManager
     /**
      * Tri sur Nom Desc.
      *
-     * @return number
+     * @return int
      */
     public static function sortByNomDesc(Personnage $a, Personnage $b)
     {
@@ -562,7 +562,7 @@ final class PersonnageManager
     /**
      * Tri sur Status GN, du + récent (+ grand) au - récent (+ petit) puis par nom ASC.
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusGn(Personnage $a, Personnage $b)
     {
@@ -579,7 +579,7 @@ final class PersonnageManager
     /**
      * Tri sur Status GN DESC, du - récent (+ petit) au + récent (+ grand) puis par nom DESC.
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusGnDesc(Personnage $a, Personnage $b)
     {
@@ -589,7 +589,7 @@ final class PersonnageManager
     /**
      * Tri sur Last Participant GN Number, du + récent (+ grand) au - récent (+ petit) puis par nom ASC.
      *
-     * @return number
+     * @return int
      */
     public static function sortByLastParticipantGnNumber(Personnage $a, Personnage $b)
     {
@@ -606,7 +606,7 @@ final class PersonnageManager
     /**
      * Tri sur Last Participant GN Number DESC, du - récent (+ petit) au + récent (+ grand) puis par nom DESC.
      *
-     * @return number
+     * @return int
      */
     public static function sortByLastParticipantGnNumberDesc(Personnage $a, Personnage $b)
     {
@@ -621,7 +621,7 @@ final class PersonnageManager
      * - puis les morts,
      * et pour chaque groupe, du + récent gn (+ grand) au - récent (+ petit) puis par nom ASC
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatus(Personnage $a, Personnage $b)
     {
@@ -648,7 +648,7 @@ final class PersonnageManager
      * - puis les PJs vivants sur le GN actif
      * et pour chaque groupe, du - récent gn (+ petit) au + récent (+ grand) puis par nom DESC
      *
-     * @return number
+     * @return int
      */
     public static function sortByStatusDesc(Personnage $a, Personnage $b)
     {
