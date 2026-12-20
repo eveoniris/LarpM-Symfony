@@ -88,7 +88,7 @@ function guardLeavingLink(event) {
         return;
     }
     const href = link.getAttribute('href');
-    if (link.target === '_blank' || link.hasAttribute('download') || href.startsWith('#') || href.startsWith('javascript:') || link.dataset.lmPhoto !== undefined || link.closest('dialog')) {
+    if (link.target === '_blank' || link.hasAttribute('download') || href.startsWith('#') || /^\s*(javascript|data|vbscript):/i.test(href) || link.dataset.lmPhoto !== undefined || link.closest('dialog')) {
         return;
     }
     event.preventDefault();
