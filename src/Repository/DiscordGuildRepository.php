@@ -19,6 +19,6 @@ class DiscordGuildRepository extends ServiceEntityRepository
     /** @return list<DiscordGuild> */
     public function findAllOrdered(): array
     {
-        return array_values($this->findBy([], ['nom' => 'ASC']));
+        return $this->findBy([], ['nom' => 'ASC']);
     }
 }

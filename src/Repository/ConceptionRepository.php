@@ -8,6 +8,9 @@ use App\Entity\Conception;
 use App\Entity\Gn;
 use App\Entity\Personnage;
 
+/**
+ * @extends BaseRepository<Conception>
+ */
 class ConceptionRepository extends BaseRepository
 {
     /**

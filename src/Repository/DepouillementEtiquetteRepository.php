@@ -6,6 +6,9 @@ namespace App\Repository;
 
 use App\Entity\DepouillementEtiquette;
 
+/**
+ * @extends BaseRepository<DepouillementEtiquette>
+ */
 class DepouillementEtiquetteRepository extends BaseRepository
 {
     /**

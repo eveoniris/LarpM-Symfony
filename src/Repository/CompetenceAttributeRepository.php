@@ -22,10 +22,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CompetenceAttribute;
+
 /**
  * LarpManager\Repository\CompetenceAttributeRepository.
  *
  * @author jsy
+ *
+ * @extends BaseRepository<CompetenceAttribute>
  */
 class CompetenceAttributeRepository extends BaseRepository
 {

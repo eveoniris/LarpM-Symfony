@@ -6,7 +6,11 @@ namespace App\Repository;
 
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\Sphere;
 
+/**
+ * @extends BaseRepository<Sphere>
+ */
 class SphereRepository extends BaseRepository
 {
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

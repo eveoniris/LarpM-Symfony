@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\ExperienceGain;
+
+/**
+ * @extends BaseRepository<ExperienceGain>
+ */
 class ExperienceGainRepository extends BaseRepository
 {
     /** @return array<int, string> */

@@ -68,7 +68,7 @@ class DepouillementValidationServiceTest extends KernelTestCase
      */
     private function logs(): array
     {
-        return array_values($this->em->getRepository(LogAction::class)->findBy(['type' => LogActionType::DEPOUILLEMENT->value]));
+        return $this->em->getRepository(LogAction::class)->findBy(['type' => LogActionType::DEPOUILLEMENT->value]);
     }
 
     public function testValiderMetLeStatutLaDateEtLeValidateur(): void

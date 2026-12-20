@@ -14,6 +14,8 @@ use Doctrine\ORM\QueryBuilder;
  * LarpManager\Repository\ReligionRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Religion>
  */
 class ReligionRepository extends BaseRepository
 {

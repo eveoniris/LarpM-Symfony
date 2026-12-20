@@ -12,10 +12,18 @@ final class ResultatApprentissages
     /** @var list<string> */
     public array $ajoutes = [];
 
-    /** Déjà connus du personnage : ignorés. @var list<string> */
+    /**
+     * Déjà connus du personnage : ignorés.
+     *
+     * @var list<string>
+     */
     public array $ignores = [];
 
-    /** À vérifier par le scénariste, jamais bloquant. @var list<string> */
+    /**
+     * À vérifier par le scénariste, jamais bloquant.
+     *
+     * @var list<string>
+     */
     public array $anomalies = [];
 
     /** Faux pour une simulation : rien n'a été écrit sur la fiche. */

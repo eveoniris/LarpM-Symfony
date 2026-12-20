@@ -20,6 +20,10 @@ parameters:
         - src/Manager/RandomColor.php
 
     ignoreErrors:
+        # Types de formulaire Symfony : le generique TData d AbstractType n est pas renseigne (mago analyze le refuse, donc pas de @extends).
+        - message: '#^Class .+ extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types: TData$#'
+          identifier: missingType.generics
+          path: src/Form/*
         # Doctrine getRepository() returns generic EntityRepository<T>, not the specific repository class.
         # Methods like findNext(), findRare(), findCount(), etc. DO exist on the actual repository classes.
         # Install phpstan/phpstan-doctrine to fix this properly.

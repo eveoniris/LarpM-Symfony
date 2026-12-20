@@ -67,7 +67,11 @@ class Depouillement
     #[ORM\JoinColumn(name: 'depouilleur_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?User $depouilleur = null;
 
-    /** Brouillon de saisie (contenu constaté de l'enveloppe), structure définie par les étapes suivantes. */
+    /**
+     * Brouillon de saisie (contenu constaté de l'enveloppe), structure définie par les étapes suivantes.
+     *
+     * @var array<string, mixed>
+     */
     #[ORM\Column(type: Types::JSON)]
     private array $donnees = [];
 
@@ -223,11 +227,17 @@ class Depouillement
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getDonnees(): array
     {
         return $this->donnees;
     }
 
+    /**
+     * @param array<string, mixed> $donnees
+     */
     public function setDonnees(array $donnees): static
     {
         $this->donnees = $donnees;

@@ -7,6 +7,9 @@ namespace App\Repository;
 use App\Entity\FicheRetourGroupe;
 use App\Entity\FicheRetourGroupeHistory;
 
+/**
+ * @extends BaseRepository<FicheRetourGroupeHistory>
+ */
 class FicheRetourGroupeHistoryRepository extends BaseRepository
 {
     /** @return FicheRetourGroupeHistory[] */
