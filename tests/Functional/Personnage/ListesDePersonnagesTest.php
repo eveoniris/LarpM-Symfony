@@ -185,6 +185,6 @@ final class ListesDePersonnagesTest extends WebTestCase
         $crawler = $this->client->request('GET', $url);
         static::assertResponseIsSuccessful($url);
 
-        return array_values($crawler->filter('td.personnage-list-column-nom a')->each(static fn ($lien): string => trim($lien->text())));
+        return $crawler->filter('td.personnage-list-column-nom a')->each(static fn ($lien): string => trim($lien->text()));
     }
 }

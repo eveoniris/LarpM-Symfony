@@ -63,7 +63,7 @@ class EspeceBonusSynchronisation
      */
     private function tousLesBonusDEspece(): array
     {
-        return array_values($this->entityManager->getRepository(EspeceBonus::class)->findBy([], ['id' => 'ASC']));
+        return $this->entityManager->getRepository(EspeceBonus::class)->findBy([], ['id' => 'ASC']);
     }
 
     /**

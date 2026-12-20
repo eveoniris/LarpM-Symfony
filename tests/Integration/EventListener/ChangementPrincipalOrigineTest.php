@@ -128,8 +128,8 @@ class ChangementPrincipalOrigineTest extends OrigineBonusIntegrationTestCase
      */
     private function evenements(Personnage $personnage): array
     {
-        return array_values(array_map(static fn (PersonnageChronologie $c): string => (string) $c->getEvenement(), $this->em
+        return array_map(static fn (PersonnageChronologie $c): string => (string) $c->getEvenement(), $this->em
             ->getRepository(PersonnageChronologie::class)
-            ->findBy(['personnage' => $personnage])));
+            ->findBy(['personnage' => $personnage]));
     }
 }

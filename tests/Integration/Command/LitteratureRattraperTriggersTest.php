@@ -143,7 +143,7 @@ final class LitteratureRattraperTriggersTest extends KernelTestCase
     /** @return list<PersonnageTrigger> */
     private function declencheurs(Personnage $personnage): array
     {
-        return array_values($this->em->getRepository(PersonnageTrigger::class)->findBy(['personnage' => $personnage->getId()]));
+        return $this->em->getRepository(PersonnageTrigger::class)->findBy(['personnage' => $personnage->getId()]);
     }
 
     private function journal(Personnage $personnage): int

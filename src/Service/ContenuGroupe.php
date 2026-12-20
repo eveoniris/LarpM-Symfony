@@ -34,7 +34,11 @@ final class ContenuGroupe
     /** Autre matériel de jeu individuel laissé dans l'enveloppe, en texte libre. */
     public ?string $autreMateriel = null;
 
-    /** Les 24 cases du tableau de la fiche. @var array<string, int> */
+    /**
+     * Les 24 cases du tableau de la fiche.
+     *
+     * @var array<string, int>
+     */
     public array $compteurs = [];
 
     /**
