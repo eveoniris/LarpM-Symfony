@@ -24,6 +24,13 @@ parameters:
         - message: '#^Class .+ extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types: TData$#'
           identifier: missingType.generics
           path: src/Form/*
+        # Identifiants Doctrine : la propriete $id est affectee par l ORM (generateur), jamais dans le code.
+        - message: '#^Property App\\Entity\\\w+::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+          identifier: property.unusedType
+          path: src/Entity/*
+        # FormInterface / FormBuilderInterface : meme raison que ci-dessus, le generique TData reste non renseigne.
+        - message: '#with generic interface Symfony\\Component\\Form\\(FormInterface|FormBuilderInterface) (does not specify its types|but does not specify its types)#'
+          identifier: missingType.generics
         # Doctrine getRepository() returns generic EntityRepository<T>, not the specific repository class.
         # Methods like findNext(), findRare(), findCount(), etc. DO exist on the actual repository classes.
         # Install phpstan/phpstan-doctrine to fix this properly.

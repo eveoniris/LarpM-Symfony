@@ -63,7 +63,7 @@ abstract class BaseRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<int, object>
+     * @return array<int, T>
      */
     public function findAll(): array
     {
