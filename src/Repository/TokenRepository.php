@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\Token;
 
+/**
+ * @extends BaseRepository<Token>
+ */
 class TokenRepository extends BaseRepository
 {
     /**

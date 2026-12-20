@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\AttributeType;
 
 /**
  * LarpManager\Repository\AttributeTypeRepository.
  *
  * @author jsy
+ *
+ * @extends BaseRepository<AttributeType>
  */
 class AttributeTypeRepository extends BaseRepository
 {

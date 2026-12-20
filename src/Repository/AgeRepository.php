@@ -8,6 +8,9 @@ use App\Entity\Age;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Age>
+ */
 class AgeRepository extends BaseRepository
 {
     /**

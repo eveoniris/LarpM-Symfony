@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Appelation;
+
 /**
  * LarpManager\Repository\AppelationRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Appelation>
  */
 class AppelationRepository extends BaseRepository
 {

@@ -13,6 +13,8 @@ use Doctrine\ORM\QueryBuilder;
  * LarpManager\Repository\ConstructionRepository.
  *
  * @author Kevin F.
+ *
+ * @extends BaseRepository<Construction>
  */
 class ConstructionRepository extends BaseRepository
 {

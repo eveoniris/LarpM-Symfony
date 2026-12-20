@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Personnage;
+use App\Entity\PersonnageApprentissage;
 
+/**
+ * @extends BaseRepository<PersonnageApprentissage>
+ */
 class PersonnageApprentissageRepository extends BaseRepository
 {
     public function hasApprentissage(Personnage $personnage, ?int $fromDate = null, ?int $toDate = null): bool

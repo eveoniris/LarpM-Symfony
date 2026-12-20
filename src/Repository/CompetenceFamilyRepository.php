@@ -6,11 +6,14 @@ namespace App\Repository;
 
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\CompetenceFamily;
 
 /**
  * LarpManager\Repository\CompetenceFamilyRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<CompetenceFamily>
  */
 class CompetenceFamilyRepository extends BaseRepository
 {

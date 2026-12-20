@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\Level;
 
+/**
+ * @extends BaseRepository<Level>
+ */
 class LevelRepository extends BaseRepository
 {
     /** @return array<int|string, string|array<string, mixed>|null> */

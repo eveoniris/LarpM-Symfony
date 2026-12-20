@@ -6,7 +6,11 @@ namespace App\Repository;
 
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\QrCodeScanLog;
 
+/**
+ * @extends BaseRepository<QrCodeScanLog>
+ */
 class QrCodeScanLogRepository extends BaseRepository
 {
     /** @return array<int, \App\Entity\QrCodeScanLog> */

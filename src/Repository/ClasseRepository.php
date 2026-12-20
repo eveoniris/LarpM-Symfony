@@ -9,6 +9,9 @@ use App\Service\OrderBy;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Classe>
+ */
 class ClasseRepository extends BaseRepository
 {
     /** @return array<int, Classe> */

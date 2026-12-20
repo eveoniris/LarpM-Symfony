@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\PersonnageSecondaire;
+
+/**
+ * @extends BaseRepository<PersonnageSecondaire>
+ */
 class PersonnageSecondaireRepository extends BaseRepository
 {
     /**

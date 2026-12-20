@@ -778,6 +778,7 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
      *
      * @param array<int, string> $header
      * @param array<int, mixed>  $dataProvider
+     * @param BaseRepository<object>|null $repository
      *
      * @throws ErrorException if not valid implementation
      */

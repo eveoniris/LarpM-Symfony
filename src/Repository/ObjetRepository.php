@@ -7,7 +7,11 @@ namespace App\Repository;
 use App\Entity\Rangement;
 use App\Entity\Tag;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\Objet;
 
+/**
+ * @extends BaseRepository<Objet>
+ */
 class ObjetRepository extends BaseRepository
 {
     final public const CRIT_WITHOUT = -1;

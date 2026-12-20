@@ -17,6 +17,9 @@ use App\Service\OrderBy;
 use Doctrine\DBAL\Result;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Personnage>
+ */
 class PersonnageRepository extends BaseRepository
 {
     /**

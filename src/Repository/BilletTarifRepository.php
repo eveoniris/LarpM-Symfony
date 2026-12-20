@@ -7,6 +7,9 @@ namespace App\Repository;
 use App\Entity\BilletTarif;
 use App\Entity\Gn;
 
+/**
+ * @extends BaseRepository<BilletTarif>
+ */
 class BilletTarifRepository extends BaseRepository
 {
     /** @return list<BilletTarif> */

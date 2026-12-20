@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\GroupeLangue;
+
 /**
  * LarpManager\Repository\GroupeLangueRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<GroupeLangue>
  */
 class GroupeLangueRepository extends BaseRepository
 {

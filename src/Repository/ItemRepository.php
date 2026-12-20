@@ -8,7 +8,11 @@ use App\Service\OrderBy;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\Item;
 
+/**
+ * @extends BaseRepository<Item>
+ */
 class ItemRepository extends BaseRepository
 {
     public function findNextNumero(): int

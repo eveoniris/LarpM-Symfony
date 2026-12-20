@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\Ressource;
 
+/**
+ * @extends BaseRepository<Ressource>
+ */
 class RessourceRepository extends BaseRepository
 {
     /** @return array<int, string> */

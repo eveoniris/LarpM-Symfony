@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Lieu;
+
 /**
  * LarpManager\Repository\LieuRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Lieu>
  */
 class LieuRepository extends BaseRepository
 {

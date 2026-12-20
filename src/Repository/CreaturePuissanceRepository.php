@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\CreaturePuissance;
+
+/**
+ * @extends BaseRepository<CreaturePuissance>
+ */
 class CreaturePuissanceRepository extends BaseRepository
 {
     /** @return array<int, string> */

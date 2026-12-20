@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[Group('unit')]
 final class ListesColonnesTriablesTest extends TestCase
 {
-    /** @var array<string, class-string<BaseRepository>> template => repository utilisé par le contrôleur de la liste */
+    /** @var array<string, class-string<BaseRepository<object>>> template => repository utilisé par le contrôleur de la liste */
     private const LISTES = [
         'age/list.twig' => AgeRepository::class,
         'autreMonde/list.twig' => AutreMondeRepository::class,
@@ -56,7 +56,7 @@ final class ListesColonnesTriablesTest extends TestCase
         'technologie/list.twig' => TechnologieRepository::class,
     ];
 
-    /** @return iterable<string, array{string, string, class-string<BaseRepository>}> */
+    /** @return iterable<string, array{string, string, class-string<BaseRepository<object>>}> */
     public static function colonnesProvider(): iterable
     {
         $racine = \dirname(__DIR__, 3);
@@ -69,7 +69,7 @@ final class ListesColonnesTriablesTest extends TestCase
         }
     }
 
-    /** @param class-string<BaseRepository> $repository */
+    /** @param class-string<BaseRepository<object>> $repository */
     #[DataProvider('colonnesProvider')]
     public function testLaColonneTriableEstDeclareeDansSortAttributes(string $template, string $champ, string $repository): void
     {
