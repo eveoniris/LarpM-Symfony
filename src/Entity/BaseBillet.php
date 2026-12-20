@@ -54,7 +54,7 @@ abstract class BaseBillet
     protected bool $compteDansPlaces = true;
 
     /**
-     * @var Collection<int, Participant>|Participant[]
+     * @var Collection<int, Participant>
      */
     #[OneToMany(mappedBy: 'billet', targetEntity: Participant::class, fetch: 'EXTRA_LAZY')]
     #[JoinColumn(name: 'id', referencedColumnName: 'billet_id', nullable: false)]

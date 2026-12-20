@@ -20,6 +20,9 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('integration')]
 class OrigineBonusLectureTest extends OrigineBonusIntegrationTestCase
 {
+    /**
+     * @return array<int, string|null>
+     */
     private function titres(Personnage $personnage): array
     {
         $service = static::getContainer()->get(PersonnageRessourceService::class);

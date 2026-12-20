@@ -134,6 +134,9 @@ class BilletterieRapprochementTest extends WebTestCase
         static::assertStringNotContainsString('Joueur a1', $html);
     }
 
+    /**
+     * @param array<int, array<string, string>> $tarifs
+     */
     private function postTarifs(KernelBrowser $client, Gn $gn, array $tarifs): void
     {
         $crawler = $client->request('GET', '/gn/' . $gn->getId() . '/billetterie/rapprochement');

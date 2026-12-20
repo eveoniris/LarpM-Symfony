@@ -214,6 +214,9 @@ trait EntityFileUploadTrait
         return array_filter(get_object_vars($this), static fn (string $key) => $key !== 'file', \ARRAY_FILTER_USE_KEY);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function __unserialize(array $data): void
     {
         foreach ($data as $key => $value) {

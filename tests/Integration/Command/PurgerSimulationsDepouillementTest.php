@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Command;
 
 use App\Entity\Depouillement;
+use App\Entity\Gn;
 use App\Enum\DepouillementType;
 use App\Tests\Factory\GnFactory;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,7 +27,7 @@ class PurgerSimulationsDepouillementTest extends KernelTestCase
         return new CommandTester((new Application(self::$kernel))->find('app:depouillement:purger-simulations'));
     }
 
-    private function creer(EntityManagerInterface $em, $gn, bool $simulation): void
+    private function creer(EntityManagerInterface $em, Gn $gn, bool $simulation): void
     {
         $em->persist(
             (new Depouillement())

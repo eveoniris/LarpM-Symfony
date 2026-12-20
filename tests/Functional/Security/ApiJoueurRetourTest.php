@@ -42,6 +42,8 @@ class ApiJoueurRetourTest extends WebTestCase
     private GroupeGn $groupeGn;
 
     /**
+     * @param list<string> $roles
+     *
      * @return array{0: User, 1: Personnage}
      */
     private function joueur(array $roles = self::BETA): array
