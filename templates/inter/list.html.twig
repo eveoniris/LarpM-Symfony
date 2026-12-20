@@ -53,18 +53,18 @@
                     <div class="btn-toolbar float-end" role="toolbar">
                         <div class="btn-group" role="group">
                             <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                               title="Voir le détail"
+                               title="Voir le détail" aria-label="Voir le détail"
                                href="{{ path('inter.detail', {'inter': interJeu.id}) }}">
                                 <i class="fa fa-eye"></i>
                             </a>
                             <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                               title="Modifier"
+                               title="Modifier" aria-label="Modifier"
                                href="{{ path('inter.update', {'inter': interJeu.id}) }}">
                                 <i class="fa fa-pencil"></i>
                             </a>
                             {% if interJeu.canGenereteChronologie %}
                                 <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                   title="Générer chronologie joueur"
+                                   title="Générer chronologie joueur" aria-label="Générer chronologie joueur"
                                    href="{{ path('inter.chronologie', {'inter': interJeu.id}) }}">
                                     <i class="fa fa-clock"></i>
                                 </a>
