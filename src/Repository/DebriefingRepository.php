@@ -6,7 +6,11 @@ namespace App\Repository;
 
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\Debriefing;
 
+/**
+ * @extends BaseRepository<Debriefing>
+ */
 class DebriefingRepository extends BaseRepository
 {
     /**

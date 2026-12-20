@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\FriseAge;
+
+/**
+ * @extends BaseRepository<FriseAge>
+ */
 class FriseAgeRepository extends BaseRepository
 {
     /** @return array<int, string> */

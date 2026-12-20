@@ -10,6 +10,9 @@ use App\Enum\SyncConfiance;
 use App\Enum\SyncEtat;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 
+/**
+ * @extends BaseRepository<BilletSync>
+ */
 class BilletSyncRepository extends BaseRepository
 {
     public function findOneByAttendee(Gn $gn, string $attendeeId): ?BilletSync

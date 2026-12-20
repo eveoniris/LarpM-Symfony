@@ -11,6 +11,9 @@ use App\Entity\Participant;
 use App\Enum\DepouillementStatut;
 use App\Enum\DepouillementType;
 
+/**
+ * @extends BaseRepository<Depouillement>
+ */
 class DepouillementRepository extends BaseRepository
 {
     /**

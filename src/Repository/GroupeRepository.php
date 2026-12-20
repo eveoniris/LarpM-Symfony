@@ -9,6 +9,9 @@ use App\Entity\Territoire;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Groupe>
+ */
 class GroupeRepository extends BaseRepository
 {
     /**

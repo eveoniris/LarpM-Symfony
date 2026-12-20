@@ -6,7 +6,11 @@ namespace App\Repository;
 
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\Domaine;
 
+/**
+ * @extends BaseRepository<Domaine>
+ */
 class DomaineRepository extends BaseRepository
 {
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

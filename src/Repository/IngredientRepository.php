@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Service\OrderBy;
+use App\Entity\Ingredient;
 
 /**
  * LarpManager\Repository\IngredientRepository.
  *
  * @author Kevin F.
+ *
+ * @extends BaseRepository<Ingredient>
  */
 class IngredientRepository extends BaseRepository
 {

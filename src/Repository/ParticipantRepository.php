@@ -20,6 +20,9 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\ORM\UnitOfWork;
 
+/**
+ * @extends BaseRepository<Participant>
+ */
 class ParticipantRepository extends BaseRepository
 {
     /**

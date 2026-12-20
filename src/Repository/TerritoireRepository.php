@@ -10,6 +10,9 @@ use App\Service\OrderBy;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Territoire>
+ */
 class TerritoireRepository extends BaseRepository
 {
     /**

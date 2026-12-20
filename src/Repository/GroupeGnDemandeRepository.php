@@ -10,6 +10,9 @@ use App\Entity\GroupeGnDemande;
 use App\Entity\Participant;
 use App\Enum\GroupeGnDemandeType;
 
+/**
+ * @extends BaseRepository<GroupeGnDemande>
+ */
 class GroupeGnDemandeRepository extends BaseRepository
 {
     /**

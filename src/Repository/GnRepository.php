@@ -11,6 +11,9 @@ use Doctrine\DBAL\Result;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 
+/**
+ * @extends BaseRepository<Gn>
+ */
 class GnRepository extends BaseRepository
 {
     /**

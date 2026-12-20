@@ -8,6 +8,9 @@ use App\Entity\Bonus;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Bonus>
+ */
 class BonusRepository extends BaseRepository
 {
     /** @param string|array<int|string, string|array<string, mixed>|null>|null $attributes */

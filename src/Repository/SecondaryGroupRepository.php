@@ -15,6 +15,9 @@ use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 use SensitiveParameter;
 
+/**
+ * @extends BaseRepository<SecondaryGroup>
+ */
 class SecondaryGroupRepository extends BaseRepository
 {
     /**

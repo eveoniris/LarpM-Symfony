@@ -9,6 +9,9 @@ use App\Service\OrderBy;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Rumeur>
+ */
 class RumeurRepository extends BaseRepository
 {
     /**

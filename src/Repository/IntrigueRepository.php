@@ -8,6 +8,9 @@ use App\Entity\Intrigue;
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @extends BaseRepository<Intrigue>
+ */
 class IntrigueRepository extends BaseRepository
 {
     /**

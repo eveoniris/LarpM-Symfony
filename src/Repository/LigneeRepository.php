@@ -6,6 +6,9 @@ namespace App\Repository;
 
 use App\Entity\Lignee;
 
+/**
+ * @extends BaseRepository<Lignee>
+ */
 class LigneeRepository extends BaseRepository
 {
     /**

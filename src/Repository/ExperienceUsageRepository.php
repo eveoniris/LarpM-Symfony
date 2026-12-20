@@ -6,7 +6,11 @@ namespace App\Repository;
 
 use App\Service\OrderBy;
 use Doctrine\ORM\QueryBuilder;
+use App\Entity\ExperienceUsage;
 
+/**
+ * @extends BaseRepository<ExperienceUsage>
+ */
 class ExperienceUsageRepository extends BaseRepository
 {
     /** @param string|array<string, mixed>|null $attributes */

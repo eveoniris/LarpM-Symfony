@@ -19,11 +19,14 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * @method object|null find($id, $lockMode = null, $lockVersion = null)
- * @method object|null findOneBy(array $criteria, array $orderBy = null)
- * @method object[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @template-covariant T of object
+ *
+ * @extends ServiceEntityRepository<T>
+ *
+ * @method T|null find($id, $lockMode = null, $lockVersion = null)
+ * @method T|null findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
+ * @method T[]    findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
-/** @phpstan-ignore missingType.generics */
 abstract class BaseRepository extends ServiceEntityRepository
 {
     public const SEARCH_ALL = '*';
@@ -43,7 +46,9 @@ abstract class BaseRepository extends ServiceEntityRepository
         protected readonly TranslatorInterface $translator,
         protected readonly EntityManagerInterface $entityManager,
     ) {
-        parent::__construct($registry, static::getEntityClass());
+        /** @var class-string<T> $entityClass */
+        $entityClass = static::getEntityClass();
+        parent::__construct($registry, $entityClass);
         $this->alias = static::getEntityAlias();
     }
 
@@ -653,6 +658,9 @@ abstract class BaseRepository extends ServiceEntityRepository
         return $this->alias;
     }
 
+    /**
+     * @return $this
+     */
     public function setAlias(string $alias): self
     {
         $this->alias = $alias;

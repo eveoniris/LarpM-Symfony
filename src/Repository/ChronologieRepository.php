@@ -22,10 +22,14 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Chronologie;
+
 /**
  * LarpManager\Repository\ChronologieRepository.
  *
  * @author kevin
+ *
+ * @extends BaseRepository<Chronologie>
  */
 class ChronologieRepository extends BaseRepository
 {
