@@ -30,6 +30,9 @@ on:
           - rollback
 
 # Only one deploy runs at a time; later ones queue
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-production
   cancel-in-progress: false
