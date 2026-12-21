@@ -19,10 +19,10 @@ final class FakeDiscordApi implements DiscordApiInterface
     private int $nextId = 700000000000000001;
 
     /**
-     * @param array<string, array<string, list<string>>>                                                  $members
-     * @param array<string, list<array{id: string, name: string}>>                                        $roles
+     * @param array<int|string, array<int|string, list<string>>>                                                $members
+     * @param array<int|string, list<array{id: string, name: string}>>                                        $roles
      * @param list<array{id: string, name: string}>                                                       $guilds
-     * @param array<string, list<array{id: string, name: string, type: int, parent_id: string|null}>>     $channels
+     * @param array<int|string, list<array{id: string, name: string, type: int, parent_id: string|null}>>     $channels
      */
     public function __construct(
         public array $members,
