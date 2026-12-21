@@ -20,6 +20,14 @@ parameters:
         - src/Manager/RandomColor.php
 
     ignoreErrors:
+        # Entites Doctrine : `$this->champ ?? ''` protege d une propriete typee non initialisee (entite creee sans hydratation), ce n est pas du code mort.
+        - message: '#^Property App\\Entity\\Base\w+::\$\w+ \(.+\) on left side of \?\? is not nullable\.$#'
+          identifier: nullCoalesce.property
+          path: src/Entity/Base*.php
+        # Trait EnumTraits : garde defensive (le trait pourrait etre utilise hors d une enum), is_subclass_of est toujours vrai sur les enums actuelles.
+        - message: '#^Call to function is_subclass_of\(\) with .+ will always evaluate to true\.$#'
+          identifier: function.alreadyNarrowedType
+          path: src/Enum/EnumTraits.php
         # Voters Symfony : le generique TAttribute/TSubject de Voter n est pas renseigne (mago analyze refuse @extends sur les generiques Symfony).
         - message: '#^Class .+ extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types: TAttribute, TSubject$#'
           identifier: missingType.generics
