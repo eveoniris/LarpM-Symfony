@@ -211,40 +211,10 @@ parameters:
 			path: src/Controller/ApiJoueurTriggerController.php
 
 		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/BonusController.php
-
-		-
 			message: '#^Parameter \#4 \$classes of method App\\Controller\\ClasseController\:\:betaParameters\(\) expects array\<int, App\\Entity\\Classe\>, list\<object\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/ClasseController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ClasseController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/CompetenceController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ConnaissanceController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ConstructionController.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Gn\. Use \-\> instead\.$#'
@@ -257,12 +227,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: src/Controller/DiscordController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/DocumentController.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\User\. Use \-\> instead\.$#'
@@ -301,19 +265,7 @@ parameters:
 			path: src/Controller/GroupeController.php
 
 		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeController.php
-
-		-
 			message: '#^Parameter \#4 \$redirect of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<string, string\>\|string, array\<string, array\<string, int\>\|string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/GroupeSecondaireController.php
@@ -323,12 +275,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/IndexController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/MerveilleController.php
 
 		-
 			message: '#^Parameter \#1 \$array \(array\{App\\Enum\\DonneesBloc\:\:IDENTITE, App\\Enum\\DonneesBloc\:\:SANTE, App\\Enum\\DonneesBloc\:\:COORDONNEES, App\\Enum\\DonneesBloc\:\:PERSONNAGES, App\\Enum\\DonneesBloc\:\:MESSAGES, App\\Enum\\DonneesBloc\:\:BILLETTERIE\}\) of array_values is already a list, call has no effect\.$#'
@@ -367,18 +313,6 @@ parameters:
 			path: src/Controller/PersonnageController.php
 
 		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\|null\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/RuleController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/RumeurController.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
@@ -389,12 +323,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/StatistiqueController.php
-
-		-
-			message: '#^Parameter \#5 \$breadcrumb of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<int, array\<string, string\|null\>\>, array\<int, array\<string, int\|string\>\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Controller/TechnologieController.php
 
 		-
 			message: '#^Parameter \#1 \.\.\.\$arg1 of function min expects non\-empty\-array, list\<mixed\> given\.$#'
@@ -1771,42 +1699,6 @@ parameters:
 			path: tests/Functional/Discord/DiscordAdminTest.php
 
 		-
-			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 3
-			path: tests/Functional/Discord/DiscordBulkSyncTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}, 800000000000000002\: array\{\}, 800000000000000003\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordBulkSyncTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}, 800000000000000002\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordBulkSyncTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/Discord/DiscordBulkSyncTest.php
-
-		-
-			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Functional/Discord/DiscordInteractionTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordInteractionTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''800000000000000009'' and array\<string, array\{id\: string, type\: int, allow\: string, deny\: string\}\> will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
@@ -1847,48 +1739,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 1
 			path: tests/Functional/Discord/DiscordProvisionTest.php
-
-		-
-			message: '#^Parameter \$channels of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, list\<array\{id\: string, name\: string, type\: int, parent_id\: string\|null\}\>\>, array\{900000000000000001\: array\{array\{id\: ''500000000000000002'', name\: ''1232\-confrerie\-du…'', type\: 4, parent_id\: null\}, array\{id\: ''500000000000000003'', name\: ''1232\-confrerie\-du…'', type\: 0, parent_id\: ''500000000000000002''\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordProvisionTest.php
-
-		-
-			message: '#^Parameter \$roles of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, list\<array\{id\: string, name\: string\}\>\>, array\{900000000000000001\: array\{array\{id\: ''1'', name\: ''005''\}\}\} given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/Discord/DiscordProvisionTest.php
-
-		-
-			message: '#^Parameter \$roles of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, list\<array\{id\: string, name\: string\}\>\>, array\{900000000000000001\: array\{array\{id\: ''500000000000000001'', name\: ''1232''\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordProvisionTest.php
-
-		-
-			message: '#^Offset ''900000000000000001'' does not exist on array\<string, array\<string, list\<string\>\>\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Functional/Discord/DiscordSyncTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{''100000000000000001'', ''100000000000000003''\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordSyncTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{''100000000000000002'', ''100000000000000099''\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordSyncTest.php
-
-		-
-			message: '#^Parameter \#1 \$members of class App\\Tests\\Functional\\Discord\\FakeDiscordApi constructor expects array\<string, array\<string, list\<string\>\>\>, array\{900000000000000001\: array\{800000000000000001\: array\{\}\}\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Discord/DiscordSyncTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Gn will always evaluate to true\.$#'
