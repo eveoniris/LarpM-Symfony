@@ -79,7 +79,7 @@ class LangueController extends AbstractController
             'langue' => $langue,
             'gn' => $gn,
             'allGns' => $allGns,
-            'effectif' => $gn ? $effectifs[$langue->getId()] ?? 0 : null,
+            'effectif' => $gn ? $effectifs[(int) $langue->getId()] ?? 0 : null,
         ]);
     }
 
@@ -152,7 +152,7 @@ class LangueController extends AbstractController
                 'groupe' => $personnage->getLastParticipantGnGroupe()?->getNom() ?? '',
                 'joueur' => $personnage->getUser()?->getFullName() ?? '',
                 'vivant' => $personnage->getVivant() ? 'oui' : 'non',
-                'source' => $sources[$personnage->getId()] ?? '',
+                'source' => $sources[(int) $personnage->getId()] ?? '',
             ];
         }
 

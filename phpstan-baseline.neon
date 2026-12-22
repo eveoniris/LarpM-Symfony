@@ -109,12 +109,6 @@ parameters:
 			path: src/Controller/AbstractApiGnController.php
 
 		-
-			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/AbstractApiJoueurChoixController.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getDocumentExtension\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -155,12 +149,6 @@ parameters:
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: src/Controller/AbstractDepouillementController.php
-
-		-
-			message: '#^Parameter \#3 \$coches of method App\\Service\\AjoutMasseOrchestrateur\:\:executer\(\) expects list\<int\>, array\<int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/AjoutMasseController.php
 
 		-
 			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
@@ -229,25 +217,7 @@ parameters:
 			path: src/Controller/ApiJoueurController.php
 
 		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: src/Controller/ApiJoueurController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ApiJoueurLangueController.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_filter expects array, Doctrine\\Common\\Collections\\ArrayCollection\<int, App\\Entity\\Potion\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ApiJoueurPotionController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Entity\\LogAction\:\:setUser\(\) expects App\\Entity\\User\|null, Symfony\\Component\\Security\\Core\\User\\UserInterface\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/ApiJoueurPotionController.php
@@ -283,46 +253,10 @@ parameters:
 			path: src/Controller/ApiJoueurTriggerController.php
 
 		-
-			message: '#^Parameter \#1 \$gnId of method App\\Repository\\BackgroundRepository\:\:findBackgrounds\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/BackgroundController.php
-
-		-
-			message: '#^Parameter \#1 \$gnId of method App\\Repository\\GroupeGnRepository\:\:findByGn\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/BackgroundController.php
-
-		-
-			message: '#^Parameter \#1 \$groupe of method App\\Service\\GroupeService\:\:isUserIsGroupeMember\(\) expects App\\Entity\\Groupe, App\\Entity\\Groupe\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/BackgroundController.php
-
-		-
-			message: '#^Parameter \#1 \$groupe of method App\\Service\\GroupeService\:\:isUserIsGroupeResponsable\(\) expects App\\Entity\\Groupe, App\\Entity\\Groupe\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/BackgroundController.php
-
-		-
 			message: '#^Parameter \#4 \$classes of method App\\Controller\\ClasseController\:\:betaParameters\(\) expects array\<int, App\\Entity\\Classe\>, list\<object\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/ClasseController.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: src/Controller/ClasseController.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: src/Controller/DepouillementHeritierController.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Gn\. Use \-\> instead\.$#'
@@ -333,36 +267,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:addListener\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: src/Controller/DiscordController.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: src/Controller/DiscordController.php
-
-		-
-			message: '#^Cannot call method isDiscordLinked\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/DiscordController.php
-
-		-
-			message: '#^Cannot call method setDiscordId\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Controller/DiscordController.php
-
-		-
-			message: '#^Cannot call method setDiscordPseudo\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/DiscordController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Service\\Discord\\DiscordSyncService\:\:syncAll\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Controller/DiscordController.php
 
@@ -391,46 +295,10 @@ parameters:
 			path: src/Controller/GnController.php
 
 		-
-			message: '#^Parameter \#1 \$gnIds of method App\\Repository\\ParticipantRepository\:\:countWithBilletByGnIds\(\) expects array\<int, int\>, list\<int\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GnController.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method App\\Service\\PrintService\:\:streamFragments\(\) expects list\<int\>, list\<int\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GnController.php
-
-		-
 			message: '#^Parameter \#3 \$buildContext of method App\\Service\\PrintService\:\:streamFragments\(\) expects Closure\(object\)\: array\<string, mixed\>, Closure\(App\\Entity\\GroupeGn\)\: array\{groupe\: App\\Entity\\Groupe, richesse\: array\{groupe\: int, pj\: array\<string, int\>, total\: int, breakdown\: list\<array\{type\: string, source\: string, value\: int, detail\: string\}\>\}, ressources\: array\<string, int\>, ingredients\: array\<string, int\>, extends\: false\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/GnController.php
-
-		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Controller/GroupeBonusController.php
-
-		-
-			message: '#^Cannot call method getData\(\) on Symfony\\Component\\Form\\FormInterface\<mixed\>\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/Controller/GroupeController.php
-
-		-
-			message: '#^Cannot call method getGroupeGns\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/GroupeController.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/GroupeController.php
 
 		-
 			message: '#^Cannot call method getLabel\(\) on App\\Entity\\ReligionLevel\|null\.$#'
@@ -445,88 +313,10 @@ parameters:
 			path: src/Controller/GroupeController.php
 
 		-
-			message: '#^Cannot call method getParticipants\(\) on App\\Entity\\GroupeGn\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Controller/GroupeController.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: src/Controller/GroupeController.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/Controller/GroupeGnController.php
-
-		-
-			message: '#^Cannot call method getLabel\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Controller/GroupeGnController.php
-
-		-
-			message: '#^Cannot call method getParticipant\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Controller/GroupeGnController.php
-
-		-
-			message: '#^Parameter \#1 \$jeu_maritime of method App\\Entity\\BaseGroupeGn\:\:setJeuMaritime\(\) expects bool, bool\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeGnController.php
-
-		-
-			message: '#^Parameter \#1 \$jeu_strategique of method App\\Entity\\BaseGroupeGn\:\:setJeuStrategique\(\) expects bool, bool\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeGnController.php
-
-		-
-			message: '#^Anonymous function should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 3
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Cannot call method getData\(\) on Symfony\\Component\\Form\\FormInterface\<mixed\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Parameter \#1 \$destinataire of method App\\Service\\MailService\:\:newMessage\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Parameter \#1 \$key of function array_key_exists expects int\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Parameter \#1 \$personnageId of method App\\Repository\\SecondaryGroupRepository\:\:getMembershipGroupIds\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Parameter \#1 \$personnageId of method App\\Repository\\SecondaryGroupRepository\:\:getPostulantGroupIds\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
-			message: '#^Parameter \#2 \$personnagesId of method App\\Repository\\SecondaryGroupRepository\:\:visibleForPersonnage\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
 
 		-
 			message: '#^Parameter \#4 \$redirect of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<string, string\>\|string, array\<string, array\<string, int\>\|string\> given\.$#'
@@ -541,111 +331,15 @@ parameters:
 			path: src/Controller/IndexController.php
 
 		-
-			message: '#^Parameter \#1 \$user of method App\\Entity\\InterJeuPersonnage\:\:proposerAjout\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/InterConsultationController.php
-
-		-
-			message: '#^Parameter \#2 \$user of method App\\Entity\\InterJeuPersonnage\:\:proposer\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/InterConsultationController.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: src/Controller/LangueController.php
-
-		-
-			message: '#^Cannot call method getData\(\) on Symfony\\Component\\Form\\FormInterface\<mixed\>\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/Controller/LigneeController.php
-
-		-
 			message: '#^Parameter \#1 \$array \(array\{App\\Enum\\DonneesBloc\:\:IDENTITE, App\\Enum\\DonneesBloc\:\:SANTE, App\\Enum\\DonneesBloc\:\:COORDONNEES, App\\Enum\\DonneesBloc\:\:PERSONNAGES, App\\Enum\\DonneesBloc\:\:MESSAGES, App\\Enum\\DonneesBloc\:\:BILLETTERIE\}\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: src/Controller/MesDonneesController.php
 
 		-
-			message: '#^Cannot call method addLangueGroupe\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getGn\(\) on App\\Entity\\GroupeGn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getGroupe\(\) on App\\Entity\\GroupeGn\|null\.$#'
-			identifier: method.nonObject
-			count: 6
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getGroupeGns\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 6
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getLabel\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getUsername\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Cannot call method setXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:persist\(\) expects object, App\\Entity\\Personnage\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:persist\(\) expects object, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
 			message: '#^Parameter \$routes of method App\\Controller\\AbstractController\:\:handleCreateOrUpdate\(\) expects array\<string, string\>, array\<string, string\|false\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Controller/ParticipantController.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
 			path: src/Controller/ParticipantController.php
 
 		-
@@ -661,32 +355,8 @@ parameters:
 			path: src/Controller/ParticipantController.php
 
 		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Controller/Personnage/PersonnageBonusController.php
-
-		-
-			message: '#^Cannot call method getErrorsAsString\(\) on App\\Service\\CompetenceService\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/Personnage/PersonnageCompetenceController.php
-
-		-
-			message: '#^Cannot call method hasErrors\(\) on App\\Service\\CompetenceService\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/Personnage/PersonnageCompetenceController.php
-
-		-
 			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageCompetenceController.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: src/Controller/Personnage/PersonnageCompetenceController.php
 
@@ -697,58 +367,10 @@ parameters:
 			path: src/Controller/Personnage/PersonnageDocumentController.php
 
 		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:persist\(\) expects object, App\\Entity\\PersonnageLangues\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageLangueController.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Potion\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/Personnage/PersonnageMagieController.php
-
-		-
-			message: '#^Cannot call method getLabel\(\) on App\\Entity\\Potion\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/Personnage/PersonnageMagieController.php
-
-		-
-			message: '#^Parameter \#1 \$p of method App\\Entity\\Personnage\:\:isKnownPotion\(\) expects App\\Entity\\Potion, App\\Entity\\Potion\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageMagieController.php
-
-		-
-			message: '#^Parameter \#1 \$potion of method App\\Entity\\BasePersonnage\:\:addPotion\(\) expects App\\Entity\\Potion, App\\Entity\\Potion\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageMagieController.php
-
-		-
-			message: '#^Cannot call method getData\(\) on Symfony\\Component\\Form\\FormInterface\<mixed\>\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/Controller/Personnage/PersonnageRessourceController.php
-
-		-
 			message: '#^Right side of && is always false\.$#'
 			identifier: booleanAnd.rightAlwaysFalse
 			count: 1
 			path: src/Controller/PersonnageController.php
-
-		-
-			message: '#^Cannot call method getUsername\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/ReligionController.php
-
-		-
-			message: '#^Parameter \#1 \$User of method App\\Entity\\Restriction\:\:setAuteur\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/RestrictionController.php
 
 		-
 			message: '#^Parameter \#1 \$role of method App\\Service\\StatsService\:\:getUsersRole\(\) expects App\\Enum\\Role, App\\Enum\\Role\|null given\.$#'
@@ -769,24 +391,6 @@ parameters:
 			path: src/Controller/StatistiqueController.php
 
 		-
-			message: '#^Cannot call method getData\(\) on Symfony\\Component\\Form\\FormInterface\<mixed\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/StockObjetController.php
-
-		-
-			message: '#^Cannot call method getUsername\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/TerritoireController.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Controller/TerritoireController.php
-
-		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 3
@@ -797,18 +401,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Controller/TerritoireController.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:persist\(\) expects object, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Controller/UserController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Repository\\RestrictionRepository\:\:gnQuiFige\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Controller/UserController.php
 
 		-
 			message: '#^Unable to resolve the template type TDefault in call to method Symfony\\Component\\HttpFoundation\\InputBag\<string\>\:\:get\(\)$#'
@@ -1027,32 +619,8 @@ parameters:
 			path: src/Entity/BaseGenre.php
 
 		-
-			message: '#^Cannot call method add\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BaseGroupe.php
-
-		-
-			message: '#^Cannot call method contains\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BaseGroupe.php
-
-		-
-			message: '#^Cannot call method removeElement\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BaseGroupe.php
-
-		-
 			message: '#^Method App\\Entity\\BaseGroupe\:\:getId\(\) should return int but returns int\|null\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Entity/BaseGroupe.php
-
-		-
-			message: '#^Property App\\Entity\\BaseGroupe\:\:\$groupeBonus \(Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeBonus\>\|null\) is never assigned null so it can be removed from the property type\.$#'
-			identifier: property.unusedType
 			count: 1
 			path: src/Entity/BaseGroupe.php
 
@@ -1579,21 +1147,9 @@ parameters:
 			path: src/Entity/BasePersonnage.php
 
 		-
-			message: '#^Cannot call method add\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BasePersonnage.php
-
-		-
 			message: '#^Cannot call method contains\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageApprentissage\>\|null\.$#'
 			identifier: method.nonObject
 			count: 2
-			path: src/Entity/BasePersonnage.php
-
-		-
-			message: '#^Cannot call method contains\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: src/Entity/BasePersonnage.php
 
 		-
@@ -1618,12 +1174,6 @@ parameters:
 			message: '#^Cannot call method removeElement\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageApprentissage\>\|null\.$#'
 			identifier: method.nonObject
 			count: 2
-			path: src/Entity/BasePersonnage.php
-
-		-
-			message: '#^Cannot call method removeElement\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: src/Entity/BasePersonnage.php
 
 		-
@@ -1677,12 +1227,6 @@ parameters:
 		-
 			message: '#^Property App\\Entity\\BasePersonnage\:\:\$genre \(App\\Entity\\Genre\) does not accept App\\Entity\\Genre\|null\.$#'
 			identifier: assign.propertyType
-			count: 1
-			path: src/Entity/BasePersonnage.php
-
-		-
-			message: '#^Property App\\Entity\\BasePersonnage\:\:\$personnageBonus \(Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null\) is never assigned null so it can be removed from the property type\.$#'
-			identifier: property.unusedType
 			count: 1
 			path: src/Entity/BasePersonnage.php
 
@@ -2197,25 +1741,7 @@ parameters:
 			path: src/Entity/BaseTechnologie.php
 
 		-
-			message: '#^Cannot call method add\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BaseTerritoire.php
-
-		-
-			message: '#^Cannot call method contains\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BaseTerritoire.php
-
-		-
 			message: '#^Cannot call method removeElement\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Groupe\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/BaseTerritoire.php
-
-		-
-			message: '#^Cannot call method removeElement\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: src/Entity/BaseTerritoire.php
@@ -2229,12 +1755,6 @@ parameters:
 		-
 			message: '#^Property App\\Entity\\BaseTerritoire\:\:\$appelation \(App\\Entity\\Appelation\) does not accept App\\Entity\\Appelation\|null\.$#'
 			identifier: assign.propertyType
-			count: 1
-			path: src/Entity/BaseTerritoire.php
-
-		-
-			message: '#^Property App\\Entity\\BaseTerritoire\:\:\$originesBonus \(Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\) is never assigned null so it can be removed from the property type\.$#'
-			identifier: property.unusedType
 			count: 1
 			path: src/Entity/BaseTerritoire.php
 
@@ -2743,12 +2263,6 @@ parameters:
 			path: src/Entity/Technologie.php
 
 		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Entity/Territoire.php
-
-		-
 			message: '#^Cannot call method toArray\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Groupe\>\|null\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2941,34 +2455,10 @@ parameters:
 			path: src/Repository/UserRepository.php
 
 		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: src/Service/AjoutMasseAnalyseur.php
-
-		-
-			message: '#^Parameter \#3 \$personnageIds of method App\\Service\\AjoutMasseNotifier\:\:prevenir\(\) expects list\<int\>, array\<int\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/AjoutMasseOrchestrateur.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: src/Service/Competence/LitteratureService.php
-
-		-
 			message: '#^Generator expects value type array\{App\\Entity\\Personnage, App\\Enum\\LevelType, App\\Enum\\TriggerType\}, array\{App\\Entity\\Personnage, App\\Enum\\LevelType\|null, App\\Enum\\TriggerType\:\:ALCHIMIE_APPRENTI\|App\\Enum\\TriggerType\:\:ALCHIMIE_EXPERT\|App\\Enum\\TriggerType\:\:ALCHIMIE_INITIE\|App\\Enum\\TriggerType\:\:ALCHIMIE_MAITRE\|App\\Enum\\TriggerType\:\:SORT_APPRENTI\|App\\Enum\\TriggerType\:\:SORT_EXPERT\|App\\Enum\\TriggerType\:\:SORT_INITIE\|App\\Enum\\TriggerType\:\:SORT_MAITRE\} given\.$#'
 			identifier: generator.valueType
 			count: 2
 			path: src/Service/Competence/LitteratureTriggerRattrapage.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: src/Service/Competence/NoblesseService.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Competence\. Use \-\> instead\.$#'
@@ -2977,37 +2467,13 @@ parameters:
 			path: src/Service/Competence/PretriseService.php
 
 		-
-			message: '#^Cannot call method getCompetence\(\) on App\\Entity\\Bonus\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/Service/CompetenceService.php
-
-		-
-			message: '#^Cannot call method getValeur\(\) on App\\Entity\\Bonus\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/CompetenceService.php
-
-		-
-			message: '#^Cannot call method isCompetence\(\) on App\\Entity\\Bonus\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/CompetenceService.php
-
-		-
-			message: '#^Cannot call method isXp\(\) on App\\Entity\\Bonus\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/CompetenceService.php
-
-		-
 			message: '#^Method App\\Service\\CompetenceService\:\:getMerveilleBonusDetails\(\) should return array\<int, array\{bonus\: App\\Entity\\Bonus, valeur\: int\}\> but returns list\<array\{bonus\: App\\Entity\\Bonus, valeur\: float\|int\<1, max\>\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Service/CompetenceService.php
 
 		-
-			message: '#^Method App\\Service\\CompetenceService\:\:getOrigineBonusDetails\(\) should return array\<int, array\{bonus\: App\\Entity\\Bonus, valeur\: int\}\> but returns list\<array\{bonus\: App\\Entity\\Bonus\|null, valeur\: int\|null\}\>\.$#'
+			message: '#^Method App\\Service\\CompetenceService\:\:getOrigineBonusDetails\(\) should return array\<int, array\{bonus\: App\\Entity\\Bonus, valeur\: int\}\> but returns list\<array\{bonus\: App\\Entity\\Bonus, valeur\: int\|null\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Service/CompetenceService.php
@@ -3021,18 +2487,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$entity of method App\\Service\\CompetenceService\:\:isValidConditions\(\) expects App\\Entity\\CompetenceFamily\|App\\Entity\\Personnage, App\\Entity\\CompetenceFamily\|App\\Entity\\Personnage\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Service/CompetenceService.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 5
-			path: src/Service/CompetenceService.php
-
-		-
-			message: '#^Static property App\\Service\\CompetenceService\:\:\$classesCompetencesFamilies \(array\<int, array\<string, mixed\>\>\) does not accept array\<int\|string, array\<string, mixed\>\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: src/Service/CompetenceService.php
 
@@ -3085,30 +2539,6 @@ parameters:
 			path: src/Service/EspeceBonusPropagation.php
 
 		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 2
-			path: src/Service/EspeceBonusService.php
-
-		-
-			message: '#^Cannot call method setUpdatedAt\(\) on App\\Entity\\FicheRetourGroupe\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Cannot call method setUpdatedBy\(\) on App\\Entity\\FicheRetourGroupe\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on App\\Entity\\FicheRetourGroupe\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
 			count: 1
@@ -3121,40 +2551,10 @@ parameters:
 			path: src/Service/FicheRetourGroupeImportService.php
 
 		-
-			message: '#^Parameter \#1 \$fiche of method App\\Service\\FicheRetourGroupeImportService\:\:applyRowData\(\) expects App\\Entity\\FicheRetourGroupe, App\\Entity\\FicheRetourGroupe\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Parameter \#1 \$ficheRetourGroupe of method App\\Entity\\FicheRetourGroupeHistory\:\:setFicheRetourGroupe\(\) expects App\\Entity\\FicheRetourGroupe, App\\Entity\\FicheRetourGroupe\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:persist\(\) expects object, App\\Entity\\FicheRetourGroupe\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 3
-			path: src/Service/FicheRetourGroupeImportService.php
-
-		-
 			message: '#^Property App\\Service\\FileUploader\:\:\$extension \(string\) does not accept string\|null\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: src/Service/FileUploader.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: src/Service/GnChronologieService.php
 
 		-
 			message: '#^Cannot call method getTimestamp\(\) on DateTime\|null\.$#'
@@ -3167,12 +2567,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: src/Service/GnDateJeuCalculator.php
-
-		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\GroupeBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Service/GroupeService.php
 
 		-
 			message: '#^Binary operation "\+\=" between array\<''''\|int, array\{nb\: int, label\: string\}\>\|int\|string and int results in an error\.$#'
@@ -3211,12 +2605,6 @@ parameters:
 			path: src/Service/GroupeService.php
 
 		-
-			message: '#^Method App\\Service\\GroupeService\:\:getAllBonus\(\) should return Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Bonus\> but returns Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Bonus\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Service/GroupeService.php
-
-		-
 			message: '#^Method App\\Service\\GroupeService\:\:getAllRichesseBreakdown\(\) should return list\<array\{type\: string, source\: string, value\: int, detail\: string\}\> but returns list\<array\{type\: ''bonus''\|''direct''\|''merveille''\|''territoire'', source\: string\|null, value\: int, detail\: string\|null\}\>\.$#'
 			identifier: return.type
 			count: 1
@@ -3229,21 +2617,9 @@ parameters:
 			path: src/Service/GroupeService.php
 
 		-
-			message: '#^Parameter \#1 \$key of method Doctrine\\Common\\Collections\\ReadableCollection\<int,App\\Entity\\Bonus\>\:\:containsKey\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/GroupeService.php
-
-		-
 			message: '#^Parameter \#1 \$label of method App\\Entity\\BaseRessource\:\:setLabel\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Service/GroupeService.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 6
 			path: src/Service/GroupeService.php
 
 		-
@@ -3271,24 +2647,6 @@ parameters:
 			path: src/Service/LangueJoueursService.php
 
 		-
-			message: '#^Parameter \#1 \$destinataires of class App\\Service\\MessageMasseCibles constructor expects array\<int, App\\Service\\MessageMasseDestinataire\>, array\<int\|string, App\\Service\\MessageMasseDestinataire\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/MessageMasseResolver.php
-
-		-
-			message: '#^Parameter \#3 \$introuvables of class App\\Service\\MessageMasseCibles constructor expects list\<int\>, list\<''''\|int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/MessageMasseResolver.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 4
-			path: src/Service/MessageMasseResolver.php
-
-		-
 			message: '#^Method App\\Service\\MessengerSurveillance\:\:destinataires\(\) should return list\<string\> but returns array\<string\>\.$#'
 			identifier: return.type
 			count: 1
@@ -3305,12 +2663,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: src/Service/OrigineBonusReprise.php
-
-		-
-			message: '#^Cannot call method filter\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/OrigineBonusService.php
 
 		-
 			message: '#^Call to function is_numeric\(\) with int will always evaluate to true\.$#'
@@ -3355,30 +2707,6 @@ parameters:
 			path: src/Service/PersonnageReligionNiveauService.php
 
 		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: src/Service/PersonnageRessourceService.php
-
-		-
-			message: '#^Method App\\Service\\PersonnageRessourceService\:\:getAllBonus\(\) should return Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Bonus\> but returns Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Bonus\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Service/PersonnageRessourceService.php
-
-		-
-			message: '#^Method App\\Service\\PersonnageRessourceService\:\:getOrigineBonus\(\) never assigns null to &\$all so it can be removed from the by\-ref type\.$#'
-			identifier: parameterByRef.unusedType
-			count: 1
-			path: src/Service/PersonnageRessourceService.php
-
-		-
-			message: '#^Method App\\Service\\PersonnageRessourceService\:\:getPersonnageBonus\(\) never assigns null to &\$all so it can be removed from the by\-ref type\.$#'
-			identifier: parameterByRef.unusedType
-			count: 1
-			path: src/Service/PersonnageRessourceService.php
-
-		-
 			message: '#^Offset ''id'' on non\-empty\-array\<string, mixed\> on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 3
@@ -3398,18 +2726,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$explication of method App\\Entity\\BaseRenommeHistory\:\:setExplication\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageRessourceService.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Doctrine\\Common\\Collections\\ArrayCollection\<int,App\\Entity\\Bonus\>\:\:containsKey\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageRessourceService.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Doctrine\\Common\\Collections\\ReadableCollection\<int,App\\Entity\\Bonus\>\:\:containsKey\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/PersonnageRessourceService.php
@@ -3457,36 +2773,6 @@ parameters:
 			path: src/Service/PersonnageService.php
 
 		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Service/PersonnageVerrouillageGnService.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Repository\\ParticipantRepository\:\:findAllByCompentenceFamilyLevel\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/PersonnageVerrouillageGnService.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Repository\\ParticipantRepository\:\:findAllWithoutPersonnage\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageVerrouillageGnService.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Repository\\ParticipantRepository\:\:findAllWithoutPersonnageSecondaire\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageVerrouillageGnService.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Repository\\PersonnageRepository\:\:findAllWithoutLangue\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageVerrouillageGnService.php
-
-		-
 			message: '#^Parameter \#1 \$type of method App\\Entity\\Personnage\:\:hasCompetence\(\) expects App\\Enum\\CompetenceFamilyType\|string, App\\Entity\\Competence given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3521,30 +2807,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Service/Rgpd/DemandeDonneesService.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/Rgpd/ExportDonneesService.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Rgpd/ExportDonneesService.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Rgpd/ExportDonneesService.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function stream_get_contents expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Rgpd/ExportDonneesService.php
 
 		-
 			message: '#^Parameter \#1 \$ancien of method App\\Service\\Rgpd\\TraitementDemandesService\:\:fusionner\(\) expects list\<array\{bloc\: string, statut\: string, detail\: string, raison\: string\}\>, array\<string, mixed\> given\.$#'
@@ -3587,18 +2849,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: src/Service/XpReportCalculateur.php
-
-		-
-			message: '#^Parameter \#1 \$key of function array_key_exists expects int\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/XpReportHeritiers.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 2
-			path: src/Service/XpReportHeritiers.php
 
 		-
 			message: '#^Method App\\Twig\\HighlightTwigExtension\:\:highlightFilter\(\) never returns array\<int, string\> so it can be removed from the return type\.$#'
@@ -5011,12 +4261,6 @@ parameters:
 			path: tests/Integration/Command/RestrictionsPurgerTest.php
 
 		-
-			message: '#^Cannot call method toArray\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Entity/BonusLiaisonSuppressionTest.php
-
-		-
 			message: '#^Cannot call method getDonnees\(\) on App\\Entity\\Depouillement\|null\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -5073,12 +4317,6 @@ parameters:
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage and ''le personnage n\\''est…'' will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Integration/EventListener/OrigineBonusFigeListenerTest.php
-
-		-
-			message: '#^Cannot call method first\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: tests/Integration/EventListener/OrigineBonusFigeListenerTest.php
 
@@ -5623,12 +4861,6 @@ parameters:
 			path: tests/Unit/Service/ActionsFinOpusReglesTest.php
 
 		-
-			message: '#^Argument of an invalid type Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\OrigineBonus\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 2
-			path: tests/Unit/Service/CompetenceServiceOrigineBonusTest.php
-
-		-
 			message: '#^Call to an undefined method App\\Entity\\Personnage\:\:method\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -5651,18 +4883,6 @@ parameters:
 			identifier: argument.type
 			count: 4
 			path: tests/Unit/Service/Discord/DiscordSignatureVerifierTest.php
-
-		-
-			message: '#^Cannot call method contains\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/Service/OrigineBonusFigeTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\PersonnageBonus\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Service/OrigineBonusFigeTest.php
 
 		-
 			message: '#^Parameter \#10 \$classeRepository of class App\\Service\\PersonnageVerrouillageGnService constructor expects App\\Repository\\ClasseRepository, App\\Repository\\ClasseRepository\|PHPUnit\\Framework\\MockObject\\Stub given\.$#'

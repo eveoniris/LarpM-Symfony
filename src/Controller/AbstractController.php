@@ -265,6 +265,12 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         throw new AccessDeniedException();
     }
 
+    /** Utilisateur connecté, pour les actions qui ne peuvent pas être anonymes. */
+    protected function getUserOrDeny(): User
+    {
+        return $this->getUser() ?? throw $this->createAccessDeniedException();
+    }
+
     /** Allow code completion to User entity instead of Interface (less methods) */
     protected function getUser(): ?User
     {

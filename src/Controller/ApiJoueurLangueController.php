@@ -112,7 +112,8 @@ final class ApiJoueurLangueController extends AbstractController
 
         $logAction = new LogAction();
         $logAction->setDate(new DateTime());
-        $logAction->setUser($this->getUser());
+        $auteur = $this->getUser();
+        $logAction->setUser($auteur instanceof User ? $auteur : null);
         $logAction->setType(LogActionType::ADD_LANGUE);
         $logAction->setData(['personnage_id' => $personnage->getId(), 'langue' => $langue->getId()]);
         $this->entityManager->persist($logAction);

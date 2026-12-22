@@ -44,7 +44,7 @@ class RestrictionController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var Restriction $restriction */
             $restriction = $form->getData();
-            $restriction->setAuteur($this->getUser());
+            $restriction->setAuteur($this->getUserOrDeny());
 
             $entityManager->persist($restriction);
             $entityManager->flush();

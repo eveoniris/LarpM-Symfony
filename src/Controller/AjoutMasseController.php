@@ -56,7 +56,7 @@ final class AjoutMasseController extends AbstractController
                 if ('appliquer' === $post->getString('action')) {
                     $admin = $this->getUser();
                     $coches = array_map(intval(...), $post->all('morts'));
-                    foreach ($orchestrateur->executer($demande, $analyse, $coches, $admin instanceof User ? $admin : null) as [$niveau, $texte]) {
+                    foreach ($orchestrateur->executer($demande, $analyse, array_values($coches), $admin instanceof User ? $admin : null) as [$niveau, $texte]) {
                         $this->addFlash($niveau, $texte);
                     }
 

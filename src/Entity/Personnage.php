@@ -629,7 +629,7 @@ class Personnage extends BasePersonnage implements Stringable
      */
     public function getOrigineBonusDecisions(): array
     {
-        return array_values(array_filter($this->getPersonnageBonus()?->toArray() ?? [], static fn (PersonnageBonus $row): bool => PersonnageBonusSource::ORIGINE === $row->getSource()));
+        return array_values(array_filter($this->getPersonnageBonus()->toArray(), static fn (PersonnageBonus $row): bool => PersonnageBonusSource::ORIGINE === $row->getSource()));
     }
 
     /**

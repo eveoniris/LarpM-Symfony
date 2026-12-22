@@ -177,6 +177,9 @@ class ExportDonneesService
         $colonnes = array_keys($colonnes);
 
         $flux = fopen('php://temp', mode: 'r+');
+        if (false === $flux) {
+            throw new \RuntimeException('Impossible d\'ouvrir le flux CSV.');
+        }
         fwrite($flux, "\xEF\xBB\xBF");
         fputcsv($flux, $colonnes, ';', '"', '\\', "\n");
         foreach ($lignes as $ligne) {

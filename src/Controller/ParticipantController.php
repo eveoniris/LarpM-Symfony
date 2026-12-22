@@ -125,7 +125,7 @@ class ParticipantController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $joueur = $form->getData();
 
-            $this->entityManager->persist($this->getUser());
+            $this->entityManager->persist($this->getUserOrDeny());
             $this->entityManager->persist($joueur);
             $this->entityManager->flush();
 
@@ -287,8 +287,8 @@ class ParticipantController extends AbstractController
     public function adminPersonnageOldAction(Request $request, Participant $participant): RedirectResponse|Response
     {
         $groupeGn = $participant->getGroupeGn();
-        $groupe = $groupeGn->getGroupe();
-        $gn = $groupeGn->getGn();
+        $groupe = $groupeGn?->getGroupe();
+        $gn = $participant->getGn();
         $personnage = $participant->getPersonnage();
         if (!$personnage) {
             $this->addFlash('error', 'Vous devez avoir créé un personnage !');
@@ -307,14 +307,14 @@ class ParticipantController extends AbstractController
             $personnage = $participant->getPersonnage();
             $this->logChangementRole($participant, PersonnageRoleType::PRINCIPAL, $avantPrincipal, $personnage?->getId());
 
-            $personnageLangue = $personnage->addLangueGroupe($groupe);
+            $personnageLangue = $personnage?->addLangueGroupe($groupe);
             if (null !== $personnageLangue) {
                 $this->entityManager->persist($personnageLangue);
             }
 
             // Chronologie : Participation au GN courant
             $anneeGN2 = $participant->getGn()->getDateJeu();
-            if (null !== $anneeGN2) {
+            if (null !== $anneeGN2 && null !== $personnage) {
                 $evenement2 = 'Participation ' . $participant->getGn()->getLabel();
                 $personnageChronologie2 = new PersonnageChronologie();
                 $personnageChronologie2->setAnnee($anneeGN2);
@@ -356,6 +356,12 @@ class ParticipantController extends AbstractController
             $explanation = $request->request->getString('explanation');
 
             $personnage = $participant->getPersonnage();
+            if (null === $personnage) {
+                $this->addFlash('error', 'Ce participant n\'a pas encore de personnage.');
+
+                return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
+            }
+
             if ($personnage->getXp() != $newXps) {
                 $oldXp = $personnage->getXp();
                 $gain = $newXps - $oldXp;
@@ -405,15 +411,18 @@ class ParticipantController extends AbstractController
         // recherche les backgrounds liés au personnage (visibilité == OWNER)
         $backsJoueur = $personnage->getBackgrounds('OWNER');
 
-        // recherche les backgrounds liés au groupe (visibilité == PUBLIC)
-        $backsGroupe = new ArrayCollection(array_merge($participant->getGroupeGn()->getGroupe()->getBacks('PUBLIC')->toArray(), $backsGroupe->toArray()));
+        $groupe = $participant->getGroupeGn()?->getGroupe();
+        if (null !== $groupe) {
+            // recherche les backgrounds liés au groupe (visibilité == PUBLIC)
+            $backsGroupe = new ArrayCollection(array_merge($groupe->getBacks('PUBLIC')->toArray(), $backsGroupe->toArray()));
 
-        // recherche les backgrounds liés au groupe (visibilité == GROUP_MEMBER)
-        $backsGroupe = new ArrayCollection(array_merge($participant->getGroupeGn()->getGroupe()->getBacks('GROUPE_MEMBER')->toArray(), $backsGroupe->toArray()));
+            // recherche les backgrounds liés au groupe (visibilité == GROUP_MEMBER)
+            $backsGroupe = new ArrayCollection(array_merge($groupe->getBacks('GROUPE_MEMBER')->toArray(), $backsGroupe->toArray()));
 
-        // recherche les backgrounds liés au groupe (visibilité == GROUP_OWNER)
-        if ($this->getUser() == $participant->getGroupeGn()->getGroupe()->getUserRelatedByResponsableId()) {
-            $backsGroupe = new ArrayCollection(array_merge($participant->getGroupeGn()->getGroupe()->getBacks('GROUPE_OWNER')->toArray(), $backsGroupe->toArray()));
+            // recherche les backgrounds liés au groupe (visibilité == GROUP_OWNER)
+            if ($this->getUser() == $groupe->getUserRelatedByResponsableId()) {
+                $backsGroupe = new ArrayCollection(array_merge($groupe->getBacks('GROUPE_OWNER')->toArray(), $backsGroupe->toArray()));
+            }
         }
 
         return $this->render('participant/background.twig', [
@@ -492,11 +501,11 @@ class ParticipantController extends AbstractController
         $exclus = array_flip($participantRepository->findPersonnageIdsEngagesSurGn($participant->getGn(), $participant));
 
         // Le personnage déjà porté par cette participation reste sélectionnable.
-        unset($exclus[$participant->getPersonnage()?->getId()]);
+        unset($exclus[(int) $participant->getPersonnage()?->getId()]);
 
         $reprenables = [];
         foreach ($participant->getUser()?->getPersonnagesAvailableToParticipation() ?? [] as $personnage) {
-            if (isset($exclus[$personnage->getId()])) {
+            if (isset($exclus[(int) $personnage->getId()])) {
                 continue;
             }
             // Un héritier garde sa classe secrète tant qu'elle n'est pas changée : il ne peut pas être repris
@@ -756,7 +765,7 @@ class ParticipantController extends AbstractController
                     '%s souhaite rejoindre le groupe %s pour la session %s.',
                     $participant->getUser()?->getDisplayName(),
                     $groupeGn->getGroupe()->getNom(),
-                    $groupeGn->getGn()->getLabel(),
+                    $groupeGn->getGn()?->getLabel(),
                 );
                 if ($demande->getMessage()) {
                     $texte .= "\n\n" . $demande->getMessage();
@@ -1072,7 +1081,9 @@ class ParticipantController extends AbstractController
     #[Route('/participant/list', name: 'participant.list')]
     public function listAction(): Response
     {
-        return $this->redirectToRoute('gn.participants', ['gn' => $this->groupeService->getNextSessionGn()->getId()]);
+        $gn = $this->groupeService->getNextSessionGn() ?? throw $this->createNotFoundException('Aucun GN à venir.');
+
+        return $this->redirectToRoute('gn.participants', ['gn' => $gn->getId()]);
     }
 
     /**
@@ -1469,11 +1480,11 @@ class ParticipantController extends AbstractController
         if (!$participant->getBillet()) {
             $this->addFlash('error', 'Désolé, vous devez avoir un billet avant de pouvoir créer votre personnage.');
 
-            return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+            return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
         }
 
         // Le principal peut être changé (y compris par le joueur) tant que le groupe n'est pas verrouillé.
-        if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $groupeGn->getGn()->getId()])) {
+        if ($r = $this->checkParticipantGroupeLock($participant, 'gn.detail', ['gn' => $participant->getGn()->getId()])) {
             return $r;
         }
 
@@ -1525,7 +1536,7 @@ class ParticipantController extends AbstractController
 
                 $this->addFlash('success', 'La participation a été libérée (aucun personnage associé).');
 
-                return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+                return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
             }
 
             // Échange de rôles, chronologie et bonus d'origine sont remis d'aplomb par le service. Le détenteur
@@ -1559,7 +1570,7 @@ class ParticipantController extends AbstractController
                     : 'Votre personnage a été sauvegardé.',
             );
 
-            return $this->redirectToRoute('gn.detail', ['gn' => $groupeGn->getGn()->getId()], 303);
+            return $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()], 303);
         }
 
         return $this->render('participant/personnage_old.twig', [
@@ -1579,7 +1590,7 @@ class ParticipantController extends AbstractController
         Personnage $personnage,
     ): RedirectResponse|Response {
         $groupeGn = $participant->getGroupeGn();
-        $groupe = $groupeGn->getGroupe();
+        $groupe = $groupeGn?->getGroupe();
 
         $form = $this->createFormBuilder($personnage)->add('save', SubmitType::class, [
             'label' => 'Valider',
@@ -1596,7 +1607,11 @@ class ParticipantController extends AbstractController
 
             $this->addFlash('success', 'Votre modification a été enregistrée');
 
-            return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()]);
+            return (
+                null !== $groupe
+                    ? $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()])
+                    : $this->redirectToRoute('gn.detail', ['gn' => $participant->getGn()->getId()])
+            );
         }
 
         return $this->render('participant/personnage_remove.twig', [
@@ -1832,7 +1847,7 @@ class ParticipantController extends AbstractController
                 return $this->redirectToRoute('participant.personnage.trombine', ['participant' => $participant->getId(), 'personnage' => $personnage->getId()], 303);
             }
 
-            $trombineFilename = hash('md5', $this->getUser()->getUsername() . $filename . time()) . '.' . $extension;
+            $trombineFilename = hash('md5', $this->getUserOrDeny()->getUsername() . $filename . time()) . '.' . $extension;
 
             $imagine = new Imagine();
             $image = $imagine->open($files['trombine']->getPathname());
@@ -1878,6 +1893,10 @@ class ParticipantController extends AbstractController
         // recherche de tous les groupes participant au prochain GN
         // $gn = GroupeManager::getGnActif($this->entityManager);
         $gn = $gnRepository->findNext();
+        if (null === $gn) {
+            throw $this->createNotFoundException('Aucun GN à venir.');
+        }
+
         $groupeGns = $gn->getGroupeGns();
         $groupes = new ArrayCollection();
         foreach ($groupeGns as $groupeGn) {

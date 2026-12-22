@@ -65,8 +65,8 @@ class GroupeGnController extends AbstractController
             assert($jeu instanceof GroupeGn);
             $groupeGn->setCode($jeu->getCode());
             $groupeGn->setPlaceAvailable($jeu->getPlaceAvailable());
-            $groupeGn->setJeuStrategique($jeu->getJeuStrategique());
-            $groupeGn->setJeuMaritime($jeu->getJeuMaritime());
+            $groupeGn->setJeuStrategique((bool) $jeu->getJeuStrategique());
+            $groupeGn->setJeuMaritime((bool) $jeu->getJeuMaritime());
         }
 
         $form = $this->createForm(GroupeGnType::class, $groupeGn)->add('submit', SubmitType::class, [
@@ -188,7 +188,7 @@ class GroupeGnController extends AbstractController
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeGn, throw: true);
 
-        $participant = $this->getUser()->getParticipant($groupeGn->getGn());
+        $participant = $this->getUserOrDeny()->getParticipant($groupeGn->getGn() ?? throw $this->createNotFoundException('Session introuvable.'));
 
         $form = $this
             ->createFormBuilder()
@@ -270,7 +270,7 @@ class GroupeGnController extends AbstractController
             return;
         }
 
-        $texte = \sprintf('Le groupe %s vous invite à le rejoindre pour la session %s.', $groupeGn->getGroupe()->getNom(), $groupeGn->getGn()->getLabel());
+        $texte = \sprintf('Le groupe %s vous invite à le rejoindre pour la session %s.', $groupeGn->getGroupe()->getNom(), $groupeGn->getGn()?->getLabel());
         if ($demande->getMessage()) {
             $texte .= "\n\n" . $demande->getMessage();
         }
@@ -342,7 +342,7 @@ class GroupeGnController extends AbstractController
                     $qb->join('u.etatCivil', 'ec');
                     $qb->where($qb->expr()->isNull('p.groupeGn'));
                     $qb->andWhere('gn.id = :gnId');
-                    $qb->setParameter('gnId', $groupeGn->getGn()->getId());
+                    $qb->setParameter('gnId', $groupeGn->getGn()?->getId());
                     $qb->orderBy('ec.nom', 'ASC');
 
                     return $qb;
@@ -565,7 +565,7 @@ class GroupeGnController extends AbstractController
     private function notifyDemandeResponse(Participant $participant, GroupeGn $groupeGn, bool $wasInvitation, bool $accepted): void
     {
         $groupeNom = $groupeGn->getGroupe()->getNom();
-        $gnLabel = $groupeGn->getGn()->getLabel();
+        $gnLabel = $groupeGn->getGn()?->getLabel();
 
         if ($wasInvitation) {
             // Le joueur a répondu -> on prévient le responsable.
@@ -656,7 +656,7 @@ class GroupeGnController extends AbstractController
         GroupeGn $groupeGn,
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeGn, throw: true);
-        $participant = $this->getUser()->getParticipant($groupeGn->getGn());
+        $participant = $this->getUserOrDeny()->getParticipant($groupeGn->getGn() ?? throw $this->createNotFoundException('Session introuvable.'));
 
         $form = $this->createForm(GroupeGnPlaceAvailableType::class, $groupeGn)->add('submit', SubmitType::class, [
             'label' => 'Enregistrer',
@@ -824,7 +824,7 @@ class GroupeGnController extends AbstractController
 
             return $this->redirectToRoute('groupe.detail', [
                 'groupe' => $groupeGn->getGroupe()->getId(),
-                'gn' => $groupeGn->getGn()->getId(),
+                'gn' => $groupeGn->getGn()?->getId(),
                 'groupeGn' => $groupeGn->getId(),
                 'tab' => 'domaine',
             ]);

@@ -166,12 +166,12 @@ class BaseGroupe
     protected Collection $items;
 
     /**
-     * @var Collection<int, GroupeBonus>|null
+     * @var Collection<int, GroupeBonus>
      */
     #[OneToMany(mappedBy: 'groupe', targetEntity: GroupeBonus::class, cascade: ['persist', 'remove'])]
     #[ORM\JoinTable(name: 'groupe_bonus')]
     #[JoinColumn(name: 'groupe_id', referencedColumnName: 'id')]
-    private ?Collection $groupeBonus;
+    private Collection $groupeBonus;
 
     #[Column(length: 255, nullable: true)]
     private ?string $discord = null;
@@ -470,7 +470,7 @@ class BaseGroupe
     }
 
     /** @return Collection<int, GroupeBonus> */
-    public function getGroupeBonus(): ?Collection
+    public function getGroupeBonus(): Collection
     {
         return $this->groupeBonus;
     }

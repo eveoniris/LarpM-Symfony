@@ -247,13 +247,13 @@ abstract class BaseTerritoire
     protected Collection $religions;
 
     /**
-     * @var Collection<int, OrigineBonus>|null
+     * @var Collection<int, OrigineBonus>
      */
     #[OneToMany(mappedBy: 'territoire', targetEntity: OrigineBonus::class, cascade: ['persist', 'remove'])]
     #[ORM\JoinTable(name: 'origine_bonus')]
     #[JoinColumn(name: 'territoire_id', referencedColumnName: 'id')]
     #[ORM\OrderBy(['id' => 'DESC'])]
-    private ?Collection $originesBonus;
+    private Collection $originesBonus;
 
     /** @var Collection<int, Merveille> */
     #[OneToMany(mappedBy: 'territoire', targetEntity: Merveille::class)]
@@ -850,7 +850,7 @@ abstract class BaseTerritoire
     }
 
     /** @return Collection<int, OrigineBonus> */
-    public function getOriginesBonus(): ?Collection
+    public function getOriginesBonus(): Collection
     {
         return $this->originesBonus;
     }

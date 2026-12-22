@@ -626,7 +626,7 @@ class UserController extends AbstractController
             $etatCivil = $form->getData();
             $this->getUser()?->setEtatCivil($etatCivil);
 
-            $this->entityManager->persist($this->getUser());
+            $this->entityManager->persist($this->getUserOrDeny());
             $this->entityManager->persist($etatCivil);
             $this->entityManager->flush();
 
@@ -872,7 +872,7 @@ class UserController extends AbstractController
             $etatCivil = $form->getData();
             $this->getUser()?->setEtatCivil($etatCivil);
 
-            $this->entityManager->persist($this->getUser());
+            $this->entityManager->persist($this->getUserOrDeny());
             $this->entityManager->flush();
 
             return $this->redirectToRoute('user.new-step3', [], 303);
@@ -887,7 +887,7 @@ class UserController extends AbstractController
     public function newUserStep3Action(Request $request, RestrictionRepository $restrictionRepository): RedirectResponse|Response
     {
         // Restrictions figées par un GN verrouillé : l'étape est sautée, elles se consultent sur la page dédiée.
-        if (null !== $restrictionRepository->gnQuiFige($this->getUser())) {
+        if (null !== $restrictionRepository->gnQuiFige($this->getUserOrDeny())) {
             return $this->redirectToRoute('user.new-step4', [], 303);
         }
 
@@ -1307,7 +1307,7 @@ class UserController extends AbstractController
     {
         // Après le verrouillage d'un GN où l'utilisateur est inscrit, les restrictions sont figées jusqu'à la fin du jeu :
         // formulaire désactivé, donc toute soumission est ignorée.
-        $gnQuiFige = $restrictionRepository->gnQuiFige($this->getUser());
+        $gnQuiFige = $restrictionRepository->gnQuiFige($this->getUserOrDeny());
         $form = $this->createForm(UserRestrictionType::class, $this->getUser(), ['disabled' => null !== $gnQuiFige]);
         if (null === $gnQuiFige) {
             $form->add('save', SubmitType::class, ['label' => 'Sauvegarder']);

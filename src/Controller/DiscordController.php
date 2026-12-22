@@ -44,7 +44,7 @@ class DiscordController extends AbstractController
     #[Route('/discord/callback', name: 'discord.callback', methods: ['GET'])]
     public function callbackAction(Request $request, DiscordOAuthClient $oauth, UserRepository $userRepository): Response
     {
-        $user = $this->getUser();
+        $user = $this->getUserOrDeny();
         $expectedState = (string) $request->getSession()->remove(self::SESSION_STATE);
         $state = $request->query->getString('state');
         $redirect = $this->redirectToRoute('user.edit', ['user' => $user->getId()]);
@@ -96,7 +96,7 @@ class DiscordController extends AbstractController
     #[Route('/discord/delier', name: 'discord.delier', methods: ['POST'])]
     public function delierAction(Request $request): Response
     {
-        $user = $this->getUser();
+        $user = $this->getUserOrDeny();
 
         if (!$this->isCsrfTokenValid('discord_delier', $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
@@ -116,7 +116,7 @@ class DiscordController extends AbstractController
     #[Route('/discord/synchroniser', name: 'discord.synchroniser', methods: ['POST'])]
     public function synchroniserAction(Request $request, DiscordSyncService $syncService): Response
     {
-        $user = $this->getUser();
+        $user = $this->getUserOrDeny();
 
         if (!$this->isCsrfTokenValid('discord_synchroniser', $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');

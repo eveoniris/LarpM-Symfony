@@ -199,7 +199,7 @@ class GroupeController extends AbstractController
                 $this->entityManager->remove($groupeHasIngredient);
             }
 
-            $random = $form['random']->getData();
+            $random = $form->get('random')->getData();
 
             /*
              *  Gestion des ressources communes alloués au hasard
@@ -448,7 +448,7 @@ class GroupeController extends AbstractController
             throw $this->createNotFoundException('Ce groupe n\'a aucune session.');
         }
 
-        $titre = 'eveoniris_groupe_' . $groupe->getId() . '_membres_gn_' . $session->getGn()->getId() . '_' . date('Ymd');
+        $titre = 'eveoniris_groupe_' . $groupe->getId() . '_membres_gn_' . $session->getGn()?->getId() . '_' . date('Ymd');
         $participants = $participantRepository->findPourExportMembres($session);
 
         return $this->sendCsv(
@@ -740,7 +740,7 @@ class GroupeController extends AbstractController
     #[Route('/print', name: 'print')]
     public function printAllAction(Request $request, RessourceRepository $ressourceRepository): Response
     {
-        $gn = GroupeManager::getGnActif($this->entityManager);
+        $gn = GroupeManager::getGnActif($this->entityManager) ?? throw $this->createNotFoundException('Aucun GN actif.');
         $groupeGns = $gn->getGroupeGns();
 
         $ressourceRares = new ArrayCollection($ressourceRepository->findRare());
@@ -783,7 +783,7 @@ class GroupeController extends AbstractController
     {
         // recherche les personnages du prochain GN membre du groupe
         $session = $groupe->getNextSession();
-        $participants = $session->getParticipants();
+        $participants = $session?->getParticipants() ?? throw $this->createNotFoundException('Aucune session à venir.');
 
         return $this->render('groupe/printMateriel.twig', [
             'groupe' => $groupe,
@@ -830,7 +830,7 @@ class GroupeController extends AbstractController
     ): Response {
         // recherche les personnages du prochains GN membre du groupe
         $session = $groupe->getNextSession();
-        $participants = $session->getParticipants();
+        $participants = $session?->getParticipants() ?? throw $this->createNotFoundException('Aucune session à venir.');
         /** @var ArrayCollection<int, array{quete: mixed, personnage: Personnage}> $quetes */
         $quetes = new ArrayCollection();
 
@@ -1013,7 +1013,7 @@ class GroupeController extends AbstractController
                 $this->entityManager->remove($groupeHasRessource);
             }
 
-            $randomCommun = $form['randomCommun']->getData();
+            $randomCommun = $form->get('randomCommun')->getData();
 
             /*
              *  Gestion des ressources communes alloués au hasard
@@ -1032,7 +1032,7 @@ class GroupeController extends AbstractController
                 }
             }
 
-            $randomRare = $form['randomRare']->getData();
+            $randomRare = $form->get('randomRare')->getData();
 
             /*
              *  Gestion des ressources rares alloués au hasard

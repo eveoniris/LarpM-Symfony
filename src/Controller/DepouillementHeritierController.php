@@ -191,7 +191,7 @@ final class DepouillementHeritierController extends AbstractDepouillementControl
             }
 
             $form = null !== $formEnErreur && $conception->getId() === $conceptionEnErreur?->getId() ? $formEnErreur : $this->formulaire($formFactory, $conception);
-            $formulaires[$conception->getId()] = $form->createView();
+            $formulaires[(int) $conception->getId()] = $form->createView();
         }
 
         return $this->render('depouillement/conceptions.twig', ['gn' => $gn, 'conceptions' => $conceptions, 'formulaires' => $formulaires]);

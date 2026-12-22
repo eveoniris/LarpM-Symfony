@@ -80,7 +80,8 @@ abstract class AbstractApiJoueurChoixController extends AbstractController
     {
         $logAction = new LogAction();
         $logAction->setDate(new DateTime());
-        $logAction->setUser($this->getUser());
+        $auteur = $this->getUser();
+        $logAction->setUser($auteur instanceof User ? $auteur : null);
         $logAction->setType($type);
         $logAction->setData($data);
         $this->entityManager->persist($logAction);
