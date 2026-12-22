@@ -55,6 +55,7 @@ readonly class GroupeService
         private RessourceRepository $ressourceRepository,
         private ItemRepository $itemRepository,
         private GnRepository $gnRepository,
+        private StabiliteDomaine $stabiliteDomaine = new StabiliteDomaine(),
     ) {
     }
 
@@ -843,16 +844,42 @@ readonly class GroupeService
             return TerritoireStatut::INSTABLE;
         }
 
-        $renomme = $dirigeant->getRenomme();
-        if (!$renomme) {
-            return TerritoireStatut::INSTABLE;
+        return $this->stabiliteDomaine->statut(
+            $dirigeant->getRenomme(),
+            $this->getNombreFiefsDomaine($territoire),
+            $this->hasPalaisDomaine($territoire),
+        );
+    }
+
+    /**
+     * Nombre de fiefs dirigés par le Suzerain, c'est-à-dire les fiefs du groupe qui tient ce territoire.
+     * Sans groupe, on se rabat sur les fiefs du territoire lui-même (au moins 1).
+     */
+    public function getNombreFiefsDomaine(Territoire $territoire): int
+    {
+        $groupe = $territoire->getGroupe();
+        if (null === $groupe) {
+            return max($territoire->getTerritoires()->count(), 1);
         }
 
-        if ($renomme < $this->getRenommeRequired($territoire)) {
-            return TerritoireStatut::INSTABLE;
+        return max($groupe->getFiefs()->count(), 1);
+    }
+
+    /**
+     * Un Palais sur au moins un territoire du domaine (non cumulatif).
+     */
+    public function hasPalaisDomaine(Territoire $territoire): bool
+    {
+        $territoires = $territoire->getGroupe()?->getTerritoires() ?? [$territoire];
+        foreach ($territoires as $t) {
+            foreach ($t->getConstructions() as $construction) {
+                if (StabiliteDomaine::CONSTRUCTION_PALAIS_ID === $construction->getId() || 'palais' === mb_strtolower(trim((string) $construction->getLabel()))) {
+                    return true;
+                }
+            }
         }
 
-        return TerritoireStatut::STABLE;
+        return false;
     }
 
     public function getSuzerain(Territoire $territoire): ?Personnage
@@ -872,17 +899,10 @@ readonly class GroupeService
 
     public function getRenommeRequired(Territoire $territoire): int
     {
-        // NbFief => Min renommé
-        $renommeByNbFiefs = [
-            0 => 0,
-            1 => 5,
-            2 => 8,
-            3 => 11,
-            4 => 15,
-            5 => 20,
-        ];
-
-        return $renommeByNbFiefs[max($territoire->getTerritoires()->count(), 1)] ?? 20;
+        return $this->stabiliteDomaine->renommeRequise(
+            $this->getNombreFiefsDomaine($territoire),
+            $this->hasPalaisDomaine($territoire),
+        );
     }
 
     /**
