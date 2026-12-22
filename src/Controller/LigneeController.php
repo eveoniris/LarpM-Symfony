@@ -68,9 +68,9 @@ class LigneeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $personnage = $form['personnage']->getData();
-            $parent1 = $form['parent1']->getData();
-            $parent2 = $form['parent2']->getData();
+            $personnage = $form->get('personnage')->getData();
+            $parent1 = $form->get('parent1')->getData();
+            $parent2 = $form->get('parent2')->getData();
 
             $membre = new PersonnageLignee();
             $membre->setPersonnage($personnage);

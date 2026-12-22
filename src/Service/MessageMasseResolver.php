@@ -35,7 +35,7 @@ final readonly class MessageMasseResolver
             $destinataires[$id] = null;
         }
         foreach ($this->userRepository->findBy(['id' => $ids]) as $user) {
-            $destinataires[$user->getId()] = new MessageMasseDestinataire($user);
+            $destinataires[(int) $user->getId()] = new MessageMasseDestinataire($user);
         }
 
         return new MessageMasseCibles(array_filter($destinataires), [], array_keys(array_filter($destinataires, static fn (?MessageMasseDestinataire $d): bool => null === $d)));
@@ -46,7 +46,7 @@ final readonly class MessageMasseResolver
     {
         $trouves = [];
         foreach ($this->personnageRepository->findByIds($ids) as $personnage) {
-            $trouves[$personnage->getId()] = $personnage;
+            $trouves[(int) $personnage->getId()] = $personnage;
         }
 
         $parUser = [];
@@ -63,8 +63,8 @@ final readonly class MessageMasseResolver
                 $sansUser[] = $id;
                 continue;
             }
-            $parUser[$user->getId()]['user'] = $user;
-            $parUser[$user->getId()]['personnages'][] = $personnage;
+            $parUser[(int) $user->getId()]['user'] = $user;
+            $parUser[(int) $user->getId()]['personnages'][] = $personnage;
         }
 
         return new MessageMasseCibles(array_map(static fn (array $d): MessageMasseDestinataire => new MessageMasseDestinataire($d['user'], $d['personnages']), $parUser), $sansUser, $introuvables);

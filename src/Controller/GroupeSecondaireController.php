@@ -67,12 +67,15 @@ class GroupeSecondaireController extends AbstractController
             $this->entityManager->remove($postulant);
             $this->entityManager->flush();
 
-            $this->mailer->newMessage(
-                $postulant->getPersonnage()->getUser(),
-                \sprintf('Votre candidature pour rejoindre le groupe %s a été acceptée', $groupeSecondaire->getLabel()),
-                'Acceptation de votre candidature',
-                $this->getUser(),
-            );
+            $destinataire = $postulant->getPersonnage()->getUser();
+            if (null !== $destinataire) {
+                $this->mailer->newMessage(
+                    $destinataire,
+                    \sprintf('Votre candidature pour rejoindre le groupe %s a été acceptée', $groupeSecondaire->getLabel()),
+                    'Acceptation de votre candidature',
+                    $this->getUser(),
+                );
+            }
 
             $this->addFlash('success', 'la candidature a été accepté.');
         }
@@ -361,7 +364,7 @@ class GroupeSecondaireController extends AbstractController
         $membresLoaded = 'membres' === $tab || 'emails' === $tab;
         if ($membresLoaded) {
             $membresRows = $canSeeMembres ? $this->buildMembresRows($groupeSecondaire) : [];
-            $personnageIds = array_map(static fn (array $row): int => $row['personnage']->getId(), $membresRows);
+            $personnageIds = array_map(static fn (array $row): int => (int) $row['personnage']->getId(), $membresRows);
             $inscriptions = $gn ? $repository->findInscriptions($gn, $personnageIds) : [];
         }
 
@@ -386,7 +389,7 @@ class GroupeSecondaireController extends AbstractController
             case 'membres':
                 $context['membresRows'] = $membresRows;
                 $context['inscriptions'] = $inscriptions;
-                $participationsGn = $repository->findParticipationsGn(array_map(static fn (array $row): int => $row['personnage']->getId(), $membresRows));
+                $participationsGn = $repository->findParticipationsGn(array_map(static fn (array $row): int => (int) $row['personnage']->getId(), $membresRows));
                 $context['participationsGn'] = $participationsGn['participations'];
                 $context['gnsFiltre'] = $participationsGn['gns'];
                 break;
@@ -394,7 +397,7 @@ class GroupeSecondaireController extends AbstractController
                 $postulants = $repository->findPostulants($groupeSecondaire, $groupeSecondaire->isReligion());
                 $context['postulants'] = $postulants;
                 $context['inscriptions'] = $gn
-                    ? $repository->findInscriptions($gn, array_map(static fn (Postulant $postulant): int => $postulant->getPersonnage()->getId(), $postulants))
+                    ? $repository->findInscriptions($gn, array_map(static fn (Postulant $postulant): int => (int) $postulant->getPersonnage()->getId(), $postulants))
                     : [];
                 break;
             case 'scenarisation':
@@ -411,7 +414,7 @@ class GroupeSecondaireController extends AbstractController
                     }
 
                     $emails[] = $email;
-                    if (\array_key_exists($row['personnage']->getId(), $inscriptions)) {
+                    if (\array_key_exists((int) $row['personnage']->getId(), $inscriptions)) {
                         $emailsGn[] = $email;
                     }
                 }
@@ -621,13 +624,13 @@ class GroupeSecondaireController extends AbstractController
         $personnage = $this->getPersonnage();
         if (!$isAdmin && $personnage) {
             $fetchCollection = true; // may have issue with OrderBy but paginator will load result without member in (due to leftjoin(member))
-            $queryBuilder = $secondaryGroupRepository->visibleForPersonnage($queryBuilder, $personnage->getId());
+            $queryBuilder = $secondaryGroupRepository->visibleForPersonnage($queryBuilder, (int) $personnage->getId());
         } elseif (!$isAdmin) {
             $queryBuilder = $secondaryGroupRepository->publicOnly($queryBuilder);
         }
 
-        $membershipIds = $personnage ? $secondaryGroupRepository->getMembershipGroupIds($personnage->getId()) : [];
-        $postulantIds = $personnage ? $secondaryGroupRepository->getPostulantGroupIds($personnage->getId()) : [];
+        $membershipIds = $personnage ? $secondaryGroupRepository->getMembershipGroupIds((int) $personnage->getId()) : [];
+        $postulantIds = $personnage ? $secondaryGroupRepository->getPostulantGroupIds((int) $personnage->getId()) : [];
 
         return $this->render('groupeSecondaire/list.twig', [
             'pagerService' => $pagerService,
@@ -710,7 +713,7 @@ class GroupeSecondaireController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $personnage = $form['personnage']->getData();
+            $personnage = $form->get('personnage')->getData();
 
             if (!$personnage) {
                 $this->addFlash('warning', "Vous n'avez pas de personnage");

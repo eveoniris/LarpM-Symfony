@@ -242,7 +242,7 @@ class FicheRetourGroupeImportService
     /**
      * @param array<string, mixed> $data
      * @param array<int, string> $headers
-     * @param array<int|string, FicheRetourGroupe|null> $ficheCache
+     * @param array<int|string, FicheRetourGroupe> $ficheCache
      */
     private function upsertFiche(
         GroupeGn $groupeGn,
@@ -253,17 +253,11 @@ class FicheRetourGroupeImportService
         string $originalFilename,
         array &$ficheCache,
     ): void {
-        $cacheKey = $groupeGn->getId();
-        if (isset($ficheCache[$cacheKey])) {
-            $fiche = $ficheCache[$cacheKey];
-            $isNew = false;
-        } else {
-            $repo = $this->ficheRetourGroupeRepository;
-            $fiche = $repo->findOneBy(['groupeGn' => $groupeGn]);
-            $isNew = null === $fiche;
-        }
+        $cacheKey = (int) $groupeGn->getId();
+        $fiche = $ficheCache[$cacheKey] ?? $this->ficheRetourGroupeRepository->findOneBy(['groupeGn' => $groupeGn]);
+        $isNew = null === $fiche;
 
-        if ($isNew) {
+        if (null === $fiche) {
             $fiche = new FicheRetourGroupe();
             $fiche->setGroupeGn($groupeGn);
             $fiche->setCreatedBy($user);

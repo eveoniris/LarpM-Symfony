@@ -19,7 +19,7 @@ final readonly class AjoutMasseAnalyseur
     {
         $trouves = [];
         foreach ($this->personnageRepository->findByIds($ids) as $personnage) {
-            $trouves[$personnage->getId()] = $personnage;
+            $trouves[(int) $personnage->getId()] = $personnage;
         }
 
         $applicables = [];

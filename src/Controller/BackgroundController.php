@@ -102,10 +102,11 @@ class BackgroundController extends AbstractController
     #[Route('/background/{background}', name: 'background.detail', requirements: ['background' => '\d+'])]
     public function detailAction(#[MapEntity] Background $background): Response
     {
-        if ($this->groupeService->isUserIsGroupeResponsable($background->getGroupe())) {
+        $groupe = $background->getGroupe();
+        if (null !== $groupe && $this->groupeService->isUserIsGroupeResponsable($groupe)) {
             $isMembre = true;
         } else {
-            $isMembre = $this->groupeService->isUserIsGroupeMember($background->getGroupe());
+            $isMembre = null !== $groupe && $this->groupeService->isUserIsGroupeMember($groupe);
         }
 
         if (!$isMembre && !$this->isGranted(Role::SCENARISTE->value)) {
@@ -169,7 +170,7 @@ class BackgroundController extends AbstractController
             return $this->redirectToRoute('background.list');
         }
 
-        $groupeGns = $groupeGnRepository->findByGn($gn->getId());
+        $groupeGns = $groupeGnRepository->findByGn((int) $gn->getId());
 
         return $this->render('background/personnagePrint.twig', [
             'groupeGns' => $groupeGns,
@@ -188,7 +189,7 @@ class BackgroundController extends AbstractController
             return $this->redirectToRoute('background.list');
         }
 
-        $backgrounds = $backgroundRepository->findBackgrounds($gn->getId());
+        $backgrounds = $backgroundRepository->findBackgrounds((int) $gn->getId());
 
         return $this->render('background/print.twig', [
             'backgrounds' => $backgrounds,

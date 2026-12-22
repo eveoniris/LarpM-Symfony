@@ -204,7 +204,7 @@ class CompetenceService
             }
 
             $bonus = $origineBonus?->getBonus();
-            if (!$this->getPersonnage()->isOrigineBonusActive($bonus)) {
+            if (null === $bonus || !$this->getPersonnage()->isOrigineBonusActive($bonus)) {
                 continue;
             }
 
@@ -369,8 +369,8 @@ class CompetenceService
 
     private function isCompetenceFamilyTypeOf(string $type, Classe $classe, CompetenceFamily $competenceFamily): bool
     {
-        if (!isset(self::$classesCompetencesFamilies[$classe->getId()][$type])) {
-            self::$classesCompetencesFamilies[$classe->getId()][$type] = match ($type) {
+        if (!isset(self::$classesCompetencesFamilies[(int) $classe->getId()][$type])) {
+            self::$classesCompetencesFamilies[(int) $classe->getId()][$type] = match ($type) {
                 'normale' => $classe->getCompetenceFamilyNormales(),
                 'meconnue' => ['*'], // not in others
                 'creation' => $classe->getCompetenceFamilyCreations(),
@@ -388,7 +388,7 @@ class CompetenceService
         }
 
         /** @var CompetenceFamily $competenceFamilyType */
-        foreach (self::$classesCompetencesFamilies[$classe->getId()][$type] as $competenceFamilyType) {
+        foreach (self::$classesCompetencesFamilies[(int) $classe->getId()][$type] as $competenceFamilyType) {
             if ($competenceFamily->getId() === $competenceFamilyType->getid()) {
                 return true;
             }
@@ -577,7 +577,7 @@ class CompetenceService
 
         foreach ($personnage->getOrigine()?->getValideOrigineBonus() ?? [] as $origineBonus) {
             $bonus = $origineBonus->getBonus();
-            if ($bonus->isCompetence() && null !== $bonus->getCompetence() && $personnage->isOrigineBonusActive($bonus)) {
+            if (null !== $bonus && $bonus->isCompetence() && null !== $bonus->getCompetence() && $personnage->isOrigineBonusActive($bonus)) {
                 $competences->add($bonus->getCompetence());
             }
         }
@@ -662,7 +662,7 @@ class CompetenceService
     /** @param array<int, array<string, int>> $rules */
     protected function applyRules(array $rules): void
     {
-        $rule = $rules[$this->getCompetence()->getLevel()?->getIndex()] ?? [];
+        $rule = $rules[$this->getCompetence()->getLevel()?->getIndex() ?? -1] ?? [];
         if (empty($rule)) {
             return;
         }
@@ -687,7 +687,7 @@ class CompetenceService
      */
     protected function removeRules(array $rules): void
     {
-        $rule = $rules[$this->getCompetence()->getLevel()?->getIndex()] ?? [];
+        $rule = $rules[$this->getCompetence()->getLevel()?->getIndex() ?? -1] ?? [];
         if (empty($rule)) {
             return;
         }

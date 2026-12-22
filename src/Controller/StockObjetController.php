@@ -386,7 +386,7 @@ class StockObjetController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $objet = $form->getData();
 
-            $newTags = $form['news']->getData();
+            $newTags = $form->get('news')->getData();
             foreach ($newTags as $tag) {
                 $objet->addTag($tag);
                 $entityManager->persist($tag);

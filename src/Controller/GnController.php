@@ -436,7 +436,7 @@ class GnController extends AbstractController
             foreach ($paginator as $gn) {
                 $gnIds[] = $gn->getId();
             }
-            $billetCounts = $participantRepository->countWithBilletByGnIds($gnIds);
+            $billetCounts = $participantRepository->countWithBilletByGnIds(array_map(intval(...), $gnIds));
         }
 
         return $this->render('gn/list.twig', [
@@ -853,7 +853,7 @@ class GnController extends AbstractController
         }
 
         return $printService->streamFragments(
-            $groupeGnIds,
+            array_map(intval(...), $groupeGnIds),
             fn (int $id): ?GroupeGn => $this->entityManager->find(GroupeGn::class, $id),
             static fn (GroupeGn $groupeGn): array => [
                 'groupe' => $groupeGn->getGroupe(),
