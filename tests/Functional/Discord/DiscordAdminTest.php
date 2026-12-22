@@ -98,6 +98,7 @@ class DiscordAdminTest extends WebTestCase
 
         $this->assertCount(1, $guild->getMappings());
         $mapping = $guild->getMappings()->first();
+        static::assertNotFalse($mapping);
         $this->assertSame(DiscordRoleType::MEMBRE, $mapping->getType());
         $this->assertSame('100000000000000009', $mapping->getRoleId());
     }

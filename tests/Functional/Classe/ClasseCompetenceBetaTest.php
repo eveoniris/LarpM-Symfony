@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Classe;
 
+use App\Entity\Classe;
 use App\Entity\Level;
 use App\Tests\Factory\ClasseFactory;
 use App\Tests\Factory\CompetenceFactory;
@@ -20,6 +21,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class ClasseCompetenceBetaTest extends WebTestCase
 {
+    /**
+     * @return Classe
+     */
     private function creerClasse(string $label, bool $creation = true): object
     {
         return ClasseFactory::createOne(['label_masculin' => $label, 'label_feminin' => $label, 'creation' => $creation]);

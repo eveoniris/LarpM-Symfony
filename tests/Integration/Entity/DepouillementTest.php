@@ -83,6 +83,7 @@ class DepouillementTest extends KernelTestCase
 
         static::assertCount(1, $recharge->getHistories());
         $historique = $recharge->getHistories()->first();
+        static::assertNotFalse($historique);
         static::assertSame(DepouillementStatut::A_VALIDER, $historique->getStatutApres());
         static::assertSame($depouilleur->getId(), $historique->getUser()?->getId());
     }
