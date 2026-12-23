@@ -126,8 +126,8 @@ final class PersonnageDocumentController extends AbstractPersonnageController
 
         if (!$this->hasRoles([Role::ADMIN, Role::SCENARISTE]) && $user->getId() !== $personnage->getUser()?->getId()) {
             $this->addFlash('error', "Vous n'avez pas les permissions requises pour modifier une trombine");
-            $this->redirect($request->headers->get('referer'));
-            $this->redirectToRoute('homepage', [], 303);
+
+            return $this->redirectToRoute('homepage', [], 303);
         }
 
         $form = $this->createForm(TrombineType::class, $personnage)->add('envoyer', SubmitType::class, [
