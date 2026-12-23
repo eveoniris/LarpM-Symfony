@@ -1830,6 +1830,15 @@ class ParticipantController extends AbstractController
         Participant $participant,
         Personnage $personnage,
     ): RedirectResponse|Response {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        if (!$this->hasRoles([Role::ADMIN, Role::SCENARISTE]) && $user->getId() !== $personnage->getUser()?->getId()) {
+            $this->addFlash('error', "Vous n'avez pas les permissions requises pour modifier une trombine");
+
+            return $this->redirectToRoute('homepage', [], 303);
+        }
+
         $form = $this->createForm(TrombineType::class, [])->add('envoyer', SubmitType::class, ['label' => 'Envoyer']);
 
         $form->handleRequest($request);

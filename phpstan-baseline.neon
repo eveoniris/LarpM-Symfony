@@ -361,12 +361,6 @@ parameters:
 			path: src/Controller/Personnage/PersonnageCompetenceController.php
 
 		-
-			message: '#^Parameter \#1 \$url of method Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController\:\:redirect\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageDocumentController.php
-
-		-
 			message: '#^Right side of && is always false\.$#'
 			identifier: booleanAnd.rightAlwaysFalse
 			count: 1
