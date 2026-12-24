@@ -51,7 +51,6 @@ use App\Form\Personnage\PersonnageEditType;
 use App\Form\Personnage\PersonnageOriginType;
 use App\Form\Personnage\PersonnageType;
 use App\Form\PersonnageOldFindType;
-use App\Form\TrombineType;
 use App\Repository\ClasseRepository;
 use App\Repository\GnRepository;
 use App\Repository\GroupeGnDemandeRepository;
@@ -75,7 +74,6 @@ use App\Service\XpReportService;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
-use Imagine\Gd\Imagine;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -1818,65 +1816,6 @@ class ParticipantController extends AbstractController
         $this->addFlash('error', $message);
 
         return $this->redirectToRoute('participant.index', ['participant' => $participant->getId()], 303);
-    }
-
-    /**
-     * Modification de la photo lié à un personnage.
-     */
-    #[Route('/participant/{participant}/personnage/{personnage}/trombine', name: 'participant.personnage.trombine')]
-    public function personnageTrombineAction(
-        Request $request,
-        EntityManagerInterface $entityManager,
-        Participant $participant,
-        Personnage $personnage,
-    ): RedirectResponse|Response {
-        /** @var User $user */
-        $user = $this->getUser();
-
-        if (!$this->hasRoles([Role::ADMIN, Role::SCENARISTE]) && $user->getId() !== $personnage->getUser()?->getId()) {
-            $this->addFlash('error', "Vous n'avez pas les permissions requises pour modifier une trombine");
-
-            return $this->redirectToRoute('homepage', [], 303);
-        }
-
-        $form = $this->createForm(TrombineType::class, [])->add('envoyer', SubmitType::class, ['label' => 'Envoyer']);
-
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $files = $request->files->get($form->getName());
-
-            $path = __DIR__ . '/../../private/img/';
-            $filename = $files['trombine']->getClientOriginalName();
-            $extension = $files['trombine']->guessExtension();
-
-            if (!$extension || !\in_array($extension, ['png', 'jpg', 'jpeg', 'bmp'])) {
-                $this->addFlash('error', 'Désolé, votre image ne semble pas valide (vérifiez le format de votre image)');
-
-                return $this->redirectToRoute('participant.personnage.trombine', ['participant' => $participant->getId(), 'personnage' => $personnage->getId()], 303);
-            }
-
-            $trombineFilename = hash('md5', $this->getUserOrDeny()->getUsername() . $filename . time()) . '.' . $extension;
-
-            $imagine = new Imagine();
-            $image = $imagine->open($files['trombine']->getPathname());
-            $image->resize($image->getSize()->widen(160));
-            $image->save($path . $trombineFilename);
-
-            $personnage->setTrombineUrl($trombineFilename);
-            $this->entityManager->persist($personnage);
-            $this->entityManager->flush();
-
-            $this->addFlash('success', 'Votre photo a été enregistrée');
-
-            return $this->redirectToRoute('gn.personnage', ['gn' => $participant->getGn()->getId()], 303);
-        }
-
-        return $this->render('personnage/trombine.twig', [
-            'participant' => $participant,
-            'personnage' => $personnage,
-            'form' => $form->createView(),
-        ]);
     }
 
     /**
