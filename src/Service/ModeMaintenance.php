@@ -19,6 +19,7 @@ class ModeMaintenance
     ) {
     }
 
+    /** @phpstan-impure le drapeau change pendant la vie des processus longs */
     public function estActif(): bool
     {
         $drapeau = $this->projectDir . '/var/maintenance.flag';

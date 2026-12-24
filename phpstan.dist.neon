@@ -12,6 +12,12 @@ parameters:
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
 
+    # Interrupteurs des tâches cron : à false pour simuler, les conditions ne sont donc pas constantes.
+    dynamicConstantNames:
+        - COMPTES_INACTIFS_APPLY
+        - DISCORD_SYNC_APPLY
+        - GN_TIMELINE_APPLY
+
     excludePaths:
         # Dead Silex-era code referencing non-existent App\Entity\Joueur
         - src/Form/JoueurXpType.php (?)
