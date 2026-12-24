@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Groupe;
 
+use App\Entity\Debriefing;
 use App\Entity\Groupe;
+use App\Entity\User;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
 use App\Tests\Factory\UserFactory;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -37,6 +40,27 @@ final class GroupeSuppressionTest extends WebTestCase
         $groupe = GroupeFactory::createOne();
         GroupeGnFactory::createOne(['groupe' => $groupe, 'gn' => GnFactory::createOne()]);
         $id = (int) $groupe->getId();
+
+        $this->supprimer($client, $id);
+
+        static::assertResponseRedirects('/groupe/' . $id);
+        static::assertNotNull($this->groupe($id));
+    }
+
+    public function testUnGroupeAvecUnDebriefingEstConserve(): void
+    {
+        $client = static::createClient();
+        $id = (int) GroupeFactory::createOne()->getId();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $debriefing = (new Debriefing())
+            ->setGroupe($em->getReference(Groupe::class, $id))
+            ->setUser($em->getReference(User::class, UserFactory::createOne()->getId()))
+            ->setTitre('Retour')
+            ->setText('Texte');
+        $debriefing->setCreationDate(new DateTime());
+        $debriefing->setUpdateDate(new DateTime());
+        $em->persist($debriefing);
+        $em->flush();
 
         $this->supprimer($client, $id);
 
