@@ -78,6 +78,7 @@ class PersonnageTrombineUpdateTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $personnage = $em->getRepository($personnage::class)->find($personnage->getId());
+        static::assertNotNull($personnage);
         $stored = $personnage->getTrombineUrl();
 
         if (\is_string($stored)) {

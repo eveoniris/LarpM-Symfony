@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Construction;
 use App\Entity\Participant;
 use App\Entity\Personnage;
@@ -37,6 +38,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('GN-02')]
 final class GnLockReferencesCommandesTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     protected function setUp(): void
@@ -110,6 +113,7 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         static::assertSame('Jeune', $personnage->getAge()->getLabel());
         static::assertContains($personnage->getGenre()->getLabel(), ['Masculin', 'Feminin']);
         static::assertSame('Joueur sans fiche', $personnage->getNom());
+        static::assertNotNull($participant);
         static::assertSame($secondaire->getId(), $participant->getPersonnageSecondaire()?->getId());
     }
 
@@ -192,7 +196,7 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         }
         TerritoireFactory::createOne();
 
-        return $secondaire;
+        return self::nonNull($secondaire);
     }
 
     private function commande(string $nom): CommandTester

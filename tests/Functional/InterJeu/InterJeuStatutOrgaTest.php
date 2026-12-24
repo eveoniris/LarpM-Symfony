@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\InterJeu;
 
+use App\Tests\Support\NonNull;
 use App\Entity\InterJeu;
 use App\Entity\InterJeuOrga;
 use App\Entity\Personnage;
@@ -26,6 +27,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class InterJeuStatutOrgaTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -54,11 +57,12 @@ class InterJeuStatutOrgaTest extends WebTestCase
             $personnage = $em->find(Personnage::class, $proxy->getId());
             foreach ($competences as $competence) {
                 // personnages_competences appartient à Competence (côté propriétaire)
-                $em->find(\App\Entity\Competence::class, $competence->getId())->addPersonnage($personnage);
+                self::nonNull($em->find(\App\Entity\Competence::class, $competence->getId()))->addPersonnage(self::nonNull($personnage));
             }
-            $inter->addPersonnage($personnage);
+            static::assertNotNull($inter);
+            $inter->addPersonnage(self::nonNull($personnage));
         }
-        $inter->addPersonnage($em->find(Personnage::class, $voleurDesiste->getId()), InterJeuParticipantStatut::DESISTE);
+        $inter->addPersonnage(self::nonNull($em->find(Personnage::class, $voleurDesiste->getId())), InterJeuParticipantStatut::DESISTE);
         $em->flush();
 
         $this->client->loginUser($gestionnaire);
@@ -102,8 +106,9 @@ class InterJeuStatutOrgaTest extends WebTestCase
         static::assertStringContainsString('999999', implode(' ', $avertissements));
 
         $inter = $this->em()->find(InterJeu::class, $interJeu->getId());
-        static::assertSame(InterJeuParticipantStatut::DESISTE, $inter->getParticipation($this->em()->find(Personnage::class, $p1->getId()))?->getStatut());
-        static::assertSame(InterJeuParticipantStatut::INSCRIT, $inter->getParticipation($this->em()->find(Personnage::class, $p2->getId()))?->getStatut());
+        static::assertNotNull($inter);
+        static::assertSame(InterJeuParticipantStatut::DESISTE, $inter->getParticipation(self::nonNull($this->em()->find(Personnage::class, $p1->getId())))?->getStatut());
+        static::assertSame(InterJeuParticipantStatut::INSCRIT, $inter->getParticipation(self::nonNull($this->em()->find(Personnage::class, $p2->getId())))?->getStatut());
         static::assertCount(1, $inter->getPersonnages());
     }
 
@@ -135,10 +140,11 @@ class InterJeuStatutOrgaTest extends WebTestCase
         static::assertResponseRedirects();
 
         $orgaUser = $this->em()->find(User::class, $orga->getId());
+        static::assertNotNull($orgaUser);
         static::assertContains('ROLE_ORGA_INTER', $orgaUser->getRoles());
 
         // L'orga consulte, ne gère pas, et propose un ajout
-        $this->client->loginUser($orgaUser);
+        $this->client->loginUser(self::nonNull($orgaUser));
         $this->client->request('GET', '/inter-jeu/' . $interJeu->getId() . '/personnages');
         static::assertResponseRedirects('/access_denied');
 
@@ -150,13 +156,14 @@ class InterJeuStatutOrgaTest extends WebTestCase
 
         $this->em()->clear();
         $inter = $this->em()->find(InterJeu::class, $interJeu->getId());
-        $participation = $inter->getParticipation($this->em()->find(Personnage::class, $personnage->getId()));
+        static::assertNotNull($inter);
+        $participation = $inter->getParticipation(self::nonNull($this->em()->find(Personnage::class, $personnage->getId())));
         static::assertNotNull($participation);
         static::assertSame(InterJeuParticipantStatut::EN_ATTENTE, $participation->getStatut());
         static::assertSame(InterJeuParticipantStatut::INSCRIT, $participation->getStatutPropose());
 
         // Le gestionnaire valide
-        $this->client->loginUser($this->em()->find(User::class, $gestionnaire->getId()));
+        $this->client->loginUser(self::nonNull($this->em()->find(User::class, $gestionnaire->getId())));
         $crawler = $this->client->request('GET', '/inter-jeu/' . $interJeu->getId() . '/personnages');
         $form = $crawler->selectButton('Valider')->form();
         $this->client->submit($form, ['decision' => 'valider']);
@@ -164,7 +171,8 @@ class InterJeuStatutOrgaTest extends WebTestCase
 
         $this->em()->clear();
         $inter = $this->em()->find(InterJeu::class, $interJeu->getId());
-        $participation = $inter->getParticipation($this->em()->find(Personnage::class, $personnage->getId()));
+        static::assertNotNull($inter);
+        $participation = $inter->getParticipation(self::nonNull($this->em()->find(Personnage::class, $personnage->getId())));
         static::assertSame(InterJeuParticipantStatut::INSCRIT, $participation?->getStatut());
         static::assertFalse($participation->hasProposition());
     }
@@ -177,7 +185,8 @@ class InterJeuStatutOrgaTest extends WebTestCase
 
         $em = $this->em();
         $inter = $em->find(InterJeu::class, $interJeu->getId());
-        $acces = $inter->addOrga($em->find(User::class, $orga->getId()));
+        static::assertNotNull($inter);
+        $acces = $inter->addOrga(self::nonNull($em->find(User::class, $orga->getId())));
         $em->flush();
 
         $this->client->loginUser($gestionnaire);
@@ -187,7 +196,7 @@ class InterJeuStatutOrgaTest extends WebTestCase
 
         $this->em()->clear();
         static::assertNull($this->em()->find(InterJeuOrga::class, $acces->getId()));
-        static::assertNotContains('ROLE_ORGA_INTER', $this->em()->find(User::class, $orga->getId())->getRoles());
+        static::assertNotContains('ROLE_ORGA_INTER', self::nonNull($this->em()->find(User::class, $orga->getId()))->getRoles());
     }
 
     public function testAjoutProposeMasqueLeNomEtRefusSupprimeLaLigne(): void
@@ -198,10 +207,10 @@ class InterJeuStatutOrgaTest extends WebTestCase
         $personnage = PersonnageFactory::createOne(['nom' => 'Nom cache a l orga']);
 
         $em = $this->em();
-        $em->find(InterJeu::class, $interJeu->getId())->addOrga($em->find(User::class, $orga->getId()));
+        self::nonNull($em->find(InterJeu::class, $interJeu->getId()))->addOrga(self::nonNull($em->find(User::class, $orga->getId())));
         $em->flush();
 
-        $this->client->loginUser($em->find(User::class, $orga->getId()));
+        $this->client->loginUser(self::nonNull($em->find(User::class, $orga->getId())));
         $crawler = $this->client->request('GET', '/inter-jeu/' . $interJeu->getId() . '/consultation');
         $this->client->submit($crawler->selectButton('Proposer l\'ajout')->form(['personnage' => (string) $personnage->getId()]));
         $this->client->followRedirect();
@@ -209,13 +218,13 @@ class InterJeuStatutOrgaTest extends WebTestCase
         static::assertSelectorTextNotContains('table', 'Nom cache a l orga');
         static::assertSelectorTextContains('table', 'Ajout proposé');
 
-        $this->client->loginUser($em->find(User::class, $gestionnaire->getId()));
+        $this->client->loginUser(self::nonNull($em->find(User::class, $gestionnaire->getId())));
         $crawler = $this->client->request('GET', '/inter-jeu/' . $interJeu->getId() . '/personnages');
         $this->client->submit($crawler->selectButton('Refuser')->form(), ['decision' => 'refuser']);
         static::assertResponseRedirects();
 
         $this->em()->clear();
-        static::assertCount(0, $this->em()->find(InterJeu::class, $interJeu->getId())->getParticipations());
+        static::assertCount(0, self::nonNull($this->em()->find(InterJeu::class, $interJeu->getId()))->getParticipations());
     }
 
     public function testOrgaDUnInterJeuNeVoitPasUnAutre(): void
@@ -225,10 +234,10 @@ class InterJeuStatutOrgaTest extends WebTestCase
         $interB = InterJeuFactory::createOne();
 
         $em = $this->em();
-        $em->find(InterJeu::class, $interA->getId())->addOrga($em->find(User::class, $orga->getId()));
+        self::nonNull($em->find(InterJeu::class, $interA->getId()))->addOrga(self::nonNull($em->find(User::class, $orga->getId())));
         $em->flush();
 
-        $this->client->loginUser($em->find(User::class, $orga->getId()));
+        $this->client->loginUser(self::nonNull($em->find(User::class, $orga->getId())));
         $this->client->request('GET', '/inter-jeu/' . $interA->getId() . '/statistiques/export/familles-cles.csv');
         static::assertResponseIsSuccessful();
         // Exports nominatifs réservés à la gestion des inter-jeux
@@ -264,6 +273,7 @@ class InterJeuStatutOrgaTest extends WebTestCase
         $this->client->submit($form);
 
         $inter = $this->em()->find(InterJeu::class, $interJeu->getId());
+        static::assertNotNull($inter);
         static::assertCount(2, $inter->getParticipations(), 'la 1re ligne avec BOM est importée');
 
         $this->client->request('GET', '/inter-jeu/' . $interJeu->getId() . '/statistiques/export/personnages.csv');

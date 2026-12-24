@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Gn;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Billet;
 use App\Entity\BilletSync;
 use App\Entity\BilletTarif;
@@ -29,6 +30,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class BilletterieRapprochementTest extends WebTestCase
 {
+    use NonNull;
+
     private function ligne(Gn $gn, string $id, string $productId, SyncConfiance $confiance, string $status = 'enabled'): BilletSync
     {
         $sync = new BilletSync();
@@ -230,7 +233,10 @@ class BilletterieRapprochementTest extends WebTestCase
         static::assertSame(SyncEtat::RAPPROCHE, $em->getRepository(BilletSync::class)->findOneBy(['attendeeId' => 's2'])?->getEtat());
         static::assertSame(SyncEtat::A_VALIDER, $em->getRepository(BilletSync::class)->findOneBy(['attendeeId' => 'd1'])?->getEtat());
 
-        $participant = $em->getRepository(User::class)->find($solidaire->getId())?->getParticipant($em->getRepository(Gn::class)->find($gn->getId()));
+        $participant = $em
+            ->getRepository(User::class)
+            ->find($solidaire->getId())
+            ?->getParticipant(self::nonNull($em->getRepository(Gn::class)->find($gn->getId())));
         static::assertSame($billetSolidaire->getId(), $participant?->getBillet()?->getId());
     }
 

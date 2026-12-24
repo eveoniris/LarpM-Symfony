@@ -58,6 +58,7 @@ class ApiJoueurLangueTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $frais = $em->find(Personnage::class, $personnage->getId());
+        static::assertNotNull($frais);
         static::assertTrue($frais->isKnownLanguage($em->find(Langue::class, $langue->getId())));
         static::assertFalse($frais->hasTrigger(TriggerType::LANGUE_COURANTE));
 
@@ -75,10 +76,10 @@ class ApiJoueurLangueTest extends WebTestCase
         $auth = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->jeton($user)];
 
         // Une langue courante ne peut pas être prise dans la liste des communes.
-        $this->choisir($client, $personnage, 'commune', $courante->getId(), $auth);
+        $this->choisir($client, $personnage, 'commune', (int) $courante->getId(), $auth);
         static::assertSame(422, $client->getResponse()->getStatusCode());
 
-        $this->choisir($client, $personnage, 'commune', $commune->getId(), $auth);
+        $this->choisir($client, $personnage, 'commune', (int) $commune->getId(), $auth);
         static::assertSame(201, $client->getResponse()->getStatusCode());
 
         $client->request('GET', '/api/joueur/personnage/' . $personnage->getId() . '/langues/inconnue', [], [], $auth);
@@ -106,7 +107,7 @@ class ApiJoueurLangueTest extends WebTestCase
 
         $client->request('GET', '/api/joueur/personnage/' . $personnage->getId() . '/langues/courante', [], [], $auth);
         static::assertSame(403, $client->getResponse()->getStatusCode());
-        $this->choisir($client, $personnage, 'courante', $langue->getId(), $auth);
+        $this->choisir($client, $personnage, 'courante', (int) $langue->getId(), $auth);
         static::assertSame(403, $client->getResponse()->getStatusCode());
     }
 
@@ -118,7 +119,7 @@ class ApiJoueurLangueTest extends WebTestCase
         ParticipantFactory::createOne(['user' => $user, 'gn' => $groupeGn->getGn(), 'groupeGn' => $groupeGn, 'personnage' => $personnage]);
         $auth = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->jeton($user)];
 
-        $this->choisir($client, $personnage, 'courante', $langue->getId(), $auth);
+        $this->choisir($client, $personnage, 'courante', (int) $langue->getId(), $auth);
 
         static::assertSame(403, $client->getResponse()->getStatusCode());
         static::assertStringContainsString('groupe_verrouille', (string) $client->getResponse()->getContent());

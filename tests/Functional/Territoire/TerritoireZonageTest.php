@@ -32,6 +32,7 @@ class TerritoireZonageTest extends WebTestCase
         static::assertSame('#336699', $reponse['color']);
 
         $enregistre = static::getContainer()->get('doctrine')->getManager()->find(Territoire::class, $territoire->getId());
+        static::assertNotNull($enregistre);
         static::assertSame(self::GEOM, $enregistre->getGeojson());
     }
 
@@ -56,6 +57,7 @@ class TerritoireZonageTest extends WebTestCase
 
         static::assertFalse($client->getResponse()->isSuccessful());
         $enregistre = static::getContainer()->get('doctrine')->getManager()->find(Territoire::class, $territoire->getId());
+        static::assertNotNull($enregistre);
         static::assertNull($enregistre->getGeojson());
     }
 }

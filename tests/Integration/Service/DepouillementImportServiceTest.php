@@ -181,6 +181,7 @@ class DepouillementImportServiceTest extends KernelTestCase
         $this->service->importer($depouillement, UserFactory::createOne());
 
         $ligne = $this->em->getRepository(EnveloppeLigne::class)->findOneBy(['personnage' => $personnage]);
+        static::assertNotNull($ligne);
         static::assertSame($proche->getId(), $ligne->getGn()->getId());
     }
 

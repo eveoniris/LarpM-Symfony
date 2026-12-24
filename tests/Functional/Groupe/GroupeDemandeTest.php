@@ -146,7 +146,7 @@ class GroupeDemandeTest extends WebTestCase
         ]);
 
         $client->loginUser($ctx['joueur']);
-        $this->repondre($client, $demande->getId(), 'accept');
+        $this->repondre($client, (int) $demande->getId(), 'accept');
 
         static::assertResponseRedirects();
         static::assertSame(0, GroupeGnDemandeFactory::count());
@@ -167,7 +167,7 @@ class GroupeDemandeTest extends WebTestCase
         ]);
 
         $client->loginUser($ctx['joueur']);
-        $this->repondre($client, $demande->getId(), 'refuse');
+        $this->repondre($client, (int) $demande->getId(), 'refuse');
 
         static::assertResponseRedirects();
         static::assertSame(0, GroupeGnDemandeFactory::count());
@@ -188,7 +188,7 @@ class GroupeDemandeTest extends WebTestCase
 
         $intrus = UserFactory::createOne(['roles' => ['ROLE_USER']]);
         $client->loginUser($intrus);
-        $this->repondre($client, $demande->getId(), 'accept');
+        $this->repondre($client, (int) $demande->getId(), 'accept');
 
         static::assertResponseRedirects('/access_denied');
         static::assertSame(1, GroupeGnDemandeFactory::count());
@@ -227,7 +227,7 @@ class GroupeDemandeTest extends WebTestCase
         ]);
 
         $client->loginUser($ctx['chef']);
-        $this->repondre($client, $demande->getId(), 'accept');
+        $this->repondre($client, (int) $demande->getId(), 'accept');
 
         static::assertResponseRedirects();
         static::assertSame(0, GroupeGnDemandeFactory::count());
@@ -257,7 +257,7 @@ class GroupeDemandeTest extends WebTestCase
         static::assertSame(2, GroupeGnDemandeFactory::count());
 
         $client->loginUser($ctx['joueur']);
-        $this->repondre($client, $invitation->getId(), 'accept');
+        $this->repondre($client, (int) $invitation->getId(), 'accept');
 
         static::assertResponseRedirects();
         // Le joueur ayant rejoint un groupe, toutes ses demandes sont purgées.

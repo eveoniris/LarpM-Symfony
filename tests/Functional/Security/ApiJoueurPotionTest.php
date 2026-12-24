@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Personnage;
 use App\Entity\PersonnageTrigger;
 use App\Entity\Potion;
@@ -29,6 +30,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[Group('functional')]
 class ApiJoueurPotionTest extends WebTestCase
 {
+    use NonNull;
+
     public function testSansJetonRenvoie401(): void
     {
         $client = static::createClient();
@@ -57,7 +60,8 @@ class ApiJoueurPotionTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $frais = $em->find(Personnage::class, $personnage->getId());
-        static::assertTrue($frais->isKnownPotion($em->find(Potion::class, $potion->getId())));
+        static::assertNotNull($frais);
+        static::assertTrue($frais->isKnownPotion(self::nonNull($em->find(Potion::class, $potion->getId()))));
         static::assertFalse($frais->hasTrigger(TriggerType::ALCHIMIE_APPRENTI));
 
         // Plus de choix en attente : refusé.

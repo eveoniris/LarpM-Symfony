@@ -122,7 +122,7 @@ class DepouillementDecisionTest extends WebTestCase
     {
         $contenu = static::getContainer()->get(DepouillementContenuService::class)->lireContenuJoueur($dossier);
 
-        return array_map(static fn (Sort $sort): ?int => $sort->getId(), $contenu->sorts);
+        return array_map(static fn (Sort $sort): int => $sort->getId(), $contenu->sorts);
     }
 
     public function testRefuserUnSortLeRetireDeCeQuiSeraAppliquePuisLeRemetEnAttente(): void

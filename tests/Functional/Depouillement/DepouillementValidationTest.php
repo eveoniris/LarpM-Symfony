@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\User;
 use App\Enum\DepouillementStatut;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementValidationTest extends WebTestCase
 {
+    use NonNull;
+
     private function utilisateur(string ...$roles): User
     {
         return UserFactory::createOne(['username' => 'valideur', 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST', ...$roles]]);
@@ -52,7 +55,7 @@ class DepouillementValidationTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return $em->find(Depouillement::class, $depouillement->getId())->getStatut();
+        return self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->getStatut();
     }
 
     /**
@@ -156,7 +159,7 @@ class DepouillementValidationTest extends WebTestCase
         $jeton = $crawler->filter('form[action$="/renvoyer"] input[name=_token]')->attr('value');
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->find(Depouillement::class, $depouillement->getId())->setStatut(DepouillementStatut::VALIDE);
+        self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->setStatut(DepouillementStatut::VALIDE);
         $em->flush();
 
         $client->request('GET', $this->recapitulatif($depouillement));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\User;
 
+use App\Tests\Support\NonNull;
 use App\Entity\User;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\Group;
@@ -19,15 +20,18 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Group('functional')]
 class ChangePasswordTest extends WebTestCase
 {
+    use NonNull;
+
     private function creerUtilisateurAvecMotDePasse(string $motDePasse): User
     {
         $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
         $entity = static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId());
-        $entity->setPassword($hasher->hashPassword($entity, $motDePasse));
+        static::assertNotNull($entity);
+        $entity->setPassword($hasher->hashPassword(self::nonNull($entity), $motDePasse));
         static::getContainer()->get('doctrine')->getManager()->flush();
 
-        return $entity;
+        return self::nonNull($entity);
     }
 
     /** @param array<string, string> $champs */
@@ -44,7 +48,7 @@ class ChangePasswordTest extends WebTestCase
     {
         static::getContainer()->get('doctrine')->getManager()->clear();
 
-        return static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId())->getPassword();
+        return self::nonNull(static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId()))->getPassword();
     }
 
     public function testLeFormulaireDEditionNeContientPlusLeMotDePasse(): void
@@ -114,7 +118,7 @@ class ChangePasswordTest extends WebTestCase
         static::assertNotSame($avant, $apres);
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId());
-        static::assertTrue($hasher->isPasswordValid($fresh, 'nouveau-mdp'));
+        static::assertTrue($hasher->isPasswordValid(self::nonNull($fresh), 'nouveau-mdp'));
     }
 
     public function testUnAdminChangeLeMotDePasseDUnAutreSansLActuel(): void
@@ -129,7 +133,7 @@ class ChangePasswordTest extends WebTestCase
         static::assertResponseRedirects('/user/' . $cible->getId());
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $cible->getId());
-        static::assertTrue($hasher->isPasswordValid($fresh, 'nouveau-mdp'));
+        static::assertTrue($hasher->isPasswordValid(self::nonNull($fresh), 'nouveau-mdp'));
     }
 
     public function testUnJoueurNePeutPasChangerLeMotDePasseDUnAutre(): void

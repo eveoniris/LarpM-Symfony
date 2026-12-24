@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Personnage;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Personnage;
 use App\Entity\PersonnageLignee;
 use App\Entity\User;
@@ -34,6 +35,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('XP-06')]
 class XpReportScenaristeTest extends WebTestCase
 {
+    use NonNull;
+
     private function scenariste(): User
     {
         return UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SCENARISTE']]);
@@ -93,13 +96,13 @@ class XpReportScenaristeTest extends WebTestCase
         $crawler = $this->page($client, $mort);
         static::assertResponseIsSuccessful();
         static::assertStringContainsString('Transmettre 3 XP (tiers)', $crawler->text());
-        $this->poster($client, $crawler, $autre->getId());
+        $this->poster($client, $crawler, (int) $autre->getId());
 
         static::assertResponseRedirects();
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertSame(13, $em->find(Personnage::class, $autre->getId())->getXp());
-        static::assertSame(XpReportCalculateur::MODE_TIERS, $em->getRepository(XpReport::class)->findOneBy([])->getMode());
+        static::assertSame(13, self::nonNull($em->find(Personnage::class, $autre->getId()))->getXp());
+        static::assertSame(XpReportCalculateur::MODE_TIERS, self::nonNull($em->getRepository(XpReport::class)->findOneBy([]))->getMode());
     }
 
     public function testHeritierSansConceptionDemandeUnForcageAvecMotifPuisRecoitLaMoitie(): void
@@ -114,23 +117,24 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertStringContainsString('conception inconnue', $crawler->text());
 
         // Sans forçage : avertissement, rien n'est transmis.
-        $this->poster($client, $crawler, $heritier->getId());
+        $this->poster($client, $crawler, (int) $heritier->getId());
         $em = static::getContainer()->get(EntityManagerInterface::class);
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
 
         // Forçage sans motif : refusé.
         $crawler = $this->page($client, $mort);
-        $this->poster($client, $crawler, $heritier->getId(), ['forcer' => '1', 'motif' => ' ']);
+        $this->poster($client, $crawler, (int) $heritier->getId(), ['forcer' => '1', 'motif' => ' ']);
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
 
         // Forçage avec motif : la moitié est transmise.
         $crawler = $this->page($client, $mort);
-        $this->poster($client, $crawler, $heritier->getId(), ['forcer' => '1', 'motif' => 'Conception hors application']);
+        $this->poster($client, $crawler, (int) $heritier->getId(), ['forcer' => '1', 'motif' => 'Conception hors application']);
         $em->clear();
         $report = $em->getRepository(XpReport::class)->findOneBy([]);
+        static::assertNotNull($report);
         static::assertSame(XpReportCalculateur::MODE_MOITIE, $report->getMode());
         static::assertSame(4, $report->getXpReporte());
-        static::assertSame(24, $em->find(Personnage::class, $heritier->getId())->getXp());
+        static::assertSame(24, self::nonNull($em->find(Personnage::class, $heritier->getId()))->getXp());
     }
 
     public function testCreationDUnHeritierDepuisLeDefuntLuiTransmetLaMoitie(): void
@@ -182,7 +186,7 @@ class XpReportScenaristeTest extends WebTestCase
         static::assertStringContainsString('bonus non transmis', $crawler->text());
 
         $crawler = $this->page($client, $mort);
-        $this->poster($client, $crawler, $heritier->getId(), ['forcer' => '1', 'motif' => 'Test']);
+        $this->poster($client, $crawler, (int) $heritier->getId(), ['forcer' => '1', 'motif' => 'Test']);
 
         $crawler = $client->request('GET', \sprintf('/personnage/%d/detail/biographie', $heritier->getId()));
         static::assertStringContainsString('Bonus d\'XP reçu', $crawler->text());
@@ -252,7 +256,7 @@ class XpReportScenaristeTest extends WebTestCase
         $autre = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
         $client->loginUser($this->scenariste());
         $crawler = $this->page($client, $mort);
-        $this->poster($client, $crawler, $autre->getId());
+        $this->poster($client, $crawler, (int) $autre->getId());
 
         $crawler = $this->page($client, $mort);
         $token = $crawler->filter('input[name=_token]')->first()->attr('value');
@@ -261,7 +265,7 @@ class XpReportScenaristeTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
-        static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+        static::assertSame(10, self::nonNull($em->find(Personnage::class, $autre->getId()))->getXp());
     }
 
     public function testUnReportDeclareNAjouteAucunXpEtBloqueUnSecondReport(): void
@@ -286,16 +290,17 @@ class XpReportScenaristeTest extends WebTestCase
         $client->request('POST', $chemin . '/declarer', ['_token' => $token, 'cible' => $autre->getId(), 'xp' => 5, 'motif' => 'Versé à la main']);
         $em->clear();
         $report = $em->getRepository(XpReport::class)->findOneBy([]);
+        static::assertNotNull($report);
         static::assertTrue($report->isDeclare());
         static::assertNull($report->getExperienceGain());
         static::assertSame(5, $report->getXpReporte());
         static::assertSame(XpReportCalculateur::MODE_TIERS, $report->getMode());
-        static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+        static::assertSame(10, self::nonNull($em->find(Personnage::class, $autre->getId()))->getXp());
 
         // Le report déclaré tient lieu de report : l'écran l'indique et un second report est impossible.
         $crawler = $this->page($client, $mort);
         static::assertStringContainsString('Déclaré fait à la main', $crawler->text());
-        $this->poster($client, $crawler, $autre->getId());
+        $this->poster($client, $crawler, (int) $autre->getId());
         $em->clear();
         static::assertSame(1, $em->getRepository(XpReport::class)->count([]));
 
@@ -305,7 +310,7 @@ class XpReportScenaristeTest extends WebTestCase
         $client->request('POST', $chemin . '/annuler', ['_token' => $token, 'motif' => 'Erreur']);
         $em->clear();
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
-        static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+        static::assertSame(10, self::nonNull($em->find(Personnage::class, $autre->getId()))->getXp());
     }
 
     /**
@@ -326,20 +331,20 @@ class XpReportScenaristeTest extends WebTestCase
         $mort = $this->mort($joueur);
         $autre = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
         $client->loginUser($this->scenariste());
-        $this->poster($client, $this->page($client, $mort), $autre->getId());
+        $this->poster($client, $this->page($client, $mort), (int) $autre->getId());
         $em = static::getContainer()->get(EntityManagerInterface::class);
 
         // Un scénariste ne peut pas ressusciter.
         $this->soumettreStatut($client, $mort, ['personnage_statut[vivant]' => '1']);
         $em->clear();
-        static::assertFalse($em->find(Personnage::class, $mort->getId())->getVivant());
+        static::assertFalse(self::nonNull($em->find(Personnage::class, $mort->getId()))->getVivant());
         static::assertNotNull($em->getRepository(XpReport::class)->findOneBy([]));
 
         // Un admin doit confirmer et donner un motif.
         $client->loginUser($this->admin());
         $this->soumettreStatut($client, $mort, ['personnage_statut[vivant]' => '1']);
         $em->clear();
-        static::assertFalse($em->find(Personnage::class, $mort->getId())->getVivant());
+        static::assertFalse(self::nonNull($em->find(Personnage::class, $mort->getId()))->getVivant());
 
         $this->soumettreStatut($client, $mort, [
             'personnage_statut[vivant]' => '1',
@@ -347,11 +352,11 @@ class XpReportScenaristeTest extends WebTestCase
             'personnage_statut[motifRetraitBonus]' => 'Erreur de mort',
         ]);
         $em->clear();
-        static::assertTrue($em->find(Personnage::class, $mort->getId())->getVivant());
+        static::assertTrue(self::nonNull($em->find(Personnage::class, $mort->getId()))->getVivant());
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
-        static::assertSame(10, $em->find(Personnage::class, $autre->getId())->getXp());
+        static::assertSame(10, self::nonNull($em->find(Personnage::class, $autre->getId()))->getXp());
         // Le ressuscité retrouve l'XP vidé par le report.
-        static::assertSame(25, $em->find(Personnage::class, $mort->getId())->getXp());
+        static::assertSame(25, self::nonNull($em->find(Personnage::class, $mort->getId()))->getXp());
     }
 
     public function testLesHistoriquesAffichentLeDebitDuMortSansCompetence(): void
@@ -361,7 +366,7 @@ class XpReportScenaristeTest extends WebTestCase
         $mort = $this->mort($joueur);
         $autre = PersonnageFactory::createOne(['user' => $joueur, 'xp' => 10]);
         $client->loginUser($this->admin());
-        $this->poster($client, $this->page($client, $mort), $autre->getId());
+        $this->poster($client, $this->page($client, $mort), (int) $autre->getId());
 
         $libelle = \sprintf('(perso %d)', $autre->getId());
         foreach (['competences', 'general'] as $onglet) {

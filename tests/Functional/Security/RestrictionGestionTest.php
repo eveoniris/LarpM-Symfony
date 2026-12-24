@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Restriction;
 use App\Entity\User;
 use App\Tests\Factory\UserFactory;
@@ -18,6 +19,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class RestrictionGestionTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -44,11 +47,12 @@ class RestrictionGestionTest extends WebTestCase
     {
         $user = $this->em->find(User::class, UserFactory::createOne()->getId());
         foreach ($restrictions as $restriction) {
+            static::assertNotNull($user);
             $user->addRestriction($restriction);
         }
         $this->em->flush();
 
-        return $user;
+        return self::nonNull($user);
     }
 
     private function existe(int $id): bool
@@ -129,18 +133,18 @@ class RestrictionGestionTest extends WebTestCase
         // Sans jeton valide, rien ne change.
         $this->client->request('POST', $action, ['_token' => str_repeat('x', times: 8)]);
         $this->em->clear();
-        static::assertTrue($this->em->find(Restriction::class, $valeur->getId())->isActif());
+        static::assertTrue(self::nonNull($this->em->find(Restriction::class, $valeur->getId()))->isActif());
 
         $crawler = $this->client->request('GET', '/restriction/list');
         $this->client->submit($crawler->filter('form[action="' . $action . '"]')->form());
         static::assertResponseRedirects('/restriction/list');
         $this->em->clear();
-        static::assertFalse($this->em->find(Restriction::class, $valeur->getId())->isActif());
+        static::assertFalse(self::nonNull($this->em->find(Restriction::class, $valeur->getId()))->isActif());
 
         $crawler = $this->client->request('GET', '/restriction/list');
         $this->client->submit($crawler->filter('form[action="' . $action . '"]')->form());
         $this->em->clear();
-        static::assertTrue($this->em->find(Restriction::class, $valeur->getId())->isActif());
+        static::assertTrue(self::nonNull($this->em->find(Restriction::class, $valeur->getId()))->isActif());
     }
 
     public function testFusionReporteLesChoixSansDoublonEtSupprimeLaSource(): void
@@ -158,9 +162,9 @@ class RestrictionGestionTest extends WebTestCase
         static::assertResponseRedirects('/restriction/list');
         static::assertFalse($this->existe($sourceId));
         foreach ([$seulementSource, $lesDeux] as $user) {
-            $restrictions = $this->em->find(User::class, $user->getId())->getRestrictions();
+            $restrictions = self::nonNull($this->em->find(User::class, $user->getId()))->getRestrictions();
             static::assertCount(1, $restrictions);
-            static::assertSame($cible->getId(), $restrictions->first()->getId());
+            static::assertSame(self::nonNull($cible)->getId(), $restrictions->first()->getId());
         }
     }
 

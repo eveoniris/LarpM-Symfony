@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Admin;
 
+use App\Tests\Support\NonNull;
 use App\Entity\ExperienceGain;
 use App\Entity\Message;
 use App\Entity\Personnage;
@@ -21,6 +22,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class AjoutMasseTest extends WebTestCase
 {
+    use NonNull;
+
     public function testNonAdminRefuse(): void
     {
         $client = static::createClient();
@@ -53,9 +56,9 @@ class AjoutMasseTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertSame(13, $em->find(Personnage::class, $vivant->getId())->getXp());
-        static::assertSame(8, $em->find(Personnage::class, $mortCoche->getId())->getXp());
-        static::assertSame(5, $em->find(Personnage::class, $mortNonCoche->getId())->getXp());
+        static::assertSame(13, self::nonNull($em->find(Personnage::class, $vivant->getId()))->getXp());
+        static::assertSame(8, self::nonNull($em->find(Personnage::class, $mortCoche->getId()))->getXp());
+        static::assertSame(5, self::nonNull($em->find(Personnage::class, $mortNonCoche->getId()))->getXp());
 
         $gains = $em->getRepository(ExperienceGain::class)->findBy(['explanation' => 'Récompense test']);
         static::assertCount(2, $gains);
@@ -83,8 +86,9 @@ class AjoutMasseTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         static::assertCount(1, $em->getRepository(RenommeHistory::class)->findBy(['explication' => 'Hommage']));
-        static::assertSame(2, $em->find(Personnage::class, $mort->getId())->getRenomme());
+        static::assertSame(2, self::nonNull($em->find(Personnage::class, $mort->getId()))->getRenomme());
         $chrono = $em->getRepository(PersonnageChronologie::class)->findOneBy(['evenement' => 'Tombé au combat']);
+        static::assertNotNull($chrono);
         static::assertSame(1450, $chrono->getAnnee());
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Bonus;
 use App\Entity\GroupeBonus;
 use App\Entity\PersonnageBonus;
@@ -24,6 +25,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class PersonnageBonusEffectiveTest extends KernelTestCase
 {
+    use NonNull;
+
     private PersonnageRessourceService $personnageRessourceService;
     private EntityManagerInterface $em;
 
@@ -140,7 +143,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus(self::nonNull($bonus));
         $ids = array_map(static fn ($p) => $p->getId(), $result);
 
         static::assertContains($p1->getId(), $ids);
@@ -175,7 +178,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus(self::nonNull($bonus));
         $ids = array_map(static fn ($p) => $p->getId(), $result);
 
         static::assertContains($pWith->getId(), $ids);
@@ -201,7 +204,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus(self::nonNull($bonus));
         $ids = array_map(static fn ($p) => $p->getId(), $result);
 
         static::assertContains($personnage->getId(), $ids);
@@ -234,7 +237,7 @@ class PersonnageBonusEffectiveTest extends KernelTestCase
         $this->em->clear();
         $bonus = $this->em->find(Bonus::class, $bonusId);
 
-        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus($bonus);
+        $result = $this->personnageRessourceService->getEffectivePersonnagesForBonus(self::nonNull($bonus));
         $ids = array_map(static fn ($p) => $p->getId(), $result);
         $uniqueIds = array_unique($ids);
 

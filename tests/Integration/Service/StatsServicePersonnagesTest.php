@@ -111,7 +111,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
         ])->addPersonnage($personnage);
         $this->entityManager->flush();
 
-        $row = $this->extract()[$personnage->getId()];
+        $row = $this->extract()[(int) $personnage->getId()];
 
         static::assertSame(5, $row['fam_' . $family->getId()]);
         static::assertSame(1, $row['fam_' . $otherFamily->getId()]);
@@ -122,7 +122,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
         $family = CompetenceFamilyFactory::createOne();
         $personnage = PersonnageFactory::createOne();
 
-        static::assertSame(0, $this->extract()[$personnage->getId()]['fam_' . $family->getId()]);
+        static::assertSame(0, $this->extract()[(int) $personnage->getId()]['fam_' . (int) $family->getId()]);
     }
 
     public function testXpTotalExcludesSuppressionDeCompetence(): void
@@ -136,7 +136,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
             'explanation' => 'Suppression de la compétence X',
         ]);
 
-        $row = $this->extract()[$personnage->getId()];
+        $row = $this->extract()[(int) $personnage->getId()];
 
         static::assertSame(30, $row['xpTotal']);
         // Cohérence avec le calcul métier de l'entité.
@@ -147,7 +147,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
     {
         $personnage = PersonnageFactory::createOne();
 
-        static::assertSame(0, $this->extract()[$personnage->getId()]['xpTotal']);
+        static::assertSame(0, $this->extract()[(int) $personnage->getId()]['xpTotal']);
     }
 
     public function testDeadCharactersAreCountedPerPlayerAndRepeatedOnEachRow(): void
@@ -160,12 +160,12 @@ class StatsServicePersonnagesTest extends KernelTestCase
 
         $rows = $this->extract();
 
-        static::assertSame(2, $rows[$vivant->getId()]['nbPersosMortsJoueur']);
-        static::assertSame(2, $rows[$mort1->getId()]['nbPersosMortsJoueur']);
-        static::assertSame(2, $rows[$mort2->getId()]['nbPersosMortsJoueur']);
+        static::assertSame(2, $rows[(int) $vivant->getId()]['nbPersosMortsJoueur']);
+        static::assertSame(2, $rows[(int) $mort1->getId()]['nbPersosMortsJoueur']);
+        static::assertSame(2, $rows[(int) $mort2->getId()]['nbPersosMortsJoueur']);
         // Son propre joueur n'a qu'un personnage mort : le sien.
-        static::assertSame(1, $rows[$autreJoueur->getId()]['nbPersosMortsJoueur']);
-        static::assertNotSame($user->getId(), $rows[$autreJoueur->getId()]['userId']);
+        static::assertSame(1, $rows[(int) $autreJoueur->getId()]['nbPersosMortsJoueur']);
+        static::assertNotSame($user->getId(), $rows[(int) $autreJoueur->getId()]['userId']);
     }
 
     public function testDeadCountIgnoresDeadCharactersWithoutPlayer(): void
@@ -173,7 +173,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
         $vivant = PersonnageFactory::createOne(['vivant' => true]);
         PersonnageFactory::createOne(['vivant' => false, 'user' => null]);
 
-        static::assertSame(0, $this->extract()[$vivant->getId()]['nbPersosMortsJoueur']);
+        static::assertSame(0, $this->extract()[(int) $vivant->getId()]['nbPersosMortsJoueur']);
     }
 
     public function testPnjIsReadFromTheMostRecentParticipation(): void
@@ -198,7 +198,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
         ]);
 
         static::assertTrue($billetPnj->isPnj());
-        static::assertTrue((bool) $this->extract()[$personnage->getId()]['pnj']);
+        static::assertTrue((bool) $this->extract()[(int) $personnage->getId()]['pnj']);
     }
 
     public function testPnjIsFalseWithAPnjTicketOnAnOlderParticipation(): void
@@ -221,14 +221,14 @@ class StatsServicePersonnagesTest extends KernelTestCase
             'billet' => BilletFactory::createOne(['label' => 'Joueur standard', 'gn' => $gnRecent]),
         ]);
 
-        static::assertFalse((bool) $this->extract()[$personnage->getId()]['pnj']);
+        static::assertFalse((bool) $this->extract()[(int) $personnage->getId()]['pnj']);
     }
 
     public function testPnjIsFalseWithoutParticipation(): void
     {
         $personnage = PersonnageFactory::createOne();
 
-        static::assertFalse((bool) $this->extract()[$personnage->getId()]['pnj']);
+        static::assertFalse((bool) $this->extract()[(int) $personnage->getId()]['pnj']);
     }
 
     public function testClasseUsesMasculinLabelForMasculinGenre(): void
@@ -239,7 +239,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
             'genre' => GenreFactory::createOne(['label' => 'Masculin']),
         ]);
 
-        static::assertSame('Chevalier', $this->extract()[$personnage->getId()]['classe']);
+        static::assertSame('Chevalier', $this->extract()[(int) $personnage->getId()]['classe']);
     }
 
     public function testClasseUsesFemininLabelForOtherGenres(): void
@@ -250,7 +250,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
             'genre' => GenreFactory::createOne(['label' => 'Féminin']),
         ]);
 
-        static::assertSame('Sorcière', $this->extract()[$personnage->getId()]['classe']);
+        static::assertSame('Sorcière', $this->extract()[(int) $personnage->getId()]['classe']);
     }
 
     public function testClasseUsesMasculinLabelWhenGenreLabelIsMasculin(): void
@@ -263,7 +263,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
             'genre' => GenreFactory::createOne(['label' => 'Masculin']),
         ]);
 
-        static::assertSame('Barbare', $this->extract()[$personnage->getId()]['classe']);
+        static::assertSame('Barbare', $this->extract()[(int) $personnage->getId()]['classe']);
     }
 
     public function testOriginAgeAndRenommeAreExposed(): void
@@ -277,7 +277,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
             'renomme' => 7,
         ]);
 
-        $row = $this->extract()[$personnage->getId()];
+        $row = $this->extract()[(int) $personnage->getId()];
 
         static::assertSame('Terre de Feu', $row['origine']);
         static::assertSame('Adulte', $row['age']);
@@ -292,7 +292,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
         // ce que l'extract doit exposer comme 0.
         $personnage = PersonnageFactory::createOne();
 
-        static::assertSame(0, $this->extract()[$personnage->getId()]['renomme']);
+        static::assertSame(0, $this->extract()[(int) $personnage->getId()]['renomme']);
     }
 
     public function testGnFilterRestrictsToParticipantsOfThatGn(): void
@@ -343,7 +343,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
     {
         $personnage = PersonnageFactory::createOne(['user' => null]);
 
-        $row = $this->extract()[$personnage->getId()];
+        $row = $this->extract()[(int) $personnage->getId()];
 
         static::assertNull($row['userId']);
         static::assertNull($row['email']);
@@ -355,7 +355,7 @@ class StatsServicePersonnagesTest extends KernelTestCase
         $user = UserFactory::createOne(['email' => 'joueur@example.com']);
         $personnage = PersonnageFactory::createOne(['user' => $user]);
 
-        $row = $this->extract()[$personnage->getId()];
+        $row = $this->extract()[(int) $personnage->getId()];
 
         static::assertSame($user->getId(), $row['userId']);
         static::assertSame('joueur@example.com', $row['email']);

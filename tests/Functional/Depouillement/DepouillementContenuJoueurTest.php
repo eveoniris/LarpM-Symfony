@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\Participant;
 use App\Entity\User;
@@ -26,6 +27,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 // @mago-expect lint:too-many-methods
 class DepouillementContenuJoueurTest extends WebTestCase
 {
+    use NonNull;
+
     private function beta(): User
     {
         return UserFactory::createOne(['username' => 'moi', 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST']]);
@@ -133,6 +136,7 @@ class DepouillementContenuJoueurTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $relu = $em->find(Depouillement::class, $depouillement->getId());
+        static::assertNotNull($relu);
         static::assertSame(4, $relu->getDonnees()['contenu_joueur']['surplus']['bois']);
         static::assertTrue($relu->getDonnees()['contenu_joueur']['pieces']['fiche_personnage']);
         static::assertStringContainsString('[Introuvable] Sort de feu inconnu', (string) $relu->getRemarques());
@@ -244,7 +248,7 @@ class DepouillementContenuJoueurTest extends WebTestCase
         static::assertSelectorTextContains('body', 'Entre 0 et 3 pièces d\'or');
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertArrayNotHasKey('contenu_joueur', $em->find(Depouillement::class, $depouillement->getId())->getDonnees());
+        static::assertArrayNotHasKey('contenu_joueur', self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->getDonnees());
     }
 
     public function testQuandLaSaisieEstTermineeLeContenuEstEnLectureSeule(): void
@@ -261,7 +265,7 @@ class DepouillementContenuJoueurTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->find(Depouillement::class, $depouillement->getId())->setStatut(DepouillementStatut::A_VALIDER);
+        self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->setStatut(DepouillementStatut::A_VALIDER);
         $em->flush();
 
         $client->request('GET', $this->actions($depouillement));

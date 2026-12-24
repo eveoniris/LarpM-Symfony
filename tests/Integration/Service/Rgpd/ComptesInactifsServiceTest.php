@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Rgpd;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\User;
 use App\Enum\DemandeDonneesStatut;
@@ -41,6 +42,8 @@ use Twig\Environment;
 // @mago-expect lint:too-many-methods
 final class ComptesInactifsServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private const string SUJET = 'anonymisé pour inactivité';
 
     private Connection $db;
@@ -234,8 +237,8 @@ final class ComptesInactifsServiceTest extends KernelTestCase
         static::assertSame(0, (int) $this->ligne($user)['isEnabled']);
         static::assertNull($this->db->fetchOne('SELECT nom FROM etat_civil WHERE id = (SELECT etat_civil_id FROM user WHERE id = ?)', [$user->getId()]));
         $perso = $this->db->fetchAssociative('SELECT nom, user_id FROM personnage WHERE id = ?', [$personnage]);
-        static::assertNull($perso['user_id'], 'Personnage délié du compte.');
-        static::assertSame($nom, $perso['nom'], 'Nom conservé, même avec un héritier.');
+        static::assertNull(self::nonNull($perso)['user_id'], 'Personnage délié du compte.');
+        static::assertSame($nom, self::nonNull($perso)['nom'], 'Nom conservé, même avec un héritier.');
         static::assertSame([], $this->mails(), 'Aucun mail à l\'anonymisation.');
 
         $this->em->clear();

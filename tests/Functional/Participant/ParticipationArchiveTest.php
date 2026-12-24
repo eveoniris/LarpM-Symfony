@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Participant;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Background;
 use App\Entity\Gn;
 use App\Entity\Groupe;
@@ -30,6 +31,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class ParticipationArchiveTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
     private User $joueur;
@@ -88,7 +91,7 @@ class ParticipationArchiveTest extends WebTestCase
 
     private function joueur(): User
     {
-        return $this->em->getRepository(User::class)->find($this->joueur->getId());
+        return self::nonNull($this->em->getRepository(User::class)->find($this->joueur->getId()));
     }
 
     private function url(): string
@@ -140,7 +143,7 @@ class ParticipationArchiveTest extends WebTestCase
     {
         $membreActuel = $this->em->getRepository(User::class)->findOneBy(['username' => 'membre_actuel']);
 
-        $this->client->loginUser($membreActuel);
+        $this->client->loginUser(self::nonNull($membreActuel));
         $this->client->request('GET', $this->url());
 
         static::assertResponseRedirects('/access_denied');

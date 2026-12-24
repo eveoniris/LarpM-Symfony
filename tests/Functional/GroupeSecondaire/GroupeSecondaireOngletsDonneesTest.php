@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\GroupeSecondaire;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Membre;
 use App\Entity\Personnage;
 use App\Entity\Postulant;
@@ -27,6 +28,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class GroupeSecondaireOngletsDonneesTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -163,7 +166,7 @@ class GroupeSecondaireOngletsDonneesTest extends WebTestCase
         $this->em->flush();
         $this->em->clear();
 
-        return $this->em->getRepository(SecondaryGroup::class)->find($group->getId());
+        return self::nonNull($this->em->getRepository(SecondaryGroup::class)->find($group->getId()));
     }
 
     private function createPersonnage(): Personnage

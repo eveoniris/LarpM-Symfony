@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Personnage;
 use App\Entity\User;
 use App\Tests\Factory\CompetenceFactory;
@@ -29,6 +30,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[Group('functional')]
 class ApiJoueurCompetenceTest extends WebTestCase
 {
+    use NonNull;
+
     public function testSansJetonRenvoie401(): void
     {
         $client = static::createClient();
@@ -57,6 +60,7 @@ class ApiJoueurCompetenceTest extends WebTestCase
 
         static::getContainer()->get(EntityManagerInterface::class)->clear();
         $frais = static::getContainer()->get(EntityManagerInterface::class)->find(Personnage::class, $personnage->getId());
+        static::assertNotNull($frais);
         static::assertLessThan(1000, $frais->getXp());
 
         // Une deuxième fois : la compétence n'est plus disponible.
@@ -70,11 +74,11 @@ class ApiJoueurCompetenceTest extends WebTestCase
         [$user, $personnage, $competence] = $this->scenario(0);
         $auth = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->jeton($user)];
 
-        $this->acheter($client, $personnage, $competence->getId(), $auth);
+        $this->acheter($client, $personnage, (int) $competence->getId(), $auth);
 
         static::assertSame(422, $client->getResponse()->getStatusCode());
         static::getContainer()->get(EntityManagerInterface::class)->clear();
-        static::assertSame(0, static::getContainer()->get(EntityManagerInterface::class)->find(Personnage::class, $personnage->getId())->getXp());
+        static::assertSame(0, self::nonNull(static::getContainer()->get(EntityManagerInterface::class)->find(Personnage::class, $personnage->getId()))->getXp());
     }
 
     public function testPersonnageDunAutreRefuse(): void
@@ -85,7 +89,7 @@ class ApiJoueurCompetenceTest extends WebTestCase
 
         $client->request('GET', '/api/joueur/personnage/' . $personnage->getId() . '/competences/disponibles', [], [], $auth);
         static::assertSame(403, $client->getResponse()->getStatusCode());
-        $this->acheter($client, $personnage, $competence->getId(), $auth);
+        $this->acheter($client, $personnage, (int) $competence->getId(), $auth);
         static::assertSame(403, $client->getResponse()->getStatusCode());
     }
 
@@ -111,7 +115,7 @@ class ApiJoueurCompetenceTest extends WebTestCase
         ParticipantFactory::createOne(['user' => $user, 'gn' => $groupeGn->getGn(), 'groupeGn' => $groupeGn, 'personnage' => $personnage]);
         $auth = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->jeton($user)];
 
-        $this->acheter($client, $personnage, $competence->getId(), $auth);
+        $this->acheter($client, $personnage, (int) $competence->getId(), $auth);
 
         static::assertSame(403, $client->getResponse()->getStatusCode());
         static::assertStringContainsString('groupe_verrouille', (string) $client->getResponse()->getContent());

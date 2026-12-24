@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Enum;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Langue;
 use App\Entity\Personnage;
 use App\Enum\LangueSourceType;
@@ -16,6 +17,8 @@ use PHPUnit\Framework\TestCase;
 #[Group('unit')]
 class LangueSourceTypeTest extends TestCase
 {
+    use NonNull;
+
     public function testLaSourceParentsAUnLibelleEtUneValeurStable(): void
     {
         static::assertSame('PARENTS', LangueSourceType::PARENTS->value);
@@ -44,6 +47,6 @@ class LangueSourceTypeTest extends TestCase
         static::assertNull($personnage->addLangueSource($langue, LangueSourceType::GROUPE));
         static::assertNotNull($personnage->addLangueSource($langue, LangueSourceType::ORIGINE));
         static::assertCount(1, $personnage->getPersonnageLangues());
-        static::assertSame('ORIGINE', $personnage->getPersonnageLangues()->first()->getSource());
+        static::assertSame('ORIGINE', self::nonNull($personnage->getPersonnageLangues()->first())->getSource());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\GroupeGn;
 use App\Enum\DepouillementStatut;
@@ -26,6 +27,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class DepouillementGroupeServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private DepouillementGroupeService $service;
@@ -40,7 +43,7 @@ class DepouillementGroupeServiceTest extends KernelTestCase
     private function enveloppeGroupe(GroupeGn $groupeGn, bool $simulation = true): Depouillement
     {
         $depouillement = (new Depouillement())
-            ->setGn($groupeGn->getGn())
+            ->setGn(self::nonNull($groupeGn->getGn()))
             ->setType(DepouillementType::GROUPE)
             ->setNumero((string) $groupeGn->getGroupe()->getNumero())
             ->setGroupeGn($groupeGn)
@@ -63,9 +66,9 @@ class DepouillementGroupeServiceTest extends KernelTestCase
             'groupeGn' => $groupeGn,
         ]);
         $depouillement = (new Depouillement())
-            ->setGn($groupeGn->getGn())
+            ->setGn(self::nonNull($groupeGn->getGn()))
             ->setType(DepouillementType::JOUEUR)
-            ->setNumero((string) $participant->getPersonnage()->getId())
+            ->setNumero((string) self::nonNull($participant->getPersonnage())->getId())
             ->setParticipant($participant)
             ->setSimulation($simulation)
             ->setDonnees(['contenu_joueur' => ['surplus' => $surplus]]);
@@ -87,7 +90,7 @@ class DepouillementGroupeServiceTest extends KernelTestCase
         $this->service->enregistrerContenuGroupe($enveloppe, $contenu, UserFactory::createOne());
         $this->em->clear();
 
-        $relu = $this->service->lireContenuGroupe($this->em->find(Depouillement::class, $enveloppe->getId()));
+        $relu = $this->service->lireContenuGroupe(self::nonNull($this->em->find(Depouillement::class, $enveloppe->getId())));
 
         static::assertTrue($relu->ficheRetour);
         static::assertSame(3, $relu->materiel['pieges']);
@@ -97,7 +100,7 @@ class DepouillementGroupeServiceTest extends KernelTestCase
         static::assertSame(5, $relu->compteurs['bois']);
         static::assertSame(0, $relu->compteurs['sel']);
         static::assertCount(24, $relu->compteurs);
-        static::assertCount(1, $this->em->find(Depouillement::class, $enveloppe->getId())->getHistories());
+        static::assertCount(1, self::nonNull($this->em->find(Depouillement::class, $enveloppe->getId()))->getHistories());
     }
 
     public function testLeReliquatAdditionneLeGroupeEtLeSurplusDeSesJoueurs(): void

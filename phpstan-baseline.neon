@@ -2845,78 +2845,6 @@ parameters:
 			path: src/Validator/ChainePersonnagesCoherenteValidator.php
 
 		-
-			message: '#^Cannot call method getAnnee\(\) on App\\Entity\\PersonnageChronologie\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Admin/AjoutMasseTest.php
-
-		-
-			message: '#^Cannot call method getRenomme\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Admin/AjoutMasseTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Admin/AjoutMasseTest.php
-
-		-
-			message: '#^Cannot call method getEmail\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Admin/DemandesDonneesAdminSuiviTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Admin\\DemandesDonneesAdminSuiviTest\:\:recharger\(\) should return App\\Entity\\DemandeDonnees but returns App\\Entity\\DemandeDonnees\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Admin/DemandesDonneesAdminSuiviTest.php
-
-		-
-			message: '#^Cannot call method getEmail\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Admin\\DemandesDonneesAdminTest\:\:recharger\(\) should return App\\Entity\\DemandeDonnees but returns App\\Entity\\DemandeDonnees\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Admin/DemandesDonneesAdminTest.php
-
-		-
-			message: '#^Cannot call method getExperienceGains\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Admin/RetraitXpTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: tests/Functional/Admin/RetraitXpTest.php
-
-		-
-			message: '#^Cannot call method isDeleted\(\) on App\\Entity\\ExperienceGain\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Admin/RetraitXpTest.php
-
-		-
-			message: '#^Parameter \#1 \$gain of method App\\Service\\RetraitXpService\:\:retirer\(\) expects App\\Entity\\ExperienceGain, App\\Entity\\ExperienceGain\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Admin/RetraitXpTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Admin/RetraitXpTest.php
-
-		-
 			message: '#^Call to an undefined method object\:\:executeStatement\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -2935,124 +2863,10 @@ parameters:
 			path: tests/Functional/Depouillement/DepouillementContenuGroupeTest.php
 
 		-
-			message: '#^Cannot call method getDonnees\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Depouillement/DepouillementContenuGroupeTest.php
-
-		-
-			message: '#^Cannot call method setStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementContenuGroupeTest.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementContenuGroupeTest.php
-
-		-
-			message: '#^Cannot call method getDonnees\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
-
-		-
-			message: '#^Cannot call method getRemarques\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
-
-		-
-			message: '#^Cannot call method setStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementContenuJoueurTest.php
-
-		-
-			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementDecisionTest.php
-
-		-
-			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 2
-			path: tests/Functional/Depouillement/DepouillementDeclarationListesTest.php
-
-		-
-			message: '#^Cannot call method setStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementEtiquetteTest.php
-
-		-
-			message: '#^Cannot call method getAgeReel\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementHeritierTest.php
-
-		-
-			message: '#^Cannot call method getTirage\(\) on App\\Entity\\Conception\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementHeritierTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementHeritierTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Depouillement/DepouillementJoueurTest.php
-
-		-
-			message: '#^Cannot call method loginUser\(\) on Symfony\\Component\\BrowserKit\\AbstractBrowser\|null\.$#'
-			identifier: method.nonObject
+			message: '#^Call to an undefined method Symfony\\Component\\BrowserKit\\AbstractBrowser\:\:loginUser\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Depouillement/DepouillementOrdresTest.php
-
-		-
-			message: '#^Cannot call method request\(\) on Symfony\\Component\\BrowserKit\\AbstractBrowser\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementOrdresTest.php
-
-		-
-			message: '#^Cannot call method submit\(\) on Symfony\\Component\\BrowserKit\\AbstractBrowser\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementOrdresTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Depouillement\\DepouillementParcoursTest\:\:recharger\(\) should return App\\Entity\\Depouillement but returns App\\Entity\\Depouillement\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
-
-		-
-			message: '#^Parameter \#1 \$depouillement of method App\\Service\\DepouillementService\:\:terminerSaisie\(\) expects App\\Entity\\Depouillement, App\\Entity\\Depouillement\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Tests\\Functional\\Depouillement\\DepouillementParcoursTest\:\:recharger\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
-
-		-
-			message: '#^Parameter \#2 \$utilisateur of method App\\Service\\DepouillementService\:\:terminerSaisie\(\) expects App\\Entity\\User, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Participant\. Use \-\> instead\.$#'
@@ -3061,74 +2875,8 @@ parameters:
 			path: tests/Functional/Depouillement/DepouillementParcoursTest.php
 
 		-
-			message: '#^Cannot call method setStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementPhotoTest.php
-
-		-
-			message: '#^Cannot call method isSimulation\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementSimulationTest.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementStyleTest.php
-
-		-
-			message: '#^Cannot call method getStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementValidationTest.php
-
-		-
-			message: '#^Cannot call method setStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Depouillement/DepouillementValidationTest.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/RetourExportTest.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function fgetcsv expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/RetourExportTest.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/RetourExportTest.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Depouillement/RetourExportTest.php
-
-		-
-			message: '#^Cannot call method request\(\) on Symfony\\Component\\BrowserKit\\AbstractBrowser\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Discord/DiscordInteractionTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''800000000000000009'' and array\<string, array\{id\: string, type\: int, allow\: string, deny\: string\}\> will always evaluate to false\.$#'
 			identifier: method.impossibleType
-			count: 1
-			path: tests/Functional/Discord/DiscordProvisionTest.php
-
-		-
-			message: '#^Cannot call method isDiscordIgnore\(\) on App\\Entity\\SecondaryGroup\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: tests/Functional/Discord/DiscordProvisionTest.php
 
@@ -3139,68 +2887,14 @@ parameters:
 			path: tests/Functional/Discord/DiscordProvisionTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Gn will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Gn/BilletterieRapprochementTest.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Entity\\User\:\:getParticipant\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Gn/BilletterieRapprochementTest.php
-
-		-
-			message: '#^Cannot call method getSubstitutionDescription\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Gn/GnSubstitutionOptionTest.php
-
-		-
-			message: '#^Cannot call method isSubstitutionActive\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Gn/GnSubstitutionOptionTest.php
-
-		-
 			message: '#^Possibly invalid array key type string\|null\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: tests/Functional/Gn/ParticipantsCsvTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\User'' and App\\Entity\\User will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Gn/RestaurationPagesTest.php
-
-		-
-			message: '#^Parameter \#2 \$demandeId of method App\\Tests\\Functional\\Groupe\\GroupeDemandeTest\:\:repondre\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Functional/Groupe/GroupeDemandeTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Groupe\\VerrouillageDeuxNiveauxTest\:\:groupe\(\) should return App\\Entity\\Groupe but returns App\\Entity\\Groupe\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Groupe/VerrouillageDeuxNiveauxTest.php
-
-		-
-			message: '#^Offset ''data'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: tests/Functional/Groupe/VerrouillageDeuxNiveauxTest.php
-
-		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\:\:getQueryCount\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
-
-		-
-			message: '#^Cannot call method getCollector\(\) on Symfony\\Component\\HttpKernel\\Profiler\\Profile\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
 
@@ -3211,64 +2905,10 @@ parameters:
 			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\GroupeSecondaire\\GroupeSecondaireDetailTabsTest\:\:createGroup\(\) should return App\\Entity\\SecondaryGroup but returns App\\Entity\\SecondaryGroup\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Personnage\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\GroupeSecondaire\\GroupeSecondaireOngletsDonneesTest\:\:createGroup\(\) should return App\\Entity\\SecondaryGroup but returns App\\Entity\\SecondaryGroup\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/GroupeSecondaire/GroupeSecondaireOngletsDonneesTest.php
-
-		-
-			message: '#^Cannot call method addPersonnage\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 5
-			path: tests/Functional/InterJeu/InterJeuCrudTest.php
-
-		-
-			message: '#^Cannot call method getParticipations\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuCrudTest.php
-
-		-
-			message: '#^Cannot call method addOrga\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/InterJeu/InterJeuExportTest.php
-
-		-
-			message: '#^Cannot call method addPersonnage\(\) on App\\Entity\\Competence\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/InterJeu/InterJeuExportTest.php
-
-		-
-			message: '#^Cannot call method addPersonnage\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/InterJeu/InterJeuExportTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Symfony\\Bundle\\FrameworkBundle\\KernelBrowser\:\:loginUser\(\) expects Symfony\\Component\\Security\\Core\\User\\UserInterface, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuExportTest.php
-
-		-
-			message: '#^Cannot call method addPersonnage\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuPrintTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
@@ -3277,136 +2917,10 @@ parameters:
 			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
 
 		-
-			message: '#^Cannot call method addOrga\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot call method addPersonnage\(\) on App\\Entity\\Competence\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot call method addPersonnage\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot call method getParticipation\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot call method getParticipations\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot call method getPersonnages\(\) on App\\Entity\\InterJeu\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot call method getRoles\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Symfony\\Bundle\\FrameworkBundle\\KernelBrowser\:\:loginUser\(\) expects Symfony\\Component\\Security\\Core\\User\\UserInterface, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Functional/InterJeu/InterJeuStatutOrgaTest.php
-
-		-
-			message: '#^Cannot access offset ''alerte_inactivite_at'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Cannot access offset ''derniere_manifestation_at'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\ExportDonnees\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Cannot call method getRevoqueLe\(\) on App\\Entity\\ExportDonnees\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Cannot call method getSubject\(\) on Symfony\\Component\\Mime\\RawMessage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Cannot call method getTelechargements\(\) on App\\Entity\\ExportDonnees\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\MesDonnees\\MesDonneesTest\:\:recharger\(\) should return App\\Entity\\DemandeDonnees but returns App\\Entity\\DemandeDonnees\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Parameter \#1 \$email of method Symfony\\Bundle\\FrameworkBundle\\Test\\KernelTestCase\:\:assertEmailAddressContains\(\) expects Symfony\\Component\\Mime\\RawMessage, Symfony\\Component\\Mime\\RawMessage\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/MesDonnees/MesDonneesTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Functional/MesDonnees/TraiterDemandesDonneesCommandTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with arguments 1, array\{\} and ''le lot est respecté'' will always evaluate to false\.$#'
 			identifier: staticMethod.impossibleType
 			count: 1
 			path: tests/Functional/Message/InformationEnvoyerTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Symfony\\Bundle\\FrameworkBundle\\KernelBrowser\:\:loginUser\(\) expects Symfony\\Component\\Security\\Core\\User\\UserInterface, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Message/MessageAffichageExpediteurTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Twig\\\\DestinataireExtension'' and App\\Twig\\DestinataireExtension will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Message/MessageDestinataireTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Service\\\\MailService'' and App\\Service\\MailService will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Message/MessageImportantTest.php
-
-		-
-			message: '#^Offset int\|null might not exist on non\-empty\-array\<int, App\\Service\\MessageMasseDestinataire\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Functional/Message/MessageMasseResolverTest.php
 
 		-
 			message: '#^Parameter \#2 \$ids of method App\\Service\\MessageMasseResolver\:\:resolve\(\) expects list\<int\>, array\{int\|null, 888888\} given\.$#'
@@ -3421,10 +2935,10 @@ parameters:
 			path: tests/Functional/Message/MessageMasseResolverTest.php
 
 		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
 			count: 1
-			path: tests/Functional/Message/MessageMasseResolverTest.php
+			path: tests/Functional/Message/MessageMasseTest.php
 
 		-
 			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
@@ -3433,44 +2947,8 @@ parameters:
 			path: tests/Functional/Message/MessageMasseTest.php
 
 		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Message\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Message/MessageSystemeTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Doctrine\\\\ORM\\\\EntityManagerInterface'' and Doctrine\\ORM\\EntityManager will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Message/MessagesTestCase.php
-
-		-
-			message: '#^Cannot access property \$destinataires on App\\Service\\MessengerEchec\|false\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
-
-		-
-			message: '#^Cannot access property \$erreur on App\\Service\\MessengerEchec\|false\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
-
-		-
-			message: '#^Cannot access property \$id on App\\Service\\MessengerEchec\|false\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
-
-		-
 			message: '#^Offset int\<0, max\>\|null might not exist on list\<App\\Service\\MessengerEchec\>\.$#'
 			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Functional/Messenger/MessengerSurveillanceTest.php
 
@@ -3487,54 +2965,6 @@ parameters:
 			path: tests/Functional/Participant/ChainePersonnagesImpressionTest.php
 
 		-
-			message: '#^Method App\\Tests\\Functional\\Participant\\ChangementPrincipalTest\:\:recharger\(\) should return App\\Entity\\Participant but returns App\\Entity\\Participant\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Participant/ChangementPrincipalTest.php
-
-		-
-			message: '#^Cannot call method getGn\(\) on App\\Entity\\Participant\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
-
-		-
-			message: '#^Cannot call method getPersonnage\(\) on App\\Entity\\Participant\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
-
-		-
-			message: '#^Cannot call method getPersonnageReleve\(\) on App\\Entity\\Participant\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Participant/CreationPersonnageReleveTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Participant\\ParticipationArchiveTest\:\:joueur\(\) should return App\\Entity\\User but returns App\\Entity\\User\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Participant/ParticipationArchiveTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Symfony\\Bundle\\FrameworkBundle\\KernelBrowser\:\:loginUser\(\) expects Symfony\\Component\\Security\\Core\\User\\UserInterface, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Participant/ParticipationArchiveTest.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getId\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -3545,48 +2975,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Participant/TracabiliteChainePersonnagesTest.php
-
-		-
-			message: '#^Offset ''data'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 6
-			path: tests/Functional/Participant/TracabiliteChainePersonnagesTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Personnage/CompetenceAchatTest.php
-
-		-
-			message: '#^Cannot call method getCompetences\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Personnage/CompetenceRetraitXpTest.php
-
-		-
-			message: '#^Cannot call method getCompetencesSansDepense\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Personnage/CompetenceRetraitXpTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Personnage/CompetenceRetraitXpTest.php
-
-		-
-			message: '#^Cannot call method getXpDepense\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Personnage/CompetenceRetraitXpTest.php
-
-		-
-			message: '#^Cannot call method getXpRembourse\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Personnage/CompetenceRetraitXpTest.php
 
 		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
@@ -3601,64 +2989,10 @@ parameters:
 			path: tests/Functional/Personnage/PersonnageTrombineUpdateTest.php
 
 		-
-			message: '#^Cannot call method getTrombineUrl\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
 			count: 1
-			path: tests/Functional/Personnage/PersonnageTrombineUpdateTest.php
-
-		-
-			message: '#^Cannot call method getPersonnageMort\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Personnage/XpReportJoueurTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Personnage/XpReportJoueurTest.php
-
-		-
-			message: '#^Cannot call method getExperienceGain\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Cannot call method getMode\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Cannot call method getVivant\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 7
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Cannot call method getXpReporte\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Cannot call method isDeclare\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
-
-		-
-			message: '#^Parameter \#3 \$cibleId of method App\\Tests\\Functional\\Personnage\\XpReportScenaristeTest\:\:poster\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 9
-			path: tests/Functional/Personnage/XpReportScenaristeTest.php
+			path: tests/Functional/Religion/ReligionNiveauTest.php
 
 		-
 			message: '#^Cannot call method getId\(\) on App\\Entity\\PersonnagesReligions\|null\.$#'
@@ -3667,104 +3001,14 @@ parameters:
 			path: tests/Functional/Religion/ReligionNiveauTest.php
 
 		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Religion\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Cannot call method getIndex\(\) on App\\Entity\\ReligionLevel\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Cannot call method getReligionLevel\(\) on App\\Entity\\PersonnagesReligions\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Offset ''data'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Parameter \#1 \$personnage of method App\\Service\\PersonnageReligionNiveauService\:\:refus\(\) expects App\\Entity\\Personnage, App\\Entity\\Personnage\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Parameter \#2 \$lien of method App\\Service\\PersonnageReligionNiveauService\:\:refus\(\) expects App\\Entity\\PersonnagesReligions, App\\Entity\\PersonnagesReligions\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Cannot call method getMotif\(\) on App\\Entity\\RulebookRevision\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Rulebook/RulebookEditionTest.php
-
-		-
-			message: '#^Cannot call method getRevisions\(\) on App\\Entity\\RulebookRegle\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Rulebook/RulebookEditionTest.php
-
-		-
-			message: '#^Cannot call method getTestsRefs\(\) on App\\Entity\\RulebookRegle\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Rulebook/RulebookEditionTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Rulebook\\RulebookEditionTest\:\:regle\(\) should return App\\Entity\\RulebookRegle but returns App\\Entity\\RulebookRegle\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Rulebook/RulebookEditionTest.php
-
-		-
-			message: '#^Offset ''regle'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Functional/Rulebook/RulebookEditionTest.php
-
-		-
-			message: '#^Cannot call method getNettoyageFaitLe\(\) on App\\Entity\\DemandeDonneesScenariste\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Scenariste/NettoyageDonneesTest.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getContent\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Security/AbstractApiJoueurChoixTestCase.php
 
 		-
-			message: '#^Cannot call method getResponse\(\) on Symfony\\Component\\BrowserKit\\AbstractBrowser\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/AbstractApiJoueurChoixTestCase.php
-
-		-
-			message: '#^Cannot call method request\(\) on Symfony\\Component\\BrowserKit\\AbstractBrowser\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/AbstractApiJoueurChoixTestCase.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Message\|null\.$#'
-			identifier: method.nonObject
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: tests/Functional/Security/AccesRefuseTest.php
 
@@ -3773,102 +3017,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: tests/Functional/Security/AccesRefuseTest.php
-
-		-
-			message: '#^Cannot call method getUser\(\) on App\\Entity\\ApiClient\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiClientAdminTest.php
-
-		-
-			message: '#^Cannot call method isActive\(\) on App\\Entity\\ApiClient\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiClientAdminTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Functional/Security/ApiClientCommandsTest.php
-
-		-
-			message: '#^Cannot call method getDecisionNote\(\) on App\\Entity\\ApiClientRequest\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiClientRequestTest.php
-
-		-
-			message: '#^Cannot call method getStatus\(\) on App\\Entity\\ApiClientRequest\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Security/ApiClientRequestTest.php
-
-		-
-			message: '#^Cannot call method hasTrigger\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Security/ApiJoueurChoixTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Security/ApiJoueurCompetenceTest.php
-
-		-
-			message: '#^Parameter \#3 \$competenceId of method App\\Tests\\Functional\\Security\\ApiJoueurCompetenceTest\:\:acheter\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Functional/Security/ApiJoueurCompetenceTest.php
-
-		-
-			message: '#^Cannot call method hasTrigger\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiJoueurLangueTest.php
-
-		-
-			message: '#^Cannot call method isKnownLanguage\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiJoueurLangueTest.php
-
-		-
-			message: '#^Parameter \#4 \$langueId of method App\\Tests\\Functional\\Security\\ApiJoueurLangueTest\:\:choisir\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Functional/Security/ApiJoueurLangueTest.php
-
-		-
-			message: '#^Cannot call method hasTrigger\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Security/ApiJoueurMagieTest.php
-
-		-
-			message: '#^Cannot call method isKnownDomaine\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiJoueurMagieTest.php
-
-		-
-			message: '#^Cannot call method isKnownSort\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiJoueurMagieTest.php
-
-		-
-			message: '#^Cannot call method hasTrigger\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiJoueurPotionTest.php
-
-		-
-			message: '#^Cannot call method isKnownPotion\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/ApiJoueurPotionTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
@@ -3883,154 +3031,10 @@ parameters:
 			path: tests/Functional/Security/ManifestationConnexionTest.php
 
 		-
-			message: '#^Cannot call method addRestriction\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/RestrictionGestionTest.php
-
-		-
 			message: '#^Cannot call method getId\(\) on App\\Entity\\Restriction\|false\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: tests/Functional/Security/RestrictionGestionTest.php
-
-		-
-			message: '#^Cannot call method getRestrictions\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/RestrictionGestionTest.php
-
-		-
-			message: '#^Cannot call method isActif\(\) on App\\Entity\\Restriction\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Security/RestrictionGestionTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Security\\RestrictionGestionTest\:\:choisir\(\) should return App\\Entity\\User but returns App\\Entity\\User\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Security/RestrictionGestionTest.php
-
-		-
-			message: '#^Cannot call method addRestriction\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/RestrictionsFigeesTest.php
-
-		-
-			message: '#^Cannot call method getRestrictions\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/RestrictionsFigeesTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\Security\\RestrictionsFigeesTest\:\:inscrit\(\) should return App\\Entity\\User but returns App\\Entity\\User\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/Security/RestrictionsFigeesTest.php
-
-		-
-			message: '#^Cannot call method getRestrictions\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Security/UserRestrictionTest.php
-
-		-
-			message: '#^Cannot call method getRestrictionsSaisiesLe\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/Security/UserRestrictionTest.php
-
-		-
-			message: '#^Cannot call method getExperienceGains\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getExperienceUsage\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getExplanation\(\) on App\\Entity\\ExperienceGain\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\ExperienceGain\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getUser\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getXp\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 11
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getXpReporte\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getXpTotal\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method getXpVide\(\) on App\\Entity\\XpReport\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Cannot call method isDeleted\(\) on App\\Entity\\ExperienceGain\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$gain of method App\\Service\\RetraitXpService\:\:retirer\(\) expects App\\Entity\\ExperienceGain, App\\Entity\\ExperienceGain\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$mort of method App\\Service\\XpReportService\:\:reporter\(\) expects App\\Entity\\Personnage, App\\Entity\\Personnage\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$personnage of method App\\Service\\XpReportCalculateur\:\:base\(\) expects App\\Entity\\Personnage, App\\Entity\\Personnage\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$report of method App\\Service\\XpReportService\:\:annuler\(\) expects App\\Entity\\XpReport, App\\Entity\\XpReport\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$beneficiaire of method App\\Service\\XpReportService\:\:reporter\(\) expects App\\Entity\\Personnage, App\\Entity\\Personnage\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Functional/Service/XpReportServiceTest.php
 
 		-
 			message: '#^Parameter \#3 \$repository of class App\\Service\\XpReportService constructor expects App\\Repository\\XpReportRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\XpReport\> given\.$#'
@@ -4039,52 +3043,16 @@ parameters:
 			path: tests/Functional/Service/XpReportServiceTest.php
 
 		-
-			message: '#^Cannot call method getGeojson\(\) on App\\Entity\\Territoire\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Functional/Territoire/TerritoireZonageTest.php
-
-		-
-			message: '#^Cannot call method isUiBeta\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/User/BetaOptInTest.php
-
-		-
-			message: '#^Cannot call method getPassword\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/ChangePasswordTest.php
-
-		-
-			message: '#^Cannot call method setPassword\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/ChangePasswordTest.php
-
-		-
-			message: '#^Method App\\Tests\\Functional\\User\\ChangePasswordTest\:\:creerUtilisateurAvecMotDePasse\(\) should return App\\Entity\\User but returns App\\Entity\\User\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Functional/User/ChangePasswordTest.php
-
-		-
 			message: '#^Method App\\Tests\\Functional\\User\\ChangePasswordTest\:\:hashActuel\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
 			path: tests/Functional/User/ChangePasswordTest.php
 
 		-
-			message: '#^Parameter \#1 \$user of method Symfony\\Component\\PasswordHasher\\Hasher\\UserPasswordHasher\:\:hashPassword\(\) expects Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
 			count: 1
-			path: tests/Functional/User/ChangePasswordTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Symfony\\Component\\PasswordHasher\\Hasher\\UserPasswordHasher\:\:isPasswordValid\(\) expects Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Functional/User/ChangePasswordTest.php
+			path: tests/Functional/User/FicheCompteAccesTest.php
 
 		-
 			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
@@ -4093,129 +3061,15 @@ parameters:
 			path: tests/Functional/User/FicheCompteAccesTest.php
 
 		-
-			message: '#^Cannot call method getPersonnage\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Functional/User/PersonnageActifTest.php
-
-		-
-			message: '#^Cannot call method getRoles\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/RoleBetaTestTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Tests\\Functional\\User\\RoleBetaTestTest\:\:roles\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Functional/User/RoleBetaTestTest.php
-
-		-
-			message: '#^Cannot call method getUiTheme\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/ThemeTest.php
-
-		-
-			message: '#^Cannot call method isUiBeta\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/ThemeTest.php
-
-		-
-			message: '#^Cannot call method isUiLight\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/ThemeTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/ComptesPurgerCommandTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/CronDonneesScriptTest.php
-
-		-
-			message: '#^Cannot call method getPersonnageSecondaire\(\) on App\\Entity\\Participant\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Command/GnLockReferencesCommandesTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Command\\GnLockReferencesCommandesTest\:\:referencesParDefaut\(\) should return App\\Entity\\PersonnageSecondaire but returns App\\Entity\\PersonnageSecondaire\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Command/GnLockReferencesCommandesTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/GnTimelineRunTest.php
-
-		-
 			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, object given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Integration/Command/ImporterDepouillementsTest.php
 
 		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/ImporterDepouillementsTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/PurgerIpBloqueeTest.php
-
-		-
-			message: '#^Cannot call method getIp\(\) on App\\Entity\\LogAction\|null\.$#'
-			identifier: method.nonObject
-			count: 8
-			path: tests/Integration/Command/PurgerLogActionTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/PurgerLogActionTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/PurgerLoginHistoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/PurgerSimulationsDepouillementTest.php
-
-		-
 			message: '#^Method App\\Tests\\Integration\\Command\\RestrictionsFusionnerTest\:\:jeu\(\) should return array\{fruitsDeMer\: int, crustaces\: int, aucuneEtLactose\: int, blague\: int\} but returns array\{fruitsDeMer\: int\|null, crustaces\: int\|null, aucuneEtLactose\: int\|null, blague\: int\|null\}\.$#'
 			identifier: return.type
 			count: 1
-			path: tests/Integration/Command/RestrictionsFusionnerTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/RestrictionsFusionnerTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method App\\Tests\\Integration\\Command\\RestrictionsFusionnerTest\:\:choisir\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
 			path: tests/Integration/Command/RestrictionsFusionnerTest.php
 
 		-
@@ -4225,76 +3079,10 @@ parameters:
 			path: tests/Integration/Command/RestrictionsFusionnerTest.php
 
 		-
-			message: '#^Method App\\Tests\\Integration\\Command\\RestrictionsPurgerTest\:\:utilisateur\(\) should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Command/RestrictionsPurgerTest.php
-
-		-
-			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Command/RestrictionsPurgerTest.php
-
-		-
-			message: '#^Cannot call method getDonnees\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
-			message: '#^Cannot call method getHistories\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
-			message: '#^Cannot call method getStatut\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
-			message: '#^Cannot call method getType\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
-			message: '#^Cannot call method isSimulation\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
 			message: '#^Property App\\Tests\\Integration\\Entity\\DepouillementTest\:\:\$repository \(App\\Repository\\DepouillementRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Integration/Entity/DepouillementTest.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\ORM\\EntityManager\:\:remove\(\) expects object, App\\Entity\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Entity/LoginHistoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Participant\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Entity/ParticipantCascadeDeleteTest.php
-
-		-
-			message: '#^Cannot call method setDateJeu\(\) on App\\Entity\\Gn\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/EventListener/ChangementPrincipalOrigineTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage and ''le personnage n\\''est…'' will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Integration/EventListener/OrigineBonusFigeListenerTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
@@ -4315,12 +3103,6 @@ parameters:
 			path: tests/Integration/Repository/PersonnageFiltresListeTest.php
 
 		-
-			message: '#^Cannot call method getRestrictions\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Repository/RestrictionRepositoryTest.php
-
-		-
 			message: '#^Parameter \#1 \$dejaChoisies of method App\\Repository\\RestrictionRepository\:\:createProposeesQueryBuilder\(\) expects array\<int, App\\Entity\\Restriction\>, array\<int, App\\Entity\\Restriction\|false\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4333,55 +3115,19 @@ parameters:
 			path: tests/Integration/Repository/RestrictionRepositoryTest.php
 
 		-
-			message: '#^Method App\\Tests\\Integration\\Repository\\VieillissementHeritierTest\:\:relire\(\) should return App\\Entity\\Personnage but returns App\\Entity\\Personnage\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Repository/VieillissementHeritierTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Tests\\Integration\\Repository\\VieillissementHeritierTest\:\:relire\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Integration/Repository/VieillissementHeritierTest.php
-
-		-
 			message: '#^Property App\\Tests\\Integration\\Repository\\VieillissementHeritierTest\:\:\$repository \(App\\Repository\\PersonnageRepository\) does not accept Doctrine\\ORM\\EntityRepository\<App\\Entity\\Personnage\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Integration/Repository/VieillissementHeritierTest.php
 
 		-
-			message: '#^Cannot call method getMotif\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Service/ConceptionServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Integration/Service/ConceptionServiceTest.php
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
 
 		-
 			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
-
-		-
-			message: '#^Cannot call method getPotions\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
-
-		-
-			message: '#^Cannot call method getPrieres\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
-
-		-
-			message: '#^Cannot call method getSorts\(\) on App\\Entity\\Personnage\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
@@ -4399,112 +3145,16 @@ parameters:
 			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
 
 		-
-			message: '#^Parameter \#1 \$depouillement of method App\\Service\\DepouillementContenuService\:\:lireContenuJoueur\(\) expects App\\Entity\\Depouillement, App\\Entity\\Depouillement\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Service/DepouillementContenuServiceTest.php
-
-		-
-			message: '#^Cannot call method getHistories\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementEtiquetteServiceTest.php
-
-		-
-			message: '#^Cannot call method getVivant\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementFinOpusServiceTest.php
-
-		-
-			message: '#^Cannot call method getHistories\(\) on App\\Entity\\Depouillement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementGroupeServiceTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementGroupeServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$depouillement of method App\\Service\\DepouillementGroupeService\:\:lireContenuGroupe\(\) expects App\\Entity\\Depouillement, App\\Entity\\Depouillement\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Service/DepouillementGroupeServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, App\\Entity\\Gn\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Integration/Service/DepouillementGroupeServiceTest.php
-
-		-
-			message: '#^Cannot call method getGn\(\) on App\\Entity\\EnveloppeLigne\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementImportServiceTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementValidationServiceTest.php
-
-		-
-			message: '#^Cannot call method getMotif\(\) on App\\Entity\\DepouillementHistory\|false\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Service/DepouillementValidationServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Service\\DepouillementValidationServiceTest\:\:participantDe\(\) should return App\\Entity\\Participant but returns App\\Entity\\Participant\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Service/DepouillementValidationServiceTest.php
-
-		-
-			message: '#^Offset ''action'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: tests/Integration/Service/DepouillementValidationServiceTest.php
-
-		-
-			message: '#^Offset ''apprentissages'' might not exist on array\<string, mixed\>\|null\.$#'
+			message: '#^Offset ''depouillement_history_id'' might not exist on array\<string, mixed\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: tests/Integration/Service/DepouillementValidationServiceTest.php
-
-		-
-			message: '#^Cannot call method getLock\(\) on App\\Entity\\Groupe\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/GnLockNiveauxTest.php
-
-		-
-			message: '#^Cannot call method isLockStrict\(\) on App\\Entity\\Groupe\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/GnLockNiveauxTest.php
 
 		-
 			message: '#^Property App\\Tests\\Integration\\Service\\GroupeServiceTest\:\:\$entityManager is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
 			path: tests/Integration/Service/GroupeServiceTest.php
-
-		-
-			message: '#^Cannot call method getParent1\(\) on App\\Entity\\PersonnageLignee\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Service/HeritierServiceTest.php
-
-		-
-			message: '#^Cannot call method getParent2\(\) on App\\Entity\\PersonnageLignee\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Service/HeritierServiceTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
@@ -4519,22 +3169,10 @@ parameters:
 			path: tests/Integration/Service/LitteratureTriggersTest.php
 
 		-
-			message: '#^Cannot access property \$value on App\\Enum\\TriggerType\|string\|null\.$#'
+			message: '#^Cannot access property \$value on App\\Enum\\TriggerType\|string\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: tests/Integration/Service/LitteratureTriggersTest.php
-
-		-
-			message: '#^Cannot call method getRenomme\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Integration/Service/NoblesseServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$bonus of method App\\Service\\PersonnageRessourceService\:\:getEffectivePersonnagesForBonus\(\) expects App\\Entity\\Bonus, App\\Entity\\Bonus\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Integration/Service/PersonnageBonusEffectiveTest.php
 
 		-
 			message: '#^Property App\\Tests\\Integration\\Service\\PersonnageServiceTest\:\:\$entityManager is never read, only written\.$#'
@@ -4555,82 +3193,22 @@ parameters:
 			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
 
 		-
-			message: '#^Cannot access offset ''couchage'' on array\<string, mixed\>\|false\.$#'
+			message: '#^Cannot access offset ''confirmationToken'' on array\<string, mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
 
 		-
-			message: '#^Cannot access offset ''email'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\EtatCivil\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:etatCivil\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:personnage\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$auteur of method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:message\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:personnage\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 7
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$personnageId of method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:backgrounds\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method App\\Service\\Rgpd\\AnonymisationService\:\:executer\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 14
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$destinataire of method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:message\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Parameter \#3 \$choixPersonnages of method App\\Service\\Rgpd\\AnonymisationService\:\:executer\(\) expects array\<int, App\\Enum\\PersonnageChoix\>, array\<int\|string, App\\Enum\\PersonnageChoix\> given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: array.invalidKey
-			count: 7
-			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
-
-		-
-			message: '#^Cannot access offset ''user_id'' on array\<string, mixed\>\|false\.$#'
+			message: '#^Cannot access offset ''isEnabled'' on array\<string, mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: tests/Integration/Service/Rgpd/ComptesInactifsServiceTest.php
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''raw_data'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
 
 		-
 			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\ComptesInactifsServiceTest\:\:ligne\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
@@ -4639,124 +3217,16 @@ parameters:
 			path: tests/Integration/Service/Rgpd/ComptesInactifsServiceTest.php
 
 		-
-			message: '#^Parameter \#1 \$userId of method App\\Service\\Rgpd\\ExportDonneesService\:\:collecter\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/ExportDonneesServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$userId of method App\\Service\\Rgpd\\ExportDonneesService\:\:genererZip\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Integration/Service/Rgpd/ExportDonneesServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$destinataire of method App\\Tests\\Integration\\Service\\Rgpd\\ExportDonneesServiceTest\:\:message\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Integration/Service/Rgpd/ExportDonneesServiceTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\ExportDonnees'' and App\\Entity\\ExportDonnees will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
 			path: tests/Integration/Service/Rgpd/ExportLienServiceTest.php
 
 		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\EtatCivil\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:etatCivil\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:personnage\(\) should return array\<string, mixed\> but returns array\<string, mixed\>\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:personnage\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$idCasse of class App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationEchouante constructor expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Parameter \$choix of method App\\Tests\\Integration\\Service\\Rgpd\\TraitementDemandesServiceTest\:\:demande\(\) expects array\<int, App\\Enum\\PersonnageChoix\>, array\<int\|string, App\\Enum\\PersonnageChoix\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: array.invalidKey
-			count: 1
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 7
-			path: tests/Integration/Service/Rgpd/TraitementDemandesServiceTest.php
-
-		-
-			message: '#^Possibly invalid array key type int\|null\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 20
-			path: tests/Integration/Service/StatsServicePersonnagesTest.php
-
-		-
-			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: tests/Integration/Service/VieillissementTest.php
-
-		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with App\\Entity\\User will always evaluate to false\.$#'
 			identifier: staticMethod.impossibleType
 			count: 1
 			path: tests/Unit/Entity/NullableAliasSetterTest.php
-
-		-
-			message: '#^Cannot call method getSource\(\) on App\\Entity\\PersonnageLangues\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/Entity/PersonnageLangueDedoublonnageTest.php
-
-		-
-			message: '#^Cannot call method getTriggerTag\(\) on App\\Entity\\PersonnageLangues\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/Entity/PersonnageLangueDedoublonnageTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Participant\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/Entity/PersonnageOrigineBonusTest.php
-
-		-
-			message: '#^Parameter \#1 \$competenceFamily of method App\\Entity\\BaseClasse\:\:addCompetenceFamilyCreation\(\) expects App\\Entity\\CompetenceFamily, App\\Entity\\CompetenceFamily\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Entity/PersonnageXpDepenseTest.php
 
 		-
 			message: '#^Parameter \#1 \$testsRefs of method App\\Entity\\RulebookRegle\:\:setTestsRefs\(\) expects list\<string\>, array\{3\: ''tests/A\.php'', 7\: ''tests/B\.php''\} given\.$#'
@@ -4771,62 +3241,14 @@ parameters:
 			path: tests/Unit/Enum/LangueSourceTypeTest.php
 
 		-
-			message: '#^Cannot call method getSource\(\) on App\\Entity\\PersonnageLangues\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/Enum/LangueSourceTypeTest.php
-
-		-
 			message: '#^Method App\\Tests\\Unit\\EventListener\\RestrictionsObligatoiresSubscriberTest\:\:messagesApresConnexion\(\) should return list\<string\> but returns array\.$#'
 			identifier: return.type
 			count: 1
 			path: tests/Unit/EventListener/RestrictionsObligatoiresSubscriberTest.php
 
 		-
-			message: '#^Offset ''annee'' might not exist on array\{annee\: float, estimation\: bool, libelle\: string\}\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 3
-			path: tests/Unit/GnDateJeuCalculatorTest.php
-
-		-
-			message: '#^Offset ''estimation'' might not exist on array\{annee\: float, estimation\: bool, libelle\: string\}\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: tests/Unit/GnDateJeuCalculatorTest.php
-
-		-
-			message: '#^Cannot call method format\(\) on DateTimeInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
-
-		-
-			message: '#^Cannot call method getIndex\(\) on App\\Entity\\ReligionLevel\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
-
-		-
 			message: '#^Cannot call method getTimestamp\(\) on DateTimeInterface\|null\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
-
-		-
-			message: '#^Offset ''data'' might not exist on array\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 3
-			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$objet of method App\\Tests\\Unit\\PersonnageReligionNiveauServiceTest\:\:setId\(\) expects object, App\\Entity\\Religion\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
-
-		-
-			message: '#^Parameter \#1 \$personnage of method App\\Service\\PersonnageReligionNiveauService\:\:refus\(\) expects App\\Entity\\Personnage, App\\Entity\\Personnage\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
 
@@ -4865,12 +3287,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Unit/Service/PersonnageVerrouillageGnServiceReferencesTest.php
-
-		-
-			message: '#^Parameter \#1 \$priere of method App\\Entity\\BasePersonnage\:\:addPriere\(\) expects App\\Entity\\Priere, App\\Entity\\Priere\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Unit/Service/PrieresCorrectionServiceTest.php
 
 		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Entity\IpBloquee;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,11 +19,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('integration')]
 class PurgerIpBloqueeTest extends KernelTestCase
 {
+    use NonNull;
+
     private function commande(): CommandTester
     {
         self::bootKernel();
 
-        return new CommandTester((new Application(self::$kernel))->find('app:ip-bloquee:purger'));
+        return new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:ip-bloquee:purger'));
     }
 
     /** @return array{actif: IpBloquee, recemmentExpire: IpBloquee, ancien: IpBloquee} */

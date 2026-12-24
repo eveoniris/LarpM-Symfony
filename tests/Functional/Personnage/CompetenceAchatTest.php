@@ -80,6 +80,7 @@ class CompetenceAchatTest extends WebTestCase
         $personnageId = $personnage->getId();
         $em->clear();
         $fresh = $em->find(\App\Entity\Personnage::class, $personnageId);
+        static::assertNotNull($fresh);
         static::assertLessThan(1000, $fresh->getXp());
     }
 
@@ -114,6 +115,7 @@ class CompetenceAchatTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $fresh = $em->find(\App\Entity\Personnage::class, $personnageId);
+        static::assertNotNull($fresh);
         static::assertSame(0, $fresh->getXp());
     }
 }

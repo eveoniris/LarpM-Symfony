@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Conception;
 use App\Entity\Depouillement;
 use App\Entity\Gn;
@@ -31,6 +32,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class ConceptionServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private ConceptionService $service;
@@ -78,9 +81,9 @@ class ConceptionServiceTest extends KernelTestCase
         $depouillement = $this->enveloppe($gn, $moi);
 
         $conception = $this->service->enregistrer($depouillement, (string) $autre->getId(), UserFactory::createOne());
-        static::assertStringContainsString('Conception enregistrée', $depouillement->getHistories()->last()->getMotif());
+        static::assertStringContainsString('Conception enregistrée', (string) self::nonNull($depouillement->getHistories()->last())->getMotif());
         $this->service->tirer($conception, UserFactory::createOne(), static fn (): int => 20);
-        static::assertStringContainsString('Tirage demandé par le staff', $depouillement->getHistories()->last()->getMotif());
+        static::assertStringContainsString('Tirage demandé par le staff', (string) self::nonNull($depouillement->getHistories()->last())->getMotif());
 
         static::assertSame(20, $conception->getTirage());
         static::assertSame(ConceptionIssue::JUMEAUX, $conception->getIssue());

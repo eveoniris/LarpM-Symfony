@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LogAction;
 use App\Enum\LogActionType;
 use DateTime;
@@ -20,11 +21,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 // @mago-expect lint:too-many-methods
 class PurgerLogActionTest extends KernelTestCase
 {
+    use NonNull;
+
     private function commande(): CommandTester
     {
         self::bootKernel();
 
-        return new CommandTester((new Application(self::$kernel))->find('app:log-action:purger'));
+        return new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:log-action:purger'));
     }
 
     private function creer(EntityManagerInterface $em, LogActionType $type, string $age): LogAction
@@ -137,12 +140,12 @@ class PurgerLogActionTest extends KernelTestCase
         $commande->execute(['--apply' => true]);
         $em->clear();
 
-        static::assertSame('203.0.113.45', $em->find(LogAction::class, $recent)->getIp());
-        static::assertSame('203.0.113.0', $em->find(LogAction::class, $ancien)->getIp());
-        static::assertStringStartsWith('2001:db8:abcd:', (string) $em->find(LogAction::class, $ancienV6)->getIp());
-        static::assertStringNotContainsString('1234', (string) $em->find(LogAction::class, $ancienV6)->getIp());
-        static::assertSame('198.51.100.0', $em->find(LogAction::class, $finEnZero)->getIp());
-        static::assertNull($em->find(LogAction::class, $sansIp)->getIp());
+        static::assertSame('203.0.113.45', self::nonNull($em->find(LogAction::class, $recent))->getIp());
+        static::assertSame('203.0.113.0', self::nonNull($em->find(LogAction::class, $ancien))->getIp());
+        static::assertStringStartsWith('2001:db8:abcd:', (string) self::nonNull($em->find(LogAction::class, $ancienV6))->getIp());
+        static::assertStringNotContainsString('1234', (string) self::nonNull($em->find(LogAction::class, $ancienV6))->getIp());
+        static::assertSame('198.51.100.0', self::nonNull($em->find(LogAction::class, $finEnZero))->getIp());
+        static::assertNull(self::nonNull($em->find(LogAction::class, $sansIp))->getIp());
     }
 
     public function testSimulationNAnonymisePasEtLaCommandeEstIdempotente(): void
@@ -154,12 +157,12 @@ class PurgerLogActionTest extends KernelTestCase
 
         $commande->execute([]);
         $em->clear();
-        static::assertSame('203.0.113.45', $em->find(LogAction::class, $ancien)->getIp());
+        static::assertSame('203.0.113.45', self::nonNull($em->find(LogAction::class, $ancien))->getIp());
 
         $commande->execute(['--apply' => true]);
         $commande->execute(['--apply' => true]);
         $em->clear();
-        static::assertSame('203.0.113.0', $em->find(LogAction::class, $ancien)->getIp());
+        static::assertSame('203.0.113.0', self::nonNull($em->find(LogAction::class, $ancien))->getIp());
         static::assertStringContainsString('0 IP anonymisée(s)', $commande->getDisplay());
     }
 }

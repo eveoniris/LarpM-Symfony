@@ -88,8 +88,8 @@ class DepouillementDeclarationListesTest extends WebTestCase
         static::assertInstanceOf(Depouillement::class, $recharge);
         $contenu = static::getContainer()->get(DepouillementContenuService::class)->lireContenuJoueur($recharge);
         static::assertSame([$langue->getId()], array_map(static fn ($element): ?int => $element->getId(), $contenu->langues));
-        static::assertSame([$connaissance->getId()], array_map(static fn ($element): ?int => $element->getId(), $contenu->connaissances));
-        static::assertSame([$technologie->getId()], array_map(static fn ($element): ?int => $element->getId(), $contenu->technologies));
+        static::assertSame([$connaissance->getId()], array_map(static fn ($element): int => $element->getId(), $contenu->connaissances));
+        static::assertSame([$technologie->getId()], array_map(static fn ($element): int => $element->getId(), $contenu->technologies));
         static::assertSame(4242, $contenu->enseignantTechnologieNumero);
 
         $decisions = DecisionsDeclaration::depuis($recharge->getDonnees());

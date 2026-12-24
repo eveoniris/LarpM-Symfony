@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Participant;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LogAction;
 use App\Entity\Participant;
 use App\Enum\LogActionType;
@@ -31,6 +32,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class TracabiliteChainePersonnagesTest extends WebTestCase
 {
+    use NonNull;
+
     #[TestWith(['personnageReleve', PersonnageRoleType::RELEVE])]
     #[TestWith(['personnageSubstitution', PersonnageRoleType::SUBSTITUTION])]
     public function testLeChoixDUnPersonnageAlternatifEstJournalise(string $route, PersonnageRoleType $role): void
@@ -49,10 +52,10 @@ class TracabiliteChainePersonnagesTest extends WebTestCase
 
         static::assertNotNull($log, 'Aucune entrée de journal pour le changement de rôle.');
         static::assertSame($user->getId(), $log->getUser()?->getId());
-        static::assertSame($role->value, $log->getData()['data']['role']);
-        static::assertNull($log->getData()['data']['avant']);
-        static::assertSame($cible->getId(), $log->getData()['data']['apres']);
-        static::assertSame($participant->getId(), $log->getData()['data']['participant']);
+        static::assertSame($role->value, self::nonNull($log->getData())['data']['role']);
+        static::assertNull(self::nonNull($log->getData())['data']['avant']);
+        static::assertSame($cible->getId(), self::nonNull($log->getData())['data']['apres']);
+        static::assertSame($participant->getId(), self::nonNull($log->getData())['data']['participant']);
     }
 
     public function testUnEnregistrementSansChangementNeJournalisePas(): void
@@ -79,8 +82,8 @@ class TracabiliteChainePersonnagesTest extends WebTestCase
         $log = $this->dernierLog(LogActionType::GROUPE_LOCK);
         static::assertNotNull($log, 'Le verrouillage du groupe n\'est pas journalisé.');
         static::assertSame($scenariste->getId(), $log->getUser()?->getId());
-        static::assertSame($groupe->getId(), $log->getData()['data']['groupe']);
-        static::assertSame('Les Corbeaux', $log->getData()['data']['nom']);
+        static::assertSame($groupe->getId(), self::nonNull($log->getData())['data']['groupe']);
+        static::assertSame('Les Corbeaux', self::nonNull($log->getData())['data']['nom']);
 
         $client->request('GET', '/groupe/' . $groupe->getId() . '/unlock');
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Restriction;
 use App\Entity\User;
 use App\Tests\Factory\UserFactory;
@@ -18,6 +19,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class UserRestrictionTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -76,7 +79,7 @@ class UserRestrictionTest extends WebTestCase
 
         static::assertResponseRedirects();
         $this->em->clear();
-        static::assertCount(2, $this->em->find(User::class, $user->getId())->getRestrictions());
+        static::assertCount(2, self::nonNull($this->em->find(User::class, $user->getId()))->getRestrictions());
     }
 
     public function testAucuneAvecUneRestrictionEstRefuseeDeBoutEnBout(): void
@@ -97,7 +100,7 @@ class UserRestrictionTest extends WebTestCase
 
         static::assertResponseStatusCodeSame(422);
         $this->em->clear();
-        static::assertNull($this->em->find(User::class, $user->getId())->getRestrictionsSaisiesLe());
+        static::assertNull(self::nonNull($this->em->find(User::class, $user->getId()))->getRestrictionsSaisiesLe());
     }
 
     public function testLEtapeTroisDeLInscriptionUtiliseLaListeFermee(): void
@@ -121,6 +124,7 @@ class UserRestrictionTest extends WebTestCase
         static::assertResponseRedirects();
         $this->em->clear();
         $recharge = $this->em->find(User::class, $user->getId());
+        static::assertNotNull($recharge);
         static::assertNotNull($recharge->getRestrictionsSaisiesLe());
         static::assertCount(1, $recharge->getRestrictions());
     }
@@ -134,7 +138,7 @@ class UserRestrictionTest extends WebTestCase
 
         static::assertResponseStatusCodeSame(422);
         $this->em->clear();
-        static::assertNull($this->em->find(User::class, $user->getId())->getRestrictionsSaisiesLe());
+        static::assertNull(self::nonNull($this->em->find(User::class, $user->getId()))->getRestrictionsSaisiesLe());
     }
 
     /** @param list<Restriction> $choix */

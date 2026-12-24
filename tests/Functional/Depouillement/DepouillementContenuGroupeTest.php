@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\User;
 use App\Enum\DepouillementStatut;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementContenuGroupeTest extends WebTestCase
 {
+    use NonNull;
+
     private function beta(): User
     {
         return UserFactory::createOne(['username' => 'moi', 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST']]);
@@ -31,7 +34,7 @@ class DepouillementContenuGroupeTest extends WebTestCase
     {
         $groupeGn = GroupeGnFactory::createOne();
         $depouillement = (new Depouillement())
-            ->setGn($groupeGn->getGn())
+            ->setGn(self::nonNull($groupeGn->getGn()))
             ->setType(DepouillementType::GROUPE)
             ->setNumero((string) $groupeGn->getGroupe()->getNumero())
             ->setGroupeGn($groupeGn)
@@ -111,6 +114,7 @@ class DepouillementContenuGroupeTest extends WebTestCase
 
         $em->clear();
         $relu = $em->find(Depouillement::class, $depouillement->getId());
+        static::assertNotNull($relu);
         static::assertSame(3, $relu->getDonnees()['contenu_groupe']['materiel']['pieges']);
         static::assertTrue($relu->getDonnees()['contenu_groupe']['fiche_retour']);
     }
@@ -148,7 +152,7 @@ class DepouillementContenuGroupeTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->find(Depouillement::class, $depouillement->getId())->setStatut(DepouillementStatut::A_VALIDER);
+        self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->setStatut(DepouillementStatut::A_VALIDER);
         $em->flush();
 
         $client->request('GET', $this->contenu($depouillement));

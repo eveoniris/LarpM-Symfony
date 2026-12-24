@@ -88,6 +88,7 @@ class FicheCompteAccesTest extends WebTestCase
             ->getRepository(LogAction::class)
             ->findBy(['type' => LogActionType::NO_ACCESS->value]);
         static::assertCount(1, $logs);
+        static::assertNotNull($autre);
         static::assertSame($autre->getId(), $logs[0]->getUser()->getId());
     }
 

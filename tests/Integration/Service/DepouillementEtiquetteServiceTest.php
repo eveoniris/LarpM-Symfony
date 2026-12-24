@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\DepouillementEtiquette;
 use App\Entity\Item;
@@ -36,6 +37,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class DepouillementEtiquetteServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private DepouillementEtiquetteService $service;
@@ -380,6 +383,6 @@ class DepouillementEtiquetteServiceTest extends KernelTestCase
         $this->em->clear();
         static::assertNull($this->em->find(DepouillementEtiquette::class, $id));
         // Ajout et suppression.
-        static::assertCount(2, $this->em->find(Depouillement::class, $depouillement->getId())->getHistories());
+        static::assertCount(2, self::nonNull($this->em->find(Depouillement::class, $depouillement->getId()))->getHistories());
     }
 }

@@ -31,7 +31,7 @@ class MessageMasseResolverTest extends KernelTestCase
             ]);
 
         static::assertCount(1, $cibles->destinataires, 'un seul message par joueur, mort compris');
-        static::assertCount(2, $cibles->destinataires[$joueur->getId()]->personnages);
+        static::assertCount(2, $cibles->destinataires[(int) $joueur->getId()]->personnages);
         static::assertSame([$orphelin->getId()], $cibles->sansUser);
         static::assertSame([999_999], $cibles->introuvables);
     }

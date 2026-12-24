@@ -204,6 +204,7 @@ class DepouillementApprentissageServiceTest extends KernelTestCase
         static::assertCount(1, $resultat->ajoutes);
         $apprentissages = $this->em->getRepository(PersonnageApprentissage::class)->findBy(['personnage' => $eleve]);
         static::assertCount(1, $apprentissages);
+        static::assertNotNull($enseignant);
         static::assertSame($enseignant->getId(), $apprentissages[0]->getEnseignant()->getId());
         static::assertSame(800, $apprentissages[0]->getDateEnseignement());
 
@@ -229,6 +230,7 @@ class DepouillementApprentissageServiceTest extends KernelTestCase
         static::assertCount(3, $resultat->ajoutes);
         static::assertSame([], $resultat->ignores);
         $relu = $this->em->find(Personnage::class, $personnage->getId());
+        static::assertNotNull($relu);
         static::assertCount(1, $relu->getSorts());
         static::assertCount(1, $relu->getPrieres());
         static::assertCount(1, $relu->getPotions());

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\CompetenceFamily;
 use App\Entity\Gn;
 use App\Entity\Personnage;
@@ -32,6 +33,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class LitteratureTriggersTest extends KernelTestCase
 {
+    use NonNull;
+
     private CompetenceService $competenceService;
     private PersonnageVerrouillageGnService $verrouillageGnService;
     private EntityManagerInterface $entityManager;
@@ -71,7 +74,7 @@ class LitteratureTriggersTest extends KernelTestCase
         $this->entityManager->refresh($personnage);
 
         // les triggers de langue donnés à l'achat ne nous intéressent pas ici
-        $tags = array_map(static fn (PersonnageTrigger $trigger): string => $trigger->getTag()->value, $personnage->getAllPersonnageTriggers()->toArray());
+        $tags = array_map(static fn (PersonnageTrigger $trigger): string => self::nonNull($trigger->getTag())->value, $personnage->getAllPersonnageTriggers()->toArray());
 
         return array_values(array_filter($tags, static fn (string $tag): bool => str_starts_with($tag, 'SORT') || str_starts_with($tag, 'ALCHIMIE')));
     }

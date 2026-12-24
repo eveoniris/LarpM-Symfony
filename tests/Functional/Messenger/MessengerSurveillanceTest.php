@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Messenger;
 
+use App\Tests\Support\NonNull;
 use App\Service\MessengerSurveillance;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\Group;
@@ -18,6 +19,8 @@ use Symfony\Component\Mime\Email;
 #[Group('functional')]
 class MessengerSurveillanceTest extends WebTestCase
 {
+    use NonNull;
+
     private function mettreEnEchec(): void
     {
         $failed = static::getContainer()->get('messenger.transport.failed');
@@ -41,10 +44,10 @@ class MessengerSurveillanceTest extends WebTestCase
 
         $echecs = $surveillance->echecs();
         $dernier = end($echecs);
-        static::assertSame(['joueur@example.org'], $dernier->destinataires);
-        static::assertSame('SMTP indisponible', $dernier->erreur);
+        static::assertSame(['joueur@example.org'], self::nonNull($dernier)->destinataires);
+        static::assertSame('SMTP indisponible', self::nonNull($dernier)->erreur);
 
-        static::assertTrue($surveillance->supprimer($dernier->id));
+        static::assertTrue($surveillance->supprimer(self::nonNull($dernier)->id));
         static::assertSame($avant + 1, $surveillance->nombreEchecs());
 
         $premier = $surveillance->echecs()[array_key_last($surveillance->echecs())];
@@ -70,7 +73,7 @@ class MessengerSurveillanceTest extends WebTestCase
     {
         static::bootKernel();
         UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SUPER_ADMIN'], 'email' => 'super@example.org']);
-        $application = new Application(static::$kernel);
+        $application = new Application(self::nonNull(static::$kernel));
         $commande = new CommandTester($application->find('app:messenger:alerte'));
 
         $commande->execute([]);

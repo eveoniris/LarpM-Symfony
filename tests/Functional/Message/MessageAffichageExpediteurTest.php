@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Message;
 
+use App\Tests\Support\NonNull;
 use App\Enum\AffichageExpediteur;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
@@ -18,6 +19,8 @@ use Symfony\Component\Mime\Email;
 #[Group('functional')]
 class MessageAffichageExpediteurTest extends MessagesTestCase
 {
+    use NonNull;
+
     /** @return iterable<string, array{AffichageExpediteur, string}> */
     public static function choix(): iterable
     {
@@ -62,7 +65,7 @@ class MessageAffichageExpediteurTest extends MessagesTestCase
 
         // Le gabarit échappe le nom du personnage.
         $this->entityManager()->clear();
-        $client->loginUser($message->getUserRelatedByDestinataire());
+        $client->loginUser(self::nonNull($message->getUserRelatedByDestinataire()));
         $client->request('GET', '/messagerie');
         static::assertResponseIsSuccessful();
         static::assertStringNotContainsString('Le Rouge <b>', (string) $client->getResponse()->getContent());

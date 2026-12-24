@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\InterJeu;
 
+use App\Tests\Support\NonNull;
 use App\Entity\InterJeu;
 use App\Entity\PersonnageChronologie;
 use App\Enum\InterJeuEtat;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class InterJeuCrudTest extends WebTestCase
 {
+    use NonNull;
+
     public function testDetailShowsParticipantCount(): void
     {
         $client = static::createClient();
@@ -72,21 +75,22 @@ class InterJeuCrudTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $interJeuEntity = $em->find(InterJeu::class, $interJeu->getId());
         $personnageEntity = $em->find(\App\Entity\Personnage::class, $personnage->getId());
-        $interJeuEntity->addPersonnage($personnageEntity);
+        static::assertNotNull($interJeuEntity);
+        $interJeuEntity->addPersonnage(self::nonNull($personnageEntity));
         $em->flush();
 
         $client->loginUser($user);
         // Sans jeton CSRF, rien n'est retiré
         $client->request('POST', '/inter-jeu/' . $interJeu->getId() . '/personnage/' . $personnage->getId() . '/remove');
         static::assertResponseRedirects('/inter-jeu/' . $interJeu->getId() . '/personnages');
-        static::assertCount(1, $em->find(InterJeu::class, $interJeu->getId())->getParticipations());
+        static::assertCount(1, self::nonNull($em->find(InterJeu::class, $interJeu->getId()))->getParticipations());
 
         $crawler = $client->request('GET', '/inter-jeu/' . $interJeu->getId() . '/personnages');
         $client->submit($crawler->selectButton('Retirer')->form());
 
         static::assertResponseRedirects('/inter-jeu/' . $interJeu->getId() . '/personnages');
         $em->clear();
-        static::assertCount(0, $em->find(InterJeu::class, $interJeu->getId())->getParticipations());
+        static::assertCount(0, self::nonNull($em->find(InterJeu::class, $interJeu->getId()))->getParticipations());
     }
 
     public function testChronologieButtonAppearsWhenDatePassed(): void
@@ -150,7 +154,8 @@ class InterJeuCrudTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $interJeuEntity = $em->find(InterJeu::class, $interJeu->getId());
         $personnageEntity = $em->find(\App\Entity\Personnage::class, $personnage->getId());
-        $interJeuEntity->addPersonnage($personnageEntity);
+        static::assertNotNull($interJeuEntity);
+        $interJeuEntity->addPersonnage(self::nonNull($personnageEntity));
         $em->flush();
 
         $client->loginUser($user);
@@ -188,9 +193,10 @@ class InterJeuCrudTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $interJeuEntity = $em->find(InterJeu::class, $interJeu->getId());
-        $interJeuEntity->addPersonnage($em->find(\App\Entity\Personnage::class, $inscrit->getId()));
-        $interJeuEntity->addPersonnage($em->find(\App\Entity\Personnage::class, $desiste->getId()), InterJeuParticipantStatut::DESISTE);
-        $interJeuEntity->addPersonnage($em->find(\App\Entity\Personnage::class, $enAttente->getId()), InterJeuParticipantStatut::EN_ATTENTE);
+        static::assertNotNull($interJeuEntity);
+        $interJeuEntity->addPersonnage(self::nonNull($em->find(\App\Entity\Personnage::class, $inscrit->getId())));
+        $interJeuEntity->addPersonnage(self::nonNull($em->find(\App\Entity\Personnage::class, $desiste->getId())), InterJeuParticipantStatut::DESISTE);
+        $interJeuEntity->addPersonnage(self::nonNull($em->find(\App\Entity\Personnage::class, $enAttente->getId())), InterJeuParticipantStatut::EN_ATTENTE);
         $em->flush();
 
         $client->loginUser($user);

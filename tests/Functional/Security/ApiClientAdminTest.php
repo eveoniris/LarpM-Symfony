@@ -69,6 +69,7 @@ class ApiClientAdminTest extends WebTestCase
 
         static::assertResponseRedirects('/admin/api-clients');
         $app = static::getContainer()->get(ApiClientRepository::class)->findOneBy(['name' => 'app-super']);
+        static::assertNotNull($app);
         static::assertFalse($app->isActive());
         static::assertNotContains('ROLE_API_ADMIN', $app->getUser()->getRoles());
     }
