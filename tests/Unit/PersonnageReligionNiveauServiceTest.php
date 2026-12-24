@@ -61,7 +61,7 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         self::assertNull($this->service()->refus($personnage, $lien, 1));
 
         self::assertSame(1, \count($this->appels));
-        self::assertEqualsWithDelta((new DateTime('-10 days'))->getTimestamp(), $this->appels[0][1]->getTimestamp(), 5);
+        self::assertEqualsWithDelta((new DateTime('-10 days'))->getTimestamp(), self::nonNull($this->appels[0][1])->getTimestamp(), 5);
     }
 
     public function testSansGnJoueLaFenetreCourtDepuisToujours(): void

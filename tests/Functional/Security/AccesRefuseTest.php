@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LogAction;
 use App\Enum\LogActionType;
 use App\Security\AccesRefuseJournal;
@@ -16,6 +17,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class AccesRefuseTest extends WebTestCase
 {
+    use NonNull;
+
     private function fichier(): string
     {
         return static::getContainer()->getParameter('kernel.logs_dir') . '/' . AccesRefuseJournal::FILE_NAME;
@@ -40,8 +43,7 @@ class AccesRefuseTest extends WebTestCase
         static::assertStringContainsString($url, (string) file_get_contents($this->fichier()));
         $logs = $em->getRepository(LogAction::class)->findBy(['type' => LogActionType::NO_ACCESS->value]);
         static::assertNotEmpty($logs);
-        static::assertNotNull($intrus);
-        static::assertSame($intrus->getId(), $logs[0]->getUser()->getId());
+        static::assertSame($intrus->getId(), self::nonNull($logs[0]->getUser())->getId());
     }
 
     public function testRefusSansIdentifiantSeulementEnFichier(): void

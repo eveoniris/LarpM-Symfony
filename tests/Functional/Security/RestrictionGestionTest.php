@@ -164,7 +164,7 @@ class RestrictionGestionTest extends WebTestCase
         foreach ([$seulementSource, $lesDeux] as $user) {
             $restrictions = self::nonNull($this->em->find(User::class, $user->getId()))->getRestrictions();
             static::assertCount(1, $restrictions);
-            static::assertSame(self::nonNull($cible)->getId(), $restrictions->first()->getId());
+            static::assertSame(self::nonNull($cible)->getId(), self::nonNull($restrictions->first())->getId());
         }
     }
 

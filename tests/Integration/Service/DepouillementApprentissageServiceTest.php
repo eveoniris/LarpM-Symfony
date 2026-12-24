@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Competence;
 use App\Entity\Depouillement;
 use App\Entity\Domaine;
@@ -39,6 +40,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 // @mago-expect lint:too-many-methods
 class DepouillementApprentissageServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private DepouillementApprentissageService $service;
@@ -204,8 +207,7 @@ class DepouillementApprentissageServiceTest extends KernelTestCase
         static::assertCount(1, $resultat->ajoutes);
         $apprentissages = $this->em->getRepository(PersonnageApprentissage::class)->findBy(['personnage' => $eleve]);
         static::assertCount(1, $apprentissages);
-        static::assertNotNull($enseignant);
-        static::assertSame($enseignant->getId(), $apprentissages[0]->getEnseignant()->getId());
+        static::assertSame($enseignant->getId(), self::nonNull($apprentissages[0]->getEnseignant())->getId());
         static::assertSame(800, $apprentissages[0]->getDateEnseignement());
 
         // Un second passage ne crée pas de doublon pour la même fenêtre de GN.

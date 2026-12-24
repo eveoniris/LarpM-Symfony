@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\User;
 
+use App\Tests\Support\NonNull;
 use App\Entity\User;
 use App\Entity\LogAction;
 use App\Entity\PersonnagesReligions;
@@ -31,6 +32,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class FicheCompteAccesTest extends WebTestCase
 {
+    use NonNull;
+
     public function testChacunOuvreSaFiche(): void
     {
         $client = static::createClient();
@@ -88,8 +91,7 @@ class FicheCompteAccesTest extends WebTestCase
             ->getRepository(LogAction::class)
             ->findBy(['type' => LogActionType::NO_ACCESS->value]);
         static::assertCount(1, $logs);
-        static::assertNotNull($autre);
-        static::assertSame($autre->getId(), $logs[0]->getUser()->getId());
+        static::assertSame($autre->getId(), self::nonNull($logs[0]->getUser())->getId());
     }
 
     public function testMemeGroupeNeDonnePasAcces(): void

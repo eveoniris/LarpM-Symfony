@@ -289,7 +289,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
     private function firstSimpleMember(SecondaryGroup $group): Membre
     {
         foreach ($group->getMembres() as $membre) {
-            if (self::nonNull($membre->getPersonnage())->getId() !== $group->getResponsable()->getId()) {
+            if (self::nonNull($membre->getPersonnage())->getId() !== self::nonNull($group->getResponsable())->getId()) {
                 return $membre;
             }
         }
