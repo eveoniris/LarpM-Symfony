@@ -2887,20 +2887,26 @@ parameters:
 			path: tests/Functional/Discord/DiscordProvisionTest.php
 
 		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Gn will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Gn/BilletterieRapprochementTest.php
+
+		-
 			message: '#^Possibly invalid array key type string\|null\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: tests/Functional/Gn/ParticipantsCsvTest.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\:\:getQueryCount\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Entity\\\\User'' and App\\Entity\\User will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
 			count: 1
-			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
+			path: tests/Functional/Gn/RestaurationPagesTest.php
 
 		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
+			message: '#^Call to an undefined method Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface\:\:getQueryCount\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: tests/Functional/GroupeSecondaire/GroupeSecondaireDetailTabsTest.php
 
@@ -2923,6 +2929,18 @@ parameters:
 			path: tests/Functional/Message/InformationEnvoyerTest.php
 
 		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Twig\\\\DestinataireExtension'' and App\\Twig\\DestinataireExtension will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Message/MessageDestinataireTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''App\\\\Service\\\\MailService'' and App\\Service\\MailService will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Functional/Message/MessageImportantTest.php
+
+		-
 			message: '#^Parameter \#2 \$ids of method App\\Service\\MessageMasseResolver\:\:resolve\(\) expects list\<int\>, array\{int\|null, 888888\} given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2935,16 +2953,10 @@ parameters:
 			path: tests/Functional/Message/MessageMasseResolverTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Doctrine\\\\ORM\\\\EntityManagerInterface'' and Doctrine\\ORM\\EntityManager will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
-			path: tests/Functional/Message/MessageMasseTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Message/MessageMasseTest.php
+			path: tests/Functional/Message/MessagesTestCase.php
 
 		-
 			message: '#^Offset int\<0, max\>\|null might not exist on list\<App\\Service\\MessengerEchec\>\.$#'
@@ -2989,34 +3001,10 @@ parameters:
 			path: tests/Functional/Personnage/PersonnageTrombineUpdateTest.php
 
 		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\PersonnagesReligions\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Religion/ReligionNiveauTest.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getContent\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: tests/Functional/Security/AbstractApiJoueurChoixTestCase.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/Security/AccesRefuseTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/AccesRefuseTest.php
 
 		-
 			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
@@ -3031,12 +3019,6 @@ parameters:
 			path: tests/Functional/Security/ManifestationConnexionTest.php
 
 		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Restriction\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/Security/RestrictionGestionTest.php
-
-		-
 			message: '#^Parameter \#3 \$repository of class App\\Service\\XpReportService constructor expects App\\Repository\\XpReportRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\XpReport\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3047,18 +3029,6 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: tests/Functional/User/ChangePasswordTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\User will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Functional/User/FicheCompteAccesTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\User\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Functional/User/FicheCompteAccesTest.php
 
 		-
 			message: '#^Parameter \#1 \$gn of method App\\Entity\\Depouillement\:\:setGn\(\) expects App\\Entity\\Gn, object given\.$#'
@@ -3083,6 +3053,12 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Integration/Entity/DepouillementTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage and ''le personnage n\\''est…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Integration/EventListener/OrigineBonusFigeListenerTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
@@ -3119,18 +3095,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Integration/Repository/VieillissementHeritierTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotNull\(\) with App\\Entity\\Personnage will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
-
-		-
-			message: '#^Cannot call method getId\(\) on App\\Entity\\Personnage\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Integration/Service/DepouillementApprentissageServiceTest.php
 
 		-
 			message: '#^Parameter \#1 \$depouillementRepository of class App\\Service\\DepouillementEnveloppeResolver constructor expects App\\Repository\\DepouillementRepository, Doctrine\\ORM\\EntityRepository\<App\\Entity\\Depouillement\> given\.$#'
@@ -3211,6 +3175,12 @@ parameters:
 			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
 
 		-
+			message: '#^Parameter \#1 \$id of method App\\Tests\\Integration\\Service\\Rgpd\\AnonymisationServiceTest\:\:personnage\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Integration/Service/Rgpd/AnonymisationServiceTest.php
+
+		-
 			message: '#^Method App\\Tests\\Integration\\Service\\Rgpd\\ComptesInactifsServiceTest\:\:ligne\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -3245,12 +3215,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: tests/Unit/EventListener/RestrictionsObligatoiresSubscriberTest.php
-
-		-
-			message: '#^Cannot call method getTimestamp\(\) on DateTimeInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Unit/PersonnageReligionNiveauServiceTest.php
 
 		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 24 and array\{pieces_argent\: ''Pièces d\\''argent'', pieces_or\: ''Pièces d\\''or'', nb_ingredients\: ''Nombre total d…'', nb_potions\: ''Nombre total de…'', armement\: ''Armement'', chevaux\: ''Chevaux'', fruits_legumes\: ''Fruits et légumes'', matieres_simples\: ''Métaux simples'', \.\.\.\} will always evaluate to true\.$#'

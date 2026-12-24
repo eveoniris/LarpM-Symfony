@@ -114,9 +114,7 @@ final class ReligionNiveauTest extends WebTestCase
 
         // la route n'accepte que « monter » et « descendre »
         $this->client->loginUser($user);
-        static::assertNotNull($personnage);
-        static::assertNotNull($personnage);
-        $this->client->request('POST', '/personnage/' . $personnage->getId() . '/religion/' . $lien->getId() . '/niveau/2');
+        $this->client->request('POST', '/personnage/' . self::nonNull($personnage)->getId() . '/religion/' . self::nonNull($lien)->getId() . '/niveau/2');
         static::assertResponseStatusCodeSame(404);
         static::assertCount(0, $this->logs());
     }
@@ -180,7 +178,7 @@ final class ReligionNiveauTest extends WebTestCase
         $this->client->request('GET', '/personnage/' . $personnage->getId() . '/religion/niveau');
         static::assertResponseRedirects('/access_denied');
 
-        $this->client->request('POST', '/personnage/' . $personnage->getId() . '/religion/' . $lien->getId() . '/niveau/monter');
+        $this->client->request('POST', '/personnage/' . self::nonNull($personnage)->getId() . '/religion/' . self::nonNull($lien)->getId() . '/niveau/monter');
         static::assertResponseRedirects('/access_denied');
         static::assertSame(1, $this->niveau($lien));
         static::assertCount(0, $this->logs());
