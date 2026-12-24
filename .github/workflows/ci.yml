@@ -19,6 +19,7 @@
 #   - lint:yaml, lint:twig, lint:container, doctrine:schema:validate --skip-sync : passent
 #   - PHPUnit                         : passe (2956 tests, 9964 assertions ; run 50322902556 sur main)
 #   - Couverture des lignes           : seuil 59 % (mesure main : 60,70 % ; 27197/44805)
+#   - Migrations sur le schéma d'initialisation (docker/db/initData) : passent
 #
 # NON BLOQUANT (continue-on-error, dette connue)
 #   - Mago lint                       : 94 erreurs, 903 avertissements ; linter-baseline.toml à rafraîchir
@@ -26,8 +27,7 @@
 #                                       téléchargeable hors CI, donc non régénérable en local)
 #   - PHP CS Fixer                    : 142 fichiers à reformater (mesuré en local, PHP 8.5) ; en CI,
 #                                       il s'arrête sur PHP 8.6 (non supporté par CS Fixer 3.95)
-#   - Migrations sur base vide        : non vérifié (pas de MySQL en local) ; base réelle larpm_migr_test
-#                                       (suffixe _test de doctrine.yaml), vérifiée par l'étape ; à rendre bloquant après un run vert
+#   - Schéma vs mapping après migrations : écarts existants
 #
 # NON AJOUTÉ
 #   - Job Playwright : prérequis manquants (pas de package-lock.json, pas de jeu de données de test).
@@ -308,24 +308,29 @@ jobs:
           awk -v c="$pct" -v m="$COVERAGE_MIN_LINES" 'BEGIN { exit !(c + 0 >= m + 0) }' \
             || { echo "::error::Couverture ${pct} % sous le seuil ${COVERAGE_MIN_LINES} %"; exit 1; }
 
-      - name: Migrations sur base vide + synchronisation du schéma
-        # NON BLOQUANT : non vérifié (pas de MySQL en local). Les migrations ne sont pas censées
-        # tourner sur une base vide (voir l'étape précédente). Rendre bloquant après un run vert.
-        continue-on-error: true
+      # Les migrations partent d'un schéma existant, pas d'une base vide : on charge les scripts d'initialisation
+      # Docker (schéma et données anonymisées), puis on applique les migrations qu'ils ne contiennent pas encore.
+      # Base `larpm` : les scripts 4 à 6 la nomment. APP_ENV=dev, sans le suffixe `_test` de doctrine.yaml.
+      - name: Migrations sur le schéma d'initialisation
         env:
-          APP_ENV: test
-        # En env test, doctrine.yaml ajoute le suffixe `_test%env(default::TEST_TOKEN)%` (TEST_TOKEN absent : `_test`).
-        # La base réellement visée est donc `larpm_migr_test` : on la crée, on l'autorise, et on vérifie son nom.
+          APP_ENV: dev
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/larpm?serverVersion=8.4&charset=utf8mb4
         run: |
           set -euo pipefail
-          mysql -h 127.0.0.1 -P 3306 -u root -proot -e "CREATE DATABASE IF NOT EXISTS larpm_migr_test; GRANT ALL PRIVILEGES ON larpm_migr_test.* TO 'admin'@'%'; FLUSH PRIVILEGES;"
-          export DATABASE_URL="mysql://admin:password@127.0.0.1:3306/larpm_migr?serverVersion=8.4&charset=utf8mb4"
-          mkdir -p var
-          php bin/console dbal:run-sql "SELECT DATABASE() AS base" --env=test > var/migr_db.txt
-          cat var/migr_db.txt
-          grep -q "larpm_migr_test" var/migr_db.txt
-          php bin/console doctrine:migrations:migrate --no-interaction --env=test
-          php bin/console doctrine:schema:validate --skip-mapping --env=test
+          mysql -h 127.0.0.1 -P 3306 -u root -proot -e "CREATE DATABASE larpm"
+          for script in docker/db/initData/*.sql; do
+            echo "$script"
+            mysql -h 127.0.0.1 -P 3306 -u root -proot larpm < "$script"
+          done
+          php -d memory_limit=-1 bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Synchronisation du schéma avec le mapping
+        # NON BLOQUANT : écarts existants entre le schéma d'initialisation et le mapping.
+        continue-on-error: true
+        env:
+          APP_ENV: dev
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/larpm?serverVersion=8.4&charset=utf8mb4
+        run: php -d memory_limit=-1 bin/console doctrine:schema:validate --skip-mapping
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
