@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Security;
 
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -67,6 +68,40 @@ class MenuTechniqueTest extends WebTestCase
 
         static::assertNotContains('Technique', $this->menus($crawler));
         static::assertContains('Statistiques', $this->menus($crawler));
-        static::assertSame(['Statistique'], $this->liens($crawler, 'Statistiques'));
+        static::assertSame(['Statistiques'], $this->liens($crawler, 'Statistiques'));
+    }
+
+    public function testAdminVoitLesLogsApplicatifsEtLInstallation(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ADMIN']]));
+
+        $technique = $this->liens($client->request('GET', '/'), 'Technique');
+
+        static::assertContains('Logs applicatifs', $technique);
+        static::assertContains('Installation', $technique);
+    }
+
+    public function testJoueurAccedeASesConnexionsDepuisLeMenu(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+
+        $client->click($client->request('GET', '/')->selectLink('Mes connexions')->link());
+
+        static::assertResponseIsSuccessful();
+    }
+
+    #[TestWith(['ROLE_REDACTEUR'])]
+    #[TestWith(['ROLE_GESTION'])]
+    public function testMenuAdminSansTitreDeSectionHorsAdmin(string $role): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+
+        $crawler = $client->request('GET', '/');
+
+        static::assertContains('Admin', $this->menus($crawler));
+        static::assertCount(0, $crawler->filter('nav .lm-menu-section'));
     }
 }
