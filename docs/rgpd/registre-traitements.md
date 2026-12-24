@@ -11,6 +11,7 @@ Contact RGPD : gestion@eveoniris.com
 |---|---|---|---|
 | Compte sans état civil ou sans personnage | 12 mois sans manifestation (alerte à 11 mois), puis anonymisation | Dernière manifestation | Décision gestion, 2026-12-16 |
 | Profil, état civil, messages, logs de connexion et d'action, registre des demandes | 5 ans | Fin de la relation = dernière manifestation de la personne, sinon date de désactivation pour inactivité | Décision gestion, 2026-12-15 |
+| Journaux techniques sur fichier (`prod-*.log`, `csp-*.log`, `error_acces.log`) : peuvent contenir IP, URL et identifiants | 31 jours | Écriture | `app:journaux:purger` et `app:acces-log:purger`, cron `bin/cron-purge-logs.php` |
 | Pièces comptables et justificatifs de paiement | 10 ans | Clôture de l'exercice | Code de commerce L123-22 (citée par la CNIL), à confirmer. Hors LarpManager : HelloAsso et comptabilité de l'association |
 | Documents fiscaux | 6 ans (ou 10 ans pour les échéances après le 1er janvier 2027, sources divergentes) | Voir texte | Livre des procédures fiscales L102 B, à confirmer |
 | Lutte anti-blanchiment (5 ans après la fin de la relation) | Sans objet pour l'association | | Code monétaire et financier L561-12 : vise les établissements assujettis, portée par HelloAsso |

@@ -102,4 +102,28 @@ class LogReaderServiceTest extends TestCase
 
         static::assertSame('', file_get_contents($this->file));
     }
+
+    public function testLitLesFichiersDatesDuPlusRecentAuPlusAncienEtLesVide(): void
+    {
+        $base = substr($this->file, offset: 0, length: -4);
+        $fichiers = [
+            $this->file => 'ancien',
+            $base . '-2026-10-14.log' => 'hier',
+            $base . '-2026-10-15.log' => 'jour',
+        ];
+        foreach ($fichiers as $fichier => $message) {
+            file_put_contents($fichier, "[2026-10-15T10:00:00+02:00] app.ERROR: {$message} {} []\n");
+        }
+        $service = new LogReaderService($this->file);
+
+        static::assertSame($base . '-2026-10-15.log', $service->getFilename());
+        static::assertSame(['jour {} []', 'hier {} []', 'ancien {} []'], array_column($service->read(10), 'message'));
+        static::assertCount(2, $service->read(2));
+
+        $service->clear();
+        static::assertSame([], $service->read());
+
+        unlink($base . '-2026-10-14.log');
+        unlink($base . '-2026-10-15.log');
+    }
 }
