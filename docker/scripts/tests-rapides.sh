@@ -23,6 +23,11 @@ if [ "$IMAGE" = larpm-tests ]; then
     docker build --quiet --target dev --tag "$IMAGE" . >/dev/null
 fi
 
+# Un volume par version des dépendances : des branches différentes, lancées en même temps, ne se gênent pas.
+empreinte() { cat "$@" | git hash-object --stdin | cut -c1-12; }
+VOLUME_VENDOR="larpm-tests-vendor-$(empreinte composer.json composer.lock)"
+VOLUME_ASSETS="larpm-tests-assets-$(empreinte importmap.php)"
+
 nettoyer() {
     docker rm --force "$ID-tests" "$ID-db" >/dev/null 2>&1 || true
     docker network rm "$ID" >/dev/null 2>&1 || true
@@ -46,14 +51,18 @@ echo
 
 # vendor/ et assets/vendor/ vivent dans des volumes : lus depuis Windows ou macOS, ils sont très lents.
 # public/ et assets/ sont montés plutôt que copiés (plusieurs centaines de Mo).
-docker run --rm --name "$ID-tests" --network "$ID" --entrypoint bash \
-    --env APP_ENV=test --env APP_DEBUG="${APP_DEBUG:-0}" \
+# Seuls les fichiers connus de Git ou à ajouter partent dans le conteneur : ni ignorés (var/, .env*.local, clés,
+# fichiers déposés par l'application), ni public/ et assets/, montés à part.
+git ls-files --cached --others --exclude-standard -z |
+    grep --null-data --invert-match --extended-regexp '^(public/|assets/|\.claude/|nul$)' |
+    docker run --interactive --rm --name "$ID-tests" --network "$ID" --entrypoint bash \
+    --env APP_ENV=test \
     --env DATABASE_URL='mysql://root:tests@db:3306/larpm?serverVersion=8.4' \
     --env JOBS="${JOBS:-}" \
     --volume "$REPO:/src:ro" \
     --volume "$REPO/public:/app/public:ro" \
     --volume "$REPO/assets:/app/assets" \
-    --volume larpm-tests-vendor:/app/vendor \
-    --volume larpm-tests-assets-vendor:/app/assets/vendor \
+    --volume "$VOLUME_VENDOR:/app/vendor" \
+    --volume "$VOLUME_ASSETS:/app/assets/vendor" \
     --workdir /app \
     "$IMAGE" /src/docker/scripts/tests-rapides-conteneur.sh "$@"
