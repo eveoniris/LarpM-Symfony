@@ -460,7 +460,7 @@ final class PersonnageVerrouillageGnService
 
             /** @var Competence $competence */
             foreach ($personnageSecondaire->getCompetences() as $competence) {
-                if ($personnage->hasCompetence($competence)) {
+                if ($personnage->isKnownCompetence($competence)) {
                     continue;
                 }
 

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Command;
 
 use App\Tests\Support\NonNull;
+use App\Entity\Competence;
 use App\Entity\Construction;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageSecondaire;
+use App\Entity\PersonnageSecondaireCompetence;
 use App\Entity\PersonnagesReligions;
 use App\Service\PersonnageVerrouillageGnService;
 use App\Tests\Factory\AgeFactory;
 use App\Tests\Factory\ClasseFactory;
+use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\GenresDeReference;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
@@ -115,6 +118,40 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         static::assertSame('Joueur sans fiche', $personnage->getNom());
         static::assertNotNull($participant);
         static::assertSame($secondaire->getId(), $participant->getPersonnageSecondaire()?->getId());
+    }
+
+    /** Le coût de la compétence de l'archétype est débité du personnage créé, et relancer ne la redonne pas. */
+    public function testLePersonnageParDefautRecoitLesCompetencesDeLArchetype(): void
+    {
+        $this->referencesParDefaut();
+        $competence = CompetenceFactory::createOne();
+        $archetype = self::nonNull($this->em->find(PersonnageSecondaire::class, PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_COMPETENCES_ID));
+        $this->em->persist(
+            (new PersonnageSecondaireCompetence())
+                ->setPersonnageSecondaire($archetype)
+                ->setCompetence($competence),
+        );
+        $gn = GnFactory::createOne(['actif' => true, 'xp_creation' => 20]);
+        $participant = ParticipantFactory::createOne(['gn' => $gn, 'user' => UserFactory::new(), 'groupeGn' => GroupeGnFactory::createOne(['gn' => $gn])]);
+        $this->em->flush();
+        $this->em->clear();
+
+        $tester = $this->commande('app:gn-lock-set-default-character');
+        $tester->execute([]);
+
+        $tester->assertCommandIsSuccessful();
+        $this->em->clear();
+        $personnage = self::nonNull($this->em->find(Participant::class, $participant->getId())?->getPersonnage());
+        static::assertSame(
+            [$competence->getId()],
+            array_values(
+                $personnage
+                    ->getCompetences()
+                    ->map(static fn (Competence $c): ?int => $c->getId())
+                    ->toArray(),
+            ),
+        );
+        static::assertLessThan(20, $personnage->getXp());
     }
 
     public function testLePersonnageParDefautSansClasseDeReferenceEchoueClairement(): void
