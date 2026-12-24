@@ -468,7 +468,7 @@ class ReligionController extends AbstractController
                 return $this->redirectToRoute('religion.detail', ['religion' => $religion->getId()], 303);
             }
 
-            $blasonFilename = hash('md5', $this->getUser()->getUsername() . $filename . time()) . '.' . $extension;
+            $blasonFilename = hash('md5', $this->getUserOrDeny()->getUsername() . $filename . time()) . '.' . $extension;
 
             $imagine = new Imagine();
             $image = $imagine->open($files['blason']->getPathname());

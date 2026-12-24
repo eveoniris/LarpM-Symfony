@@ -53,6 +53,9 @@ class OrigineBonusRepriseTest extends OrigineBonusIntegrationTestCase
         return compact('acquis', 'refuse', 'douteux', 'differe');
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     private function lancer(array $options = []): CommandTester
     {
         $application = new Application(self::$kernel ?? throw new LogicException('Kernel non démarré.'));

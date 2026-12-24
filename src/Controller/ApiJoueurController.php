@@ -149,7 +149,7 @@ class ApiJoueurController extends AbstractController
         $user = $this->getUser();
         $participantsByGn = [];
         foreach ($user->getParticipants() as $p) {
-            $participantsByGn[$p->getGn()->getId()] = $p;
+            $participantsByGn[(int) $p->getGn()->getId()] = $p;
         }
 
         $gns = [];
@@ -160,7 +160,7 @@ class ApiJoueurController extends AbstractController
                 'date_debut' => $gn->getDateDebut()?->format('Y-m-d'),
                 'date_fin' => $gn->getDateFin()?->format('Y-m-d'),
                 'actif' => $gn->getActif(),
-                'inscription' => isset($participantsByGn[$gn->getId()]),
+                'inscription' => isset($participantsByGn[(int) $gn->getId()]),
             ];
         }
 

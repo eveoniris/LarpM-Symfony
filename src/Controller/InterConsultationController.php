@@ -86,7 +86,7 @@ final class InterConsultationController extends AbstractController
             $this->addFlash('warning', 'Ce personnage est déjà dans la liste : proposez plutôt un changement de statut.');
         } else {
             // Le nom du personnage n'est montré à l'orga qu'après validation (pas de lecture de noms par identifiant)
-            $inter->addPersonnage($personnage, InterJeuParticipantStatut::EN_ATTENTE)->proposerAjout($this->getUser());
+            $inter->addPersonnage($personnage, InterJeuParticipantStatut::EN_ATTENTE)->proposerAjout($this->getUserOrDeny());
             $this->entityManager->flush();
             $this->addFlash('success', \sprintf('Ajout du personnage #%d proposé, en attente de validation par la gestion des inter-jeux.', $personnage->getId()));
         }
@@ -119,7 +119,7 @@ final class InterConsultationController extends AbstractController
             $this->entityManager->flush();
             $this->addFlash('success', 'Proposition retirée.');
         } else {
-            $participation->proposer($statut, $this->getUser());
+            $participation->proposer($statut, $this->getUserOrDeny());
             $this->entityManager->flush();
             $this->addFlash('success', \sprintf('Changement proposé (%s), en attente de validation.', $statut->getLabel()));
         }

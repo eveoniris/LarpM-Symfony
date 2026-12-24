@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\GroupeSecondaire;
 
+use App\Entity\User;
 use App\Entity\SecondaryGroup;
 use App\Entity\SecondaryGroupType;
 use App\Tests\Factory\UserFactory;
@@ -82,6 +83,9 @@ class GroupeSecondaireListTest extends WebTestCase
         static::assertSelectorExists('table.table-striped');
     }
 
+    /**
+     * @return User
+     */
     private function admin(bool $beta): object
     {
         $admin = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_GROUPE_TRANSVERSE']]);

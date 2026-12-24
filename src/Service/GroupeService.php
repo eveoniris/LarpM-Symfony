@@ -99,13 +99,13 @@ readonly class GroupeService
             /** @var GroupeHasRessource $groupeRessource */
             foreach ($this->getAllRessource($groupe) as $groupeRessource) {
                 $ressource = $groupeRessource->getRessource();
-                if (!isset($all[$id]['ressources'][$ressource->getId()])) {
-                    $all[$id]['ressources'][$ressource->getId()] = [
+                if (!isset($all[$id]['ressources'][(int) $ressource->getId()])) {
+                    $all[$id]['ressources'][(int) $ressource->getId()] = [
                         'nb' => 0,
                         'label' => strip_tags($ressource->getLabel()),
                     ];
                 }
-                $all[$id]['ressources'][$ressource->getId()]['nb'] += $ressource->getQuantite();
+                $all[$id]['ressources'][(int) $ressource->getId()]['nb'] += $ressource->getQuantite();
             }
 
             /** @var Personnage $personnage */
@@ -269,6 +269,7 @@ readonly class GroupeService
 
     /**
      * @param Collection<int, Bonus>|null $all
+     * @param-out Collection<int, Bonus> $all
      *
      * @return Collection<int, Bonus>
      */
@@ -295,7 +296,7 @@ readonly class GroupeService
 
             $bonus->setSourceTmp('GROUPE');
 
-            if (!$all->containsKey($bonus->getId())) {
+            if (!$all->containsKey((int) $bonus->getId())) {
                 $all->offsetSet($bonus->getId(), $bonus);
             }
         }
@@ -306,6 +307,7 @@ readonly class GroupeService
     /**
      * @param Collection<int, Bonus>|null $all
      * @param array<int, mixed>           $applications
+     * @param-out Collection<int, Bonus> $all
      *
      * @return Collection<int, Bonus>
      */
@@ -354,7 +356,7 @@ readonly class GroupeService
                     continue;
                 }
 
-                if (!$all->containsKey($bonus->getId())) {
+                if (!$all->containsKey((int) $bonus->getId())) {
                     $all->offsetSet($bonus->getId(), $bonus);
                 }
             }
@@ -728,7 +730,7 @@ readonly class GroupeService
 
         $personnagesIds = [];
         foreach ($user->getPersonnages() as $personnage) {
-            $personnagesIds[$personnage->getid()] = $personnage;
+            $personnagesIds[(int) $personnage->getid()] = $personnage;
         }
 
         $groupeOwnerForGn = [];
@@ -737,16 +739,16 @@ readonly class GroupeService
         foreach ($groupe->getGroupeGns() as $groupeGn) {
             $partPersoId = $groupeGn->getParticipant()?->getPersonnage()?->getId();
             if ($partPersoId && isset($personnagesIds[$partPersoId]) && $groupeGn->getGn()->getId()) {
-                $groupeOwnerForGn[$groupeGn->getGn()->getId()] = true;
+                $groupeOwnerForGn[(int) $groupeGn->getGn()->getId()] = true;
             }
 
             /** @var Personnage $personnage */
             foreach ($groupeGn->getPersonnages() as $personnage) {
-                if (!(isset($personnagesIds[$personnage->getId()]) && $groupeGn->getGn()->getId())) {
+                if (!(isset($personnagesIds[(int) $personnage->getId()]) && $groupeGn->getGn()->getId())) {
                     continue;
                 }
 
-                $groupeMemberForGn[$groupeGn->getGn()->getId()] = true;
+                $groupeMemberForGn[(int) $groupeGn->getGn()->getId()] = true;
             }
         }
 
@@ -795,6 +797,9 @@ readonly class GroupeService
         return null !== $groupe && !$this->filterVisibilityForCurrentUser($groupe, new ArrayCollection([$data]))->isEmpty();
     }
 
+    /**
+     * @return ArrayCollection<int, mixed>
+     */
     public function getGroupeDebriefingsVisibleForCurrentUser(Groupe $groupe): ArrayCollection
     {
         return $this->filterVisibilityForCurrentUser($groupe, $groupe->getDebriefings());
@@ -1025,7 +1030,7 @@ readonly class GroupeService
         foreach ($user->getParticipants() as $participant) {
             $ggn = $participant->getGroupeGn();
             if ($ggn && $ggn->getGroupe()->getId() === $groupe->getId()) {
-                $result[$ggn->getId()] = $ggn;
+                $result[(int) $ggn->getId()] = $ggn;
             }
         }
 

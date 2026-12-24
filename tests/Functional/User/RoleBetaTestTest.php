@@ -16,6 +16,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class RoleBetaTestTest extends WebTestCase
 {
+    /**
+     * @return array<int, string>
+     */
     private function roles(int $id): array
     {
         $entityManager = static::getContainer()->get('doctrine')->getManager();

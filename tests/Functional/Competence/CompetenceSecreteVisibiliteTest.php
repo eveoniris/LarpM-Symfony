@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Competence;
 
+use App\Entity\Competence;
 use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\CompetenceFamilyFactory;
 use App\Tests\Factory\LevelFactory;
@@ -122,6 +123,9 @@ class CompetenceSecreteVisibiliteTest extends WebTestCase
         static::assertResponseIsSuccessful();
     }
 
+    /**
+     * @return Competence
+     */
     private function competence(bool $secret): object
     {
         return CompetenceFactory::createOne([

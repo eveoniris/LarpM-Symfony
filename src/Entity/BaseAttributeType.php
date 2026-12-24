@@ -27,7 +27,7 @@ class BaseAttributeType
     protected string $label = '';
 
     /**
-     * @var Collection<int, CompetenceAttribute>|CompetenceAttribute[]
+     * @var Collection<int, CompetenceAttribute>
      */
     #[OneToMany(mappedBy: 'attributeType', targetEntity: CompetenceAttribute::class)]
     #[JoinColumn(name: 'id', referencedColumnName: 'attribute_type_id', nullable: false)]

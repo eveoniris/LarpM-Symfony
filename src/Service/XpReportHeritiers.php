@@ -50,11 +50,11 @@ final readonly class XpReportHeritiers
         foreach ($conceptions as $conception) {
             foreach ($conception->getHeritiers() as $id) {
                 $enfant = $this->entityManager->find(Personnage::class, $id);
-                if (null === $enfant || array_key_exists($enfant->getId(), $lignes)) {
+                if (null === $enfant || array_key_exists((int) $enfant->getId(), $lignes)) {
                     continue;
                 }
                 $ecoules = $this->gnEcoules($conception->getGn(), $maintenant);
-                $lignes[$enfant->getId()] = [
+                $lignes[(int) $enfant->getId()] = [
                     'personnage' => $enfant,
                     'conception' => $conception,
                     'gnEcoules' => $ecoules,
@@ -75,10 +75,10 @@ final readonly class XpReportHeritiers
             ->getResult();
         foreach ($liens as $lien) {
             $enfant = $lien->getPersonnage();
-            if (null === $enfant || array_key_exists($enfant->getId(), $lignes)) {
+            if (null === $enfant || array_key_exists((int) $enfant->getId(), $lignes)) {
                 continue;
             }
-            $lignes[$enfant->getId()] = ['personnage' => $enfant, 'conception' => null, 'gnEcoules' => null, 'ageOk' => false];
+            $lignes[(int) $enfant->getId()] = ['personnage' => $enfant, 'conception' => null, 'gnEcoules' => null, 'ageOk' => false];
         }
 
         return array_values($lignes);

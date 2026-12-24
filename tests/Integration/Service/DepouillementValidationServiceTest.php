@@ -82,6 +82,7 @@ class DepouillementValidationServiceTest extends KernelTestCase
         static::assertNotNull($depouillement->getValidatedAt());
         static::assertSame($validateur->getId(), $depouillement->getValidatedBy()?->getId());
         $historique = $depouillement->getHistories()->first();
+        static::assertNotFalse($historique);
         static::assertSame(DepouillementHistory::ACTION_VALIDATION, $historique->getActionType());
         static::assertSame(DepouillementStatut::A_VALIDER, $historique->getStatutAvant());
         static::assertSame(DepouillementStatut::VALIDE, $historique->getStatutApres());
@@ -136,6 +137,7 @@ class DepouillementValidationServiceTest extends KernelTestCase
         static::assertNull($depouillement->getValidatedAt());
         static::assertNull($depouillement->getValidatedBy());
         $historique = $depouillement->getHistories()->first();
+        static::assertNotFalse($historique);
         static::assertSame(DepouillementStatut::EN_DEPOUILLEMENT, $historique->getStatutApres());
         static::assertSame('Renvoyé au dépouilleur : Il manque la photo des potions.', $historique->getMotif());
         static::assertSame('renvoi', $this->logs()[0]->getData()['action']);

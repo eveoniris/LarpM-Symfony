@@ -463,7 +463,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
                 $this->entityManager->remove($personnageIngredient);
             }
 
-            $random = $form['random']->getData();
+            $random = $form->get('random')->getData();
 
             /*
              *  Gestion des ingrédients alloués au hasard
@@ -604,7 +604,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
                 $this->entityManager->remove($personnageRessource);
             }
 
-            $randomCommun = $form['randomCommun']->getData();
+            $randomCommun = $form->get('randomCommun')->getData();
 
             /*
              *  Gestion des ressources communes alloués au hasard
@@ -623,7 +623,7 @@ final class PersonnageRessourceController extends AbstractPersonnageController
                 }
             }
 
-            $randomRare = $form['randomRare']->getData();
+            $randomRare = $form->get('randomRare')->getData();
 
             /*
              *  Gestion des ressources rares alloués au hasard

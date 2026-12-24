@@ -81,6 +81,9 @@ class PersonnageServiceStaffTest extends TestCase
         );
     }
 
+    /**
+     * @return array<string, array<int, string>>
+     */
     public static function staffRolesProvider(): array
     {
         return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Participant;
 
+use App\Entity\User;
 use App\Entity\Participant;
 use App\Entity\XpReport;
 use App\Tests\Factory\AgeFactory;
@@ -26,6 +27,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('XP-05')]
 class PersonnageNewXpReportTest extends WebTestCase
 {
+    /**
+     * @param User $joueur
+     */
     private function participant(object $joueur): Participant
     {
         $gn = GnFactory::createOne();

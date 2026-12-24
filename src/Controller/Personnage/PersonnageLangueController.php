@@ -431,6 +431,12 @@ final class PersonnageLangueController extends AbstractPersonnageController
                 }
             }
 
+            if (null === $personnageLangue) {
+                $this->addFlash('error', 'La langue n\'a pas pu être ajoutée.');
+
+                return $this->redirectToRoute('personnage.update.langue', ['personnage' => $personnage->getId()], 303);
+            }
+
             $this->entityManager->persist($personnageLangue);
             $this->log($personnageLangue, LogActionType::ADD_LANGUE);
             $this->entityManager->flush();

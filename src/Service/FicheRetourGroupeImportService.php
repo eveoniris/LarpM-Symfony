@@ -123,6 +123,9 @@ class FicheRetourGroupeImportService
         return sprintf('%s/%d/%s', self::UPLOAD_DIR, $gn->getId(), $filename);
     }
 
+    /**
+     * @return list<array<int, string>>
+     */
     private function parseFile(UploadedFile $file): array
     {
         $ext = strtolower($file->getClientOriginalExtension());
@@ -134,6 +137,9 @@ class FicheRetourGroupeImportService
         return $this->parseExcel($file->getPathname());
     }
 
+    /**
+     * @return list<array<int, string>>
+     */
     private function parseCsv(string $path): array
     {
         $rows = [];
@@ -143,7 +149,7 @@ class FicheRetourGroupeImportService
         }
 
         while (false !== ($row = fgetcsv($handle, 0, ',', '"', ''))) {
-            $rows[] = array_map(static fn ($v) => mb_convert_encoding((string) $v, 'UTF-8', 'UTF-8,ISO-8859-1'), $row);
+            $rows[] = array_map(static fn ($v) => (string) mb_convert_encoding((string) $v, 'UTF-8', 'UTF-8,ISO-8859-1'), $row);
         }
 
         fclose($handle);
@@ -151,6 +157,9 @@ class FicheRetourGroupeImportService
         return $rows;
     }
 
+    /**
+     * @return list<array<int, string>>
+     */
     private function parseExcel(string $path): array
     {
         $spreadsheet = IOFactory::load($path);
@@ -168,6 +177,11 @@ class FicheRetourGroupeImportService
         return $rows;
     }
 
+    /**
+     * @param array<int, string> $row
+     *
+     * @return array<int, string>
+     */
     private function normalizeHeaders(array $row): array
     {
         return array_map(static function (string $h): string {
@@ -179,6 +193,9 @@ class FicheRetourGroupeImportService
         }, $row);
     }
 
+    /**
+     * @param array<int, mixed> $row
+     */
     private function isEmptyRow(array $row): bool
     {
         return 0 === count(array_filter($row, static fn ($v) => '' !== trim((string) $v)));
@@ -222,6 +239,11 @@ class FicheRetourGroupeImportService
              WHERE gg.gn = :gn AND g.numero = :numero')->setParameter('gn', $gn)->setParameter('numero', $groupeNumero)->getOneOrNullResult();
     }
 
+    /**
+     * @param array<string, mixed> $data
+     * @param array<int, string> $headers
+     * @param array<int|string, FicheRetourGroupe> $ficheCache
+     */
     private function upsertFiche(
         GroupeGn $groupeGn,
         array $data,
@@ -231,17 +253,11 @@ class FicheRetourGroupeImportService
         string $originalFilename,
         array &$ficheCache,
     ): void {
-        $cacheKey = $groupeGn->getId();
-        if (isset($ficheCache[$cacheKey])) {
-            $fiche = $ficheCache[$cacheKey];
-            $isNew = false;
-        } else {
-            $repo = $this->ficheRetourGroupeRepository;
-            $fiche = $repo->findOneBy(['groupeGn' => $groupeGn]);
-            $isNew = null === $fiche;
-        }
+        $cacheKey = (int) $groupeGn->getId();
+        $fiche = $ficheCache[$cacheKey] ?? $this->ficheRetourGroupeRepository->findOneBy(['groupeGn' => $groupeGn]);
+        $isNew = null === $fiche;
 
-        if ($isNew) {
+        if (null === $fiche) {
             $fiche = new FicheRetourGroupe();
             $fiche->setGroupeGn($groupeGn);
             $fiche->setCreatedBy($user);
@@ -271,6 +287,9 @@ class FicheRetourGroupeImportService
         $this->entityManager->persist($history);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function applyRowData(FicheRetourGroupe $fiche, array $data): void
     {
         foreach ($data as $normalizedHeader => $value) {

@@ -32,7 +32,7 @@ class LitteratureService extends CompetenceService
         $this->applyRules($this->getRules());
 
         // Sort et potion du niveau acheté, absorbés ensuite par le premier GN joué (lockGnGiveLiteratureGnBonus)
-        foreach (self::CHOICE_TAGS[$this->getCompetence()->getLevel()?->getIndex()] ?? [] as $tag) {
+        foreach (self::CHOICE_TAGS[$this->getCompetence()->getLevel()?->getIndex() ?? -1] ?? [] as $tag) {
             $trigger = new PersonnageTrigger();
             $trigger->setPersonnage($this->getPersonnage());
             $trigger->setTag($tag);
@@ -86,7 +86,7 @@ class LitteratureService extends CompetenceService
         $this->removeRules($this->getRules());
 
         // Retire le sort et la potion d'achat restés intacts (ni consommés ni absorbés par un GN)
-        $tags = self::CHOICE_TAGS[$this->getCompetence()->getLevel()?->getIndex()] ?? [];
+        $tags = self::CHOICE_TAGS[$this->getCompetence()->getLevel()?->getIndex() ?? -1] ?? [];
         foreach ($this->getPersonnage()->getPersonnageTriggers() as $trigger) {
             if ($trigger->isAchatNonRattache() && \in_array($trigger->getTag(), $tags, true)) {
                 $trigger->consume('Compétence retirée')->setSource(null);

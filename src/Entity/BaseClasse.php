@@ -54,14 +54,14 @@ abstract class BaseClasse
     protected bool $secrete = false;
 
     /**
-     * @var Collection<int, GroupeClasse>|GroupeClasse[]
+     * @var Collection<int, GroupeClasse>
      */
     #[OneToMany(mappedBy: 'classe', targetEntity: GroupeClasse::class, cascade: ['persist', 'remove'])]
     #[JoinColumn(name: 'id', referencedColumnName: 'classe_id', nullable: false)]
     protected Collection $groupeClasses;
 
     /**
-     * @var Collection<int, Personnage>|Personnage[]
+     * @var Collection<int, Personnage>
      */
     #[OneToMany(mappedBy: 'classe', targetEntity: Personnage::class, cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY')]
     #[JoinColumn(name: 'id', referencedColumnName: 'classe_id', nullable: false)]

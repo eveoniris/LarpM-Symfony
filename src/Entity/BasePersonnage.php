@@ -310,12 +310,12 @@ abstract class BasePersonnage
     protected Collection $PersonnageLigneeParent2;
 
     /**
-     * @var Collection<int, PersonnageBonus>|null
+     * @var Collection<int, PersonnageBonus>
      */
     #[OneToMany(mappedBy: 'personnage', targetEntity: PersonnageBonus::class, cascade: ['persist', 'remove'])]
     #[ORM\JoinTable(name: 'personnage_bonus')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id')]
-    private ?Collection $personnageBonus;
+    private Collection $personnageBonus;
 
     /**
      * @var Collection<int, Espece>
@@ -1082,7 +1082,7 @@ abstract class BasePersonnage
     }
 
     /** @return Collection<int, PersonnageBonus> */
-    public function getPersonnageBonus(): ?Collection
+    public function getPersonnageBonus(): Collection
     {
         return $this->personnageBonus;
     }

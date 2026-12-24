@@ -63,7 +63,7 @@ final readonly class GnChronologieService
                 && null !== $etape->getDatePrevue()
                 && $etape->getVisibilite()->estVisible(fn (Role $role): bool => $this->security->isGranted($role->value))
             ) {
-                $visibles[$etape->getGn()?->getId()][] = $etape;
+                $visibles[(int) $etape->getGn()?->getId()][] = $etape;
             }
         }
 
@@ -83,7 +83,7 @@ final readonly class GnChronologieService
                 $etat = null === $suivant ? 'next' : 'future';
                 $suivant ??= $gn;
             }
-            $opus[] = ['gn' => $gn, 'etat' => $etat, 'etapes' => $visibles[$gn->getId()] ?? []];
+            $opus[] = ['gn' => $gn, 'etat' => $etat, 'etapes' => $visibles[(int) $gn->getId()] ?? []];
         }
 
         return [

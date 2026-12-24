@@ -74,7 +74,7 @@ final readonly class AjoutMasseOrchestrateur
         if (null === $demande->message) {
             return [];
         }
-        $ids = static fn (array $liste): array => array_map(static fn (Personnage $p): int => (int) $p->getId(), $liste);
+        $ids = static fn (array $liste): array => array_values(array_map(static fn (Personnage $p): int => (int) $p->getId(), $liste));
 
         $sansUser = $this->notifier->prevenir($demande, $demande->message->texte, $ids($recoivent))->sansUser;
         if ([] !== $mentions) {

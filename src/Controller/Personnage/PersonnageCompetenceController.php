@@ -67,7 +67,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
         foreach ($availableCompetences as $competence) {
             $cout = $personnageService->getCompetenceCout($personnage, $competence);
             $choices[$competence->getLabel() . ' (cout : ' . $cout . ' xp)'] = $competence->getId();
-            $choiceAttrs[$competence->getId()] = [
+            $choiceAttrs[(int) $competence->getId()] = [
                 'data-label' => (string) $competence->getCompetenceFamily()?->getLabel(),
                 'data-niveau' => (string) $competence->getLevel()?->getLabel(),
                 'data-cout' => (string) $cout,
@@ -104,13 +104,15 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
                 $service = $personnageService->addCompetence($personnage, $competence, false);
             }
 
-            if (!$service->hasErrors()) {
+            if (null !== $service && !$service->hasErrors()) {
                 $this->addFlash('success', 'Votre personnage a été sauvegardé.');
 
                 return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
             }
 
-            $form->get('id')->addError(new FormError($service->getErrorsAsString()));
+            if (null !== $service) {
+                $form->get('id')->addError(new FormError($service->getErrorsAsString()));
+            }
         }
 
         return $this->render('personnage/competence.twig', [

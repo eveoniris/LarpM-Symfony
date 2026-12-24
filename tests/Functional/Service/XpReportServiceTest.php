@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Service;
 
+use App\Entity\User;
 use App\Entity\ExperienceGain;
 use App\Entity\ExperienceUsage;
 use App\Entity\LogAction;
@@ -70,7 +71,11 @@ final class XpReportServiceTest extends KernelTestCase
         return static::getContainer()->get(EntityManagerInterface::class);
     }
 
-    /** Mort avec 8 XP acquis en jeu (création exclue) : tiers 3, moitié 4. */
+    /**
+     * Mort avec 8 XP acquis en jeu (création exclue) : tiers 3, moitié 4.
+     *
+     * @param User $joueur
+     */
     private function mort(object $joueur): Personnage
     {
         $mort = PersonnageFactory::createOne(['user' => $joueur, 'vivant' => false, 'xp' => 25]);

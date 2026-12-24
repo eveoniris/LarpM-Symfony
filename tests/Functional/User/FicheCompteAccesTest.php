@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\User;
 
+use App\Entity\User;
 use App\Entity\LogAction;
 use App\Entity\PersonnagesReligions;
 use App\Enum\LogActionType;
@@ -184,6 +185,10 @@ class FicheCompteAccesTest extends WebTestCase
         static::assertSelectorNotExists('a[href="/user/' . $joueur->getId() . '"]');
     }
 
+    /**
+     * @param User $joueur
+     * @param User $scenariste
+     */
     private function assertVueContact(KernelBrowser $client, object $joueur, object $scenariste): void
     {
         $client->loginUser($joueur);

@@ -94,7 +94,7 @@ final class PersonnageVerrouillageGnService
         /** @var RenommeHistoryRepository $renommeHistoryRepository */
         $renommeHistoryRepository = $this->renommeHistoryRepository;
 
-        $gn ??= $gnRepository->findNext();
+        $gn ??= $gnRepository->findNext() ?? throw new \LogicException('Aucun GN à venir.');
 
         $i = 0;
         foreach ($participantRepository->findAllByCompentenceFamilyLevel($gn, CompetenceFamilyType::NOBILITY, LevelType::EXPERT) as $participant) {
@@ -146,7 +146,7 @@ final class PersonnageVerrouillageGnService
         /** @var ParticipantRepository $participantRepository */
         $participantRepository = $this->participantRepository;
 
-        $gn ??= $gnRepository->findNext();
+        $gn ??= $gnRepository->findNext() ?? throw new \LogicException('Aucun GN à venir.');
 
         // Later optimise get ALL with at least one level and then do bonus per level
 
@@ -394,7 +394,7 @@ final class PersonnageVerrouillageGnService
 
     public function lockGnSetDefaultCharacter(?Gn $gn = null): void
     {
-        $gn ??= $this->gnRepository->findNext();
+        $gn ??= $this->gnRepository->findNext() ?? throw new \LogicException('Aucun GN à venir.');
 
         $participants = $this->participantRepository->findAllWithoutPersonnage($gn);
         if ([] === $participants) {
@@ -478,7 +478,7 @@ final class PersonnageVerrouillageGnService
     {
         $gnRepository = $this->gnRepository;
         $personnageRepository = $this->personnageRepository;
-        $gn ??= $gnRepository->findNext();
+        $gn ??= $gnRepository->findNext() ?? throw new \LogicException('Aucun GN à venir.');
 
         $cache = 0;
         /** @var Personnage $personnage */
@@ -503,7 +503,7 @@ final class PersonnageVerrouillageGnService
         $gnRepository = $this->gnRepository;
         $personnageSecondaireRepository = $this->entityManager->getRepository(PersonnageSecondaire::class);
         $participantRepository = $this->participantRepository;
-        $gn ??= $gnRepository->findNext();
+        $gn ??= $gnRepository->findNext() ?? throw new \LogicException('Aucun GN à venir.');
 
         $participants = $participantRepository->findAllWithoutPersonnageSecondaire($gn);
         if ([] === $participants) {

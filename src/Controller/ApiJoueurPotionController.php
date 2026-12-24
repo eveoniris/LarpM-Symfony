@@ -108,7 +108,8 @@ final class ApiJoueurPotionController extends AbstractController
 
         $logAction = new LogAction();
         $logAction->setDate(new DateTime());
-        $logAction->setUser($this->getUser());
+        $auteur = $this->getUser();
+        $logAction->setUser($auteur instanceof User ? $auteur : null);
         $logAction->setType(LogActionType::ADD_POTION);
         $logAction->setData(['personnage_id' => $personnage->getId(), 'potion' => $potion->getId()]);
         $this->entityManager->persist($logAction);

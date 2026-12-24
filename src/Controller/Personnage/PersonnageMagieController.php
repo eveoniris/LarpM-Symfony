@@ -61,6 +61,10 @@ final class PersonnageMagieController extends AbstractPersonnageController
 
         $potion = $potionRepository->find($potionID);
 
+        if (null === $potion) {
+            throw $this->createNotFoundException('Potion introuvable.');
+        }
+
         $nomPotion = $potion->getLabel();
 
         if ($personnage->isKnownPotion($potion)) {

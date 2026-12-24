@@ -14,11 +14,17 @@ class PlusBilletterieClientTest extends TestCase
 {
     private const string ORGANIZER = 'org1';
 
+    /**
+     * @param callable|array<int, mixed> $responses
+     */
     private function client(callable|array $responses): PlusBilletterieClient
     {
         return new PlusBilletterieClient(new MockHttpClient($responses), 'cle', self::ORGANIZER);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private static function json(array $data, int $status = 200): MockResponse
     {
         return new MockResponse(json_encode($data, JSON_THROW_ON_ERROR), [

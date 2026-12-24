@@ -1,5 +1,5 @@
 parameters:
-    level: 7
+    level: 8
     phpVersion: 80500
     reportUnmatchedIgnoredErrors: true
     paths:
@@ -20,10 +20,37 @@ parameters:
         - src/Manager/RandomColor.php
 
     ignoreErrors:
+        # Entites Doctrine : `$this->champ ?? ''` protege d une propriete typee non initialisee (entite creee sans hydratation), ce n est pas du code mort.
+        - message: '#^Property App\\Entity\\Base\w+::\$\w+ \(.+\) on left side of \?\? is not nullable\.$#'
+          identifier: nullCoalesce.property
+          path: src/Entity/Base*.php
+        # Trait EnumTraits : garde defensive (le trait pourrait etre utilise hors d une enum), is_subclass_of est toujours vrai sur les enums actuelles.
+        - message: '#^Call to function is_subclass_of\(\) with .+ will always evaluate to true\.$#'
+          identifier: function.alreadyNarrowedType
+          path: src/Enum/EnumTraits.php
+        # Voters Symfony : le generique TAttribute/TSubject de Voter n est pas renseigne (mago analyze refuse @extends sur les generiques Symfony).
+        - message: '#^Class .+ extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types: TAttribute, TSubject$#'
+          identifier: missingType.generics
+          path: src/Security/Voter/*
         # Types de formulaire Symfony : le generique TData d AbstractType n est pas renseigne (mago analyze le refuse, donc pas de @extends).
         - message: '#^Class .+ extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types: TData$#'
           identifier: missingType.generics
           path: src/Form/*
+        # Identifiants Doctrine : la propriete $id est affectee par l ORM (generateur), jamais dans le code.
+        - message: '#^Property App\\Entity\\\w+::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+          identifier: property.unusedType
+          path: src/Entity/*
+        # Tests : Form::offsetGet() de DomCrawler renvoie FormField|array<FormField>, mais les champs utilises sont toujours des champs simples.
+        - message: '#^Cannot call method (select|setValue|tick|untick|upload|disableValidation)\(\) on array<array<Symfony\\Component\\DomCrawler\\Field\\FormField>\|Symfony\\Component\\DomCrawler\\Field\\FormField>\|Symfony\\Component\\DomCrawler\\Field\\FormField\.$#'
+          identifier: method.nonObject
+          path: tests/*
+        # Tests : getMailerMessage() renvoie RawMessage|null, les tests de mails attendent un Email.
+        - message: '#^Call to an undefined method Symfony\\Component\\Mime\\RawMessage::(getTo|getSubject|getTextBody|getHtmlBody|getFrom|getCc|getBcc)\(\)\.$#'
+          identifier: method.notFound
+          path: tests/*
+        # FormInterface / FormBuilderInterface : meme raison que ci-dessus, le generique TData reste non renseigne.
+        - message: '#with generic interface Symfony\\Component\\Form\\(FormInterface|FormBuilderInterface) (does not specify its types|but does not specify its types)#'
+          identifier: missingType.generics
         # Doctrine getRepository() returns generic EntityRepository<T>, not the specific repository class.
         # Methods like findNext(), findRare(), findCount(), etc. DO exist on the actual repository classes.
         # Install phpstan/phpstan-doctrine to fix this properly.

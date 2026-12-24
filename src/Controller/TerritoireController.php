@@ -740,7 +740,7 @@ class TerritoireController extends AbstractController
                 return $this->redirectToRoute('territoire.detail', ['territoire' => $territoire->getId()], 303);
             }
 
-            $blasonFilename = hash('md5', $this->getUser()->getUsername() . $filename . time()) . '.' . $extension;
+            $blasonFilename = hash('md5', $this->getUserOrDeny()->getUsername() . $filename . time()) . '.' . $extension;
 
             $imagine = new \Imagine\Gd\Imagine();
             $image = $imagine->open($files['blason']->getPathname());
@@ -775,7 +775,7 @@ class TerritoireController extends AbstractController
          */
         // TODO auto selected existing and check why it's not working
         $bonusChoices = $bonusRepository->findBy(['periode' => BonusPeriode::NATIVE->value], ['titre' => 'ASC']);
-        $currentOrigineBonus = $territoire->getOriginesBonus()?->last() ?: null;
+        $currentOrigineBonus = $territoire->getOriginesBonus()->last() ?: null;
         $currentBonus = $currentOrigineBonus?->getBonus();
         $form = $this
             ->createFormBuilder()

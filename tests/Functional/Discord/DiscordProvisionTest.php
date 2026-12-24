@@ -125,6 +125,7 @@ class DiscordProvisionTest extends WebTestCase
         $this->assertCount(1, $lines, 'Le traitement s\'arrête à la première erreur.');
         $this->assertSame(DiscordProvisionStatus::ERREUR, $lines[0]->status);
         $mapping = $this->guild->getMappings()->first();
+        static::assertNotFalse($mapping);
         $this->assertNotSame('', $mapping->getRoleId(), 'Le rôle créé est conservé.');
         $this->assertNull($mapping->getCategoryId());
 
@@ -207,6 +208,7 @@ class DiscordProvisionTest extends WebTestCase
         $this->service($api)->provision($this->guild, apply: true);
 
         $mapping = $this->guild->getMappings()->first();
+        static::assertNotFalse($mapping);
         $this->assertSame($group->getId(), $mapping->getSecondaryGroup()?->getId());
         $this->assertSame(1232, $mapping->getNumero());
         $this->assertSame('500000000000000001', $mapping->getRoleId());

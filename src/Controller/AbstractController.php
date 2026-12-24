@@ -265,6 +265,12 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
         throw new AccessDeniedException();
     }
 
+    /** Utilisateur connecté, pour les actions qui ne peuvent pas être anonymes. */
+    protected function getUserOrDeny(): User
+    {
+        return $this->getUser() ?? throw $this->createAccessDeniedException();
+    }
+
     /** Allow code completion to User entity instead of Interface (less methods) */
     protected function getUser(): ?User
     {
@@ -349,7 +355,7 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
 
     /**
      * @param string|array<string, string>           $redirect
-     * @param array<int, array<string, string|null>> $breadcrumb
+     * @param array<int, array<string, int|string|null>> $breadcrumb
      */
     protected function genericDelete(
         object $entity,
@@ -503,7 +509,7 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
     }
 
     /**
-     * @param array<int, array<string, string|null>> $breadcrumb
+     * @param array<int, array<string, int|string|null>> $breadcrumb
      * @param array<string, string>                  $routes
      * @param array<string, string>                  $msg
      */

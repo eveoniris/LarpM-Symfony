@@ -224,7 +224,7 @@ class ClasseController extends AbstractController
 
         $affinities = [];
         foreach ($classes as $classe) {
-            $affinities[$classe->getId()] = [
+            $affinities[(int) $classe->getId()] = [
                 'creation' => $classe
                     ->getCompetenceFamilyCreations()
                     ->map(static fn ($f): ?int => $f->getId())

@@ -68,6 +68,7 @@ final class PersonnageRessourceService
 
     /**
      * @param ArrayCollection<int, Bonus>|null $all
+     * @param-out ArrayCollection<int, Bonus> $all
      *
      * @return ArrayCollection<int, Bonus>
      */
@@ -113,7 +114,7 @@ final class PersonnageRessourceService
 
             $bonus->setSourceTmp('ORIGINE');
 
-            if (!$all->containsKey($bonus->getId())) {
+            if (!$all->containsKey((int) $bonus->getId())) {
                 $all->offsetSet($bonus->getId(), $bonus);
             }
         }
@@ -123,6 +124,7 @@ final class PersonnageRessourceService
 
     /**
      * @param Collection<int, Bonus>|null $all
+     * @param-out Collection<int, Bonus> $all
      *
      * @return Collection<int, Bonus>
      */
@@ -143,6 +145,7 @@ final class PersonnageRessourceService
     /**
      * @param Collection<int, Bonus>|null $all
      * @param array<int, mixed>           $application
+     * @param-out Collection<int, Bonus> $all
      *
      * @return Collection<int, Bonus>
      */
@@ -165,6 +168,7 @@ final class PersonnageRessourceService
 
     /**
      * @param Collection<int, Bonus>|null $all
+     * @param-out Collection<int, Bonus> $all
      *
      * @return Collection<int, Bonus>
      */
@@ -197,7 +201,7 @@ final class PersonnageRessourceService
                 $bonus->setSourceTmp('PERSONNEL');
             }
 
-            if (!$all->containsKey($bonus->getId())) {
+            if (!$all->containsKey((int) $bonus->getId())) {
                 $all->offsetSet($bonus->getId(), $bonus);
             }
         }
