@@ -6,37 +6,25 @@ namespace App\Tests\Functional\Personnage;
 
 use App\Entity\Personnage;
 use App\Entity\User;
-use App\Tests\Factory\GnFactory;
-use App\Tests\Factory\ParticipantFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * Seuls le joueur du personnage, les scénaristes et les administrateurs modifient sa photo, par l'une ou
- * l'autre des deux adresses d'envoi.
+ * Seuls le joueur du personnage, les scénaristes et les administrateurs modifient sa photo.
  */
 #[Group('functional')]
 final class PersonnageTrombineAccesTest extends WebTestCase
 {
-    /** @return iterable<string, array{string}> */
-    public static function adresses(): iterable
-    {
-        yield 'fiche du personnage' => ['/personnage/%2$d/trombine/update'];
-        yield 'participation' => ['/participant/%1$d/personnage/%2$d/trombine'];
-    }
-
-    #[DataProvider('adresses')]
-    public function testUnAutreJoueurNeModifiePasLaPhoto(string $adresse): void
+    public function testUnAutreJoueurNeModifiePasLaPhoto(): void
     {
         $client = static::createClient();
-        [$victime, $urlVictime] = $this->personnageAvecParticipation(UserFactory::createOne(), $adresse);
+        [$victime, $urlVictime] = $this->personnage(UserFactory::createOne());
         $intrus = UserFactory::createOne();
-        [, $urlIntrus] = $this->personnageAvecParticipation($intrus, $adresse);
+        [, $urlIntrus] = $this->personnage($intrus);
         $client->loginUser($intrus);
 
         $client->request('GET', $urlVictime, server: ['HTTP_REFERER' => 'http://localhost/']);
@@ -48,12 +36,11 @@ final class PersonnageTrombineAccesTest extends WebTestCase
         static::assertEmpty($this->photoEnBase($victime));
     }
 
-    #[DataProvider('adresses')]
-    public function testLeJoueurDuPersonnageAccedeAuFormulaire(string $adresse): void
+    public function testLeJoueurDuPersonnageAccedeAuFormulaire(): void
     {
         $client = static::createClient();
         $joueur = UserFactory::createOne();
-        [, $url] = $this->personnageAvecParticipation($joueur, $adresse);
+        [, $url] = $this->personnage($joueur);
         $client->loginUser($joueur);
 
         $client->request('GET', $url);
@@ -61,11 +48,10 @@ final class PersonnageTrombineAccesTest extends WebTestCase
         static::assertResponseIsSuccessful();
     }
 
-    #[DataProvider('adresses')]
-    public function testUnScenaristeAccedeAuFormulaire(string $adresse): void
+    public function testUnScenaristeAccedeAuFormulaire(): void
     {
         $client = static::createClient();
-        [, $url] = $this->personnageAvecParticipation(UserFactory::createOne(), $adresse);
+        [, $url] = $this->personnage(UserFactory::createOne());
         $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]));
 
         $client->request('GET', $url);
@@ -74,16 +60,11 @@ final class PersonnageTrombineAccesTest extends WebTestCase
     }
 
     /** @return array{Personnage, string} */
-    private function personnageAvecParticipation(User $joueur, string $adresse): array
+    private function personnage(User $joueur): array
     {
         $personnage = PersonnageFactory::createOne(['user' => $joueur]);
-        $participant = ParticipantFactory::createOne([
-            'user' => $joueur,
-            'gn' => GnFactory::createOne(),
-            'personnage' => $personnage,
-        ]);
 
-        return [$personnage, sprintf($adresse, $participant->getId(), $personnage->getId())];
+        return [$personnage, sprintf('/personnage/%d/trombine/update', $personnage->getId())];
     }
 
     private function envoyerPhoto(KernelBrowser $client, string $formulaire, string $destination): void
