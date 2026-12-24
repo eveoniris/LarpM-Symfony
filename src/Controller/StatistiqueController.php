@@ -1095,7 +1095,7 @@ class StatistiqueController extends AbstractController
             if (Role::USER->value === $role) {
                 continue;
             }
-            $roles[$simple] = $this->statsService->getUsersRole(Role::tryFrom($role))->getResult();
+            $roles[$simple] = $this->statsService->getUsersRole(Role::from($role))->getResult();
         }
 
         return $this->render('statistique/usersRoles.twig', [

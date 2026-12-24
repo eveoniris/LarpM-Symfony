@@ -91,7 +91,7 @@ class DemandeDonnees
     /**
      * Rapport d'exécution : par bloc, supprimé / anonymisé / conservé / en attente, avec la raison.
      *
-     * @var array<string, mixed>|null
+     * @var list<array{bloc: string, statut: string, detail: string, raison: string}>|null
      */
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $rapport = null;
@@ -189,13 +189,13 @@ class DemandeDonnees
         return $this->motifRefus;
     }
 
-    /** @return array<string, mixed>|null */
+    /** @return list<array{bloc: string, statut: string, detail: string, raison: string}>|null */
     public function getRapport(): ?array
     {
         return $this->rapport;
     }
 
-    /** @param array<string, mixed>|null $rapport */
+    /** @param list<array{bloc: string, statut: string, detail: string, raison: string}>|null $rapport */
     public function setRapport(?array $rapport): static
     {
         $this->rapport = $rapport;

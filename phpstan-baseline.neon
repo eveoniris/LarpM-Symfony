@@ -43,12 +43,6 @@ parameters:
 			path: bin/cron-gn-timeline.php
 
 		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: bin/cron-messenger.php
-
-		-
 			message: '#^Cannot access offset 0 on list\<mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -217,12 +211,6 @@ parameters:
 			path: src/Controller/ApiJoueurController.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_filter expects array, Doctrine\\Common\\Collections\\ArrayCollection\<int, App\\Entity\\Potion\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ApiJoueurPotionController.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<T of object\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -265,12 +253,6 @@ parameters:
 			path: src/Controller/DepouillementJoueurController.php
 
 		-
-			message: '#^Call to an undefined method Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface\:\:addListener\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Controller/DiscordController.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\User\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -281,24 +263,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Controller/EspeceController.php
-
-		-
-			message: '#^Parameter \$routes of method App\\Controller\\AbstractController\:\:handleCreateOrUpdate\(\) expects array\<string, string\>, array\<string, string\|false\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/EtatCivilController.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Groupe\> is not subtype of native type Doctrine\\Common\\Collections\\Collection\.$#'
-			identifier: varTag.nativeType
-			count: 1
-			path: src/Controller/GnController.php
-
-		-
-			message: '#^Parameter \#3 \$buildContext of method App\\Service\\PrintService\:\:streamFragments\(\) expects Closure\(object\)\: array\<string, mixed\>, Closure\(App\\Entity\\GroupeGn\)\: array\{groupe\: App\\Entity\\Groupe, richesse\: array\{groupe\: int, pj\: array\<string, int\>, total\: int, breakdown\: list\<array\{type\: string, source\: string, value\: int, detail\: string\}\>\}, ressources\: array\<string, int\>, ingredients\: array\<string, int\>, extends\: false\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GnController.php
 
 		-
 			message: '#^Cannot call method getLabel\(\) on App\\Entity\\ReligionLevel\|null\.$#'
@@ -319,12 +283,6 @@ parameters:
 			path: src/Controller/GroupeController.php
 
 		-
-			message: '#^Parameter \#4 \$redirect of method App\\Controller\\AbstractController\:\:genericDelete\(\) expects array\<string, string\>\|string, array\<string, array\<string, int\>\|string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/GroupeSecondaireController.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\User\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -335,12 +293,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: src/Controller/MesDonneesController.php
-
-		-
-			message: '#^Parameter \$routes of method App\\Controller\\AbstractController\:\:handleCreateOrUpdate\(\) expects array\<string, string\>, array\<string, string\|false\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/ParticipantController.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Entity\\Classe\. Use \-\> instead\.$#'
@@ -355,22 +307,10 @@ parameters:
 			path: src/Controller/ParticipantController.php
 
 		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/Personnage/PersonnageCompetenceController.php
-
-		-
 			message: '#^Right side of && is always false\.$#'
 			identifier: booleanAnd.rightAlwaysFalse
 			count: 1
 			path: src/Controller/PersonnageController.php
-
-		-
-			message: '#^Parameter \#1 \$role of method App\\Service\\StatsService\:\:getUsersRole\(\) expects App\\Enum\\Role, App\\Enum\\Role\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Controller/StatistiqueController.php
 
 		-
 			message: '#^Ternary operator condition is always true\.$#'
@@ -1921,12 +1861,6 @@ parameters:
 			path: src/Entity/Competence.php
 
 		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Competence.php
-
-		-
 			message: '#^Cannot call method getIndex\(\) on App\\Entity\\Level\|null\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -1957,20 +1891,8 @@ parameters:
 			path: src/Entity/Connaissance.php
 
 		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Connaissance.php
-
-		-
 			message: '#^Method App\\Entity\\Document\:\:getDocumentUrl\(\) should return string but returns string\|null\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Entity/Document.php
-
-		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Entity/Document.php
 
@@ -2059,12 +1981,6 @@ parameters:
 			path: src/Entity/GroupeGn.php
 
 		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Langue.php
-
-		-
 			message: '#^Parameter \#1 \$value of static method App\\Enum\\LogActionType\:\:tryFrom\(\) expects int\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2073,12 +1989,6 @@ parameters:
 		-
 			message: '#^Method App\\Entity\\Loi\:\:getPrintLabel\(\) should return string\|null but returns Symfony\\Component\\String\\AbstractUnicodeString\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Entity/Loi.php
-
-		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Entity/Loi.php
 
@@ -2197,26 +2107,8 @@ parameters:
 			path: src/Entity/PersonnageBackground.php
 
 		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Potion.php
-
-		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Priere.php
-
-		-
 			message: '#^Method App\\Entity\\Rule\:\:getPrintLabel\(\) should return string but returns string\|null\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Entity/Rule.php
-
-		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Entity/Rule.php
 
@@ -2225,18 +2117,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: src/Entity/RulebookRegle.php
-
-		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Sort.php
-
-		-
-			message: '#^Parameter \#1 \$file of method App\\Service\\FileUploader\:\:upload\(\) expects Symfony\\Component\\HttpFoundation\\File\\UploadedFile, Symfony\\Component\\HttpFoundation\\File\\UploadedFile\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Technologie.php
 
 		-
 			message: '#^Cannot call method toArray\(\) on Doctrine\\Common\\Collections\\Collection\<int, App\\Entity\\Groupe\>\|null\.$#'
@@ -2291,24 +2171,6 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 2
 			path: src/Form/Participant/ParticipantPersonnageAlternatifType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/ReligionLevelType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/Type/GroupeType.php
-
-		-
-			message: '#^Parameter \#2 \$type of method Symfony\\Component\\Form\\FormBuilderInterface\<mixed\>\:\:add\(\) expects class\-string\<Symfony\\Component\\Form\\FormTypeInterface\>\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Form/Type/UserType.php
 
 		-
 			message: '#^Method App\\Helper\\StringHelper\:\:highlightWord\(\) should return string but returns string\|null\.$#'
@@ -2527,12 +2389,6 @@ parameters:
 			path: src/Service/FicheRetourGroupeImportService.php
 
 		-
-			message: '#^Property App\\Service\\FileUploader\:\:\$extension \(string\) does not accept string\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Service/FileUploader.php
-
-		-
 			message: '#^Cannot call method getTimestamp\(\) on DateTime\|null\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -2749,12 +2605,6 @@ parameters:
 			path: src/Service/PersonnageService.php
 
 		-
-			message: '#^Parameter \#1 \$type of method App\\Entity\\Personnage\:\:hasCompetence\(\) expects App\\Enum\\CompetenceFamilyType\|string, App\\Entity\\Competence given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PersonnageVerrouillageGnService.php
-
-		-
 			message: '#^Method App\\Service\\PremiereParticipation\:\:candidates\(\) should return list\<App\\Entity\\Participant\> but returns array\<App\\Entity\\Participant\>\.$#'
 			identifier: return.type
 			count: 1
@@ -2767,46 +2617,10 @@ parameters:
 			path: src/Service/PrieresCorrectionService.php
 
 		-
-			message: '#^Parameter \#3 \$buildContext of method App\\Service\\PrintService\:\:streamFragments\(\) expects Closure\(object\)\: array\<string, mixed\>, Closure\(App\\Entity\\Personnage\)\: array\{personnage\: App\\Entity\\Personnage, extends\: false\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/PrintService.php
-
-		-
-			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, list\<array\<string, string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Rgpd/ComptesInactifsService.php
-
-		-
-			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, array\<int, array\<string, string\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Rgpd/DemandeDonneesService.php
-
-		-
-			message: '#^Parameter \#1 \$ancien of method App\\Service\\Rgpd\\TraitementDemandesService\:\:fusionner\(\) expects list\<array\{bloc\: string, statut\: string, detail\: string, raison\: string\}\>, array\<string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/Rgpd/TraitementDemandesService.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<array\{bloc\: string, statut\: string, detail\: string, raison\: string\}\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: src/Service/Rgpd/TraitementDemandesService.php
-
-		-
-			message: '#^Parameter \#1 \$rapport of method App\\Entity\\DemandeDonnees\:\:setRapport\(\) expects array\<string, mixed\>\|null, list\<array\<string, string\>\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/Rgpd/TraitementDemandesService.php
-
-		-
-			message: '#^Caught class App\\Service\\Rulebook\\Throwable not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: src/Service/Rulebook/RulebookEditionService.php
 
 		-
 			message: '#^Parameter \#1 \$rows of method App\\Service\\StatistiqueDashboardService\:\:toSeries\(\) expects list\<array\{label\: string, value\: int\|string\}\>, array\<mixed\> given\.$#'
