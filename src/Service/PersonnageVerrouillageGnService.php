@@ -54,11 +54,11 @@ final class PersonnageVerrouillageGnService
     public const string GENRE_FEMININ_LABEL = 'Feminin';
 
     /**
-     * Archétype (PersonnageSecondaire) dont les compétences sont données aux personnages créés par défaut.
+     * Archétype (PersonnageSecondaire) dont les compétences sont données aux personnages créés par défaut : le Guerrier.
      * Aucune colonne stable ne le désigne (il n'a ni code ni libellé propre) : identifiant de référence, à garder
      * synchronisé avec les données de référence.
      */
-    public const int PERSONNAGE_SECONDAIRE_COMPETENCES_ID = 2;
+    public const int PERSONNAGE_SECONDAIRE_COMPETENCES_ID = 1;
 
     /** Archétype (PersonnageSecondaire) attribué aux participants qui n'en ont pas, même remarque. Facultatif : s'il est absent, il n'est pas attribué, sans erreur. */
     public const int PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID = 1;
