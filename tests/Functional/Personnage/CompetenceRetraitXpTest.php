@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Personnage;
 
+use App\Tests\Support\NonNull;
 use App\Entity\ExperienceUsage;
 use App\Entity\Personnage;
 use App\Tests\Factory\CompetenceFactory;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 final class CompetenceRetraitXpTest extends WebTestCase
 {
+    use NonNull;
+
     public function testRetraitDUneCompetenceAcheteeRembourseLXpPayeeEtDeduitLeTotalDepense(): void
     {
         $client = static::createClient();
@@ -40,6 +43,7 @@ final class CompetenceRetraitXpTest extends WebTestCase
         $this->soumettre($client, '/personnage/' . $personnageId . '/competence/add', 'Ajouter la compétence', ['form[id]' => (string) $competence->getId()]);
         $em->clear();
         $apresAchat = $em->find(Personnage::class, $personnageId);
+        static::assertNotNull($apresAchat);
         $paye = 1000 - $apresAchat->getXp();
         static::assertGreaterThan(0, $paye);
         static::assertSame($paye, $apresAchat->getXpDepense());
@@ -48,6 +52,7 @@ final class CompetenceRetraitXpTest extends WebTestCase
         $this->soumettre($client, '/personnage/' . $personnageId . '/deleteCompetence', 'Retirer la compétence');
         $em->clear();
         $apresRetrait = $em->find(Personnage::class, $personnageId);
+        static::assertNotNull($apresRetrait);
         static::assertSame(1000, $apresRetrait->getXp());
         static::assertSame(0, $apresRetrait->getXpDepense());
         static::assertSame($paye, $apresRetrait->getXpRembourse());
@@ -76,7 +81,7 @@ final class CompetenceRetraitXpTest extends WebTestCase
         $personnageId = $personnage->getId();
         $em->clear();
 
-        static::assertCount(1, $em->find(Personnage::class, $personnageId)->getCompetencesSansDepense());
+        static::assertCount(1, self::nonNull($em->find(Personnage::class, $personnageId))->getCompetencesSansDepense());
         $em->clear();
 
         $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]));
@@ -84,6 +89,7 @@ final class CompetenceRetraitXpTest extends WebTestCase
 
         $em->clear();
         $apres = $em->find(Personnage::class, $personnageId);
+        static::assertNotNull($apres);
         static::assertSame(20, $apres->getXp());
         static::assertSame(0, $apres->getXpDepense());
         static::assertCount(0, $apres->getCompetences());

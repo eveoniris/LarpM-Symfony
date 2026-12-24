@@ -265,7 +265,7 @@ final class VieillissementTest extends KernelTestCase
     /** @return list<int|null> */
     private function anneesDeMort(Personnage $personnage): array
     {
-        return array_map(static fn (PersonnageChronologie $c): ?int => $c->getAnnee(), $this->em
+        return array_map(static fn (PersonnageChronologie $c): int => $c->getAnnee(), $this->em
             ->getRepository(PersonnageChronologie::class)
             ->findBy(['personnage' => $personnage, 'evenement' => 'Mort de vieillesse']));
     }

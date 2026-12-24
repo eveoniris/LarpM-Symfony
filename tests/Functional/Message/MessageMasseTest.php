@@ -85,6 +85,7 @@ class MessageMasseTest extends WebTestCase
         $message = static::getContainer()->get(EntityManagerInterface::class)->getRepository(Message::class)->findOneBy(['title' => 'Par user']);
         static::assertNotNull($message);
         static::assertFalse($message->isSystem());
+        static::assertNotNull($admin);
         static::assertSame($admin->getId(), $message->getUserRelatedByAuteur()->getId());
     }
 }

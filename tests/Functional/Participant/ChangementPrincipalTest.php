@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Participant;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Tests\Factory\BilletFactory;
@@ -25,6 +26,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 final class ChangementPrincipalTest extends WebTestCase
 {
+    use NonNull;
+
     public function testLeJoueurChangeSonPrincipal(): void
     {
         $client = static::createClient();
@@ -145,6 +148,6 @@ final class ChangementPrincipalTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return $em->find(Participant::class, $participant->getId());
+        return self::nonNull($em->find(Participant::class, $participant->getId()));
     }
 }

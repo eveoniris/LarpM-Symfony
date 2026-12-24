@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Restriction;
 use App\Entity\User;
 use App\Repository\RestrictionRepository;
@@ -18,6 +19,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class RestrictionRepositoryTest extends KernelTestCase
 {
+    use NonNull;
+
     private const array ATTENDU = ['Aucune restriction', 'Arachide', 'Œufs', 'Soja', 'Ananas', 'Épices', 'Kiwi', 'Sans section', 'Autre'];
 
     private EntityManagerInterface $em;
@@ -76,8 +79,10 @@ class RestrictionRepositoryTest extends KernelTestCase
     {
         $id = $this->utilisateur->getId();
         $this->em->clear();
-        $labels = $this->em
-            ->find(User::class, $id)
+        $labels = self::nonNull(
+            $this->em
+                ->find(User::class, $id),
+        )
             ->getRestrictions()
             ->map(static fn (Restriction $r): string => $r->getLabel())
             ->getValues();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\MesDonnees;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\ExportDonnees;
 use App\Entity\User;
@@ -32,6 +33,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 #[Group('functional')]
 class MesDonneesTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     private User $user;
@@ -119,7 +122,7 @@ class MesDonneesTest extends WebTestCase
     {
         $this->em()->clear();
 
-        return $this->em()->find(DemandeDonnees::class, $demande->getId());
+        return self::nonNull($this->em()->find(DemandeDonnees::class, $demande->getId()));
     }
 
     /** Chemin + requête du lien signé contenu dans le dernier mail. */
@@ -204,8 +207,9 @@ class MesDonneesTest extends WebTestCase
         $this->assertResponseStatusCodeSame(303);
         $this->assertEmailCount(1);
         $mail = $this->getMailerMessage(0);
-        $this->assertEmailAddressContains($mail, 'To', $this->user->getEmail());
-        $this->assertEmailAddressContains($mail, 'Reply-To', 'gestion@eveoniris.com');
+        $this->assertEmailAddressContains(self::nonNull($mail), 'To', $this->user->getEmail());
+        $this->assertEmailAddressContains(self::nonNull($mail), 'Reply-To', 'gestion@eveoniris.com');
+        static::assertNotNull($mail);
         $this->assertStringNotContainsString('DD-', (string) $mail->getSubject());
         $lien = $this->lienConfirmation();
         $this->assertStringContainsString('_hash=', $lien);
@@ -254,8 +258,8 @@ class MesDonneesTest extends WebTestCase
         $this->creerDemande($this->user);
 
         $ligne = $connexion->fetchAssociative('SELECT derniere_manifestation_at, alerte_inactivite_at FROM user WHERE id = ?', [$id]);
-        $this->assertGreaterThan('2026-01-01', (string) $ligne['derniere_manifestation_at']);
-        $this->assertNull($ligne['alerte_inactivite_at']);
+        $this->assertGreaterThan('2026-01-01', (string) self::nonNull($ligne)['derniere_manifestation_at']);
+        $this->assertNull(self::nonNull($ligne)['alerte_inactivite_at']);
     }
 
     public function testConfirmationDExportSeulGenereLeZipEtEnvoieLeMailPret(): void
@@ -366,6 +370,7 @@ class MesDonneesTest extends WebTestCase
         $this->assertStringContainsString('application/zip', (string) $reponse->headers->get('Content-Type'));
         $this->assertStringContainsString('attachment; filename=donnees-DD-', (string) $reponse->headers->get('Content-Disposition'));
         $export = $this->em()->getRepository(ExportDonnees::class)->findOneBy([]);
+        static::assertNotNull($export);
         $this->assertSame(1, $export->getTelechargements());
     }
 
@@ -387,6 +392,7 @@ class MesDonneesTest extends WebTestCase
         $this->client->loginUser($this->user);
         $lien = $this->exportPret();
         $export = $this->em()->getRepository(ExportDonnees::class)->findOneBy([]);
+        static::assertNotNull($export);
         $id = $export->getId();
 
         $this->client->request('GET', '/mes-donnees');
@@ -402,7 +408,7 @@ class MesDonneesTest extends WebTestCase
     {
         $this->client->loginUser($this->user);
         $this->exportPret();
-        $id = $this->em()->getRepository(ExportDonnees::class)->findOneBy([])->getId();
+        $id = self::nonNull($this->em()->getRepository(ExportDonnees::class)->findOneBy([]))->getId();
 
         $this->client->loginUser($this->creerUtilisateur());
         $this->client->request('GET', '/mes-donnees');
@@ -410,7 +416,7 @@ class MesDonneesTest extends WebTestCase
 
         $this->assertRefuse();
         $this->em()->clear();
-        $this->assertNull($this->em()->find(ExportDonnees::class, $id)->getRevoqueLe());
+        $this->assertNull(self::nonNull($this->em()->find(ExportDonnees::class, $id))->getRevoqueLe());
     }
 
     public function testAnnulation(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LoginHistory;
 use App\Enum\LoginMethod;
 use DateTimeImmutable;
@@ -19,11 +20,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('integration')]
 class PurgerLoginHistoryTest extends KernelTestCase
 {
+    use NonNull;
+
     private function commande(): CommandTester
     {
         self::bootKernel();
 
-        return new CommandTester((new Application(self::$kernel))->find('app:login-history:purger'));
+        return new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:login-history:purger'));
     }
 
     private function creer(EntityManagerInterface $em, string $identifier, string $ip, string $age): LoginHistory

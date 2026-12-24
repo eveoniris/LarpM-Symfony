@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Entity;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Classe;
 use App\Entity\Competence;
 use App\Entity\CompetenceFamily;
@@ -19,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 #[Group('unit')]
 final class PersonnageXpDepenseTest extends TestCase
 {
+    use NonNull;
+
     public function testLeRemboursementDUnRetraitSeDeduitDuTotalDepense(): void
     {
         $personnage = new Personnage();
@@ -55,7 +58,7 @@ final class PersonnageXpDepenseTest extends TestCase
     {
         $creation = $this->competence(1);
         $classe = new Classe();
-        $classe->addCompetenceFamilyCreation($creation->getCompetenceFamily());
+        $classe->addCompetenceFamilyCreation(self::nonNull($creation->getCompetenceFamily()));
 
         $personnage = new Personnage();
         $personnage->setClasse($classe);

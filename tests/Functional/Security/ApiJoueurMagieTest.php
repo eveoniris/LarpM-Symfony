@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Domaine;
 use App\Entity\Personnage;
 use App\Entity\PersonnageTrigger;
@@ -32,6 +33,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[Group('functional')]
 class ApiJoueurMagieTest extends AbstractApiJoueurChoixTestCase
 {
+    use NonNull;
+
     public function testSortListeEtChoix(): void
     {
         $client = static::createClient();
@@ -48,7 +51,8 @@ class ApiJoueurMagieTest extends AbstractApiJoueurChoixTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $frais = $em->find(Personnage::class, $personnage->getId());
-        static::assertTrue($frais->isKnownSort($em->find(Sort::class, $sort->getId())));
+        static::assertNotNull($frais);
+        static::assertTrue($frais->isKnownSort(self::nonNull($em->find(Sort::class, $sort->getId()))));
         static::assertFalse($frais->hasTrigger(TriggerType::SORT_APPRENTI));
 
         $this->appel('POST', $personnage, 'sorts/1', ['sort_id' => $sort->getId()], $auth);
@@ -93,7 +97,8 @@ class ApiJoueurMagieTest extends AbstractApiJoueurChoixTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $frais = $em->find(Personnage::class, $personnage->getId());
-        static::assertTrue($frais->isKnownDomaine($em->find(Domaine::class, $domaine->getId())));
+        static::assertNotNull($frais);
+        static::assertTrue($frais->isKnownDomaine(self::nonNull($em->find(Domaine::class, $domaine->getId()))));
         static::assertFalse($frais->hasTrigger(TriggerType::MAGIE_EXPERT));
     }
 }

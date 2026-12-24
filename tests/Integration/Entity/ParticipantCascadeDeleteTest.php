@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Entity;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Participant;
 use App\Entity\PersonnageSecondaire;
 use App\Entity\QrCodeScanLog;
@@ -26,6 +27,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class ParticipantCascadeDeleteTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     protected function setUp(): void
@@ -67,7 +70,7 @@ class ParticipantCascadeDeleteTest extends KernelTestCase
         $fresh = $this->em->find(Participant::class, $participantId);
 
         // Delete the participant - cascade must remove the log automatically
-        $this->em->remove($fresh);
+        $this->em->remove(self::nonNull($fresh));
         $this->em->flush();
 
         // Participant is gone

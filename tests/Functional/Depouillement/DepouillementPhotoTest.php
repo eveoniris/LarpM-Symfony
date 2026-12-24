@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\DepouillementPhoto;
 use App\Entity\User;
@@ -25,6 +26,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 #[Group('functional')]
 class DepouillementPhotoTest extends WebTestCase
 {
+    use NonNull;
+
     /** PNG valide de 1 pixel. */
     private const string PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -242,7 +245,7 @@ class DepouillementPhotoTest extends WebTestCase
         $this->envoyer($client, $depouillement, [$this->png()]);
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $em->find(Depouillement::class, $depouillement->getId())->setStatut(DepouillementStatut::A_VALIDER);
+        self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->setStatut(DepouillementStatut::A_VALIDER);
         $em->flush();
 
         $crawler = $client->request('GET', $this->url($depouillement, '/etape/photos'));

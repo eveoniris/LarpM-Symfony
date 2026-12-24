@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Discord;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DiscordGuild;
 use App\Entity\DiscordRoleMapping;
 use App\Entity\SecondaryGroup;
@@ -27,6 +28,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DiscordProvisionTest extends WebTestCase
 {
+    use NonNull;
+
     private const string GUILD = '900000000000000001';
     private const string BOT = '800000000000000009';
 
@@ -252,7 +255,7 @@ class DiscordProvisionTest extends WebTestCase
 
         $this->assertResponseRedirects();
         $this->em->clear();
-        $this->assertTrue($this->em->find(SecondaryGroup::class, $group->getId())->isDiscordIgnore());
+        $this->assertTrue(self::nonNull($this->em->find(SecondaryGroup::class, $group->getId()))->isDiscordIgnore());
     }
 
     /** Serveur où le groupe « Confrérie du Savoir » existe déjà : rôle 1232, catégorie et salon 1232-confrerie-du-savoir. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\Ingredient;
 use App\Entity\Potion;
@@ -26,6 +27,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class DepouillementContenuServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private DepouillementContenuService $service;
@@ -97,7 +100,7 @@ class DepouillementContenuServiceTest extends KernelTestCase
         $id = $depouillement->getId();
         $this->em->clear();
 
-        $relu = $this->service->lireContenuJoueur($this->em->find(Depouillement::class, $id));
+        $relu = $this->service->lireContenuJoueur(self::nonNull($this->em->find(Depouillement::class, $id)));
 
         static::assertTrue($relu->fichePersonnage);
         static::assertSame(4, $relu->pincesALinge);

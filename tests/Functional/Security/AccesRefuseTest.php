@@ -30,6 +30,7 @@ class AccesRefuseTest extends WebTestCase
         static::getContainer()->get(MailService::class)->newMessage($destinataire, 'Texte', 'Sujet no access', $auteur);
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $message = $em->getRepository(\App\Entity\Message::class)->findOneBy(['title' => 'Sujet no access']);
+        static::assertNotNull($message);
         $url = '/messagerie/' . $message->getId() . '/response';
 
         $client->loginUser($intrus);
@@ -39,6 +40,7 @@ class AccesRefuseTest extends WebTestCase
         static::assertStringContainsString($url, (string) file_get_contents($this->fichier()));
         $logs = $em->getRepository(LogAction::class)->findBy(['type' => LogActionType::NO_ACCESS->value]);
         static::assertNotEmpty($logs);
+        static::assertNotNull($intrus);
         static::assertSame($intrus->getId(), $logs[0]->getUser()->getId());
     }
 

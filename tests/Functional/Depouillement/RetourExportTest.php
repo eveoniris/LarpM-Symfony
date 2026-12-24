@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\FicheRetourGroupe;
 use App\Entity\Gn;
 use App\Entity\GroupeGn;
@@ -39,6 +40,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 #[Group('functional')]
 class RetourExportTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     private Gn $gn;
@@ -196,13 +199,13 @@ class RetourExportTest extends WebTestCase
 
         // Le CSV se relit à l'identique, y compris retours à la ligne, virgules et guillemets.
         $flux = fopen('php://temp', 'r+');
-        fwrite($flux, substr($export->csv($lignes), 3));
-        rewind($flux);
+        fwrite(self::nonNull($flux), substr($export->csv($lignes), 3));
+        rewind(self::nonNull($flux));
         $relu = [];
-        while (false !== ($cellules = fgetcsv($flux, null, ',', '"', ''))) {
+        while (false !== ($cellules = fgetcsv(self::nonNull($flux), null, ',', '"', ''))) {
             $relu[] = $cellules;
         }
-        fclose($flux);
+        fclose(self::nonNull($flux));
         static::assertCount(2, $relu);
         static::assertSame($lignes[0], $relu[0]);
         static::assertSame("Ligne 1\nLigne 2, avec \"guillemets\"", array_combine($relu[0], $relu[1])['Autres informations']);

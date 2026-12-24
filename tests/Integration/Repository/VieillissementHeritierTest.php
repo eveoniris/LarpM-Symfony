@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Age;
 use App\Entity\Personnage;
 use App\Repository\PersonnageRepository;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class VieillissementHeritierTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private PersonnageRepository $repository;
@@ -43,7 +46,7 @@ class VieillissementHeritierTest extends KernelTestCase
     {
         $this->em->clear();
 
-        return $this->em->find(Personnage::class, $id);
+        return self::nonNull($this->em->find(Personnage::class, $id));
     }
 
     public function testUnHeritierDeZeroAnVieillitEtResteDansLaTrancheEnfantHeritier(): void
@@ -52,7 +55,7 @@ class VieillissementHeritierTest extends KernelTestCase
 
         $this->repository->vieillirAll(5);
 
-        $apres = $this->relire($heritier->getId());
+        $apres = $this->relire((int) $heritier->getId());
         static::assertSame(5, $apres->getAgeReel());
         static::assertSame($this->heritier->getId(), $apres->getAge()->getId());
     }
@@ -66,7 +69,7 @@ class VieillissementHeritierTest extends KernelTestCase
             $this->em->clear();
         }
 
-        $apres = $this->relire($heritier->getId());
+        $apres = $this->relire((int) $heritier->getId());
         static::assertSame(15, $apres->getAgeReel());
         static::assertSame($this->jeune->getId(), $apres->getAge()->getId());
     }
@@ -81,6 +84,6 @@ class VieillissementHeritierTest extends KernelTestCase
 
         $this->repository->vieillirAll(5);
 
-        static::assertSame(0, $this->relire($nouveauNe->getId())->getAgeReel());
+        static::assertSame(0, $this->relire((int) $nouveauNe->getId())->getAgeReel());
     }
 }

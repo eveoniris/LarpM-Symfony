@@ -51,7 +51,7 @@ class ExportDonneesServiceTest extends KernelTestCase
         $user = $this->creerUser('Dupont', 'Jean');
         $chemin = $this->dossier . '/sous/export.zip';
 
-        $resultat = $this->service->genererZip($user->getId(), $chemin, new DateTimeImmutable('2026-12-15 10:30:00'));
+        $resultat = $this->service->genererZip((int) $user->getId(), $chemin, new DateTimeImmutable('2026-12-15 10:30:00'));
 
         static::assertFileExists($chemin);
         static::assertSame(filesize($chemin), $resultat['taille']);
@@ -80,8 +80,8 @@ class ExportDonneesServiceTest extends KernelTestCase
             'gn_id' => GnFactory::createOne()->getId(),
             'discr' => 'extended',
         ]);
-        $this->message(null, $user->getId(), 'Reçu pour moi');
-        $this->message($user->getId(), UserFactory::createOne()->getId(), 'Envoyé par moi');
+        $this->message(null, (int) $user->getId(), 'Reçu pour moi');
+        $this->message($user->getId(), (int) UserFactory::createOne()->getId(), 'Envoyé par moi');
 
         $json = $this->json($user);
 
@@ -108,7 +108,7 @@ class ExportDonneesServiceTest extends KernelTestCase
         ]);
         $chemin = $this->dossier . '/export.zip';
 
-        $this->service->genererZip($user->getId(), $chemin);
+        $this->service->genererZip((int) $user->getId(), $chemin);
 
         $zip = $this->ouvrir($chemin);
         $tout = '';
@@ -127,7 +127,7 @@ class ExportDonneesServiceTest extends KernelTestCase
         $user = $this->creerUser('Dupont', 'Jean');
         $chemin = $this->dossier . '/export.zip';
 
-        $resultat = $this->service->genererZip($user->getId(), $chemin);
+        $resultat = $this->service->genererZip((int) $user->getId(), $chemin);
 
         $zip = $this->ouvrir($chemin);
         static::assertNotFalse($zip->locateName('etat_civil.csv'));
@@ -146,10 +146,10 @@ class ExportDonneesServiceTest extends KernelTestCase
         $moi = $this->creerUser('Dupont', 'Jean');
         $autre = $this->creerUser('Martin', 'Paul');
         PersonnageFactory::createOne(['user' => $autre, 'nom' => 'Personnage de l autre']);
-        $this->message(null, $autre->getId(), 'Message prive autre');
+        $this->message(null, (int) $autre->getId(), 'Message prive autre');
         $chemin = $this->dossier . '/export.zip';
 
-        $this->service->genererZip($moi->getId(), $chemin);
+        $this->service->genererZip((int) $moi->getId(), $chemin);
 
         $zip = $this->ouvrir($chemin);
         $tout = '';
@@ -167,7 +167,7 @@ class ExportDonneesServiceTest extends KernelTestCase
     {
         $user = UserFactory::createOne();
 
-        $sections = $this->service->collecter($user->getId());
+        $sections = $this->service->collecter((int) $user->getId());
 
         static::assertSame([], $sections['personnages']);
         static::assertSame([], $sections['journal_actions']);
@@ -203,7 +203,7 @@ class ExportDonneesServiceTest extends KernelTestCase
     private function json(User $user): array
     {
         $chemin = $this->dossier . '/export.zip';
-        $this->service->genererZip($user->getId(), $chemin);
+        $this->service->genererZip((int) $user->getId(), $chemin);
         $zip = $this->ouvrir($chemin);
         $json = json_decode((string) $zip->getFromName('donnees.json'), true, 512, JSON_THROW_ON_ERROR);
         $zip->close();

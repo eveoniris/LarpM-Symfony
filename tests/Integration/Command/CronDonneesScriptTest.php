@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -16,11 +17,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('integration')]
 class CronDonneesScriptTest extends KernelTestCase
 {
+    use NonNull;
+
     private function commande(string $nom): CommandTester
     {
         self::bootKernel();
 
-        return new CommandTester((new Application(self::$kernel))->find($nom));
+        return new CommandTester((new Application(self::nonNull(self::$kernel)))->find($nom));
     }
 
     public function testTraiterAvecApplySansDemande(): void

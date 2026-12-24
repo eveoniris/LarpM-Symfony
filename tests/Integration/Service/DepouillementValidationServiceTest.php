@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\DepouillementEtiquette;
 use App\Entity\DepouillementHistory;
@@ -38,6 +39,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class DepouillementValidationServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private DepouillementValidationService $service;
@@ -110,9 +113,9 @@ class DepouillementValidationServiceTest extends KernelTestCase
         $logs = $this->logs();
         static::assertCount(1, $logs);
         $donnees = $logs[0]->getData();
-        static::assertSame('validation', $donnees['action']);
-        static::assertSame($depouillement->getId(), $donnees['depouillement_id']);
-        static::assertSame($depouillement->getHistories()->first()->getId(), $donnees['depouillement_history_id']);
+        static::assertSame('validation', self::nonNull($donnees)['action']);
+        static::assertSame($depouillement->getId(), self::nonNull($donnees)['depouillement_id']);
+        static::assertSame(self::nonNull($depouillement->getHistories()->first())->getId(), $donnees['depouillement_history_id']);
     }
 
     public function testUneSimulationSeValideSansEcrireDansLeJournal(): void
@@ -123,7 +126,7 @@ class DepouillementValidationServiceTest extends KernelTestCase
 
         static::assertSame(DepouillementStatut::VALIDE, $depouillement->getStatut());
         static::assertSame([], $this->logs());
-        static::assertStringContainsString('aucun effet', (string) $depouillement->getHistories()->first()->getMotif());
+        static::assertStringContainsString('aucun effet', (string) self::nonNull($depouillement->getHistories()->first())->getMotif());
     }
 
     public function testRenvoyerRepasseEnDepouillementAvecLeMotif(): void
@@ -140,7 +143,7 @@ class DepouillementValidationServiceTest extends KernelTestCase
         static::assertNotFalse($historique);
         static::assertSame(DepouillementStatut::EN_DEPOUILLEMENT, $historique->getStatutApres());
         static::assertSame('Renvoyé au dépouilleur : Il manque la photo des potions.', $historique->getMotif());
-        static::assertSame('renvoi', $this->logs()[0]->getData()['action']);
+        static::assertSame('renvoi', self::nonNull($this->logs()[0]->getData())['action']);
     }
 
     public function testLeMotifDeRenvoiEstObligatoire(): void
@@ -240,8 +243,8 @@ class DepouillementValidationServiceTest extends KernelTestCase
 
         static::assertCount(1, $resultat->apprentissages->ajoutes);
         static::assertCount(1, $personnage->getSorts());
-        static::assertStringContainsString('Flamme', (string) $depouillement->getHistories()->last()->getMotif());
-        static::assertSame(['Sort Flamme (niveau 1)'], array_map('ucfirst', $this->logs()[0]->getData()['apprentissages']['ajoutes']));
+        static::assertStringContainsString('Flamme', (string) self::nonNull($depouillement->getHistories()->last())->getMotif());
+        static::assertSame(['Sort Flamme (niveau 1)'], array_map('ucfirst', self::nonNull($this->logs()[0]->getData())['apprentissages']['ajoutes']));
     }
 
     public function testLaValidationMetEnAttenteDImportQuandLeGnSuivantNEstPasOuvert(): void
@@ -276,6 +279,6 @@ class DepouillementValidationServiceTest extends KernelTestCase
         $participant = ParticipantFactory::createOne(['gn' => $depouillement->getGn(), 'user' => UserFactory::createOne(), 'personnage' => $personnage]);
         $depouillement->setNumero((string) $personnage->getId());
 
-        return $this->em->getRepository(Participant::class)->find($participant->getId());
+        return self::nonNull($this->em->getRepository(Participant::class)->find($participant->getId()));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Admin;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\DemandeDonneesScenariste;
 use App\Entity\ExportDonnees;
@@ -28,6 +29,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 #[Group('functional')]
 class DemandesDonneesAdminTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     private int $compteur = 0;
@@ -95,7 +98,7 @@ class DemandesDonneesAdminTest extends WebTestCase
     {
         $this->em()->clear();
 
-        return $this->em()->find(DemandeDonnees::class, $demande->getId());
+        return self::nonNull($this->em()->find(DemandeDonnees::class, $demande->getId()));
     }
 
     public function testAnonymeRedirige(): void
@@ -121,7 +124,7 @@ class DemandesDonneesAdminTest extends WebTestCase
 
     public function testAdminVoitLaListeSansDonneesCiviles(): void
     {
-        $email = $this->demande()->getUser()->getEmail();
+        $email = self::nonNull($this->demande()->getUser())->getEmail();
         $this->connecter();
 
         $this->client->request('GET', '/admin/donnees-personnelles');
@@ -182,7 +185,7 @@ class DemandesDonneesAdminTest extends WebTestCase
     public function testDetailSansEmailNiNomCivilNiJeton(): void
     {
         $demande = $this->confirmee($this->demande(DemandeDonneesType::EFFACEMENT_TOTAL));
-        $email = $demande->getUser()->getEmail();
+        $email = self::nonNull($demande->getUser())->getEmail();
         $this->em()->persist(new ExportDonnees($demande, hash('sha256', 'jeton-secret-clair'), 'DD-test.zip', 7));
         $scenariste = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SCENARISTE']]);
         $this->em()->persist(new DemandeDonneesScenariste($demande, $scenariste, 'personnage(s) : #1 Conan ; groupe(s) : Les Loups'));
@@ -220,7 +223,7 @@ class DemandesDonneesAdminTest extends WebTestCase
     public function testRefusAvecMotifMailEtJournal(): void
     {
         $demande = $this->demande();
-        $email = $demande->getUser()->getEmail();
+        $email = self::nonNull($demande->getUser())->getEmail();
         $this->connecter();
 
         $this->client->request('POST', '/admin/donnees-personnelles/' . $demande->getId() . '/refuser', ['_token' => $this->jetonCsrf($demande), 'motif' => 'Identité non vérifiable']);

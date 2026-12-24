@@ -56,6 +56,7 @@ class DepouillementTest extends KernelTestCase
 
         $recharge = $this->repository->find($id);
 
+        static::assertNotNull($recharge);
         static::assertSame(DepouillementStatut::EN_DEPOUILLEMENT, $recharge->getStatut());
         static::assertSame(DepouillementType::JOUEUR, $recharge->getType());
         static::assertFalse($recharge->isSimulation());
@@ -81,6 +82,7 @@ class DepouillementTest extends KernelTestCase
 
         $recharge = $this->repository->find($id);
 
+        static::assertNotNull($recharge);
         static::assertCount(1, $recharge->getHistories());
         $historique = $recharge->getHistories()->first();
         static::assertNotFalse($historique);

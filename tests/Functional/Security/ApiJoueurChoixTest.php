@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Domaine;
 use App\Entity\Personnage;
 use App\Entity\PersonnageTrigger;
@@ -32,6 +33,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[Group('functional')]
 class ApiJoueurChoixTest extends AbstractApiJoueurChoixTestCase
 {
+    use NonNull;
+
     public function testSansJetonRenvoie401(): void
     {
         $client = static::createClient();
@@ -59,7 +62,7 @@ class ApiJoueurChoixTest extends AbstractApiJoueurChoixTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertFalse($em->find(Personnage::class, $personnage->getId())->hasTrigger(TriggerType::TECHNOLOGIE));
+        static::assertFalse(self::nonNull($em->find(Personnage::class, $personnage->getId()))->hasTrigger(TriggerType::TECHNOLOGIE));
     }
 
     public function testReligionListeEtChoix(): void
@@ -77,7 +80,7 @@ class ApiJoueurChoixTest extends AbstractApiJoueurChoixTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertFalse($em->find(Personnage::class, $personnage->getId())->hasTrigger(TriggerType::PRETRISE_INITIE));
+        static::assertFalse(self::nonNull($em->find(Personnage::class, $personnage->getId()))->hasTrigger(TriggerType::PRETRISE_INITIE));
     }
 
     public function testPersonnageDunAutreRefuse(): void

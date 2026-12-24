@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Domaine;
 use App\Entity\Personnage;
 use App\Entity\PersonnageTrigger;
@@ -31,6 +32,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
  */
 abstract class AbstractApiJoueurChoixTestCase extends WebTestCase
 {
+    use NonNull;
+
     /**
      * @return array{0: User, 1: Personnage}
      */
@@ -85,7 +88,7 @@ abstract class AbstractApiJoueurChoixTestCase extends WebTestCase
      */
     protected function appel(string $methode, Personnage $personnage, string $suffixe, ?array $corps, array $auth): array
     {
-        static::getClient()
+        self::nonNull(static::getClient())
             ->request(
                 $methode,
                 '/api/joueur/personnage/' . $personnage->getId() . '/' . $suffixe,
@@ -95,7 +98,7 @@ abstract class AbstractApiJoueurChoixTestCase extends WebTestCase
                 null === $corps ? null : (string) json_encode($corps === [] ? new \stdClass() : $corps),
             );
 
-        $data = json_decode((string) static::getClient()->getResponse()->getContent(), true);
+        $data = json_decode((string) self::nonNull(static::getClient())->getResponse()->getContent(), true);
 
         return \is_array($data) ? $data : [];
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\DepouillementEtiquette;
 use App\Entity\User;
@@ -24,6 +25,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementEtiquetteTest extends WebTestCase
 {
+    use NonNull;
+
     private function beta(): User
     {
         return UserFactory::createOne(['username' => 'moi', 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST']]);
@@ -214,7 +217,7 @@ class DepouillementEtiquetteTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->find(Depouillement::class, $depouillement->getId())->setStatut(DepouillementStatut::A_VALIDER);
+        self::nonNull($em->find(Depouillement::class, $depouillement->getId()))->setStatut(DepouillementStatut::A_VALIDER);
         $em->flush();
 
         $client->request('GET', $this->contenu($depouillement));
