@@ -2113,24 +2113,6 @@ parameters:
 			path: src/Entity/Participant.php
 
 		-
-			message: '#^Access to an undefined property App\\Entity\\Personnage\:\:\$baseUser\.$#'
-			identifier: property.notFound
-			count: 3
-			path: src/Entity/Personnage.php
-
-		-
-			message: '#^Call to an undefined method App\\Entity\\BaseUser\:\:getPersonnageSecondary\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Entity/Personnage.php
-
-		-
-			message: '#^Call to an undefined method App\\Entity\\BaseUser\:\:setPersonnageSecondary\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Entity/Personnage.php
-
-		-
 			message: '#^Cannot call method getGroupe\(\) on App\\Entity\\GroupeGn\|null\.$#'
 			identifier: method.nonObject
 			count: 1

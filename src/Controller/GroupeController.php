@@ -1321,15 +1321,17 @@ class GroupeController extends AbstractController
 
                 return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()]);
             } elseif ($form->get('delete') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('delete')->isClicked()) {
+                // Un groupe inscrit à un GN garde son historique (participants, sessions) : pas de suppression.
+                if (!$groupe->getGroupeGns()->isEmpty()) {
+                    $this->addFlash('error', 'Ce groupe est inscrit à au moins un GN : il ne peut pas être supprimé.');
+
+                    return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()], 303);
+                }
+
                 // supprime le lien entre les personnages et le groupe
                 foreach ($groupe->getPersonnages() as $personnage) {
                     $personnage->setGroupe(null);
                     $this->entityManager->persist($personnage);
-                }
-                // supprime le lien entre les participants et le groupe
-                foreach ($groupe->getParticipants() as $participant) {
-                    $participant->setGroupe(null);
-                    $this->entityManager->persist($participant);
                 }
                 // supprime la relation entre le groupeClasse et le groupe
                 foreach ($groupe->getGroupeClasses() as $groupeClasse) {

@@ -337,11 +337,9 @@ class TerritoireController extends AbstractController
     #[IsGranted(TerritoireVoter::EDIT, subject: 'territoire')]
     public function eventAddAction(Request $request, #[MapEntity] Territoire $territoire): RedirectResponse|Response
     {
-        $event = $request->query->get('event');
+        $event = (new Chronologie())->setTerritoire($territoire);
 
-        $event ??= new Chronologie();
-
-        $form = $this->createForm(ChronologieType::class, $event)->add('add', SubmitType::class, [
+        $form = $this->createForm(ChronologieType::class, $event, ['territoireId' => $territoire->getId()])->add('add', SubmitType::class, [
             'label' => 'Ajouter',
         ]);
 
@@ -375,9 +373,13 @@ class TerritoireController extends AbstractController
         #[MapEntity]
         Territoire $territoire,
     ): RedirectResponse|Response {
-        $event = $request->query->get('event');
+        $event = $entityManager->getRepository(Chronologie::class)->find($request->query->getInt('event'));
+        // L'accès est vérifié sur le territoire : l'évènement doit être le sien.
+        if (!$event || $event->getTerritoire() !== $territoire) {
+            throw $this->createNotFoundException('Évènement introuvable pour ce territoire.');
+        }
 
-        $form = $this->createForm(ChronologieType::class, $event)->add('update', SubmitType::class, [
+        $form = $this->createForm(ChronologieType::class, $event, ['territoireId' => $territoire->getId()])->add('update', SubmitType::class, [
             'label' => 'Mettre à jour',
         ]);
 
