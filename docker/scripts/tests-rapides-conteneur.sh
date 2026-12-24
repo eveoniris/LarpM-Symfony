@@ -6,24 +6,23 @@ set -euo pipefail
 
 debut=$(date +%s)
 
-# Code seul : ni dépendances, ni fichiers locaux (.env*.local, clés JWT).
-(cd /src && tar cf - \
-    --exclude=./.git --exclude=./.claude --exclude=./var --exclude=./vendor --exclude=./node_modules \
-    --exclude=./public --exclude=./assets --exclude='./.env*.local' --exclude='./config/jwt/*.pem' .) | tar xf - -C /app
+# Code seul : la liste des fichiers arrive sur l'entrée standard. Un fichier supprimé mais pas encore validé est ignoré.
+tar cf - --directory=/src --null --ignore-failed-read --files-from=- 2>/dev/null | tar xf - -C /app
+[ -f composer.json ] || { echo 'Copie du code impossible.'; exit 1; }
 
-# Réinstalle les dépendances seulement quand composer.json ou composer.lock change.
-empreinte=$(cat composer.json composer.lock | sha256sum | cut -d' ' -f1)
-if [ "$(cat vendor/.empreinte 2>/dev/null || true)" != "$empreinte" ]; then
+# Une seule installation par volume ; le marqueur n'est écrit qu'à la fin, pour reprendre une installation interrompue.
+if [ ! -f vendor/.complet ]; then
     echo 'Installation des dépendances (une fois par version de composer.lock)...'
     composer install --no-interaction --no-progress --no-scripts --quiet
-    echo "$empreinte" >vendor/.empreinte
+    touch vendor/.complet
 fi
 
 console() { php -d memory_limit=1G bin/console "$@"; }
 mkdir -p var/log private
 
-if [ ! -f assets/vendor/installed.php ]; then
+if [ ! -f assets/vendor/.complet ]; then
     console importmap:install --quiet
+    touch assets/vendor/.complet
 fi
 console lexik:jwt:generate-keypair --skip-if-exists --quiet
 
@@ -77,7 +76,9 @@ echo
 for journal in /tmp/resultats/*.echec; do
     [ -e "$journal" ] || continue
     statut=1
-    sed -n '/^There \(was\|were\)/,$p; /^Fatal error/,$p' "$journal"
+    # Échecs, erreurs, et avertissements ou notices (failOnWarning, failOnNotice) ; à défaut, la fin du journal.
+    detail=$(sed -n '/^There \(was\|were\)/,$p; /triggered [0-9]* /,$p; /^Fatal error/,$p' "$journal")
+    if [ -n "$detail" ]; then echo "$detail"; else tail -40 "$journal"; fi
 done
 
 # Totaux : une ligne « OK (N tests, ...) » ou « Tests: N, ... » par paquet.

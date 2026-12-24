@@ -5,9 +5,9 @@
     <ini name="display_errors" value="1"/>
     <ini name="error_reporting" value="-1"/>
     <env name="APP_ENV" value="test" force="true"/>
-    <!-- Surchargeable : APP_DEBUG=0 accélère les tests, à condition de vider le cache avant (tests-rapides.sh). -->
-    <env name="APP_DEBUG" value="1"/>
+    <env name="APP_DEBUG" value="1" force="true"/>
     <server name="APP_ENV" value="test" force="true"/>
+    <server name="APP_DEBUG" value="1" force="true"/>
     <server name="SHELL_VERBOSITY" value="-1"/>
   </php>
   <testsuites>

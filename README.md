@@ -212,11 +212,10 @@ processus. La base locale et le `var/` du dépôt ne sont pas touchés. Il faut 
 ./docker/scripts/tests-rapides.sh                       # toute la suite
 ./docker/scripts/tests-rapides.sh tests/Unit            # un dossier ou des fichiers
 JOBS=4 ./docker/scripts/tests-rapides.sh                # nombre de processus (8 au plus par défaut)
-APP_DEBUG=1 ./docker/scripts/tests-rapides.sh tests/Unit  # pour avoir les traces détaillées
 ```
 
-Le premier lancement installe les dépendances dans des volumes Docker (`larpm-tests-vendor`,
-`larpm-tests-assets-vendor`), réutilisés ensuite. La couverture de code reste mesurée par la CI.
+Le premier lancement installe les dépendances dans des volumes Docker (`larpm-tests-vendor-*`,
+`larpm-tests-assets-*`, un par version des dépendances), réutilisés ensuite. La couverture de code reste mesurée par la CI.
 
 ### Structure des tests
 
