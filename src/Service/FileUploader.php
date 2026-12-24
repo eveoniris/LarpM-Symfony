@@ -72,7 +72,8 @@ final class FileUploader
         ?int $filenameMaxLength = null,
         bool $useUniqueId = true,
     ): self {
-        $this->extension = $file->guessExtension();
+        // Type de fichier inconnu : extension neutre, jamais celle annoncée par le client.
+        $this->extension = $file->guessExtension() ?? 'bin';
 
         $filenameMaxLength ??= mb_strlen($this->getOriginalFilename($file));
 

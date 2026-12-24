@@ -11,6 +11,7 @@ use App\Entity\User;
 use App\Enum\LogActionType;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Throwable;
 
 /**
  * Enregistrement d'une règle du rulebook : nettoyage du markdown, nouvelle version, révision (historique) et trace dans
