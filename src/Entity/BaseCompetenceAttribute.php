@@ -18,7 +18,7 @@ use Doctrine\ORM\Mapping\Id;
 #[ORM\DiscriminatorMap(['base' => 'BaseCompetenceAttribute', 'extended' => 'CompetenceAttribute'])]
 class BaseCompetenceAttribute
 {
-    #[Id, Column(type: Types::INTEGER, columnDefinition: 'INT AUTO_INCREMENT')]
+    #[Id, Column(type: Types::INTEGER)]
     protected int $competence_id;
 
     #[Id, Column(type: Types::INTEGER)]

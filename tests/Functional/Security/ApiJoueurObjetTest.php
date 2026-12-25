@@ -9,6 +9,7 @@ use App\Entity\Localisation;
 use App\Entity\Objet;
 use App\Entity\Personnage;
 use App\Entity\QrCodeScanLog;
+use App\Entity\Quality;
 use App\Entity\Rangement;
 use App\Entity\User;
 use App\Tests\Factory\EspeceFactory;
@@ -108,6 +109,13 @@ final class ApiJoueurObjetTest extends WebTestCase
         $objet->setRangement($rangement);
         $this->em->persist($objet);
 
+        $qualite = (new Quality())
+            ->setLabel('Commune')
+            ->setNumero(1);
+        // Le constructeur ajoute une valeur vide (monnaie et nombre obligatoires) inutile ici.
+        $qualite->getQualityValeurs()->clear();
+        $this->em->persist($qualite);
+
         $item = new Item();
         $item->setLabel('Amulette');
         $item->setDescription('Une amulette.');
@@ -115,6 +123,7 @@ final class ApiJoueurObjetTest extends WebTestCase
         $item->setIdentification('A');
         $item->setCouleur('aucune');
         $item->setObjet($objet);
+        $item->setQuality($qualite);
         $this->em->persist($item);
 
         $porteur?->addItem($item);

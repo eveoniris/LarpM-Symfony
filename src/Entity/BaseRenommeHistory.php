@@ -26,7 +26,7 @@ abstract class BaseRenommeHistory
     #[Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
     protected int $renomme = 0;
 
-    #[Column(type: \Doctrine\DBAL\Types\Types::STRING)]
+    #[Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
     protected ?string $explication = '';
 
     #[Column(name: 'date', type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
