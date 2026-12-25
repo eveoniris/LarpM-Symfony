@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional\Territoire;
+
+use App\Entity\CarteSymbole;
+use App\Entity\Construction;
+use App\Entity\Rarete;
+use App\Entity\Ressource;
+use App\Entity\Territoire;
+use App\Enum\CarteSymboleType;
+use App\Enum\IconeConstruction;
+use App\Tests\Factory\GnFactory;
+use App\Tests\Factory\TerritoireFactory;
+use App\Tests\Factory\UserFactory;
+use App\Tests\Functional\Territoire\Trait\JetonCarteTrait;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+/**
+ * Calque Magna Carta de la carte du monde : lecture par les organisateurs, écriture par le cartographe.
+ */
+#[Group('functional')]
+class MagnaCartaTest extends WebTestCase
+{
+    use JetonCarteTrait;
+
+    private const string POINT = '{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[10,-20]}}';
+    private const string FLECHE = '{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[10,-20],[12,-22]]}}';
+
+    private KernelBrowser $client;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+    }
+
+    private function em(): EntityManagerInterface
+    {
+        return static::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    private function connecter(string $role): void
+    {
+        $this->client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+    }
+
+    /** @return array<array-key, mixed> */
+    private function reponse(): array
+    {
+        return json_decode((string) $this->client->getResponse()->getContent(), associative: true, flags: \JSON_THROW_ON_ERROR);
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function rolesLecture(): iterable
+    {
+        yield 'joueur' => ['ROLE_USER', false];
+        yield 'scénariste' => ['ROLE_SCENARISTE', true];
+        yield 'admin' => ['ROLE_ADMIN', true];
+        yield 'cartographe' => ['ROLE_CARTOGRAPHE', true];
+    }
+
+    #[DataProvider('rolesLecture')]
+    public function testLectureReserveeAuxOrganisateurs(string $role, bool $autorise): void
+    {
+        $this->connecter($role);
+
+        foreach (['territoires', 'symboles'] as $page) {
+            $this->client->request('GET', '/world/magna-carta/' . $page);
+            static::assertSame($autorise, $this->client->getResponse()->isSuccessful(), $page);
+        }
+
+        $crawler = $this->client->request('GET', '/world');
+        static::assertResponseIsSuccessful();
+        static::assertCount($autorise ? 1 : 0, $crawler->filter('#magna-carta-panneau'));
+    }
+
+    public function testUneConstructionAvecIconeFigureSurSonFief(): void
+    {
+        $construction = (new Construction())
+            ->setLabel('Port de pêche')
+            ->setDefense(0)
+            ->setIcone(IconeConstruction::PORT);
+        $this->em()->persist($construction);
+        $id = TerritoireFactory::createOne()->getId();
+        $this->em()->find(Territoire::class, $id)?->addConstruction($construction);
+        $this->em()->flush();
+
+        $this->connecter('ROLE_ORGA');
+        $this->client->request('GET', '/world/magna-carta/territoires');
+
+        static::assertSame([['label' => 'Port de pêche', 'icone' => 'port', 'image' => 'quartiers/port.png', 'roue' => true]], $this->reponse()[$id]['constructions']);
+    }
+
+    public function testLaRessourceDessineeVientDesImportations(): void
+    {
+        $em = $this->em();
+        $rarete = (new Rarete())
+            ->setLabel('Commune')
+            ->setValue(1);
+        $em->persist($rarete);
+        $metaux = (new Ressource())
+            ->setLabel('Métaux simples')
+            ->setRarete($rarete);
+        $vins = (new Ressource())
+            ->setLabel('Vins')
+            ->setRarete($rarete);
+        $em->persist($metaux);
+        $em->persist($vins);
+        $id = TerritoireFactory::createOne()->getId();
+        $em->find(Territoire::class, $id)?->addImportation($metaux)->addExportation($vins);
+        $em->flush();
+
+        $this->connecter('ROLE_ORGA');
+        $this->client->request('GET', '/world/magna-carta/territoires');
+
+        static::assertSame([['label' => 'Métaux simples', 'image' => 'ressources/metaux-simples.png']], $this->reponse()[$id]['ressources']);
+    }
+
+    public function testCycleDeVieDUnSymbole(): void
+    {
+        $gn = GnFactory::createOne();
+        $autre = GnFactory::createOne();
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+
+        $this->client->request('POST', '/world/magna-carta/symboles', ['type' => 'raid', 'geojson' => self::POINT, 'libelle' => 'Poloponni', 'gn' => $gn->getId(), '_token' => $jeton]);
+        static::assertResponseStatusCodeSame(201);
+        $id = $this->reponse()['id'];
+
+        // Le raid appartient à son opus, la route commerciale est permanente
+        $this->client->request('POST', '/world/magna-carta/symboles', ['type' => 'route_commerciale', 'geojson' => self::FLECHE, 'gn' => $gn->getId(), '_token' => $jeton]);
+        static::assertNull($this->reponse()['gn']);
+        $this->client->request('GET', '/world/magna-carta/symboles?gn=' . $gn->getId());
+        static::assertSame(['raid', 'route_commerciale'], array_column($this->reponse(), 'type'));
+        $this->client->request('GET', '/world/magna-carta/symboles?gn=' . $autre->getId());
+        static::assertSame(['route_commerciale'], array_column($this->reponse(), 'type'));
+
+        // Déplacer garde le nom, renommer garde la position
+        $deplace = str_replace('[10,-20]', '[11,-21]', self::POINT);
+        $this->client->request('POST', '/world/magna-carta/symboles/' . $id, ['geojson' => $deplace, '_token' => $jeton]);
+        static::assertSame('Poloponni', $this->reponse()['libelle']);
+        $this->client->request('POST', '/world/magna-carta/symboles/' . $id, ['libelle' => 'Erlikistan', '_token' => $jeton]);
+        static::assertSame($deplace, $this->reponse()['geojson']);
+
+        $this->client->request('POST', '/world/magna-carta/symboles/' . $id . '/delete', ['_token' => $jeton]);
+        static::assertResponseIsSuccessful();
+        $this->em()->clear();
+        static::assertNull($this->em()->find(CarteSymbole::class, $id));
+    }
+
+    public function testDemandesInvalidesRefusees(): void
+    {
+        $gn = GnFactory::createOne()->getId();
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+
+        $demandes = [
+            [403, ['type' => 'raid', 'geojson' => self::POINT, 'gn' => $gn]],
+            [400, ['type' => 'dragon', 'geojson' => self::POINT, 'gn' => $gn, '_token' => $jeton]],
+            [400, ['type' => 'conquete', 'geojson' => self::POINT, 'gn' => $gn, '_token' => $jeton]],
+            [400, ['type' => 'raid', 'geojson' => self::POINT, '_token' => $jeton]],
+        ];
+        foreach ($demandes as [$statut, $champs]) {
+            $this->client->request('POST', '/world/magna-carta/symboles', $champs);
+            static::assertResponseStatusCodeSame($statut);
+        }
+    }
+
+    public function testUnAdminNePosePasDeSymbole(): void
+    {
+        $symbole = new CarteSymbole(CarteSymboleType::EXPLORATION, self::POINT);
+        $this->em()->persist($symbole);
+        $this->em()->flush();
+        $this->connecter('ROLE_ADMIN');
+        $jeton = $this->jetonCarte($this->client);
+
+        foreach (['', '/' . $symbole->getId(), '/' . $symbole->getId() . '/delete'] as $suite) {
+            $this->client->request('POST', '/world/magna-carta/symboles' . $suite, ['type' => 'exploration', 'geojson' => self::POINT, '_token' => $jeton]);
+            static::assertFalse($this->client->getResponse()->isSuccessful());
+        }
+    }
+}

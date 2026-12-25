@@ -1,0 +1,421 @@
+/**
+ * Magna Carta : calques de la carte du monde (templates/world.twig) et outils du cartographe.
+ *
+ * Icônes et fond : public/img/magna-carta (voir docs/carte-magna-carta.md).
+ * Repère : Leaflet CRS.Simple, le même que Territoire.geojson. L'image de fond couvre 256 x 174 unités.
+ */
+window.MagnaCarta = (function () {
+    'use strict';
+
+    // 16384 x 11140 pixels au zoom 6, soit 64 pixels par unité (public/img/map_clean/tilemapresource.xml)
+    var LIMITES_FOND = [[-11140 / 64, 0], [0, 256]];
+    var TAILLES = {2: 12, 3: 20, 4: 34, 5: 56};
+
+    var carto, map, images, jeton, opus;
+    var donnees = {};
+    var calqueFiefs, calqueSymboles;
+    var panneau = null;
+    var pose = null;
+    var edition = null;
+    var territoireAffiche = null;
+    var actif = false;
+
+    function echapper(texte) {
+        var div = document.createElement('div');
+        div.textContent = texte == null ? '' : String(texte);
+        return div.innerHTML.replace(/"/g, '&quot;');
+    }
+
+    function requete(url, champs) {
+        var options = {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}};
+        if (champs) {
+            champs._token = jeton;
+            options.method = 'POST';
+            options.body = new URLSearchParams(champs);
+        }
+        return fetch(url, options).then(function (reponse) {
+            // session perdue : l'application redirige vers une page HTML en statut 200
+            if (reponse.redirected) throw new Error('vous n’êtes plus connecté, reconnectez-vous puis rechargez la page');
+            return reponse.json().catch(function () {
+                return {};
+            }).then(function (corps) {
+                if (!reponse.ok) throw new Error(corps.error || 'erreur ' + reponse.status);
+                return corps;
+            });
+        });
+    }
+
+    function signaler(erreur) {
+        window.alert('Désolé, une erreur est survenue : ' + erreur.message);
+    }
+
+    function aide(texte) {
+        var zone = panneau && panneau.querySelector('.mc-aide');
+        if (zone) zone.textContent = texte;
+    }
+
+    // --- Fiefs : ressource exportée et roue des constructions ---
+
+    function centre(layer) {
+        var feature = {type: 'Feature', properties: {}, geometry: layer.toGeoJSON().geometry};
+        var point = turf.centroid(feature);
+        if (!turf.inside(point, feature)) point = turf.pointOnSurface(feature);
+        return L.latLng(point.geometry.coordinates[1], point.geometry.coordinates[0]);
+    }
+
+    function dessinerFiefs() {
+        calqueFiefs.clearLayers();
+        carto.fiefsGeom.eachLayer(function (layer) {
+            var fief = donnees[layer.feature.properties.id];
+            if (!fief) return;
+
+            var html = (fief.ressources || []).map(function (ressource) {
+                return ressource.image ? '<img class="mc-ressource" src="' + images + ressource.image + '" alt="">' : '';
+            }).join('');
+            var constructions = fief.constructions || [];
+            // une forteresse suppose des murailles et occupe le même quartier : elle seule est dessinée
+            var forteresse = constructions.some(function (construction) {
+                return construction.icone === 'forteresse';
+            });
+            var roue = constructions.filter(function (construction) {
+                return construction.roue && !(forteresse && construction.icone === 'muraille');
+            });
+            if (roue.length) {
+                html += '<div class="mc-roue">' + roue.map(function (construction) {
+                    return '<img src="' + images + construction.image + '" alt="">';
+                }).join('') + '</div>';
+            }
+            if (!html) return;
+
+            L.marker(centre(layer), {
+                interactive: false,
+                keyboard: false,
+                icon: L.divIcon({className: 'mc-fief', iconSize: [0, 0], html: '<div class="mc-boite">' + html + '</div>'})
+            }).addTo(calqueFiefs);
+        });
+    }
+
+    function listerSansTrace() {
+        var zone = panneau && panneau.querySelector('.mc-sans-trace');
+        if (!zone) return;
+        var noms = Object.keys(carto.fiefsList).map(function (id) {
+            return carto.fiefsList[id];
+        }).filter(function (fief) {
+            return !fief.geom;
+        }).map(function (fief) {
+            return fief.name;
+        }).sort();
+        zone.hidden = noms.length === 0;
+        zone.querySelector('summary').textContent = noms.length + ' fief(s) sans tracé';
+        zone.querySelector('ul').innerHTML = noms.map(function (nom) {
+            return '<li>' + echapper(nom) + '</li>';
+        }).join('');
+    }
+
+    // --- Symboles ---
+
+    function dessinerSymbole(symbole) {
+        var geometrie = JSON.parse(symbole.geojson).geometry;
+        var layer;
+
+        if (symbole.type === 'route_commerciale') {
+            layer = L.polyline(L.GeoJSON.coordsToLatLngs(geometrie.coordinates), {
+                color: '#660099', weight: 6, opacity: 0.9, dashArray: '10,8', lineCap: 'butt'
+            });
+        } else {
+            var position, angle = 0;
+            if (geometrie.type === 'LineString') {
+                var points = L.GeoJSON.coordsToLatLngs(geometrie.coordinates);
+                position = L.latLng((points[0].lat + points[1].lat) / 2, (points[0].lng + points[1].lng) / 2);
+                // l'image pointe vers la droite, et les latitudes montent alors que les angles CSS descendent
+                angle = -Math.atan2(points[1].lat - points[0].lat, points[1].lng - points[0].lng) * 180 / Math.PI;
+            } else {
+                position = L.GeoJSON.coordsToLatLng(geometrie.coordinates);
+            }
+            var image = symbole.type === 'exploration'
+                ? '<b>E</b>'
+                : '<img src="' + images + (symbole.type === 'navire' ? 'batiments/' : 'symboles/') + symbole.type + '.png" alt="" style="transform: rotate(' + angle.toFixed(1) + 'deg)">';
+            var nom = symbole.libelle ? '<span>' + echapper(symbole.libelle) + '</span>' : '';
+            layer = L.marker(position, {
+                draggable: Boolean(jeton) && geometrie.type === 'Point',
+                icon: L.divIcon({
+                    className: 'mc-symbole mc-symbole-' + symbole.type,
+                    iconSize: [0, 0],
+                    html: '<div class="mc-boite">' + image + nom + '</div>'
+                })
+            });
+            layer.on('dragend', function () {
+                requete('world/magna-carta/symboles/' + symbole.id, {geojson: JSON.stringify(layer.toGeoJSON())})
+                    .then(function (nouveau) {
+                        symbole.geojson = nouveau.geojson;
+                    })
+                    .catch(function (erreur) {
+                        layer.setLatLng(position);
+                        signaler(erreur);
+                    });
+            });
+        }
+
+        if (jeton) layer.bindPopup(function () {
+            return fenetreSymbole(symbole, layer);
+        });
+        layer.addTo(calqueSymboles);
+    }
+
+    function fenetreSymbole(symbole, layer) {
+        var div = document.createElement('div');
+        div.innerHTML = '<label>Nom sur le symbole <input type="text" maxlength="100"></label> '
+            + '<button type="button" data-action="renommer">Enregistrer</button> '
+            + '<button type="button" data-action="supprimer">Supprimer</button>';
+        var champ = div.querySelector('input');
+        champ.value = symbole.libelle || '';
+        div.querySelector('[data-action=renommer]').onclick = function () {
+            requete('world/magna-carta/symboles/' + symbole.id, {libelle: champ.value}).then(function (nouveau) {
+                calqueSymboles.removeLayer(layer);
+                dessinerSymbole(nouveau);
+            }).catch(signaler);
+        };
+        div.querySelector('[data-action=supprimer]').onclick = function () {
+            if (!window.confirm('Supprimer ce symbole ?')) return;
+            requete('world/magna-carta/symboles/' + symbole.id + '/delete', {}).then(function () {
+                calqueSymboles.removeLayer(layer);
+            }).catch(signaler);
+        };
+        return div;
+    }
+
+    function chargerSymboles() {
+        var demande = opus;
+        return requete('world/magna-carta/symboles?gn=' + encodeURIComponent(opus || 0)).then(function (symboles) {
+            if (demande !== opus) return;
+            calqueSymboles.clearLayers();
+            symboles.forEach(dessinerSymbole);
+        }).catch(signaler);
+    }
+
+    // --- Pose d'un symbole ---
+
+    function commencerPose(bouton) {
+        arreterPose();
+        annulerEdition();
+        pose = {
+            type: bouton.dataset.type,
+            geometrie: bouton.dataset.geometrie,
+            nombre: bouton.dataset.geometrie === 'Point' ? 1 : Number(bouton.dataset.points) || null,
+            points: [],
+            apercu: L.polyline([], {color: '#0b5ed7', weight: 3, dashArray: '4,6', interactive: false}).addTo(map),
+            bouton: bouton
+        };
+        bouton.classList.add('actif');
+        map.addLayer(calqueSymboles);
+        map.doubleClickZoom.disable();
+        map.getContainer().style.cursor = 'crosshair';
+        panneau.querySelector('.mc-actions').hidden = false;
+        panneau.querySelector('[data-action=terminer]').hidden = pose.nombre !== null;
+        aide(pose.nombre === 1 ? 'Cliquez sur la carte.' : pose.nombre === 2 ? 'Cliquez sur le départ, puis sur la cible.' : 'Cliquez chaque étape, puis Terminer.');
+    }
+
+    function arreterPose() {
+        if (!pose) return;
+        map.removeLayer(pose.apercu);
+        pose.bouton.classList.remove('actif');
+        pose = null;
+        map.doubleClickZoom.enable();
+        map.getContainer().style.cursor = '';
+        panneau.querySelector('.mc-actions').hidden = true;
+        aide('');
+    }
+
+    function terminerPose() {
+        if (pose.geometrie === 'LineString' && pose.points.length < 2) {
+            aide('Il faut au moins deux points.');
+            return;
+        }
+        var coordonnees = pose.points.map(function (point) {
+            return [point.lng, point.lat];
+        });
+        var champs = {
+            type: pose.type,
+            geojson: JSON.stringify({
+                type: 'Feature',
+                properties: {},
+                geometry: {type: pose.geometrie, coordinates: pose.geometrie === 'Point' ? coordonnees[0] : coordonnees}
+            }),
+            libelle: panneau.querySelector('#mc-libelle').value,
+            gn: opus || 0
+        };
+        arreterPose();
+        requete('world/magna-carta/symboles', champs).then(dessinerSymbole).catch(signaler);
+    }
+
+    function clicCarte(evenement) {
+        if (!pose) return;
+        pose.points.push(evenement.latlng);
+        pose.apercu.setLatLngs(pose.points);
+        if (pose.points.length === pose.nombre) terminerPose();
+    }
+
+    // --- Modification d'un tracé existant ---
+
+    function groupeDe(layer) {
+        return [carto.countriesGeom, carto.regionsGeom, carto.fiefsGeom].filter(function (groupe) {
+            return groupe.hasLayer(layer);
+        })[0];
+    }
+
+    function commencerEdition(layer) {
+        annulerEdition();
+        arreterPose();
+        edition = {layer: layer, groupe: groupeDe(layer), origine: layer.toGeoJSON().geometry};
+        layer.editing.enable();
+        afficherActionsEdition();
+    }
+
+    function afficherActionsEdition() {
+        edition.barre = L.control({position: 'topright'});
+        edition.barre.onAdd = function () {
+            var div = L.DomUtil.create('div', 'mc-panneau');
+            div.innerHTML = '<strong></strong><p class="mc-aide">Glissez un point pour le déplacer, un point clair pour en ajouter un, cliquez un point pour le retirer.</p>'
+                + '<button type="button" data-action="enregistrer">Enregistrer le tracé</button> '
+                + '<button type="button" data-action="annuler">Annuler</button>';
+            div.querySelector('strong').textContent = edition.layer.feature.properties.name;
+            div.querySelector('[data-action=enregistrer]').onclick = enregistrerEdition;
+            div.querySelector('[data-action=annuler]').onclick = annulerEdition;
+            L.DomEvent.disableClickPropagation(div);
+            return div;
+        };
+        edition.barre.addTo(map);
+    }
+
+    function fermerEdition() {
+        edition.layer.editing.disable();
+        map.removeControl(edition.barre);
+        edition = null;
+    }
+
+    function annulerEdition() {
+        if (!edition) return;
+        var layer = edition.layer, origine = edition.origine;
+        fermerEdition();
+        layer.setLatLngs(L.GeoJSON.coordsToLatLngs(origine.coordinates, origine.type === 'Polygon' ? 1 : 2));
+        // leaflet.draw garde une référence au tableau de points d'origine : la rafraîchir pour une prochaine modification
+        layer.editing.latlngs = [layer._latlngs];
+    }
+
+    function enregistrerEdition() {
+        var geom = {type: 'Feature', properties: {}, geometry: edition.layer.toGeoJSON().geometry};
+        carto.enregistrerGeom(edition.layer.feature.properties.id, JSON.stringify(geom), null, edition.groupe, fermerEdition);
+    }
+
+    // --- Initialisation ---
+
+    function creerPanneau() {
+        var modele = document.getElementById('magna-carta-panneau');
+        if (!modele) return;
+
+        var controle = L.control({position: 'topright'});
+        controle.onAdd = function () {
+            panneau = L.DomUtil.create('div', 'mc-panneau');
+            panneau.appendChild(modele.content.cloneNode(true));
+            L.DomEvent.disableClickPropagation(panneau);
+            L.DomEvent.disableScrollPropagation(panneau);
+            return panneau;
+        };
+        controle.addTo(map);
+
+        var titre = panneau.querySelector('.mc-titre');
+        titre.onclick = function () {
+            var corps = panneau.querySelector('.mc-corps');
+            corps.hidden = !corps.hidden;
+            titre.setAttribute('aria-expanded', String(!corps.hidden));
+        };
+        panneau.querySelector('#mc-opus').onchange = function () {
+            arreterPose();
+            opus = this.value;
+            chargerSymboles();
+        };
+        panneau.querySelectorAll('.mc-outils button').forEach(function (bouton) {
+            bouton.onclick = function () {
+                commencerPose(bouton);
+            };
+        });
+        if (jeton) {
+            panneau.querySelector('[data-action=terminer]').onclick = terminerPose;
+            panneau.querySelector('[data-action=annuler]').onclick = arreterPose;
+        }
+    }
+
+    function ajusterTaille() {
+        map.getContainer().style.setProperty('--mc-taille', (TAILLES[map.getZoom()] || 20) + 'px');
+    }
+
+    return {
+        init: function (cartographie, config) {
+            carto = cartographie;
+            map = carto.map;
+            images = config.images;
+            jeton = config.jeton || null;
+            opus = config.opus;
+
+            // Image provisoire de l'opus précédent, sous les tracés
+            map.createPane('magna-fond').style.zIndex = 250;
+            carto.layersControl.addOverlay(L.imageOverlay(images + 'fond.jpg', LIMITES_FOND, {pane: 'magna-fond'}), 'Magna Carta LH7 (image)');
+
+            // phase de capture : la fenêtre d'info de Leaflet arrête la propagation des clics
+            document.addEventListener('click', function (evenement) {
+                if (evenement.target.closest && evenement.target.closest('[data-mc-modifier]') && territoireAffiche) {
+                    evenement.preventDefault();
+                    carto.descriptionWin.hide();
+                    commencerEdition(territoireAffiche);
+                }
+            }, true);
+
+            actif = config.lecture === '1';
+            if (!actif) return;
+
+            calqueFiefs = L.layerGroup();
+            calqueSymboles = L.layerGroup();
+            carto.layersControl.addOverlay(calqueFiefs, 'Ressources et bâtiments');
+            carto.layersControl.addOverlay(calqueSymboles, 'Symboles');
+            creerPanneau();
+            listerSansTrace();
+
+            map.on('click', clicCarte);
+            map.on('zoomend', ajusterTaille);
+            ajusterTaille();
+
+            requete('world/magna-carta/territoires').then(function (territoires) {
+                donnees = territoires;
+                dessinerFiefs();
+            }).catch(signaler);
+            chargerSymboles();
+        },
+
+        // appelé quand les fiefs arrivent ou changent
+        fiefsCharges: function () {
+            if (!actif) return;
+            dessinerFiefs();
+            listerSansTrace();
+        },
+
+        // vrai pendant une pose ou une édition : le clic sur un territoire n'ouvre pas sa fiche
+        estOccupe: function () {
+            return pose !== null || edition !== null;
+        },
+
+        // complément de la fiche d'un territoire
+        detailTerritoire: function (id, layer) {
+            territoireAffiche = layer;
+            var html = '';
+            var constructions = (donnees[id] && donnees[id].constructions) || [];
+            if (constructions.length) {
+                html += '<div class="mc-constructions"><strong>Constructions</strong>' + constructions.map(function (construction) {
+                    var image = construction.image ? '<img src="' + images + construction.image + '" alt="">' : '';
+                    return '<div>' + image + echapper(construction.label) + '</div>';
+                }).join('') + '</div>';
+            }
+            if (jeton && layer) html += '<br><a href="#" data-mc-modifier>Modifier le tracé</a>';
+            return html;
+        }
+    };
+})();

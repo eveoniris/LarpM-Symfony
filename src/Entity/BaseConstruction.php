@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\IconeConstruction;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -34,6 +35,10 @@ abstract class BaseConstruction
 
     #[Column(type: Types::INTEGER, options: ['default' => 0])]
     protected int $revenu = 0;
+
+    /** Icône sur la Magna Carta, null si la construction n'y figure pas. */
+    #[Column(type: Types::STRING, length: 32, nullable: true, enumType: IconeConstruction::class)]
+    protected ?IconeConstruction $icone = null;
 
     /** @var Collection<int, Territoire> */
     #[ORM\ManyToMany(targetEntity: Territoire::class, mappedBy: 'constructions')]
@@ -71,6 +76,18 @@ abstract class BaseConstruction
     public function setRevenu(int $revenu): static
     {
         $this->revenu = $revenu;
+
+        return $this;
+    }
+
+    public function getIcone(): ?IconeConstruction
+    {
+        return $this->icone;
+    }
+
+    public function setIcone(?IconeConstruction $icone): static
+    {
+        $this->icone = $icone;
 
         return $this;
     }

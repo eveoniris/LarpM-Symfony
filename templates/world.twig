@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet.draw/leaflet.draw.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet/Control.MiniMap.min.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet-fullscreen/Control.FullScreen.css"/>
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=1"/>
 
     <style>
 
@@ -58,7 +59,7 @@
             pointer-events: initial;
         }
 
-        .territoire, .fief, .region, .itineraire, .route, .fortification {
+        .territoire, .fief, .region, .itineraire {
             padding: 6px 8px;
             font: 14px/16px Arial, Helvetica, sans-serif;
             background: white;
@@ -77,7 +78,7 @@
             font: 14px/16px Arial, Helvetica, sans-serif;
         }
 
-        .info h4, .territoire h4, .region h4, .fief h4, .itineraire h4, .route h4, .fortification h4 {
+        .info h4, .territoire h4, .region h4, .fief h4, .itineraire h4 {
             margin: 0 0 5px;
             color: #777;
         }
@@ -94,20 +95,8 @@
             background-position: -31px -2px;
         }
 
-        .leaflet-draw-toolbar .leaflet-draw-draw-route {
-            background-position: 0 -1px;
-        }
-
         .leaflet-draw-toolbar .leaflet-draw-draw-itineraire {
             background-position: 0 -1px;
-        }
-
-        .leaflet-draw-toolbar .leaflet-draw-draw-fortification {
-            background-position: -122px -2px;
-        }
-
-        .leaflet-touch .leaflet-draw-toolbar .leaflet-draw-draw-fortification {
-            background-position: -120px -1px;
         }
 
         label {
@@ -128,7 +117,42 @@
 {% block body %}
     <div class="clearfix">
         <div class="mapbox">
-            <div class="row-fluid some" id="map"></div>
+            <div class="row-fluid some" id="map"
+                 data-images="{{ app.request.basepath }}/img/magna-carta/"
+                 data-lecture="{{ magnaCarta ? 1 : 0 }}"
+                 {% if is_granted('ROLE_CARTOGRAPHE') %}data-jeton="{{ csrf_token('carte_edition') }}"{% endif %}
+                 data-opus="{{ gnCourant.id ?? '' }}"></div>
+            {% if magnaCarta %}
+                <template id="magna-carta-panneau">
+                    <button type="button" class="mc-titre" aria-expanded="false">Magna Carta</button>
+                    <div class="mc-corps" hidden>
+                        <label for="mc-opus">Opus</label>
+                        <select id="mc-opus">
+                            {% for gn in gns %}
+                                <option value="{{ gn.id }}"{{ gnCourant and gn.id == gnCourant.id ? ' selected' }}>{{ gn.label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if is_granted('ROLE_CARTOGRAPHE') %}
+                            <label for="mc-libelle">Nom sur le symbole (groupe...)</label>
+                            <input type="text" id="mc-libelle" maxlength="100">
+                            <div class="mc-outils">
+                                {% for type in symboleTypes %}
+                                    <button type="button" data-type="{{ type.value }}" data-geometrie="{{ type.geometrie }}" data-points="{{ type.nombrePoints }}" title="{{ type.label }}">
+                                        {% if type.image %}<img src="{{ app.request.basepath }}/img/magna-carta/{{ type.image }}" alt="">{% elseif type.value == 'exploration' %}<span class="mc-exploration">E</span>{% else %}<span class="mc-route"></span>{% endif %}
+                                        {{ type.label }}
+                                    </button>
+                                {% endfor %}
+                            </div>
+                            <p class="mc-aide" role="status"></p>
+                            <div class="mc-actions" hidden>
+                                <button type="button" data-action="terminer">Terminer</button>
+                                <button type="button" data-action="annuler">Annuler</button>
+                            </div>
+                            <details class="mc-sans-trace" hidden><summary></summary><ul></ul></details>
+                        {% endif %}
+                    </div>
+                </template>
+            {% endif %}
         </div>
     </div>
 {% endblock %}
@@ -151,6 +175,11 @@
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Polyline.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Polygon.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/DrawToolbar.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/ext/LineUtil.Intersect.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/ext/Polyline.Intersect.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/ext/Polygon.Intersect.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/ext/TouchEvents.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/edit/handler/Edit.Poly.js"></script>
 
     <script src="{{ app.request.basepath }}/worldmap/leaflet/Control.MiniMap.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet/spin.min.js"></script>
@@ -158,6 +187,7 @@
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/turf/turf-3.0.11.min.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=1"></script>
 
 
     <script>
@@ -248,20 +278,15 @@
                 saveFiefPanel: null,
                 saveFiefPanelDiv: null,
 
-                // Panneau de sauvegarde d'une geometrie de territoire
-                saveRoutePanel: null,
-                saveRoutePanelDiv: null,
-
                 // Panneau de calcul de distance & itineraire
                 itinerairePanel: null,
                 itinerairePanelDiv: null,
 
-                // Panneau de sauvegarde d'une geometrie de territoire
-                saveFortificationPanel: null,
-                saveFortificationPanelDiv: null,
-
                 // Geometrie courante
                 currentGeom: null,
+
+                // Dernière forme dessinée, pas encore enregistrée
+                dessinCourant: null,
 
                 // Collection des geometrie dessiné
                 drawnItems: null,
@@ -397,7 +422,8 @@
                 // evenement click sur une geometrie
                 mouseClick: function (e) {
                     var layer = e.target;
-                    cartographie.displayInfoPanel(layer.feature.properties);
+                    if (window.MagnaCarta.estOccupe()) return;
+                    cartographie.displayInfoPanel(layer.feature.properties, layer);
                 },
 
                 // evenement mouseover sur une geometrie
@@ -495,13 +521,6 @@
                         }
                     });
 
-                    L.Draw.Ville = L.Draw.Marker.extend({
-                        initialize: function (map, options) {
-                            L.Draw.Marker.prototype.initialize.call(this, map, options);
-                            this.type = 'ville';
-                        }
-                    });
-
                     L.Draw.Itineraire = L.Draw.Polyline.extend({
                         initialize: function (map, options) {
                             L.Draw.Polyline.prototype.initialize.call(this, map, options);
@@ -509,34 +528,10 @@
                         }
                     });
 
-                    L.Draw.Route = L.Draw.Polyline.extend({
-                        initialize: function (map, options) {
-                            L.Draw.Polyline.prototype.initialize.call(this, map, options);
-                            this.type = 'route';
-                        }
-                    });
-
-                    L.Draw.Fortification = L.Draw.Marker.extend({
-                        initialize: function (map, options) {
-                            L.Draw.Marker.prototype.initialize.call(this, map, options);
-                            this.type = 'fortification';
-                        }
-                    });
-
-                    var FortificationMarker = L.Icon.extend({
-                        options: {
-                            shadowUrl: null,
-                            iconAnchor: new L.Point(12, 12),
-                            iconSize: new L.Point(32, 32),
-                            iconUrl: 'img/buildings.svg'
-                        }
-                    });
-
-
                     L.DrawToolbar.include({
                         getModeHandlers: function (map) {
                             return [
-                                {% if is_granted('ROLE_TERRITOIRE', app.user) %}
+                                {% if is_granted('ROLE_CARTOGRAPHE') %}
                                 {
                                     enabled: true,
                                     handler: new L.Draw.Territoire(map),
@@ -565,18 +560,6 @@
                                     }),
                                     title: 'Calculer un itineraire'
                                 },
-                                {% if is_granted('ROLE_ORGA', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
-                                {
-                                    enabled: true,
-                                    handler: new L.Draw.Route(map),
-                                    title: 'Tracer une route commerciale'
-                                },
-                                {
-                                    enabled: true,
-                                    handler: new L.Draw.Fortification(map, {icon: new FortificationMarker}),
-                                    title: 'Placer une fortification'
-                                },
-                                {% endif %}
                             ];
                         }
                     });
@@ -621,8 +604,6 @@
                     this.fiefsGeom = new L.geoJson(false, {style: this.fiefStyle, onEachFeature: this.onEachFeature});
                     //this.groupesGeom = new L.layerGroup();
                     //this.languesGeom = new L.layerGroup();
-                    this.routesGeom = new L.geoJson(false, {onEachFeature: this.onEachFeature});
-                    this.fortificationsGeom = new L.geoJson(false, {onEachFeature: this.onEachFeature});
                     this.drawnItems = new L.FeatureGroup();
                 },
 
@@ -706,7 +687,7 @@
 
 
                 // Affichage des informations concernant le layer selectionné
-                displayInfoPanel: function (props) {
+                displayInfoPanel: function (props, layer) {
                     var detailLink = "{{ app.request.basepath }}/territoire/" + props.id + "";
                     var editLink = "{{ app.request.basepath }}/territoire/" + props.id + "/update";
                     var editStrategieLink = "{{ app.request.basepath }}/territoire/" + props.id + "/update/strategie";
@@ -722,6 +703,7 @@
                     content = content + '<br /><a href="' + editLink + '">Modifier</a>'
                         + '<br /><a href="' + editStrategieLink + '">Jeu stratégique</a>';
                     {% endif %}
+                    content += window.MagnaCarta.detailTerritoire(props.id, layer);
                     this.descriptionWin.content(content);
                     this.descriptionWin.show('topRight');
                 },
@@ -774,30 +756,6 @@
                     };
                 },
 
-                // Création du pannel de sauvegarde d'une geometrie route
-                createSaveRoutePanel: function () {
-                    this.saveRoutePanel = L.control();
-                    this.saveRoutePanel.onAdd = function (map) {
-                        cartographie.saveRoutePanelDiv = L.DomUtil.create('div', 'route');
-                        cartographie.saveRoutePanelDiv.innerHTML = '';
-                        $(cartographie.saveRoutePanelDiv).hide();
-                        this.currentGeom = null;
-                        return cartographie.saveRoutePanelDiv;
-                    };
-                },
-
-                // Création du pannel de sauvegarde d'une geometrie fortification
-                createSaveFortificationPanel: function () {
-                    this.saveFortificationPanel = L.control();
-                    this.saveFortificationPanel.onAdd = function (map) {
-                        cartographie.saveFortificationPanelDiv = L.DomUtil.create('div', 'fortification');
-                        cartographie.saveFortificationPanelDiv.innerHTML = '';
-                        $(cartographie.saveFortificationPanelDiv).hide();
-                        this.currentGeom = null;
-                        return cartographie.saveFortificationPanelDiv;
-                    };
-                },
-
                 // Affiche le panneau de sauvegarde d'une geometrie territorie
                 displaySaveTerritoirePanel: function (geom) {
                     this.currentGeom = geom;
@@ -807,7 +765,7 @@
                         select = select + '<option value="' + this.countriesList[key].id + '">' + this.countriesList[key].name + '</option>'
                     }
                     select = select + '</select>';
-                    select = select + '<input type="submit" value="Sauver" onclick="cartographie.saveTerritoire()"/>'
+                    select = select + '<input type="submit" value="Sauver" onclick="cartographie.saveTerritoire()"/> <button type="button" onclick="cartographie.annulerDessin()">Annuler</button>'
 
                     cartographie.saveTerritoirePanelDiv.innerHTML = select;
 
@@ -823,7 +781,7 @@
                         select = select + '<option value="' + this.regionsList[key].id + '">' + this.regionsList[key].name + '</option>'
                     }
                     select = select + '</select>';
-                    select = select + '<input type="submit" value="Sauver" onclick="cartographie.saveRegion()"/>'
+                    select = select + '<input type="submit" value="Sauver" onclick="cartographie.saveRegion()"/> <button type="button" onclick="cartographie.annulerDessin()">Annuler</button>'
 
                     cartographie.saveRegionPanelDiv.innerHTML = select;
 
@@ -839,7 +797,7 @@
                         select = select + '<option value="' + this.fiefsList[key].id + '">' + this.fiefsList[key].name + '</option>'
                     }
                     select = select + '</select>';
-                    select = select + '<input type="submit" value="Sauver" onclick="cartographie.saveFief()"/>'
+                    select = select + '<input type="submit" value="Sauver" onclick="cartographie.saveFief()"/> <button type="button" onclick="cartographie.annulerDessin()">Annuler</button>'
 
                     cartographie.saveFiefPanelDiv.innerHTML = select;
 
@@ -913,15 +871,16 @@
                             break;
                     }
 
-                    if (heure > heureParJour) {
-                        jour = Math.round(heure / heureParJour);
+                    heureParJour = Math.min(24, Math.max(1, Number(heureParJour) || 8));
+                    if (heure >= heureParJour) {
+                        jour = Math.floor(heure / heureParJour);
                         heure = heure % heureParJour;
                     }
 
                     var text = '';
-                    if (jour > 0) text = jour + " jour(s) et ";
-                    if (heure == 0) text += "moins d'une heure";
-                    else text += heure + " heures";
+                    if (jour > 0) text = jour + " jour(s)";
+                    if (heure > 0) text += (jour > 0 ? " et " : "") + heure + " heure(s)";
+                    if (text === '') text = "moins d'une heure";
 
                     $('#tempsVoyage').text(text);
                 },
@@ -945,14 +904,14 @@
                         + '<option value="8">Bateau avec voile</option>'
                         + '<option value="9">Nage</option>'
                         + '<option value="10">Nage (Profond/Sirène)</option>'
-                        + '<option value="10">Vol (migratoire)</option>'
-                        + '<option value="11">Vol d\'oiseau moyen</option>'
+                        + '<option value="11">Vol (migratoire)</option>'
+                        + '<option value="12">Vol d\'oiseau moyen</option>'
                         + '</select>'
                         + '<label>Durée de la journée</label>'
                         + '<input type="number" id="heureParJour" value="8" size="2"></input><br />'
                         + '<strong>Durée du voyage</strong><br />'
                         + '<div id="tempsVoyage" style="color:green;"></div>'
-                        + '<a href="#" onclick="cartographie.closeItinerairePanel()" style="float: right;">Fermer</a>';
+                        + '<a href="#" onclick="cartographie.closeItinerairePanel(); return false;" style="float: right;">Fermer</a>';
 
                     cartographie.itinerairePanelDiv.innerHTML = select;
                     $(cartographie.itinerairePanelDiv).show();
@@ -972,26 +931,9 @@
 
                 // Ferme le panneau itineraire
                 closeItinerairePanel: function () {
-                    cartographie.itinerairePanelDiv.innerHtml = "";
+                    cartographie.itinerairePanelDiv.innerHTML = "";
+                    if (cartographie.dessinCourant) cartographie.drawnItems.removeLayer(cartographie.dessinCourant);
                     $(cartographie.itinerairePanelDiv).hide();
-                },
-
-                // Affiche le panneau de sauvegarde d'une geometrie territorie
-                displaySaveRoutePanel: function (geom) {
-                    this.currentGeom = geom;
-                    var select = '<p>Non disponible</p>';
-                    cartographie.saveRoutePanelDiv.innerHTML = select;
-
-                    $(cartographie.saveRoutePanelDiv).show();
-                },
-
-                // Affiche le panneau de sauvegarde d'une geometrie territorie
-                displaySaveFortificationPanel: function (geom) {
-                    this.currentGeom = geom;
-                    var select = '<p>Non disponible</p>';
-                    cartographie.saveFortificationPanelDiv.innerHTML = select;
-
-                    $(cartographie.saveFortificationPanelDiv).show();
                 },
 
                 // Chargement des pays
@@ -1073,6 +1015,7 @@
 
                                 cartographie.fiefsList[country.id] = country;
                             });
+                            window.MagnaCarta.fiefsCharges();
                         }
                     }).fail(function () {
                     });
@@ -1139,8 +1082,12 @@
                         })fail(function() {});
                 },*/
 
-                // ajoute à la carte la géométrie renvoyée par le serveur après un enregistrement
+                // remplace sur la carte la géométrie renvoyée par le serveur après un enregistrement
                 addSavedGeom: function (layerGroup, data) {
+                    layerGroup.eachLayer(function (layer) {
+                        if (layer.feature.properties.id === data.id) layerGroup.removeLayer(layer);
+                    });
+
                     var geom = JSON.parse(data.geom);
                     geom.properties = geom.properties || {};
                     geom.properties.name = data.name;
@@ -1152,72 +1099,67 @@
                     layerGroup.addData(geom);
                 },
 
-                // sauvegarde une geometrie de territoire en base de donnee
+                // sauvegarde une geometrie en base de donnee. La couleur d'un territoire déjà colorié est conservée.
+                enregistrerGeom: function (territoireId, geom, couleur, layerGroup, apres) {
+                    $.ajax({
+                        type: "POST",
+                        dataType: 'json',
+                        url: "world/countries/" + territoireId + "/update",
+                        data: {geom: geom, color: couleur || '', _token: document.getElementById('map').dataset.jeton},
+                        success: function (data) {
+                            if (apres) apres();
+                            cartographie.addSavedGeom(layerGroup, data);
+                            window.MagnaCarta.fiefsCharges();
+                            alert("la geographie a été enregistrée");
+                        }
+                    }).fail(function (xhr) {
+                        alert("désolé, une erreur est survenue : " + ((xhr.responseJSON && xhr.responseJSON.error)
+                            // une page HTML en statut 200 est la redirection d'une session perdue
+                            || (xhr.status === 200 ? "vous n'êtes plus connecté, reconnectez-vous puis rechargez la page" : xhr.status)));
+                    });
+                },
+
+                // sauvegarde le tracé dessiné pour le territoire choisi dans le panneau
+                enregistrerDessin: function (selectId, liste, layerGroup, luminosite, panneau) {
+                    var territoireId = document.getElementById(selectId).value;
+                    var dessin = this.dessinCourant;
+                    var territoire = liste[territoireId];
+                    if (territoire.geom && !confirm("« " + territoire.name + " » a déjà un tracé. Le remplacer ?")) return;
+
+                    this.enregistrerGeom(
+                        territoireId,
+                        this.currentGeom,
+                        territoire.color ? null : randomColor({luminosity: luminosite}),
+                        layerGroup,
+                        function () {
+                            territoire.geom = true;
+                            cartographie.drawnItems.removeLayer(dessin);
+                            panneau.innerHTML = '';
+                            $(panneau).hide();
+                            cartographie.currentGeom = null;
+                        }
+                    );
+                },
+
                 saveTerritoire: function () {
-                    var country = document.getElementById("selectedCountry");
-                    var territoireId = country.options[country.selectedIndex].value;
-
-                    $.ajax({
-                        type: "POST",
-                        dataType: 'json',
-                        url: "world/countries/" + territoireId + "/update",
-                        data: {geom: this.currentGeom, color: randomColor({luminosity: 'dark'})},
-                        success: function (data) {
-                            alert("la geographie a été enregistrée");
-                            cartographie.addSavedGeom(cartographie.countriesGeom, data);
-                        }
-                    }).fail(function () {
-                        alert("désolé, une erreur est survenue");
-                    });
-
-                    cartographie.saveTerritoirePanelDiv.innerHTML = '';
-                    $(cartographie.saveTerritoirePanelDiv).hide();
-                    this.currentGeom = null;
+                    this.enregistrerDessin('selectedCountry', this.countriesList, this.countriesGeom, 'dark', this.saveTerritoirePanelDiv);
                 },
 
-                // sauvegarde une geometrie de fief en base de donnée
                 saveRegion: function () {
-                    var country = document.getElementById("selectedRegion");
-                    var territoireId = country.options[country.selectedIndex].value;
-
-                    $.ajax({
-                        type: "POST",
-                        dataType: 'json',
-                        url: "world/countries/" + territoireId + "/update",
-                        data: {geom: this.currentGeom, color: randomColor({luminosity: 'light'})},
-                        success: function (data) {
-                            alert("la geographie a été enregistrée");
-                            cartographie.addSavedGeom(cartographie.regionsGeom, data);
-                        }
-                    }).fail(function () {
-                        alert("désolé, une erreur est survenue");
-                    });
-
-                    cartographie.saveRegionPanelDiv.innerHTML = '';
-                    $(cartographie.saveRegionPanelDiv).hide();
-                    this.currentGeom = null;
+                    this.enregistrerDessin('selectedRegion', this.regionsList, this.regionsGeom, 'light', this.saveRegionPanelDiv);
                 },
 
-                // sauvegarde une geometrie de fief en base de donnée
                 saveFief: function () {
-                    var country = document.getElementById("selectedFief");
-                    var territoireId = country.options[country.selectedIndex].value;
+                    this.enregistrerDessin('selectedFief', this.fiefsList, this.fiefsGeom, 'light', this.saveFiefPanelDiv);
+                },
 
-                    $.ajax({
-                        type: "POST",
-                        dataType: 'json',
-                        url: "world/countries/" + territoireId + "/update",
-                        data: {geom: this.currentGeom, color: randomColor({luminosity: 'light'})},
-                        success: function (data) {
-                            alert("la geographie a été enregistrée");
-                            cartographie.addSavedGeom(cartographie.fiefsGeom, data);
-                        }
-                    }).fail(function () {
-                        alert("désolé, une erreur est survenue");
+                // abandonne le tracé qui vient d'être dessiné
+                annulerDessin: function () {
+                    if (this.dessinCourant) this.drawnItems.removeLayer(this.dessinCourant);
+                    [this.saveTerritoirePanelDiv, this.saveRegionPanelDiv, this.saveFiefPanelDiv].forEach(function (panneau) {
+                        panneau.innerHTML = '';
+                        $(panneau).hide();
                     });
-
-                    cartographie.saveFiefPanelDiv.innerHTML = '';
-                    $(cartographie.saveFiefPanelDiv).hide();
                     this.currentGeom = null;
                 },
 
@@ -1225,6 +1167,10 @@
                 drawCreated: function (e) {
                     var type = e.layerType,
                         layer = e.layer;
+
+                    // un seul tracé à la fois : le précédent non enregistré est abandonné
+                    cartographie.annulerDessin();
+                    cartographie.dessinCourant = layer;
 
                     if (type === 'territoire') {
                         cartographie.displaySaveTerritoirePanel(JSON.stringify(layer.toGeoJSON()));
@@ -1234,23 +1180,9 @@
                         cartographie.displaySaveFiefPanel(JSON.stringify(layer.toGeoJSON()));
                     } else if (type === 'itineraire') {
                         cartographie.displayItinerairePanel(layer);
-                    } else if (type === 'route') {
-                        //cartographie.displaySaveRoutePanel(JSON.stringify(layer.toGeoJSON()));
-                    } else if (type === 'fortification') {
-                        //cartographie.displaySaveFortificationPanel(JSON.stringify(layer.toGeoJSON()));
                     }
 
                     layer.addTo(cartographie.drawnItems);
-                    cartographie.map.addLayer(layer);
-                },
-
-                // Evenement édition geometrie
-                drawEdited: function (e) {
-                    var layers = e.layers;
-                    layers.eachLayer(function (layer) {
-                        //do whatever you want, most likely save back to db
-                        //cartographie.displaySaveTerritoirePanel(JSON.stringify(layer.toGeoJSON()));
-                    });
                 },
 
                 // Applique les geometries et les layers sur la carte
@@ -1273,7 +1205,7 @@
                         //"Groupes" : this.groupesGeom,
                     };
 
-                    L.control.layers(
+                    this.layersControl = L.control.layers(
                         baseMaps,
                         overlayMaps).addTo(this.map);
 
@@ -1298,30 +1230,10 @@
                     this.saveRegionPanel.addTo(this.map);
                     this.saveFiefPanel.addTo(this.map);
                     this.itinerairePanel.addTo(this.map);
-                    this.saveRoutePanel.addTo(this.map);
-                    this.saveFortificationPanel.addTo(this.map);
 
                     this.map.on(L.Draw.Event.CREATED, this.drawCreated);
-                    this.map.on(L.Draw.Event.EDITED, this.drawEdited);
 
                 },
-
-                createLabel: function () {
-                    var polygon = L.polygon([[[-81, 41], [-88, 36], [-84, 31], [-80, 33], [-77, 39], [-81, 41]]]);
-                    console.log(polygon);
-                    var center = polygon.getBounds().getCenter();
-                    console.log(center);
-                    this.countriesLabelLayer.addTo(this.map);
-
-                    /*cartographie.data_points.features.push(
-                            {
-                                "type": "Feature",
-                                "properties": { "name": country.name },
-                                "geometry": { "type": "Point", "coordinates": center.geometry.coordinates }
-                            });
-                    });
-                    this.countriesLabelLayer.addData(this.data_points);*/
-                }
 
             };
 
@@ -1343,8 +1255,6 @@
             cartographie.createSaveRegionPanel();
             cartographie.createSaveFiefPanel();
             cartographie.createItinerairePanel();
-            cartographie.createSaveRoutePanel();
-            cartographie.createSaveFortificationPanel();
             cartographie.loadCountries();
             cartographie.loadRegions();
             cartographie.loadFiefs();
@@ -1353,7 +1263,9 @@
 
             cartographie.applyOnMap();
 
-            cartographie.createLabel();
+            // Accès depuis les boutons des panneaux (onclick) et depuis magna-carta.js
+            window.cartographie = cartographie;
+            window.MagnaCarta.init(cartographie, document.getElementById('map').dataset);
 
         });
     </script>

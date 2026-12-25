@@ -1,0 +1,164 @@
+.mc-panneau {
+    width: 250px;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #222;
+    border-radius: 5px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    font: 14px/18px Arial, Helvetica, sans-serif;
+}
+
+.mc-panneau, .mc-panneau * {
+    box-sizing: border-box;
+}
+
+.mc-panneau .mc-titre {
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: bold;
+    text-align: left;
+}
+
+.mc-panneau .mc-titre::after {
+    content: '▾';
+    float: right;
+}
+
+.mc-panneau .mc-titre[aria-expanded="true"]::after {
+    content: '▴';
+}
+
+.mc-panneau .mc-corps {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.mc-panneau select, .mc-panneau input {
+    width: 100%;
+    margin-bottom: 6px;
+}
+
+.mc-outils button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 3px;
+    padding: 2px 6px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    text-align: left;
+}
+
+.mc-outils button.actif {
+    border-color: #0b5ed7;
+    background: #dbe9ff;
+}
+
+.mc-outils img, .mc-outils span {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.mc-aide {
+    margin: 4px 0;
+    font-style: italic;
+}
+
+.mc-sans-trace ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.mc-exploration {
+    font: bold 26px/28px 'Times New Roman', serif;
+    font-style: italic;
+    text-align: center;
+    color: #111;
+}
+
+.mc-route {
+    align-self: center;
+    height: 0 !important;
+    border-top: 6px dashed #660099;
+}
+
+/* Icônes sur la carte. --mc-taille suit le zoom (magna-carta.js). */
+.mc-fief, .mc-symbole {
+    --t: var(--mc-taille, 20px);
+}
+
+.mc-boite {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    transform: translate(-50%, -50%);
+}
+
+.mc-fief {
+    pointer-events: none;
+}
+
+.mc-ressource {
+    width: calc(var(--t) * 1.2);
+}
+
+.mc-roue {
+    position: relative;
+    width: var(--t);
+    height: var(--t);
+    border-radius: 50%;
+    background: radial-gradient(circle, #777 0 24%, transparent 26% 30%, #777 32% 100%);
+}
+
+.mc-roue img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.mc-symbole .mc-boite img {
+    width: calc(var(--t) * 1.4);
+}
+
+.mc-symbole .mc-boite span {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #111;
+    font: bold calc(var(--t) * 0.26)/1 Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+}
+
+.mc-symbole-navire .mc-boite span {
+    top: 100%;
+}
+
+.mc-symbole .mc-boite b {
+    font: italic bold calc(var(--t) * 1.4)/1 'Times New Roman', serif;
+    color: #111;
+}
+
+.mc-constructions {
+    margin-top: 8px;
+}
+
+.mc-constructions div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mc-constructions img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}

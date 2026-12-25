@@ -6,7 +6,11 @@ namespace App\Controller;
 
 use App\Entity\Gn;
 use App\Entity\Territoire;
+use App\Enum\CarteSymboleType;
+use App\Enum\LogActionType;
+use App\Repository\GnRepository;
 use App\Repository\TerritoireRepository;
+use App\Service\CarteGeometrieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Exception;
@@ -162,16 +166,28 @@ class HomepageController extends AbstractController
     public function updateCountryGeomAction(
         Request $request,
         EntityManagerInterface $entityManager,
+        CarteGeometrieService $carteGeometrieService,
         #[MapEntity]
         Territoire $territoire,
     ): JsonResponse {
+        if (!$this->isCsrfTokenValid(CarteController::JETON, $request->request->getString('_token'))) {
+            return new JsonResponse(['error' => 'Session expirée, rechargez la page'], Response::HTTP_FORBIDDEN);
+        }
+
         $geom = (string) $request->request->get('geom');
         $color = (string) $request->request->get('color');
 
-        // Le zonage doit être un objet GeoJSON valide
-        $decoded = json_decode($geom, associative: true);
-        if (!\is_array($decoded) || !\array_key_exists('type', $decoded)) {
+        if (!$carteGeometrieService->estValide($geom, ['Polygon', 'MultiPolygon'])) {
             return new JsonResponse(['error' => 'Zonage invalide'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if (null !== $territoire->getGeojson()) {
+            $this->log([
+                'territoire' => $territoire->getId(),
+                'nom' => $territoire->getNom(),
+                'ancien_geojson' => $territoire->getGeojson(),
+                'ancienne_couleur' => $territoire->getColor(),
+            ], LogActionType::CARTE_TRACE);
         }
 
         $territoire->setGeojson($geom);
@@ -189,8 +205,16 @@ class HomepageController extends AbstractController
      * Affiche une carte du monde.
      */
     #[Route('/world', name: 'world')]
-    public function worldAction(): Response
+    public function worldAction(GnRepository $gnRepository): Response
     {
-        return $this->render('world.twig');
+        // Les symboles et les bâtiments de la Magna Carta ne sont montrés qu'aux organisateurs.
+        $magnaCarta = $this->isGranted(CarteController::getAccesLecture());
+
+        return $this->render('world.twig', [
+            'magnaCarta' => $magnaCarta,
+            'gns' => $magnaCarta ? $gnRepository->findBy([], ['date_debut' => 'DESC']) : [],
+            'gnCourant' => $magnaCarta ? $gnRepository->findNext() : null,
+            'symboleTypes' => CarteSymboleType::cases(),
+        ]);
     }
 }
