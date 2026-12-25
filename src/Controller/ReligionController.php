@@ -206,7 +206,7 @@ class ReligionController extends AbstractController
      * Ajoute un niveau de fanatisme.
      */
     #[Route('/religion/level/add', name: 'religion.level.add')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::REGLE))]
+    #[IsGranted(new MultiRolesExpression(Role::REGLE))]
     public function levelAddAction(Request $request, EntityManagerInterface $entityManager): RedirectResponse|Response
     {
         $religionLevel = new ReligionLevel();
@@ -245,7 +245,7 @@ class ReligionController extends AbstractController
      * Detail d'un niveau de fanatisme.
      */
     #[Route('/religion/level/{religionLevel}/detail', name: 'religion.level.detail')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::REGLE, Role::SCENARISTE))]
+    #[IsGranted('ROLE_USER')]
     public function levelDetailAction(ReligionLevel $religionLevel): Response
     {
         return $this->render('religion/level/detail.twig', ['religionLevel' => $religionLevel]);
@@ -255,7 +255,7 @@ class ReligionController extends AbstractController
      * affiche la liste des niveaux de fanatisme.
      */
     #[Route('/religion/level', name: 'religion.level')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::REGLE, Role::SCENARISTE))]
+    #[IsGranted('ROLE_USER')]
     public function levelIndexAction(ReligionLevelRepository $religionLevelRepository): Response
     {
         return $this->render('religion/level/index.twig', ['religionLevels' => $religionLevelRepository->findAllOrderedByIndex()]);
@@ -268,7 +268,7 @@ class ReligionController extends AbstractController
      * redirigé vers la liste de niveaux de religions.
      */
     #[Route('/religion/level/{religionLevel}/update', name: 'religion.level.update')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::REGLE))]
+    #[IsGranted(new MultiRolesExpression(Role::REGLE))]
     public function levelUpdateAction(
         Request $request,
         EntityManagerInterface $entityManager,

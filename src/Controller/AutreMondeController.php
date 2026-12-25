@@ -23,7 +23,7 @@ class AutreMondeController extends AbstractController
 {
     #[Route(name: 'index')]
     #[Route(name: 'list')]
-    #[IsGranted(new MultiRolesExpression(Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE))]
+    #[IsGranted(new MultiRolesExpression(Role::COHERENCE))]
     public function indexAction(Request $request, PagerService $pagerService, AutreMondeRepository $repository): Response
     {
         $pagerService->setRequest($request)->setRepository($repository);
@@ -42,10 +42,10 @@ class AutreMondeController extends AbstractController
     }
 
     #[Route('/{autreMonde}/detail', name: 'detail', requirements: ['autreMonde' => Requirement::DIGITS])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(new MultiRolesExpression(Role::COHERENCE))]
     public function detailAction(#[MapEntity] AutreMonde $autreMonde): Response
     {
-        $isAdmin = $this->hasRoles([Role::ORGA, Role::COHERENCE, Role::CARTOGRAPHE, Role::SCENARISTE]);
+        $isAdmin = $this->isGranted(Role::COHERENCE->value);
 
         return $this->render('autreMonde/detail.twig', [
             'autreMonde' => $autreMonde,

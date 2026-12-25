@@ -85,28 +85,10 @@ test.describe('équipe règle', () => {
 });
 
 test.describe('scénariste', () => {
-    test('ne voit que les règles publiées, sans statut ni détail technique', async ({ browser }, testInfo) => {
+    test('n’accède pas au rulebook pendant la bêta', async ({ browser }) => {
         const page = await connecter(browser, 'scenariste@test.com');
         await page.goto('/rulebook');
 
-        await expect(page.getByRole('heading', { name: 'Rulebook', level: 1 })).toBeVisible();
-        await expect(page.locator('select[name="statut"]')).toHaveCount(0);
-        await expect(page.getByText('TERR-02')).toBeVisible();
-        await expect(page.getByText('TERR-01')).toHaveCount(0);
-        await sansDebordement(page);
-        await page.screenshot({ path: testInfo.outputPath('rulebook-scenariste-liste.png'), fullPage: true });
-
-        await page.goto('/rulebook/regle/TERR-02');
-        await expect(page.getByText('moitie, arrondie au superieur')).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Détail technique' })).toHaveCount(0);
-        await sansDebordement(page);
-        await page.screenshot({ path: testInfo.outputPath('rulebook-scenariste-regle.png'), fullPage: true });
-    });
-
-    test('une règle non publiée répond 404', async ({ browser }) => {
-        const page = await connecter(browser, 'scenariste@test.com');
-        const reponse = await page.goto('/rulebook/regle/TERR-01');
-
-        expect(reponse?.status()).toBe(404);
+        await expect(page).toHaveURL(/access_denied/);
     });
 });

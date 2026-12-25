@@ -195,7 +195,7 @@ class UniversAndReglesAccessTest extends WebTestCase
         static::assertResponseIsSuccessful();
     }
 
-    public function testAutreMondeListAllowedForScenariste(): void
+    public function testAutreMondeListDeniedForScenariste(): void
     {
         $client = static::createClient();
         $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
@@ -203,7 +203,48 @@ class UniversAndReglesAccessTest extends WebTestCase
 
         $client->request('GET', '/autre-monde');
 
+        static::assertResponseRedirects('/access_denied');
+    }
+
+    public function testAutreMondeListAllowedForAdmin(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ADMIN']]));
+
+        $client->request('GET', '/autre-monde');
+
         static::assertResponseIsSuccessful();
+    }
+
+    public function testAutreMondeListWithEmptyFields(): void
+    {
+        $client = static::createClient();
+        $user = UserFactory::createOne(['roles' => ['ROLE_COHERENCE']]);
+        $client->loginUser($user);
+
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $empty = new \App\Entity\AutreMonde();
+        $filled = (new \App\Entity\AutreMonde())
+            ->setTitre('Titre')
+            ->setDescription('**Texte**');
+        $entityManager->persist($empty);
+        $entityManager->persist($filled);
+        $entityManager->flush();
+
+        $urls = [
+            '/autre-monde',
+            '/autre-monde?q=Titre',
+            '/autre-monde?order_by=titre&order_dir=DESC',
+            '/autre-monde/add',
+            '/autre-monde/' . $empty->getId() . '/detail',
+            '/autre-monde/' . $empty->getId() . '/update',
+            '/autre-monde/' . $empty->getId() . '/delete',
+            '/autre-monde/' . $filled->getId() . '/detail',
+        ];
+        foreach ($urls as $url) {
+            $client->request('GET', $url);
+            static::assertResponseIsSuccessful($url);
+        }
     }
 
     public function testAutreMondeAddDeniedForScenariste(): void
@@ -221,6 +262,26 @@ class UniversAndReglesAccessTest extends WebTestCase
     // Règles : lecture désormais ouverte au Scénariste, écriture toujours réservée
     // à ROLE_REGLE
     // -------------------------------------------------------------------------
+
+    public function testFanatismeLuParUnOrgaMaisModifiableParLEquipeRegleSeulement(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ORGA']]));
+
+        $client->request('GET', '/religion/level');
+        static::assertResponseIsSuccessful();
+
+        $client->request('GET', '/religion/level/add');
+        static::assertNotSame(200, $client->getResponse()->getStatusCode());
+
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+
+        $client->request('GET', '/religion/level');
+        static::assertResponseIsSuccessful();
+
+        $client->request('GET', '/religion/level/add');
+        static::assertNotSame(200, $client->getResponse()->getStatusCode());
+    }
 
     public function testLevelListAllowedForScenariste(): void
     {
