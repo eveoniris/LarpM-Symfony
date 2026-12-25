@@ -56,7 +56,7 @@ abstract class BaseItem
     #[Column(type: Types::INTEGER)]
     protected int $quantite = 0;
     #[ORM\ManyToOne(targetEntity: Quality::class, inversedBy: 'items')]
-    #[ORM\JoinColumn(name: 'quality_id', referencedColumnName: 'id', nullable: true)]
+    #[ORM\JoinColumn(name: 'quality_id', referencedColumnName: 'id', nullable: false)]
     protected Quality $quality;
     #[ORM\ManyToOne(targetEntity: Statut::class, inversedBy: 'items')]
     #[ORM\JoinColumn(name: 'statut_id', referencedColumnName: 'id', nullable: true)]

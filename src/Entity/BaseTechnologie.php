@@ -28,7 +28,7 @@ abstract class BaseTechnologie
     #[Assert\NotNull]
     protected ?string $label = null;
 
-    #[ORM\Column(type: Types::TEXT, length: 450)]
+    #[ORM\Column(type: Types::TEXT, length: 16_777_215)]
     protected ?string $description = null;
 
     #[ORM\Column(name: 'documentUrl', type: Types::STRING, length: 255, nullable: true)]

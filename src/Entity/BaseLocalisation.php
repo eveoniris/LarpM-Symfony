@@ -28,7 +28,7 @@ abstract class BaseLocalisation
     #[Column(type: Types::STRING, length: 45)]
     protected string $label;
 
-    #[Column(name: '`precision`', type: Types::STRING, length: 450)]
+    #[Column(name: '`precision`', type: Types::STRING, length: 450, nullable: true)]
     protected ?string $precision = '';
 
     /** @var Collection<int, Rangement> */

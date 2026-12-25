@@ -39,7 +39,7 @@ class BaseMessage
     #[Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     protected ?DateTime $update_date = null;
 
-    #[Column(type: Types::BOOLEAN)]
+    #[Column(type: Types::BOOLEAN, nullable: true)]
     protected ?bool $lu = false;
 
     #[Column(type: Types::BOOLEAN)]
