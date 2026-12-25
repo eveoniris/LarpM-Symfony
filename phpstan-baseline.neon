@@ -859,12 +859,6 @@ parameters:
 			path: src/Entity/BaseIntrigueHasObjectif.php
 
 		-
-			message: '#^Method App\\Entity\\BaseItem\:\:getId\(\) should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/BaseItem.php
-
-		-
 			message: '#^Property App\\Entity\\BaseItem\:\:\$objet \(App\\Entity\\Objet\) does not accept App\\Entity\\Objet\|null\.$#'
 			identifier: assign.propertyType
 			count: 1
