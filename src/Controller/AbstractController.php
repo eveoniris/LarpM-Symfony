@@ -354,7 +354,7 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
     // TODO change to orderBy service
 
     /**
-     * @param string|array<string, string>           $redirect
+     * @param string|array<string, mixed>            $redirect
      * @param array<int, array<string, int|string|null>> $breadcrumb
      */
     protected function genericDelete(
@@ -510,7 +510,7 @@ abstract class AbstractController extends \Symfony\Bundle\FrameworkBundle\Contro
 
     /**
      * @param array<int, array<string, int|string|null>> $breadcrumb
-     * @param array<string, string>                  $routes
+     * @param array<string, mixed>                   $routes
      * @param array<string, string>                  $msg
      */
     protected function handleCreateOrUpdate(

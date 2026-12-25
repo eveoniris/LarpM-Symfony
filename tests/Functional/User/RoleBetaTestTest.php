@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\User;
 
+use App\Tests\Support\NonNull;
 use App\Entity\User;
 use App\Enum\Role;
 use App\Tests\Factory\UserFactory;
@@ -16,6 +17,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class RoleBetaTestTest extends WebTestCase
 {
+    use NonNull;
+
     /**
      * @return array<int, string>
      */
@@ -24,7 +27,7 @@ class RoleBetaTestTest extends WebTestCase
         $entityManager = static::getContainer()->get('doctrine')->getManager();
         $entityManager->clear();
 
-        return $entityManager->find(User::class, $id)->getRoles();
+        return self::nonNull($entityManager->find(User::class, $id))->getRoles();
     }
 
     public function testHierarchieSeulLeSuperAdminEtLeDevOntLeRoleDOffice(): void
@@ -49,7 +52,7 @@ class RoleBetaTestTest extends WebTestCase
             'roles' => ['ROLE_USER', 'ROLE_ORGA', 'ROLE_BETA_TEST', 'ROLE_SUPER_ADMIN'],
         ]);
 
-        $roles = $this->roles($cible->getId());
+        $roles = $this->roles((int) $cible->getId());
         static::assertContains('ROLE_ORGA', $roles);
         static::assertNotContains('ROLE_BETA_TEST', $roles);
         static::assertNotContains('ROLE_SUPER_ADMIN', $roles);
@@ -67,7 +70,7 @@ class RoleBetaTestTest extends WebTestCase
             'roles' => ['ROLE_USER', 'ROLE_STOCK'],
         ]);
 
-        $roles = $this->roles($cible->getId());
+        $roles = $this->roles((int) $cible->getId());
         static::assertContains('ROLE_STOCK', $roles);
         static::assertContains('ROLE_BETA_TEST', $roles);
     }
@@ -79,10 +82,10 @@ class RoleBetaTestTest extends WebTestCase
         $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_SUPER_ADMIN']]));
 
         $client->request('POST', '/user/' . $cible->getId() . '/edit', ['email' => (string) $cible->getEmail(), 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST']]);
-        static::assertContains('ROLE_BETA_TEST', $this->roles($cible->getId()));
+        static::assertContains('ROLE_BETA_TEST', $this->roles((int) $cible->getId()));
 
         $client->request('POST', '/user/' . $cible->getId() . '/edit', ['email' => (string) $cible->getEmail(), 'roles' => ['ROLE_USER']]);
-        static::assertNotContains('ROLE_BETA_TEST', $this->roles($cible->getId()));
+        static::assertNotContains('ROLE_BETA_TEST', $this->roles((int) $cible->getId()));
     }
 
     public function testCaseProposeeSeulementAuSuperAdmin(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Enum\DepouillementStatut;
 use App\Enum\DepouillementType;
@@ -23,6 +24,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementSimulationTest extends WebTestCase
 {
+    use NonNull;
+
     public function testCreationDUneSimulation(): void
     {
         $client = static::createClient();
@@ -92,7 +95,7 @@ class DepouillementSimulationTest extends WebTestCase
         $em->clear();
         static::assertCount(1, $em->getRepository(Depouillement::class)->findBy(['gn' => $gn->getId()]));
         static::assertCount(1, $em->getRepository(Depouillement::class)->findBy(['gn' => $autreGn->getId()]));
-        static::assertFalse($em->getRepository(Depouillement::class)->findOneBy(['gn' => $gn->getId()])->isSimulation());
+        static::assertFalse(self::nonNull($em->getRepository(Depouillement::class)->findOneBy(['gn' => $gn->getId()]))->isSimulation());
     }
 
     public function testSuppressionDUneSeuleSimulation(): void

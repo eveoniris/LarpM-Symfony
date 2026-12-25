@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Religion;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LogAction;
 use App\Entity\Personnage;
 use App\Entity\PersonnagesReligions;
@@ -33,6 +34,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('REL-03')]
 final class ReligionNiveauTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -60,9 +63,9 @@ final class ReligionNiveauTest extends WebTestCase
         static::assertSame(2, $this->niveau($lien));
         $logs = $this->logs();
         static::assertCount(1, $logs);
-        $data = $logs[0]->getData()['data'];
+        $data = self::nonNull($logs[0]->getData())['data'];
         static::assertSame($personnage->getId(), $data['personnage_id']);
-        static::assertSame($lien->getReligion()->getId(), $data['religion_id']);
+        static::assertSame(self::nonNull($lien->getReligion())->getId(), $data['religion_id']);
         static::assertSame(1, $data['ancien_niveau']);
         static::assertSame(2, $data['nouveau_niveau']);
         static::assertSame($user->getId(), $logs[0]->getUser()?->getId());
@@ -106,12 +109,12 @@ final class ReligionNiveauTest extends WebTestCase
         $personnage = $this->em->find(Personnage::class, $personnage->getId());
         $lien = $this->em->find(PersonnagesReligions::class, $lien->getId());
 
-        static::assertNotNull($service->refus($personnage, $lien, 2));
-        static::assertNull($service->refus($personnage, $lien, 1));
+        static::assertNotNull($service->refus(self::nonNull($personnage), self::nonNull($lien), 2));
+        static::assertNull($service->refus(self::nonNull($personnage), self::nonNull($lien), 1));
 
         // la route n'accepte que « monter » et « descendre »
         $this->client->loginUser($user);
-        $this->client->request('POST', '/personnage/' . $personnage->getId() . '/religion/' . $lien->getId() . '/niveau/2');
+        $this->client->request('POST', '/personnage/' . self::nonNull($personnage)->getId() . '/religion/' . self::nonNull($lien)->getId() . '/niveau/2');
         static::assertResponseStatusCodeSame(404);
         static::assertCount(0, $this->logs());
     }
@@ -175,7 +178,7 @@ final class ReligionNiveauTest extends WebTestCase
         $this->client->request('GET', '/personnage/' . $personnage->getId() . '/religion/niveau');
         static::assertResponseRedirects('/access_denied');
 
-        $this->client->request('POST', '/personnage/' . $personnage->getId() . '/religion/' . $lien->getId() . '/niveau/monter');
+        $this->client->request('POST', '/personnage/' . self::nonNull($personnage)->getId() . '/religion/' . self::nonNull($lien)->getId() . '/niveau/monter');
         static::assertResponseRedirects('/access_denied');
         static::assertSame(1, $this->niveau($lien));
         static::assertCount(0, $this->logs());
@@ -273,7 +276,7 @@ final class ReligionNiveauTest extends WebTestCase
     {
         $this->em->clear();
 
-        return $this->em->find(PersonnagesReligions::class, $lien->getId())->getReligionLevel()->getIndex();
+        return self::nonNull(self::nonNull($this->em->find(PersonnagesReligions::class, $lien->getId()))->getReligionLevel())->getIndex();
     }
 
     /** @return list<LogAction> */

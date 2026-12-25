@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Admin;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\ExportDonnees;
 use App\Entity\LogAction;
@@ -31,6 +32,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 #[Group('functional')]
 class DemandesDonneesAdminSuiviTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     private int $compteur = 0;
@@ -109,7 +112,7 @@ class DemandesDonneesAdminSuiviTest extends WebTestCase
     {
         $this->em()->clear();
 
-        return $this->em()->find(DemandeDonnees::class, $demande->getId());
+        return self::nonNull($this->em()->find(DemandeDonnees::class, $demande->getId()));
     }
 
     /** @return list<Email> */
@@ -142,13 +145,13 @@ class DemandesDonneesAdminSuiviTest extends WebTestCase
         static::assertStringContainsString('La personne concernée', $html);
         static::assertStringContainsString('Renvoyer le mail de confirmation', $html);
         static::assertStringNotContainsString('Traiter maintenant', $html);
-        static::assertStringNotContainsString($demande->getUser()->getEmail(), $html);
+        static::assertStringNotContainsString(self::nonNull($demande->getUser())->getEmail(), $html);
     }
 
     public function testRenvoiDuLienDeConfirmationALaPersonneSansConfirmer(): void
     {
         $demande = $this->demande(DemandeDonneesType::EFFACEMENT_TOTAL);
-        $email = $demande->getUser()->getEmail();
+        $email = self::nonNull($demande->getUser())->getEmail();
         $this->connecter();
 
         $this->poster($demande, 'renvoyer-confirmation');
@@ -220,7 +223,7 @@ class DemandesDonneesAdminSuiviTest extends WebTestCase
     public function testDesactivationTraiteeParLAdminEnvoieLeMailTraitee(): void
     {
         $demande = $this->confirmee($this->demande(DemandeDonneesType::DESACTIVATION));
-        $email = $demande->getUser()->getEmail();
+        $email = self::nonNull($demande->getUser())->getEmail();
         $this->connecter();
 
         $this->poster($demande, 'traiter');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Entity;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LoginHistory;
 use App\Enum\LoginMethod;
 use App\Repository\LoginHistoryRepository;
@@ -18,6 +19,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class LoginHistoryTest extends KernelTestCase
 {
+    use NonNull;
+
     public function testPersisteUneConnexionReussieEtTronqueLUserAgent(): void
     {
         self::bootKernel();
@@ -57,7 +60,7 @@ class LoginHistoryTest extends KernelTestCase
         $em->flush();
         $entryId = $entry->getId();
 
-        $em->remove($em->getReference($user::class, $user->getId()));
+        $em->remove(self::nonNull($em->getReference($user::class, $user->getId())));
         $em->flush();
         $em->clear();
 

@@ -700,7 +700,8 @@ class PersonnageController extends AbstractPersonnageController
         $offset = ($this->getRequestPage() - 1) * $limit;
         $criteria = [];
 
-        $formData = $request->query->all('personnage_find');
+        // Un filtre envoyé sous forme de tableau (URL modifiée à la main) est ignoré
+        $formData = array_filter($request->query->all('personnage_find'), is_scalar(...));
         $religion = isset($formData['religion'])
             ? $this->entityManager->find('App\Entity\Religion', $formData['religion'])
             : null;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\InterJeu;
 
+use App\Tests\Support\NonNull;
 use App\Entity\InterJeu;
 use App\Entity\Personnage;
 use App\Tests\Factory\EspeceFactory;
@@ -25,6 +26,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class InterJeuPrintTest extends WebTestCase
 {
+    use NonNull;
+
     public function testPrintMaterielStreamsAllPersonnages(): void
     {
         $content = $this->renderPrintRoute('materiel');
@@ -52,8 +55,9 @@ class InterJeuPrintTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $interJeuEntity = $em->find(InterJeu::class, $interJeu->getId());
-        $interJeuEntity->addPersonnage($em->find(Personnage::class, $p1->getId()));
-        $interJeuEntity->addPersonnage($em->find(Personnage::class, $p2->getId()));
+        static::assertNotNull($interJeuEntity);
+        $interJeuEntity->addPersonnage(self::nonNull($em->find(Personnage::class, $p1->getId())));
+        $interJeuEntity->addPersonnage(self::nonNull($em->find(Personnage::class, $p2->getId())));
         $em->flush();
 
         $client->loginUser($user);

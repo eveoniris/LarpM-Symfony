@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\Gn;
 use App\Entity\Participant;
@@ -29,6 +30,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementJoueurTest extends WebTestCase
 {
+    use NonNull;
+
     private const array BETA = ['ROLE_USER', 'ROLE_BETA_TEST'];
 
     /**
@@ -48,7 +51,7 @@ class DepouillementJoueurTest extends WebTestCase
     {
         return static::getContainer()
             ->get(DepouillementService::class)
-            ->ouvrirReel($gn, DepouillementType::JOUEUR, (string) $participant->getPersonnage()->getId(), $saisisseur);
+            ->ouvrirReel($gn, DepouillementType::JOUEUR, (string) self::nonNull($participant->getPersonnage())->getId(), $saisisseur);
     }
 
     private function url(Gn $gn, Depouillement $dossier, string $suite): string
@@ -73,7 +76,7 @@ class DepouillementJoueurTest extends WebTestCase
         $dossiers = $em->getRepository(Depouillement::class)->findAll();
         static::assertCount(1, $dossiers);
         static::assertFalse($dossiers[0]->isSimulation());
-        static::assertSame((string) $participant->getPersonnage()->getId(), $dossiers[0]->getNumero());
+        static::assertSame((string) self::nonNull($participant->getPersonnage())->getId(), $dossiers[0]->getNumero());
         static::assertSame($user->getId(), $dossiers[0]->getDepouilleur()?->getId());
         static::assertSame($participant->getId(), $dossiers[0]->getParticipant()?->getId());
 
@@ -176,7 +179,7 @@ class DepouillementJoueurTest extends WebTestCase
         [, $participant] = $this->joueur($gn);
         $simulation = static::getContainer()
             ->get(DepouillementService::class)
-            ->creerSimulation($gn, DepouillementType::JOUEUR, (string) $participant->getPersonnage()->getId(), UserFactory::createOne(['roles' => self::BETA]));
+            ->creerSimulation($gn, DepouillementType::JOUEUR, (string) self::nonNull($participant->getPersonnage())->getId(), UserFactory::createOne(['roles' => self::BETA]));
         $client->loginUser(UserFactory::createOne(['roles' => self::BETA]));
 
         $client->request('GET', $this->url($gn, $simulation, 'etape/identification'));

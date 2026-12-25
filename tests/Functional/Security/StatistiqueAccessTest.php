@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * Accès au hub Larp > Statistique.
+ * Accès au hub Technique > Statistiques.
  *
  * ROLE_STATISTIQUE conditionne l'accès au module ; les panneaux restent
  * cloisonnés par rôle métier (admin, orga, scénariste, wargame).

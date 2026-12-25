@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\User;
 use App\Enum\DepouillementType;
@@ -20,6 +21,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementStyleTest extends WebTestCase
 {
+    use NonNull;
+
     private function utilisateur(bool $uiBeta): User
     {
         return UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_BETA_TEST'], 'uiBeta' => $uiBeta]);
@@ -29,7 +32,7 @@ class DepouillementStyleTest extends WebTestCase
     {
         $groupeGn = GroupeGnFactory::createOne();
         $depouillement = (new Depouillement())
-            ->setGn($groupeGn->getGn())
+            ->setGn(self::nonNull($groupeGn->getGn()))
             ->setType(DepouillementType::GROUPE)
             ->setNumero((string) $groupeGn->getGroupe()->getNumero())
             ->setGroupeGn($groupeGn)

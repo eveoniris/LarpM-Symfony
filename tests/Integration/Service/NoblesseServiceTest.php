@@ -73,6 +73,7 @@ class NoblesseServiceTest extends KernelTestCase
         $this->entityManager->clear();
         $fresh = $this->entityManager->find(Personnage::class, $personnageId);
 
+        static::assertNotNull($fresh);
         static::assertSame($expectedRenomme, $fresh->getRenomme());
     }
 
@@ -99,6 +100,7 @@ class NoblesseServiceTest extends KernelTestCase
         $fresh = $this->entityManager->find(Personnage::class, $personnageId);
 
         // getRenomme() = sum of history entries; the single entry is the removed amount
+        static::assertNotNull($fresh);
         static::assertSame($expectedRenomme, $fresh->getRenomme());
     }
 }

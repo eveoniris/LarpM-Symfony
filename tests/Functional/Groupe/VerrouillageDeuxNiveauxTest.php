@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Groupe;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Groupe;
 use App\Entity\LogAction;
 use App\Enum\LogActionType;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 // @mago-expect lint:too-many-methods
 class VerrouillageDeuxNiveauxTest extends WebTestCase
 {
+    use NonNull;
+
     public function testSouplePermetAuScenaristeEtTraceLaModification(): void
     {
         $client = static::createClient();
@@ -34,8 +37,8 @@ class VerrouillageDeuxNiveauxTest extends WebTestCase
         static::assertFalse($client->getResponse()->isRedirect('/groupe/' . $groupe->getId()));
         static::assertSame(1, $this->nombreDeTraces());
         $trace = $this->traces()[0];
-        static::assertSame($groupe->getId(), $trace->getData()['data']['groupe']);
-        static::assertSame('POST', $trace->getData()['data']['methode']);
+        static::assertSame($groupe->getId(), self::nonNull($trace->getData())['data']['groupe']);
+        static::assertSame('POST', self::nonNull($trace->getData())['data']['methode']);
     }
 
     public function testSoupleNeTracePasLaSimpleConsultation(): void
@@ -166,7 +169,7 @@ class VerrouillageDeuxNiveauxTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return $em->find(Groupe::class, $id);
+        return self::nonNull($em->find(Groupe::class, $id));
     }
 
     /** @return list<LogAction> */

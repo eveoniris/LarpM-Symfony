@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Rulebook;
 
+use App\Tests\Support\NonNull;
 use App\Entity\LogAction;
 use App\Entity\RulebookDomaine;
 use App\Entity\RulebookRegle;
@@ -24,6 +25,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class RulebookEditionTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     private EntityManagerInterface $entityManager;
@@ -63,7 +66,7 @@ class RulebookEditionTest extends WebTestCase
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $entityManager->clear();
 
-        return $entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => 'XP-01']);
+        return self::nonNull($entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => 'XP-01']));
     }
 
     /** @param array<string, mixed> $valeurs */
@@ -96,12 +99,12 @@ class RulebookEditionTest extends WebTestCase
         $this->assertSame(2, $regle->getVersion());
         $this->assertSame('Nouveau texte propre.', $regle->getTexteClair());
         $this->assertCount(2, $regle->getRevisions());
-        $this->assertSame('Précision', $regle->getRevisions()->first()->getMotif());
+        $this->assertSame('Précision', self::nonNull($regle->getRevisions()->first())->getMotif());
 
         $logs = $this->entityManager->getRepository(LogAction::class)->findBy(['type' => LogActionType::RULEBOOK->value]);
         $this->assertCount(1, $logs);
-        $this->assertSame('XP-01', $logs[0]->getData()['regle']);
-        $this->assertSame(2, $logs[0]->getData()['version']);
+        $this->assertSame('XP-01', self::nonNull($logs[0]->getData())['regle']);
+        $this->assertSame(2, self::nonNull($logs[0]->getData())['version']);
     }
 
     public function testSansChangementPasDeNouvelleVersion(): void
@@ -148,6 +151,7 @@ class RulebookEditionTest extends WebTestCase
         $this->assertResponseRedirects('/rulebook/regle/XP-02');
         $this->entityManager->clear();
         $regle = $this->entityManager->getRepository(RulebookRegle::class)->findOneBy(['code' => 'XP-02']);
+        static::assertNotNull($regle);
         $this->assertSame(['tests/A.php', 'tests/B.php'], $regle->getTestsRefs());
         $this->assertCount(1, $regle->getRevisions());
     }

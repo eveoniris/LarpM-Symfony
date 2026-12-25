@@ -1243,6 +1243,28 @@ class GroupeController extends AbstractController
         return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()]);
     }
 
+    private function estEncoreUtilise(Groupe $groupe): bool
+    {
+        $liens = [
+            $groupe->getGroupeGns(),
+            $groupe->getIntrigueHasGroupes(),
+            $groupe->getDebriefings(),
+            $groupe->getGroupeAllieRelatedByGroupeIds(),
+            $groupe->getGroupeAllieRelatedByGroupeAllieIds(),
+            $groupe->getGroupeEnemyRelatedByGroupeIds(),
+            $groupe->getGroupeEnemyRelatedByGroupeEnemyIds(),
+            $groupe->getGroupeBonus(),
+        ];
+
+        foreach ($liens as $lien) {
+            if (!$lien->isEmpty()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     #[IsGranted('ROLE_SCENARISTE')]
     #[Route('/update/{groupe}', name: 'update')]
     public function updateAction(Request $request, #[MapEntity] Groupe $groupe): RedirectResponse|Response
@@ -1321,15 +1343,17 @@ class GroupeController extends AbstractController
 
                 return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()]);
             } elseif ($form->get('delete') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('delete')->isClicked()) {
+                // Un groupe qui a un historique ou des liens de jeu n'est pas supprimé : rien n'est effacé à sa place.
+                if ($this->estEncoreUtilise($groupe)) {
+                    $this->addFlash('error', 'Ce groupe est encore utilisé (GN, intrigue, débriefing, allié, ennemi ou bonus) : il ne peut pas être supprimé.');
+
+                    return $this->redirectToRoute('groupe.detail', ['groupe' => $groupe->getId()], 303);
+                }
+
                 // supprime le lien entre les personnages et le groupe
                 foreach ($groupe->getPersonnages() as $personnage) {
                     $personnage->setGroupe(null);
                     $this->entityManager->persist($personnage);
-                }
-                // supprime le lien entre les participants et le groupe
-                foreach ($groupe->getParticipants() as $participant) {
-                    $participant->setGroupe(null);
-                    $this->entityManager->persist($participant);
                 }
                 // supprime la relation entre le groupeClasse et le groupe
                 foreach ($groupe->getGroupeClasses() as $groupeClasse) {

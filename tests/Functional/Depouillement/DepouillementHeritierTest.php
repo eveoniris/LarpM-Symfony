@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Conception;
 use App\Entity\Gn;
 use App\Entity\Personnage;
@@ -28,6 +29,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementHeritierTest extends WebTestCase
 {
+    use NonNull;
+
     private function scenariste(): User
     {
         return UserFactory::createOne(['username' => 'scenar', 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']]);
@@ -156,6 +159,7 @@ class DepouillementHeritierTest extends WebTestCase
         static::assertCount(1, $relue->getHeritiers());
         $heritier = $em->getRepository(Personnage::class)->find($relue->getHeritiers()[0]);
         static::assertNull($heritier?->getUser());
+        static::assertNotNull($heritier);
         static::assertSame(0, $heritier->getAgeReel());
         static::assertSame(10, $heritier->getXp());
     }
@@ -177,6 +181,6 @@ class DepouillementHeritierTest extends WebTestCase
 
         static::assertSelectorTextContains('body', 'Tirage :');
         static::assertSelectorTextNotContains('body', 'Pas encore de tirage');
-        static::assertNotNull(static::getContainer()->get(EntityManagerInterface::class)->find(Conception::class, $conception->getId())->getTirage());
+        static::assertNotNull(self::nonNull(static::getContainer()->get(EntityManagerInterface::class)->find(Conception::class, $conception->getId()))->getTirage());
     }
 }

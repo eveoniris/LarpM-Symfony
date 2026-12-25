@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\AttributeType;
 use App\Entity\Competence;
 use App\Entity\CompetenceFamily;
@@ -21,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 #[Group('unit')]
 class PrieresCorrectionServiceTest extends TestCase
 {
+    use NonNull;
+
     private PrieresCorrectionService $service;
 
     protected function setUp(): void
@@ -125,7 +128,7 @@ class PrieresCorrectionServiceTest extends TestCase
         $sphere = $this->sphere([3]);
         $personnage = $this->pretre(); // quota de niveau 1 seulement
         $this->rejoindre($personnage, $this->religion($sphere), 3);
-        $personnage->addPriere($sphere->getPrieres()->first());
+        $personnage->addPriere(self::nonNull($sphere->getPrieres()->first()));
 
         $actions = $this->service->analyser($personnage);
 

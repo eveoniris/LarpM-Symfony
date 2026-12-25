@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Tests\Factory\UserFactory;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Group;
@@ -19,6 +20,8 @@ use Symfony\Component\Mime\Email;
 #[Group('integration')]
 final class ComptesPurgerCommandTest extends KernelTestCase
 {
+    use NonNull;
+
     public function testSimulationParDefautPuisApply(): void
     {
         self::bootKernel();
@@ -61,7 +64,7 @@ final class ComptesPurgerCommandTest extends KernelTestCase
 
     private function tester(): CommandTester
     {
-        return new CommandTester((new Application(self::$kernel))->find('app:comptes:purger'));
+        return new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:comptes:purger'));
     }
 
     private function alertes(): int

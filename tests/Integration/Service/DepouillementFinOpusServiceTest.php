@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\Ingredient;
 use App\Entity\Participant;
@@ -33,6 +34,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 // @mago-expect lint:too-many-methods
 class DepouillementFinOpusServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private DepouillementFinOpusService $service;
@@ -187,7 +190,7 @@ class DepouillementFinOpusServiceTest extends KernelTestCase
 
         static::assertTrue($resultat->applique);
         static::assertContains('décès du personnage (Tué par un ours)', $resultat->ajoutes);
-        static::assertFalse($this->em->find(Personnage::class, $personnage->getId())->getVivant());
+        static::assertFalse(self::nonNull($this->em->find(Personnage::class, $personnage->getId()))->getVivant());
         $mort = $this->em->getRepository(PersonnageChronologie::class)->findOneBy(['personnage' => $personnage->getId(), 'evenement' => 'Mort : Tué par un ours']);
         static::assertSame(1300, $mort?->getAnnee());
     }

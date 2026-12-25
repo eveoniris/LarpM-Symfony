@@ -43,6 +43,7 @@ class DiscordInteractionTest extends WebTestCase
     public function testRequeteSansSignatureEstRefusee(): void
     {
         $client = static::getClient();
+        static::assertNotNull($client);
         $client->request('POST', '/discord/interactions', content: '{"type":1}');
 
         $this->assertResponseStatusCodeSame(401);
@@ -51,6 +52,7 @@ class DiscordInteractionTest extends WebTestCase
     public function testRequeteAvecSignatureInvalideEstRefusee(): void
     {
         $client = static::getClient();
+        static::assertNotNull($client);
         $client->request(
             'POST',
             '/discord/interactions',

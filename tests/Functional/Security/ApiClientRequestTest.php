@@ -69,6 +69,7 @@ class ApiClientRequestTest extends WebTestCase
         static::assertNotNull($app);
         static::assertContains('ROLE_API_READ', $app->getUser()->getRoles());
         $demande = static::getContainer()->get(ApiClientRequestRepository::class)->findOneBy(['name' => 'app-acceptee']);
+        static::assertNotNull($demande);
         static::assertSame(ApiClientRequest::ACCEPTEE, $demande->getStatus());
     }
 
@@ -86,6 +87,7 @@ class ApiClientRequestTest extends WebTestCase
         static::assertResponseRedirects('/admin/api-clients/demandes');
         static::assertNull(static::getContainer()->get(ApiClientRepository::class)->findOneBy(['name' => 'app-refusee']));
         $demande = static::getContainer()->get(ApiClientRequestRepository::class)->findOneBy(['name' => 'app-refusee']);
+        static::assertNotNull($demande);
         static::assertSame(ApiClientRequest::REFUSEE, $demande->getStatus());
         static::assertSame('Pas ce GN', $demande->getDecisionNote());
     }

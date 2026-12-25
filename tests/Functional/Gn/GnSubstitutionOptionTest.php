@@ -63,6 +63,7 @@ class GnSubstitutionOptionTest extends WebTestCase
         $em->clear();
         $rafraichi = $em->getRepository(Gn::class)->find($gn->getId());
 
+        static::assertNotNull($rafraichi);
         static::assertTrue($rafraichi->isSubstitutionActive());
         static::assertSame('Les nobles restés au pays font avancer leurs intrigues.', $rafraichi->getSubstitutionDescription());
     }

@@ -54,6 +54,7 @@ class MessageSystemeTest extends WebTestCase
             ->findOneBy(['title' => 'Sujet privé']);
 
         $client->loginUser($intrus);
+        static::assertNotNull($message);
         $client->request('GET', '/messagerie/' . $message->getId() . '/response');
 
         static::assertResponseRedirects('/access_denied');

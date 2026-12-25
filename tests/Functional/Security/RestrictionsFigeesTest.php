@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Restriction;
 use App\Entity\User;
 use App\Tests\Factory\GnFactory;
@@ -21,6 +22,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class RestrictionsFigeesTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
@@ -48,17 +51,18 @@ class RestrictionsFigeesTest extends WebTestCase
         $restriction->setAuteur(UserFactory::createOne());
         $this->em->persist($restriction);
         $entite = $this->em->find(User::class, $user->getId());
+        static::assertNotNull($entite);
         $entite->addRestriction($restriction);
         $this->em->flush();
 
-        return $entite;
+        return self::nonNull($entite);
     }
 
     private function nombreDeRestrictions(User $user): int
     {
         $this->em->clear();
 
-        return $this->em->find(User::class, $user->getId())->getRestrictions()->count();
+        return self::nonNull($this->em->find(User::class, $user->getId()))->getRestrictions()->count();
     }
 
     public function testAvantLeVerrouillageLaModificationEstLibre(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\GroupeSecondaire;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Membre;
 use App\Entity\Personnage;
 use App\Entity\Postulant;
@@ -27,6 +28,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class GroupeSecondaireDetailTabsTest extends WebTestCase
 {
+    use NonNull;
+
     private const TABS = ['presentation', 'membres', 'postulants', 'scenarisation', 'emails'];
 
     private KernelBrowser $client;
@@ -254,6 +257,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
         $profile = $this->client->getProfile();
         static::assertNotFalse($profile, 'Profiler indisponible.');
 
+        static::assertNotNull($profile);
         return $profile->getCollector('db')->getQueryCount();
     }
 
@@ -285,7 +289,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
     private function firstSimpleMember(SecondaryGroup $group): Membre
     {
         foreach ($group->getMembres() as $membre) {
-            if ($membre->getPersonnage()->getId() !== $group->getResponsable()->getId()) {
+            if (self::nonNull($membre->getPersonnage())->getId() !== self::nonNull($group->getResponsable())->getId()) {
                 return $membre;
             }
         }
@@ -343,7 +347,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
         $this->em->flush();
         $this->em->clear();
 
-        return $this->em->getRepository(SecondaryGroup::class)->find($group->getId());
+        return self::nonNull($this->em->getRepository(SecondaryGroup::class)->find($group->getId()));
     }
 
     private function createPersonnage(): Personnage

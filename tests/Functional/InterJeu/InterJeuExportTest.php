@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\InterJeu;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Competence;
 use App\Entity\InterJeu;
 use App\Entity\Personnage;
@@ -26,6 +27,8 @@ use ZipArchive;
 #[Group('functional')]
 class InterJeuExportTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -46,12 +49,13 @@ class InterJeuExportTest extends WebTestCase
         $em = $this->em();
         $inter = $em->find(InterJeu::class, $interJeu->getId());
         $personnage = $em->find(Personnage::class, $voleur->getId());
-        $em->find(Competence::class, $competence->getId())->addPersonnage($personnage);
-        $inter->addPersonnage($personnage);
-        $inter->addOrga($em->find(User::class, $orga->getId()));
+        self::nonNull($em->find(Competence::class, $competence->getId()))->addPersonnage(self::nonNull($personnage));
+        static::assertNotNull($inter);
+        $inter->addPersonnage(self::nonNull($personnage));
+        $inter->addOrga(self::nonNull($em->find(User::class, $orga->getId())));
         $em->flush();
 
-        $this->client->loginUser($em->find(User::class, $orga->getId()));
+        $this->client->loginUser(self::nonNull($em->find(User::class, $orga->getId())));
         $anonyme = $this->contenuZip('/inter-jeu/' . $interJeu->getId() . '/statistiques/export.zip');
         static::assertSame(['familles-cles.csv', 'lisez-moi.txt', 'toutes-familles.csv'], array_keys($anonyme));
         static::assertStringStartsWith("\xEF\xBB\xBF", $anonyme['toutes-familles.csv']);
@@ -59,7 +63,7 @@ class InterJeuExportTest extends WebTestCase
         static::assertStringNotContainsString('Voleur exporte', implode('', $anonyme));
         static::assertStringNotContainsString((string) $voleur->getId() . ';', $anonyme['toutes-familles.csv']);
 
-        $this->client->loginUser($em->find(User::class, $gestionnaire->getId()));
+        $this->client->loginUser(self::nonNull($em->find(User::class, $gestionnaire->getId())));
         $nominatif = $this->contenuZip('/inter-jeu/' . $interJeu->getId() . '/statistiques/export.zip?nominatif=1');
         static::assertSame(['familles-cles.csv', 'lisez-moi.txt', 'personnages-par-famille.csv', 'personnages.csv', 'toutes-familles.csv'], array_keys($nominatif));
         static::assertStringContainsString(\sprintf('"Vol export";%d;"Voleur exporte"', $voleur->getId()), $nominatif['personnages-par-famille.csv']);

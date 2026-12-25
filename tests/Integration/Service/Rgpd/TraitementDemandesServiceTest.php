@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Rgpd;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\ExportDonnees;
 use App\Entity\User;
@@ -40,6 +41,8 @@ use Symfony\Component\Mime\Email;
 // @mago-expect lint:too-many-methods
 final class TraitementDemandesServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private Connection $db;
     private EntityManagerInterface $em;
     private TraitementDemandesService $service;
@@ -200,7 +203,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         static::assertSame(ResultatTraitement::SUSPENDUE_HERITIER, $resultats[0]->action);
         static::assertSame(DemandeDonneesStatut::SUSPENDUE, $this->statut($demande));
         static::assertNull($this->etatCivil($user)['nom'], 'le reste est traité');
-        static::assertSame('Original', $this->personnage($personnage->getId())['nom']);
+        static::assertSame('Original', $this->personnage((int) $personnage->getId())['nom']);
         static::assertSame($ancienEmail, $this->db->fetchOne('SELECT email FROM user WHERE id = ?', [$user->getId()]), 'la clôture du compte est différée');
         $mails = self::getMailerMessages();
         static::assertCount(1, $mails);
@@ -217,7 +220,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
 
         static::assertSame(ResultatTraitement::REPLI_HERITIER, $resultats[0]->action);
         static::assertSame(DemandeDonneesStatut::EXECUTEE, $this->statut($demande));
-        $p = $this->personnage($personnage->getId());
+        $p = $this->personnage((int) $personnage->getId());
         static::assertNull($p['user_id']);
         static::assertSame('Original', $p['nom']);
         static::assertNull($p['materiel']);
@@ -248,7 +251,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         $resultats = $this->service->traiter($jour1->modify('+1 day'), true);
 
         static::assertSame(ResultatTraitement::EXECUTEE, $resultats[0]->action);
-        $p = $this->personnage($personnage->getId());
+        $p = $this->personnage((int) $personnage->getId());
         static::assertSame('Personnage #' . $personnage->getId(), $p['nom']);
         static::assertNull($p['user_id']);
         static::assertSame('supprime-' . $user->getId() . '@invalid', $this->db->fetchOne('SELECT email FROM user WHERE id = ?', [$user->getId()]));
@@ -274,7 +277,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         static::assertInstanceOf(Email::class, $mails[0]);
         static::assertSame($ancienEmail, $mails[0]->getTo()[0]->getAddress());
         static::assertSame('gestion@eveoniris.com', $mails[0]->getReplyTo()[0]->getAddress());
-        static::assertStringNotContainsString($demande->getReference(), $mails[0]->getSubject());
+        static::assertStringNotContainsString($demande->getReference(), (string) $mails[0]->getSubject());
         $texte = (string) $mails[0]->getTextBody();
         static::assertStringContainsString($demande->getReference(), $texte);
         static::assertStringContainsString('Identité', $texte);
@@ -335,7 +338,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
             $user,
             DemandeDonneesType::EFFACEMENT_PARTIEL,
             [DonneesBloc::PERSONNAGES],
-            choix: [$conserve->getId() => PersonnageChoix::CONSERVER],
+            choix: [(int) $conserve->getId() => PersonnageChoix::CONSERVER],
             defaut: PersonnageChoix::DELIER,
         );
 
@@ -345,13 +348,13 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         $notifs = $this->db->fetchAllAssociative('SELECT user_id, text FROM notification WHERE text LIKE ? ORDER BY user_id', ['%' . $demande->getReference() . '%']);
         static::assertCount(2, $notifs);
         $parUser = array_column($notifs, 'text', 'user_id');
-        static::assertStringContainsString('Conan Test', $parUser[$s1->getId()]);
-        static::assertStringContainsString('Valeria Test', $parUser[$s1->getId()]);
-        static::assertStringContainsString('Les Loups', $parUser[$s1->getId()]);
-        static::assertStringNotContainsString('Gardé', $parUser[$s1->getId()]);
-        static::assertStringContainsString('Conan Test', $parUser[$s2->getId()], 'le scénariste du groupe est concerné');
-        static::assertStringNotContainsString('Valeria Test', $parUser[$s2->getId()]);
-        static::assertStringContainsString('drives', $parUser[$s1->getId()]);
+        static::assertStringContainsString('Conan Test', $parUser[(int) $s1->getId()]);
+        static::assertStringContainsString('Valeria Test', $parUser[(int) $s1->getId()]);
+        static::assertStringContainsString('Les Loups', $parUser[(int) $s1->getId()]);
+        static::assertStringNotContainsString('Gardé', $parUser[(int) $s1->getId()]);
+        static::assertStringContainsString('Conan Test', $parUser[(int) $s2->getId()], 'le scénariste du groupe est concerné');
+        static::assertStringNotContainsString('Valeria Test', $parUser[(int) $s2->getId()]);
+        static::assertStringContainsString('drives', $parUser[(int) $s1->getId()]);
 
         $mails = self::getMailerMessages();
         $destinataires = array_map(static fn ($m): string => $m->getTo()[0]->getAddress(), $mails);
@@ -409,7 +412,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         $demandeCassee = $this->demande($casse, DemandeDonneesType::EFFACEMENT_PARTIEL, [DonneesBloc::IDENTITE]);
         $demandeBonne = $this->demande($bon, DemandeDonneesType::EFFACEMENT_PARTIEL, [DonneesBloc::IDENTITE]);
         $idCasse = $casse->getId();
-        $anonymisation = new AnonymisationEchouante($this->db, $idCasse);
+        $anonymisation = new AnonymisationEchouante($this->db, (int) $idCasse);
         $service = new TraitementDemandesService(
             $this->em,
             static::getContainer()->get(DemandeDonneesRepository::class),
@@ -503,7 +506,7 @@ final class TraitementDemandesServiceTest extends KernelTestCase
         $user = UserFactory::createOne([
             'etatCivil' => EtatCivilFactory::new(['nom' => 'Dupont', 'prenom' => 'Jean']),
         ]);
-        $this->db->executeStatement("UPDATE etat_civil SET telephone = '0102030405', probleme_medicaux = 'asthme' WHERE id = ?", [$user->getEtatCivil()->getId()]);
+        $this->db->executeStatement("UPDATE etat_civil SET telephone = '0102030405', probleme_medicaux = 'asthme' WHERE id = ?", [self::nonNull($user->getEtatCivil())->getId()]);
 
         return $user;
     }
@@ -511,12 +514,12 @@ final class TraitementDemandesServiceTest extends KernelTestCase
     /** @return array<string, mixed> */
     private function etatCivil(User $user): array
     {
-        return $this->db->fetchAssociative('SELECT e.* FROM etat_civil e JOIN user u ON u.etat_civil_id = e.id WHERE u.id = ?', [$user->getId()]);
+        return self::nonNull($this->db->fetchAssociative('SELECT e.* FROM etat_civil e JOIN user u ON u.etat_civil_id = e.id WHERE u.id = ?', [$user->getId()]));
     }
 
     /** @return array<string, mixed> */
     private function personnage(int $id): array
     {
-        return $this->db->fetchAssociative('SELECT * FROM personnage WHERE id = ?', [$id]);
+        return self::nonNull($this->db->fetchAssociative('SELECT * FROM personnage WHERE id = ?', [$id]));
     }
 }

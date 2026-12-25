@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\ParticipantFactory;
 use App\Tests\Factory\UserFactory;
@@ -21,6 +22,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('integration')]
 class RestrictionsPurgerTest extends KernelTestCase
 {
+    use NonNull;
+
     private CommandTester $commande;
     private Connection $connection;
     private int $restriction;
@@ -28,7 +31,7 @@ class RestrictionsPurgerTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->commande = new CommandTester((new Application(self::$kernel))->find('app:restrictions:purger'));
+        $this->commande = new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:restrictions:purger'));
         $this->connection = static::getContainer()->get(Connection::class);
         $this->connection->executeStatement('DELETE FROM user_has_restriction');
         $this->connection->executeStatement('UPDATE user SET restrictions_saisies_le = NULL');
@@ -49,7 +52,7 @@ class RestrictionsPurgerTest extends KernelTestCase
         $this->connection->insert('user_has_restriction', ['user_id' => $user->getId(), 'restriction_id' => $this->restriction]);
         $this->connection->update('user', ['restrictions_saisies_le' => null === $saisie ? null : (new DateTime($saisie))->format('Y-m-d H:i:s')], ['id' => $user->getId()]);
 
-        return $user->getId();
+        return self::nonNull($user->getId());
     }
 
     private function aDesRestrictions(int $userId): bool

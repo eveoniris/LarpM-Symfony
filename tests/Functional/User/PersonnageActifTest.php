@@ -138,6 +138,7 @@ class PersonnageActifTest extends WebTestCase
         $em->clear();
         $rafraichi = $em->getRepository(User::class)->find($user->getId());
 
+        static::assertNotNull($rafraichi);
         static::assertSame($cible->getId(), $rafraichi->getPersonnage(true)?->getId());
     }
 
@@ -155,6 +156,7 @@ class PersonnageActifTest extends WebTestCase
         $em->clear();
         $rafraichi = $em->getRepository(User::class)->find($user->getId());
 
+        static::assertNotNull($rafraichi);
         static::assertNull($rafraichi->getPersonnage(true));
     }
 
@@ -185,6 +187,7 @@ class PersonnageActifTest extends WebTestCase
         $em->clear();
         $rafraichi = $em->getRepository(User::class)->find($user->getId());
 
+        static::assertNotNull($rafraichi);
         static::assertNull($rafraichi->getPersonnage(true));
     }
 }

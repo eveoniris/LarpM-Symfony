@@ -379,7 +379,7 @@ class GnController extends AbstractController
     {
         /** @var ArrayCollection<int, Groupe> $groupesPlaces */
         $groupesPlaces = new ArrayCollection();
-        /** @var Groupe[] $groupes */
+        /** @var \Doctrine\Common\Collections\Collection<int, Groupe> $groupes */
         $groupes = $gn->getGroupes();
         foreach ($groupes as $groupe) {
             $session = $groupe->getSession($gn);

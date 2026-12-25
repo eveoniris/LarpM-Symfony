@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Restriction;
 use App\Service\RestrictionsReferentiel;
 use App\Tests\Factory\UserFactory;
@@ -20,6 +21,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('integration')]
 class RestrictionsFusionnerTest extends KernelTestCase
 {
+    use NonNull;
+
     private CommandTester $commande;
     private Connection $connection;
     private int $auteur;
@@ -27,7 +30,7 @@ class RestrictionsFusionnerTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->commande = new CommandTester((new Application(self::$kernel))->find('app:restrictions:fusionner'));
+        $this->commande = new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:restrictions:fusionner'));
         $this->connection = static::getContainer()->get(Connection::class);
         $this->connection->executeStatement('DELETE FROM user_has_restriction');
         $this->connection->executeStatement('DELETE FROM restriction');
@@ -72,10 +75,10 @@ class RestrictionsFusionnerTest extends KernelTestCase
             'aucuneEtLactose' => UserFactory::createOne()->getId(),
             'blague' => UserFactory::createOne()->getId(),
         ];
-        $this->choisir($users['fruitsDeMer'], 14);
-        $this->choisir($users['crustaces'], 14, 23);
-        $this->choisir($users['aucuneEtLactose'], 114, 7);
-        $this->choisir($users['blague'], 152);
+        $this->choisir((int) $users['fruitsDeMer'], 14);
+        $this->choisir((int) $users['crustaces'], 14, 23);
+        $this->choisir((int) $users['aucuneEtLactose'], 114, 7);
+        $this->choisir((int) $users['blague'], 152);
         $this->connection->executeStatement('UPDATE user SET restrictions_saisies_le = NOW()');
 
         return $users;

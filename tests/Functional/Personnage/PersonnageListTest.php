@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Personnage;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
@@ -144,6 +145,33 @@ class PersonnageListTest extends WebTestCase
         $client->request('GET', '/personnage/list', [
             'personnage_find' => ['bracelet' => 'oui', 'langue' => 999_999, 'origine' => 999_999, 'espece' => 999_999],
         ]);
+        static::assertResponseIsSuccessful();
+    }
+
+    /**
+     * Une URL modifiée à la main peut envoyer un filtre sous forme de tableau (issue #298).
+     */
+    #[TestWith(['religion'])]
+    #[TestWith(['competence'])]
+    #[TestWith(['classe'])]
+    #[TestWith(['groupe'])]
+    #[TestWith(['gn'])]
+    #[TestWith(['scenariste'])]
+    #[TestWith(['langue'])]
+    #[TestWith(['origine'])]
+    #[TestWith(['espece'])]
+    #[TestWith(['vivant'])]
+    #[TestWith(['bracelet'])]
+    public function testFiltreEnTableauEstIgnore(string $filtre): void
+    {
+        $client = static::createClient();
+        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
+
+        $client->loginUser($user);
+        $client->request('GET', '/personnage/list', [
+            'personnage_find' => [$filtre => ['1']],
+        ]);
+
         static::assertResponseIsSuccessful();
     }
 }

@@ -52,6 +52,7 @@ class PersonnageLangueDedoublonnageTest extends TestCase
         $row = $personnage->addLangueSource($langue, 'LITTERATURE', 'TAG');
 
         static::assertCount(1, $personnage->getPersonnageLangues());
+        static::assertNotNull($row);
         static::assertSame('LITTERATURE', $row->getSource());
         static::assertSame('TAG', $row->getTriggerTag());
     }

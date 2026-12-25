@@ -32,11 +32,13 @@ class BetaOptInTest extends WebTestCase
         ]);
 
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId());
+        static::assertNotNull($fresh);
         static::assertTrue($fresh->isUiBeta());
 
         // la case décochée (champ absent) ramène à l'interface actuelle
         $client->request('POST', '/user/' . $user->getId() . '/edit', ['email' => 'joueur@example.test', 'ui_theme_form' => '1']);
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId());
+        static::assertNotNull($fresh);
         static::assertFalse($fresh->isUiBeta());
     }
 
@@ -50,6 +52,7 @@ class BetaOptInTest extends WebTestCase
         $client->request('POST', '/user/' . $cible->getId() . '/edit', ['email' => (string) $cible->getEmail(), 'ui_theme_form' => '1', 'ui_theme' => 'beta']);
 
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $cible->getId());
+        static::assertNotNull($fresh);
         static::assertFalse($fresh->isUiBeta());
     }
 }

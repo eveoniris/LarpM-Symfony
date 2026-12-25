@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
+use App\Entity\Competence;
 use App\Entity\Construction;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageSecondaire;
+use App\Entity\PersonnageSecondaireCompetence;
 use App\Entity\PersonnagesReligions;
 use App\Service\PersonnageVerrouillageGnService;
 use App\Tests\Factory\AgeFactory;
 use App\Tests\Factory\ClasseFactory;
+use App\Tests\Factory\CompetenceFactory;
 use App\Tests\Factory\GenresDeReference;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
@@ -37,6 +41,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('GN-02')]
 final class GnLockReferencesCommandesTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     protected function setUp(): void
@@ -110,7 +116,42 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         static::assertSame('Jeune', $personnage->getAge()->getLabel());
         static::assertContains($personnage->getGenre()->getLabel(), ['Masculin', 'Feminin']);
         static::assertSame('Joueur sans fiche', $personnage->getNom());
+        static::assertNotNull($participant);
         static::assertSame($secondaire->getId(), $participant->getPersonnageSecondaire()?->getId());
+    }
+
+    /** Le coût de la compétence de l'archétype est débité du personnage créé, et relancer ne la redonne pas. */
+    public function testLePersonnageParDefautRecoitLesCompetencesDeLArchetype(): void
+    {
+        $this->referencesParDefaut();
+        $competence = CompetenceFactory::createOne();
+        $archetype = self::nonNull($this->em->find(PersonnageSecondaire::class, PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_COMPETENCES_ID));
+        $this->em->persist(
+            (new PersonnageSecondaireCompetence())
+                ->setPersonnageSecondaire($archetype)
+                ->setCompetence($competence),
+        );
+        $gn = GnFactory::createOne(['actif' => true, 'xp_creation' => 20]);
+        $participant = ParticipantFactory::createOne(['gn' => $gn, 'user' => UserFactory::new(), 'groupeGn' => GroupeGnFactory::createOne(['gn' => $gn])]);
+        $this->em->flush();
+        $this->em->clear();
+
+        $tester = $this->commande('app:gn-lock-set-default-character');
+        $tester->execute([]);
+
+        $tester->assertCommandIsSuccessful();
+        $this->em->clear();
+        $personnage = self::nonNull($this->em->find(Participant::class, $participant->getId())?->getPersonnage());
+        static::assertSame(
+            [$competence->getId()],
+            array_values(
+                $personnage
+                    ->getCompetences()
+                    ->map(static fn (Competence $c): ?int => $c->getId())
+                    ->toArray(),
+            ),
+        );
+        static::assertLessThan(20, $personnage->getXp());
     }
 
     public function testLePersonnageParDefautSansClasseDeReferenceEchoueClairement(): void
@@ -124,24 +165,6 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('classe « soldat »');
         $this->commande('app:gn-lock-set-default-character')->execute([]);
-    }
-
-    public function testSansArchetypeParDefautLePersonnageEstCreeSansErreurEtSansArchetype(): void
-    {
-        $this->referencesParDefaut(avecArchetypeParDefaut: false);
-        $gn = GnFactory::createOne(['actif' => true, 'xp_creation' => 20]);
-        $participant = ParticipantFactory::createOne(['gn' => $gn, 'user' => UserFactory::new(), 'groupeGn' => GroupeGnFactory::createOne(['gn' => $gn])]);
-        $this->em->flush();
-        $this->em->clear();
-
-        $tester = $this->commande('app:gn-lock-set-default-character');
-        $tester->execute([]);
-
-        $tester->assertCommandIsSuccessful();
-        $this->em->clear();
-        $participant = $this->em->find(Participant::class, $participant->getId());
-        static::assertNotNull($participant?->getPersonnage());
-        static::assertNull($participant->getPersonnageSecondaire());
     }
 
     public function testSansParticipantAServirLesReferencesNeSontPasExigees(): void
@@ -172,7 +195,7 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         static::assertContains($aquilonien->getId(), $langues);
     }
 
-    private function referencesParDefaut(bool $avecClasse = true, bool $avecArchetypeParDefaut = true): PersonnageSecondaire
+    private function referencesParDefaut(bool $avecClasse = true): PersonnageSecondaire
     {
         // Des enregistrements d'identifiants quelconques occupent les premiers rangs : rien ne doit en dépendre
         ClasseFactory::createOne(['label_masculin' => 'Autre']);
@@ -185,14 +208,15 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         // Archétypes de référence aux identifiants fixés par les constantes du service
         $this->em->flush();
         $secondaire = null;
-        $ids = $avecArchetypeParDefaut ? [PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID] : [];
-        foreach ([...$ids, PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_COMPETENCES_ID] as $id) {
+        // Le même archétype sert aujourd'hui aux compétences et au second personnage
+        $ids = array_unique([PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_PAR_DEFAUT_ID, PersonnageVerrouillageGnService::PERSONNAGE_SECONDAIRE_COMPETENCES_ID]);
+        foreach ($ids as $id) {
             $this->em->getConnection()->insert('personnage_secondaire', ['id' => $id, 'classe_id' => $soldat->getId(), 'discr' => 'extended']);
             $secondaire ??= $this->em->find(PersonnageSecondaire::class, $id);
         }
         TerritoireFactory::createOne();
 
-        return $secondaire;
+        return self::nonNull($secondaire);
     }
 
     private function commande(string $nom): CommandTester

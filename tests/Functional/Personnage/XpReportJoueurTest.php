@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Personnage;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Personnage;
 use App\Entity\User;
 use App\Entity\XpReport;
@@ -27,6 +28,8 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('XP-05')]
 class XpReportJoueurTest extends WebTestCase
 {
+    use NonNull;
+
     /** Mort avec 8 XP acquis en jeu : tiers 3. */
     private function mort(User $joueur): Personnage
     {
@@ -63,7 +66,7 @@ class XpReportJoueurTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertSame(10, $em->find(Personnage::class, $vivant->getId())->getXp());
+        static::assertSame(10, self::nonNull($em->find(Personnage::class, $vivant->getId()))->getXp());
         static::assertNull($em->getRepository(XpReport::class)->findOneBy([]));
     }
 
@@ -87,8 +90,8 @@ class XpReportJoueurTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertSame(13, $em->find(Personnage::class, $vivant->getId())->getXp());
-        static::assertSame($mort->getId(), $em->getRepository(XpReport::class)->findOneBy([])->getPersonnageMort()->getId());
+        static::assertSame(13, self::nonNull($em->find(Personnage::class, $vivant->getId()))->getXp());
+        static::assertSame($mort->getId(), self::nonNull($em->getRepository(XpReport::class)->findOneBy([]))->getPersonnageMort()->getId());
 
         // Plus rien à proposer : le mort a transmis, le personnage a reçu.
         $crawler = $this->onglet($client, $vivant);

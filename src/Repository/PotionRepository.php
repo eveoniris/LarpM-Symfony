@@ -18,7 +18,7 @@ class PotionRepository extends BaseRepository
     /**
      * Trouve toute les potions en fonction de leur niveau.
      *
-     * @return ArrayCollection<int, Potion>
+     * @return list<Potion>
      */
     public function findByNiveau(int $niveau)
     {

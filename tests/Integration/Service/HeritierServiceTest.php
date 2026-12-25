@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Conception;
 use App\Entity\ExperienceGain;
 use App\Entity\Genre;
@@ -39,6 +40,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[Group('integration')]
 class HeritierServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private HeritierService $service;
@@ -122,11 +125,12 @@ class HeritierServiceTest extends KernelTestCase
         static::assertCount(1, $this->em->getRepository(ExperienceGain::class)->findBy(['personnage' => $heritier->getId()]));
 
         $lignee = $this->em->getRepository(PersonnageLignee::class)->findOneBy(['personnage' => $heritier->getId()]);
+        static::assertNotNull($lignee);
         static::assertNotNull($lignee->getParent1());
         static::assertNotNull($lignee->getParent2());
         // Le père (genre 1) est remis en premier parent.
-        static::assertSame(1, $lignee->getParent1()->getGenre()->getId());
-        static::assertSame(2, $lignee->getParent2()->getGenre()->getId());
+        static::assertSame(1, self::nonNull($lignee->getParent1())->getGenre()->getId());
+        static::assertSame(2, self::nonNull($lignee->getParent2())->getGenre()->getId());
     }
 
     public function testLaLangueDesParentsEstTransmiseEnSourceParents(): void

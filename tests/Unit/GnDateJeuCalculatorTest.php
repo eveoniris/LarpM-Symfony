@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Gn;
 use App\Service\GnDateJeuCalculator;
 use DateTime;
@@ -12,6 +13,8 @@ use PHPUnit\Framework\TestCase;
 
 final class GnDateJeuCalculatorTest extends TestCase
 {
+    use NonNull;
+
     private function gn(string $debut, string $fin, int $anneeJeu): Gn
     {
         return (new Gn())
@@ -28,8 +31,8 @@ final class GnDateJeuCalculatorTest extends TestCase
         // Milieu de l'inter-jeu : environ 2 ans et demi de jeu écoulés, donc environ 1302-1303.
         $r = (new GnDateJeuCalculator())->calculer([$a, $b], $a, $b, null, new DateTimeImmutable('2025-08-02'));
 
-        $this->assertFalse($r['estimation']);
-        $this->assertEqualsWithDelta(1302.5, $r['annee'], 0.05);
+        $this->assertFalse(self::nonNull($r)['estimation']);
+        $this->assertEqualsWithDelta(1302.5, self::nonNull($r)['annee'], 0.05);
     }
 
     public function testTempsDeJeuLimiteAUnePeriode(): void
@@ -41,8 +44,8 @@ final class GnDateJeuCalculatorTest extends TestCase
         $avant = (new GnDateJeuCalculator())->calculer([$a, $b], $a, $b, null, new DateTimeImmutable('2024-12-01'));
         $apres = (new GnDateJeuCalculator())->calculer([$a, $b], $a, $b, null, new DateTimeImmutable('2026-03-01'));
 
-        $this->assertEqualsWithDelta(1300.0, $avant['annee'], 0.001);
-        $this->assertEqualsWithDelta(1305.0, $apres['annee'], 0.001);
+        $this->assertEqualsWithDelta(1300.0, self::nonNull($avant)['annee'], 0.001);
+        $this->assertEqualsWithDelta(1305.0, self::nonNull($apres)['annee'], 0.001);
     }
 
     public function testSansGnSuivantOnEstime(): void
@@ -51,8 +54,8 @@ final class GnDateJeuCalculatorTest extends TestCase
 
         $r = (new GnDateJeuCalculator())->calculer([$a], $a, null, null, new DateTimeImmutable('2026-06-01'));
 
-        $this->assertTrue($r['estimation']);
-        $this->assertStringStartsWith('environ année ', $r['libelle']);
+        $this->assertTrue(self::nonNull($r)['estimation']);
+        $this->assertStringStartsWith('environ année ', self::nonNull($r)['libelle']);
     }
 
     public function testPendantUnGnOnPrendSonAnnee(): void
@@ -61,6 +64,6 @@ final class GnDateJeuCalculatorTest extends TestCase
 
         $r = (new GnDateJeuCalculator())->calculer([$a], null, null, $a, new DateTimeImmutable('2026-08-02'));
 
-        $this->assertSame(1305.0, $r['annee']);
+        $this->assertSame(1305.0, self::nonNull($r)['annee']);
     }
 }

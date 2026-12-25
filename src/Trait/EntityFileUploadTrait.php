@@ -175,7 +175,7 @@ trait EntityFileUploadTrait
         // Ensure path folder type and document type.
         $this->initFile();
 
-        $fileUploader->upload($this->getFile(), $this->getFolderType(), $this->getDocumentType(), $this->getFilename(), $this->getFilenameMaxLength(), $this->isUseUniqueId());
+        $fileUploader->upload($this->file, $this->getFolderType(), $this->getDocumentType(), $this->getFilename(), $this->getFilenameMaxLength(), $this->isUseUniqueId());
 
         $this->afterUpload($fileUploader);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Billet;
 use App\Entity\Gn;
 use App\Entity\LogAction;
@@ -28,6 +29,8 @@ use ReflectionProperty;
 #[Group('REL-03')]
 final class PersonnageReligionNiveauServiceTest extends TestCase
 {
+    use NonNull;
+
     /** @var array<int, ReligionLevel> */
     private array $niveaux = [];
 
@@ -58,7 +61,7 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         self::assertNull($this->service()->refus($personnage, $lien, 1));
 
         self::assertSame(1, \count($this->appels));
-        self::assertEqualsWithDelta((new DateTime('-10 days'))->getTimestamp(), $this->appels[0][1]->getTimestamp(), 5);
+        self::assertEqualsWithDelta((new DateTime('-10 days'))->getTimestamp(), self::nonNull($this->appels[0][1])->getTimestamp(), 5);
     }
 
     public function testSansGnJoueLaFenetreCourtDepuisToujours(): void
@@ -106,7 +109,7 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         self::assertNotNull($this->service()->refus($personnage, $lien, 1));
 
         $sans = $this->lier($this->personnage(), 1, 'Sans');
-        self::assertNotNull($this->service()->refus($sans->getPersonnage(), $sans, 1));
+        self::assertNotNull($this->service()->refus(self::nonNull($sans->getPersonnage()), $sans, 1));
     }
 
     public function testDevenirFanatiqueAvecUneAutreReligionEstRefuse(): void
@@ -145,7 +148,7 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
         try {
             $this->service($manager)->appliquer($personnage, $lien, 1, null);
         } finally {
-            self::assertSame(1, $lien->getReligionLevel()->getIndex());
+            self::assertSame(1, self::nonNull($lien->getReligionLevel())->getIndex());
             self::assertCount(1, $this->appels, 'refus() rejoué dans la transaction');
         }
     }
@@ -165,16 +168,16 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
             ->with(self::callback(
                 static fn (object $log): bool => (
                     $log instanceof LogAction
-                    && $log->getDate()->format('c') === $maintenant->format('c')
-                    && 2 === $log->getData()['data']['nouveau_niveau']
-                    && 1 === $log->getData()['data']['ancien_niveau']
-                    && 7 === $log->getData()['data']['personnage_id']
+                    && self::nonNull($log->getDate())->format('c') === $maintenant->format('c')
+                    && 2 === self::nonNull($log->getData())['data']['nouveau_niveau']
+                    && 1 === self::nonNull($log->getData())['data']['ancien_niveau']
+                    && 7 === self::nonNull($log->getData())['data']['personnage_id']
                 ),
             ));
 
         $this->service($manager)->appliquer($personnage, $lien, 1, null, $maintenant);
 
-        self::assertSame(2, $lien->getReligionLevel()->getIndex());
+        self::assertSame(2, self::nonNull($lien->getReligionLevel())->getIndex());
     }
 
     private function service(?EntityManagerInterface $entityManager = null): PersonnageReligionNiveauService
@@ -207,7 +210,7 @@ final class PersonnageReligionNiveauServiceTest extends TestCase
             ->setPersonnage($personnage)
             ->setReligion((new Religion())->setLabel($religion))
             ->setReligionLevel($this->niveaux[$niveau]);
-        $this->setId($lien->getReligion(), $sequence + 1000);
+        $this->setId(self::nonNull($lien->getReligion()), $sequence + 1000);
         $this->setId($lien, ++$sequence);
         $personnage->addPersonnagesReligions($lien);
 

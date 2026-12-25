@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Admin;
 
+use App\Tests\Support\NonNull;
 use App\Entity\ExperienceGain;
 use App\Entity\LogAction;
 use App\Entity\Personnage;
@@ -20,6 +21,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class RetraitXpTest extends WebTestCase
 {
+    use NonNull;
+
     private function retirer(KernelBrowser $client, int $gainId, string $mode, string $motif): void
     {
         $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_ADMIN']]));
@@ -40,21 +43,21 @@ class RetraitXpTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertSame(30, $em->find(Personnage::class, $personnage->getId())->getXp());
+        static::assertSame(30, self::nonNull($em->find(Personnage::class, $personnage->getId()))->getXp());
         $garde = $em->find(ExperienceGain::class, $gain->getId());
         static::assertNotNull($garde);
         static::assertTrue($garde->isDeleted());
-        static::assertCount(0, $em->find(Personnage::class, $personnage->getId())->getExperienceGains());
+        static::assertCount(0, self::nonNull($em->find(Personnage::class, $personnage->getId()))->getExperienceGains());
 
         $logs = $em->getRepository(LogAction::class)->findBy(['type' => LogActionType::XP_RETRAIT->value]);
         static::assertNotEmpty($logs);
-        static::assertStringContainsString('Erreur de saisie', json_encode($logs[0]->getData(), \JSON_UNESCAPED_UNICODE));
+        static::assertStringContainsString('Erreur de saisie', (string) json_encode($logs[0]->getData(), \JSON_UNESCAPED_UNICODE));
 
         // Un gain déjà retiré ne peut pas l'être deux fois : le solde reste inchangé.
         $dejaRetire = $em->find(ExperienceGain::class, $gain->getId());
-        static::assertFalse(static::getContainer()->get(RetraitXpService::class)->retirer($dejaRetire, 'soft', 'Doublon'));
+        static::assertFalse(static::getContainer()->get(RetraitXpService::class)->retirer(self::nonNull($dejaRetire), 'soft', 'Doublon'));
         $em->clear();
-        static::assertSame(30, $em->find(Personnage::class, $personnage->getId())->getXp());
+        static::assertSame(30, self::nonNull($em->find(Personnage::class, $personnage->getId()))->getXp());
     }
 
     public function testRetraitHardSupprimeLaLigne(): void
@@ -69,7 +72,7 @@ class RetraitXpTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         static::assertNull($em->find(ExperienceGain::class, $id));
-        static::assertSame(25, $em->find(Personnage::class, $personnage->getId())->getXp());
+        static::assertSame(25, self::nonNull($em->find(Personnage::class, $personnage->getId()))->getXp());
         static::assertNotEmpty($em->getRepository(LogAction::class)->findBy(['type' => LogActionType::XP_RETRAIT->value]));
     }
 
@@ -100,7 +103,7 @@ class RetraitXpTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::assertSame(40, $em->find(Personnage::class, $personnage->getId())->getXp());
-        static::assertFalse($em->find(ExperienceGain::class, $gain->getId())->isDeleted());
+        static::assertSame(40, self::nonNull($em->find(Personnage::class, $personnage->getId()))->getXp());
+        static::assertFalse(self::nonNull($em->find(ExperienceGain::class, $gain->getId()))->isDeleted());
     }
 }

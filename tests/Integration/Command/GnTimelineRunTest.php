@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Gn;
 use App\Entity\GnTimelineStep;
 use App\Enum\GnTimelineStatut;
@@ -29,6 +30,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('integration')]
 class GnTimelineRunTest extends KernelTestCase
 {
+    use NonNull;
+
     private EntityManagerInterface $em;
 
     private Gn $gn;
@@ -167,7 +170,7 @@ class GnTimelineRunTest extends KernelTestCase
     public function testLaCommandeEnSimulationNExecuteRien(): void
     {
         $etape = $this->etape(GnTimelineType::VERROUILLAGE, true, '-1 day');
-        $application = new Application(self::$kernel);
+        $application = new Application(self::nonNull(self::$kernel));
         $testeur = new CommandTester($application->find('app:gn-timeline:run'));
 
         $this->assertSame(0, $testeur->execute([]));

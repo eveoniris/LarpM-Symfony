@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Rgpd;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Message;
 use App\Entity\Notification;
 use App\Entity\PersonnageBackground;
@@ -32,6 +33,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 // @mago-expect lint:too-many-methods
 class AnonymisationServiceTest extends KernelTestCase
 {
+    use NonNull;
+
     private Connection $db;
     private EntityManagerInterface $em;
     private AnonymisationService $service;
@@ -49,7 +52,7 @@ class AnonymisationServiceTest extends KernelTestCase
     {
         $user = $this->creerUser();
 
-        $rapport = $this->service->executer($user->getId(), [DonneesBloc::IDENTITE]);
+        $rapport = $this->service->executer((int) $user->getId(), [DonneesBloc::IDENTITE]);
 
         $row = $this->etatCivil($user);
         foreach (['nom', 'prenom', 'telephone', 'personne_a_prevenir', 'tel_pap', 'photo', 'date_naissance'] as $col) {
@@ -74,14 +77,14 @@ class AnonymisationServiceTest extends KernelTestCase
         ]);
         $this->db->insert('user_has_restriction', ['user_id' => $user->getId(), 'restriction_id' => $restrictionId]);
 
-        $rapport = $this->service->executer($user->getId(), [DonneesBloc::SANTE]);
+        $rapport = $this->service->executer((int) $user->getId(), [DonneesBloc::SANTE]);
 
         static::assertNull($this->etatCivil($user)['probleme_medicaux']);
         static::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM user_has_restriction WHERE user_id = ?', [$user->getId()]));
         static::assertNull($this->db->fetchOne('SELECT restrictions_saisies_le FROM user WHERE id = ?', [$user->getId()]) ?? null);
         $p = $this->db->fetchAssociative('SELECT couchage, special FROM participant WHERE id = ?', [$participant->getId()]);
-        static::assertNull($p['couchage']);
-        static::assertNull($p['special']);
+        static::assertNull(self::nonNull($p)['couchage']);
+        static::assertNull(self::nonNull($p)['special']);
         static::assertSame(AnonymisationService::SUPPRIME, $this->ligne($rapport, 'sante')['statut']);
     }
 
@@ -89,7 +92,7 @@ class AnonymisationServiceTest extends KernelTestCase
     {
         $user = $this->creerUser();
 
-        $this->service->executer($user->getId(), [DonneesBloc::COORDONNEES]);
+        $this->service->executer((int) $user->getId(), [DonneesBloc::COORDONNEES]);
 
         $row = $this->db->fetchAssociative('SELECT email_contact, discord_pseudo, discord_id, ui_theme, trombineUrl FROM user WHERE id = ?', [$user->getId()]);
         foreach ($row as $col => $value) {
@@ -123,35 +126,35 @@ class AnonymisationServiceTest extends KernelTestCase
         }
 
         $rapport = $this->service->executer(
-            $user->getId(),
+            (int) $user->getId(),
             [DonneesBloc::PERSONNAGES],
             [
-                $delie->getId() => PersonnageChoix::DELIER,
-                $textes->getId() => PersonnageChoix::SUPPRIMER_TEXTES,
-                $anonyme->getId() => PersonnageChoix::ANONYMISER,
-                $conserve->getId() => PersonnageChoix::CONSERVER,
+                (int) $delie->getId() => PersonnageChoix::DELIER,
+                (int) $textes->getId() => PersonnageChoix::SUPPRIMER_TEXTES,
+                (int) $anonyme->getId() => PersonnageChoix::ANONYMISER,
+                (int) $conserve->getId() => PersonnageChoix::CONSERVER,
             ],
         );
 
-        $d = $this->personnage($delie->getId());
+        $d = $this->personnage((int) $delie->getId());
         static::assertNull($d['user_id']);
         static::assertSame('matos', $d['materiel']);
 
-        $t = $this->personnage($textes->getId());
+        $t = $this->personnage((int) $textes->getId());
         static::assertSame((string) $user->getId(), (string) $t['user_id']);
         static::assertNull($t['materiel']);
         static::assertSame('', $t['photo']);
-        static::assertSame(0, $this->backgrounds($textes->getId()));
+        static::assertSame(0, $this->backgrounds((int) $textes->getId()));
 
-        $a = $this->personnage($anonyme->getId());
+        $a = $this->personnage((int) $anonyme->getId());
         static::assertNull($a['user_id']);
         static::assertSame('Personnage #' . $anonyme->getId(), $a['nom']);
         static::assertNull($a['surnom']);
         static::assertNull($a['materiel']);
         static::assertSame('', $a['photo']);
-        static::assertSame(0, $this->backgrounds($anonyme->getId()));
+        static::assertSame(0, $this->backgrounds((int) $anonyme->getId()));
 
-        $c = $this->personnage($conserve->getId());
+        $c = $this->personnage((int) $conserve->getId());
         static::assertSame((string) $user->getId(), (string) $c['user_id']);
         static::assertSame('matos', $c['materiel']);
 
@@ -177,17 +180,17 @@ class AnonymisationServiceTest extends KernelTestCase
         $participant = ParticipantFactory::createOne(['user' => $heritier, 'gn' => $gn]);
         $this->db->executeStatement(sprintf('UPDATE participant SET %s = ? WHERE id = ?', $colonne), [$personnage->getId(), $participant->getId()]);
 
-        $rapport = $this->service->executer($user->getId(), [DonneesBloc::PERSONNAGES], [$personnage->getId() => PersonnageChoix::ANONYMISER]);
+        $rapport = $this->service->executer((int) $user->getId(), [DonneesBloc::PERSONNAGES], [(int) $personnage->getId() => PersonnageChoix::ANONYMISER]);
 
         static::assertSame(AnonymisationService::EN_ATTENTE, $this->ligneParPrefixe($rapport, 'personnages #')['statut']);
-        $p = $this->personnage($personnage->getId());
+        $p = $this->personnage((int) $personnage->getId());
         static::assertSame('Original', $p['nom']);
         static::assertSame((string) $user->getId(), (string) $p['user_id']);
 
-        $rapport = $this->service->executer($user->getId(), [DonneesBloc::PERSONNAGES], [$personnage->getId() => PersonnageChoix::DELIER]);
+        $rapport = $this->service->executer((int) $user->getId(), [DonneesBloc::PERSONNAGES], [(int) $personnage->getId() => PersonnageChoix::DELIER]);
 
         static::assertSame(AnonymisationService::ANONYMISE, $this->ligneParPrefixe($rapport, 'personnages #')['statut']);
-        static::assertNull($this->personnage($personnage->getId())['user_id']);
+        static::assertNull($this->personnage((int) $personnage->getId())['user_id']);
     }
 
     public function testParticipationAVenirBloqueToutLaDemande(): void
@@ -197,12 +200,13 @@ class AnonymisationServiceTest extends KernelTestCase
         $futur = GnFactory::createOne(['date_fin' => new DateTime('+30 days')]);
         ParticipantFactory::createOne(['user' => $user, 'gn' => $futur]);
 
-        $rapport = $this->service->executer($user->getId(), DonneesBloc::cases(), [$personnage->getId() => PersonnageChoix::DELIER], PersonnageChoix::DELIER);
+        $rapport = $this->service->executer((int) $user->getId(), DonneesBloc::cases(), [(int) $personnage->getId() => PersonnageChoix::DELIER], PersonnageChoix::DELIER);
 
         static::assertCount(1, $rapport);
         static::assertSame(AnonymisationService::EN_ATTENTE, $rapport[0]['statut']);
         static::assertNotNull($this->etatCivil($user)['nom']);
         static::assertNotNull($this->personnage($personnage->getId())['user_id']);
+        static::assertNotNull($this->personnage((int) $personnage->getId())['user_id']);
         static::assertStringNotContainsString(AnonymisationService::PREFIXE_EMAIL, (string) $this->db->fetchOne('SELECT email FROM user WHERE id = ?', [$user->getId()]));
     }
 
@@ -212,7 +216,7 @@ class AnonymisationServiceTest extends KernelTestCase
         $passe = GnFactory::createOne(['date_fin' => new DateTime('-10 days')]);
         ParticipantFactory::createOne(['user' => $user, 'gn' => $passe]);
 
-        $rapport = $this->service->executer($user->getId(), DonneesBloc::cases());
+        $rapport = $this->service->executer((int) $user->getId(), DonneesBloc::cases());
 
         static::assertGreaterThan(1, count($rapport));
         static::assertNull($this->etatCivil($user)['nom']);
@@ -223,8 +227,8 @@ class AnonymisationServiceTest extends KernelTestCase
     {
         $user = $this->creerUser();
         $autre = UserFactory::createOne();
-        $recu = $this->message($autre->getId(), $user->getId());
-        $envoye = $this->message($user->getId(), $autre->getId());
+        $recu = $this->message((int) $autre->getId(), (int) $user->getId());
+        $envoye = $this->message((int) $user->getId(), (int) $autre->getId());
         $this->insere('notification', [
             'text' => 'Bonjour',
             'date' => '2026-01-01 00:00:00',
@@ -232,7 +236,7 @@ class AnonymisationServiceTest extends KernelTestCase
             'discr' => $this->discr(Notification::class),
         ]);
 
-        $this->service->executer($user->getId(), [DonneesBloc::MESSAGES]);
+        $this->service->executer((int) $user->getId(), [DonneesBloc::MESSAGES]);
 
         static::assertFalse($this->db->fetchOne('SELECT id FROM message WHERE id = ?', [$recu]));
         $row = $this->db->fetchAssociative('SELECT id, auteur, destinataire FROM message WHERE id = ?', [$envoye]);
@@ -254,17 +258,17 @@ class AnonymisationServiceTest extends KernelTestCase
             'user_id' => $user->getId(),
         ]);
 
-        $rapport = $this->service->executer($user->getId(), [DonneesBloc::COMPTE]);
+        $rapport = $this->service->executer((int) $user->getId(), [DonneesBloc::COMPTE]);
 
         $row = $this->db->fetchAssociative('SELECT email, username, isEnabled, confirmationToken FROM user WHERE id = ?', [$user->getId()]);
-        static::assertSame('supprime-' . $user->getId() . '@invalid', $row['email']);
-        static::assertSame('supprime-' . $user->getId(), $row['username']);
+        static::assertSame('supprime-' . $user->getId() . '@invalid', self::nonNull($row)['email']);
+        static::assertSame('supprime-' . $user->getId(), self::nonNull($row)['username']);
         static::assertSame(0, (int) $row['isEnabled']);
         static::assertNull($row['confirmationToken']);
         static::assertSame(0, (int) $this->db->fetchOne('SELECT active FROM api_client WHERE user_id = ?', [$user->getId()]));
         static::assertSame(AnonymisationService::ANONYMISE, $this->ligne($rapport, 'compte')['statut']);
 
-        $rapport = $this->service->executer($user->getId(), [DonneesBloc::COMPTE]);
+        $rapport = $this->service->executer((int) $user->getId(), [DonneesBloc::COMPTE]);
 
         $ligne = $this->ligne($rapport, 'compte');
         static::assertSame(AnonymisationService::CONSERVE, $ligne['statut']);
@@ -277,12 +281,12 @@ class AnonymisationServiceTest extends KernelTestCase
         $avant = $this->etatCivil($user)['nom'];
         static::assertNotNull($avant);
 
-        $simule = $this->service->executer($user->getId(), DonneesBloc::cases(), simulation: true);
+        $simule = $this->service->executer((int) $user->getId(), DonneesBloc::cases(), simulation: true);
 
         static::assertSame($avant, $this->etatCivil($user)['nom']);
         static::assertStringNotContainsString(AnonymisationService::PREFIXE_EMAIL, (string) $this->db->fetchOne('SELECT email FROM user WHERE id = ?', [$user->getId()]));
 
-        $reel = $this->service->executer($user->getId(), DonneesBloc::cases());
+        $reel = $this->service->executer((int) $user->getId(), DonneesBloc::cases());
 
         static::assertSame($simule, $reel);
         static::assertNull($this->etatCivil($user)['nom']);
@@ -305,11 +309,11 @@ class AnonymisationServiceTest extends KernelTestCase
             'user_id' => $user->getId(),
         ]);
 
-        $this->service->executer($user->getId(), [DonneesBloc::BILLETTERIE]);
+        $this->service->executer((int) $user->getId(), [DonneesBloc::BILLETTERIE]);
 
         $row = $this->db->fetchAssociative('SELECT email, nom, raw_data, order_id FROM billet_sync WHERE id = ?', [$id]);
-        static::assertNull($row['email']);
-        static::assertNull($row['nom']);
+        static::assertNull(self::nonNull($row)['email']);
+        static::assertNull(self::nonNull($row)['nom']);
         static::assertNull($row['raw_data']);
         static::assertSame('ORD-42', $row['order_id']);
     }
@@ -320,7 +324,7 @@ class AnonymisationServiceTest extends KernelTestCase
             'etatCivil' => EtatCivilFactory::new(['nom' => 'Dupont', 'prenom' => 'Jean']),
         ]);
         $this->db->executeStatement("UPDATE etat_civil SET telephone = '0102030405', personne_a_prevenir = 'Marie', tel_pap = '0607080910', photo = 'id.jpg',"
-        . " date_naissance = '1990-01-01 00:00:00', probleme_medicaux = 'asthme' WHERE id = ?", [$user->getEtatCivil()->getId()]);
+        . " date_naissance = '1990-01-01 00:00:00', probleme_medicaux = 'asthme' WHERE id = ?", [self::nonNull($user->getEtatCivil())->getId()]);
         $this->db->executeStatement("UPDATE user SET email_contact = 'c@example.test', discord_pseudo = 'pseudo', discord_id = '123', ui_theme = 'dark',"
         . " trombineUrl = 'tr.jpg', confirmationToken = 'tok' WHERE id = ?", [$user->getId()]);
 
@@ -330,13 +334,13 @@ class AnonymisationServiceTest extends KernelTestCase
     /** @return array<string, mixed> */
     private function etatCivil(User $user): array
     {
-        return $this->db->fetchAssociative('SELECT e.* FROM etat_civil e JOIN user u ON u.etat_civil_id = e.id WHERE u.id = ?', [$user->getId()]);
+        return self::nonNull($this->db->fetchAssociative('SELECT e.* FROM etat_civil e JOIN user u ON u.etat_civil_id = e.id WHERE u.id = ?', [$user->getId()]));
     }
 
     /** @return array<string, mixed> */
     private function personnage(int $id): array
     {
-        return $this->db->fetchAssociative('SELECT * FROM personnage WHERE id = ?', [$id]);
+        return self::nonNull($this->db->fetchAssociative('SELECT * FROM personnage WHERE id = ?', [$id]));
     }
 
     private function backgrounds(int $personnageId): int

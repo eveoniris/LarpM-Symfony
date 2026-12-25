@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\MesDonnees;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\DemandeDonneesScenariste;
 use App\Enum\DemandeDonneesStatut;
@@ -22,6 +23,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('functional')]
 final class TraiterDemandesDonneesCommandTest extends KernelTestCase
 {
+    use NonNull;
+
     public function testSimulationParDefautPuisApply(): void
     {
         self::bootKernel();
@@ -34,7 +37,7 @@ final class TraiterDemandesDonneesCommandTest extends KernelTestCase
         $demande->confirmer(new DateTimeImmutable('2026-12-14 10:05:00'));
         $em->flush();
 
-        $application = new Application(self::$kernel);
+        $application = new Application(self::nonNull(self::$kernel));
         $simulation = new CommandTester($application->find('app:donnees:traiter'));
         $simulation->execute(['--now' => '2026-12-15 12:00:00']);
 
@@ -57,7 +60,7 @@ final class TraiterDemandesDonneesCommandTest extends KernelTestCase
     public function testDateInvalideRefusee(): void
     {
         self::bootKernel();
-        $tester = new CommandTester((new Application(self::$kernel))->find('app:donnees:traiter'));
+        $tester = new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:donnees:traiter'));
 
         $tester->execute(['--now' => 'demain']);
 
@@ -67,7 +70,7 @@ final class TraiterDemandesDonneesCommandTest extends KernelTestCase
     public function testAucuneDemande(): void
     {
         self::bootKernel();
-        $tester = new CommandTester((new Application(self::$kernel))->find('app:donnees:traiter'));
+        $tester = new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:donnees:traiter'));
 
         $tester->execute(['--apply' => true, '--now' => '2020-01-01 00:00:00']);
 
@@ -83,7 +86,7 @@ final class TraiterDemandesDonneesCommandTest extends KernelTestCase
         $em->persist($demande);
         $em->persist(new DemandeDonneesScenariste($demande, UserFactory::createOne(), 'personnage(s) : #1 Conan ; groupe(s) : aucun', new DateTimeImmutable('2026-11-01 10:00:00')));
         $em->flush();
-        $tester = new CommandTester((new Application(self::$kernel))->find('app:donnees:traiter'));
+        $tester = new CommandTester((new Application(self::nonNull(self::$kernel)))->find('app:donnees:traiter'));
 
         $tester->execute(['--now' => '2026-12-15 10:00:00']);
         static::assertStringContainsString('Rappels de nettoyage à envoyer aux scénaristes : 1', $tester->getDisplay());

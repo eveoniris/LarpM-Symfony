@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Depouillement;
 use App\Entity\DepouillementHistory;
 use App\Entity\Gn;
@@ -30,6 +31,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class DepouillementParcoursTest extends WebTestCase
 {
+    use NonNull;
+
     private function utilisateur(string $nom): User
     {
         return UserFactory::createOne(['username' => $nom, 'roles' => ['ROLE_USER', 'ROLE_BETA_TEST']]);
@@ -75,7 +78,7 @@ class DepouillementParcoursTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return $em->find(Depouillement::class, $id);
+        return self::nonNull($em->find(Depouillement::class, $id));
     }
 
     private function soumettreDemarrage(KernelBrowser $client, Gn $gn, DepouillementType $type, string $numero): void
@@ -209,12 +212,18 @@ class DepouillementParcoursTest extends WebTestCase
         $crawler = $client->followRedirect();
         static::assertSelectorTextContains('body', 'ancien');
         static::assertSelectorTextContains('body', 'déjà en cours');
-        static::assertSame($ancien->getId(), $this->recharger($existant->getId())->getDepouilleur()?->getId());
+        static::assertSame(
+            $ancien->getId(),
+            $this
+                ->recharger((int) $existant->getId())
+                ->getDepouilleur()
+                ?->getId(),
+        );
 
         $client->submit($crawler->selectButton('Reprendre ce dépouillement')->form());
 
         static::assertResponseRedirects($this->url($existant, '/etape/identification'));
-        $repris = $this->recharger($existant->getId());
+        $repris = $this->recharger((int) $existant->getId());
         static::assertSame($nouveau->getId(), $repris->getDepouilleur()?->getId());
         static::assertCount(
             1,
@@ -242,7 +251,7 @@ class DepouillementParcoursTest extends WebTestCase
         $client->submitForm('Enregistrer et continuer', ['depouillement_remarques[remarques]' => 'Il manque 2 ressources.']);
 
         static::assertResponseRedirects($this->url($depouillement, '/etape/recapitulatif'));
-        $recharge = $this->recharger($depouillement->getId());
+        $recharge = $this->recharger((int) $depouillement->getId());
         static::assertSame('Il manque 2 ressources.', $recharge->getRemarques());
         static::assertCount(1, $recharge->getHistories()->filter(static fn (DepouillementHistory $h): bool => DepouillementHistory::ACTION_MISE_A_JOUR === $h->getActionType()));
     }
@@ -259,7 +268,7 @@ class DepouillementParcoursTest extends WebTestCase
         $client->submit($crawler->selectButton('Terminer le dépouillement')->form());
 
         static::assertResponseRedirects($this->url($depouillement, '/etape/recapitulatif'));
-        static::assertSame(DepouillementStatut::A_VALIDER, $this->recharger($depouillement->getId())->getStatut());
+        static::assertSame(DepouillementStatut::A_VALIDER, $this->recharger((int) $depouillement->getId())->getStatut());
 
         $client->followRedirect();
         static::assertSelectorNotExists('button:contains("Terminer le dépouillement")');
@@ -292,7 +301,9 @@ class DepouillementParcoursTest extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        static::getContainer()->get(DepouillementService::class)->terminerSaisie($em->find(Depouillement::class, $joueur->getId()), $em->find(User::class, $moi->getId()));
+        static::getContainer()
+            ->get(DepouillementService::class)
+            ->terminerSaisie(self::nonNull($em->find(Depouillement::class, $joueur->getId())), self::nonNull($em->find(User::class, $moi->getId())));
 
         $client->request('GET', $this->url($groupe, '/etape/identification'));
         static::assertSelectorTextNotContains('body', 'enveloppe(s) de joueur sont encore en cours');

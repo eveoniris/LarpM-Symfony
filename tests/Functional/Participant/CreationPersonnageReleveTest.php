@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Participant;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Tests\Factory\AgeFactory;
@@ -31,6 +32,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 final class CreationPersonnageReleveTest extends WebTestCase
 {
+    use NonNull;
+
     /**
      * Soumission réelle du formulaire : relève pour un joueur qui a déjà son
      * principal, et non-régression de la création du principal.
@@ -69,10 +72,12 @@ final class CreationPersonnageReleveTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $recharge = $em->find(Participant::class, $participant->getId());
+        static::assertNotNull($recharge);
         $cree = $releve ? $recharge->getPersonnageReleve() : $recharge->getPersonnage();
         static::assertSame('Nouveau personnage de test', $cree?->getNom());
-        static::assertSame($participant->getUser()->getId(), $cree->getUser()?->getId());
+        static::assertSame(self::nonNull($participant->getUser())->getId(), $cree->getUser()?->getId());
         if ($releve) {
+            static::assertNotNull($principal);
             static::assertSame($principal->getId(), $recharge->getPersonnage()?->getId());
         }
 
@@ -212,7 +217,7 @@ final class CreationPersonnageReleveTest extends WebTestCase
         $client = static::createClient();
         [$participant] = $this->contexte($client);
 
-        $crawler = $client->request('GET', \sprintf('/user/%d/personage/list', $participant->getUser()->getId()));
+        $crawler = $client->request('GET', \sprintf('/user/%d/personage/list', self::nonNull($participant->getUser())->getId()));
 
         static::assertResponseIsSuccessful();
         static::assertCount(1, $crawler->filter(\sprintf('a[href="/participant/%d/personnageReleve"]', $participant->getId())));

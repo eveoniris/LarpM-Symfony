@@ -96,6 +96,7 @@ class GnLockNiveauxTest extends KernelTestCase
 
         $em->clear();
         $frais = $em->find(Groupe::class, $groupe->getId());
+        static::assertNotNull($frais);
         static::assertFalse($frais->getLock());
         static::assertFalse($frais->isLockStrict());
     }

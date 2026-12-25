@@ -27,6 +27,7 @@ class ThemeTest extends WebTestCase
         static::assertResponseStatusCodeSame(204);
 
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId());
+        static::assertNotNull($fresh);
         static::assertTrue($fresh->isUiLight());
         static::assertTrue($fresh->isUiBeta());
         static::assertSame('beta light', $fresh->getUiTheme());

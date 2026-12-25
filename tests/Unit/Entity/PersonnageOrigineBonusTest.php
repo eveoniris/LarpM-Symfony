@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Entity;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Gn;
 use App\Entity\Groupe;
 use App\Entity\GroupeGn;
@@ -21,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 #[Group('unit')]
 class PersonnageOrigineBonusTest extends TestCase
 {
+    use NonNull;
+
     private function territoire(int $id): Territoire
     {
         return (new Territoire())->setId($id);
@@ -82,7 +85,7 @@ class PersonnageOrigineBonusTest extends TestCase
             ->addParticipant($this->participant(2, 'LH2', '2021-01-01', $origine))
             ->addParticipant($this->participant(1, 'LH1', '2020-01-01', $this->territoire(2)));
 
-        self::assertSame(1, $personnage->getFirstParticipant()->getId());
+        self::assertSame(1, self::nonNull($personnage->getFirstParticipant())->getId());
         self::assertFalse($personnage->isOrigineBonusActive());
     }
 

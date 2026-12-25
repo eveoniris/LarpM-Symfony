@@ -46,6 +46,7 @@ class DepouillementOrdresTest extends WebTestCase
     private function poster(Depouillement $dossier, User $utilisateur, int $phase, string $decision): void
     {
         $client = static::getClient();
+        static::assertNotNull($client);
         $client->loginUser($utilisateur);
         $crawler = $client->request('GET', '/gn/' . $dossier->getGn()->getId() . '/depouillement/' . $dossier->getId() . '/etape/retour-groupe');
         $bouton = $crawler->filter('form[action$="/ordres/' . $phase . '/' . $decision . '"]');

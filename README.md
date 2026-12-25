@@ -202,6 +202,21 @@ docker compose exec webserver ./vendor/bin/phpunit --group integration
 docker compose exec webserver ./vendor/bin/phpunit --testdox
 ```
 
+### Tests rapides, en parallèle
+
+Depuis Windows ou macOS, lire le code à travers le montage du dépôt ralentit beaucoup les tests. Ce script copie le
+code dans un conteneur jetable, avec son propre MySQL en mémoire, et répartit les fichiers de tests sur plusieurs
+processus. La base locale et le `var/` du dépôt ne sont pas touchés. Il faut Docker et Bash (Git Bash sous Windows).
+
+```bash
+./docker/scripts/tests-rapides.sh                       # toute la suite
+./docker/scripts/tests-rapides.sh tests/Unit            # un dossier ou des fichiers
+JOBS=4 ./docker/scripts/tests-rapides.sh                # nombre de processus (8 au plus par défaut)
+```
+
+Le premier lancement installe les dépendances dans des volumes Docker (`larpm-tests-vendor-*`,
+`larpm-tests-assets-*`, un par version des dépendances), réutilisés ensuite. La couverture de code reste mesurée par la CI.
+
 ### Structure des tests
 
 ```text

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\EventListener;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageChronologie;
@@ -22,6 +23,8 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('integration')]
 class ChangementPrincipalOrigineTest extends OrigineBonusIntegrationTestCase
 {
+    use NonNull;
+
     public function testLaDecisionDOrigineEtLaChronologieSuiventLeNouveauPrincipal(): void
     {
         $origine = $this->origineAvecBonus();
@@ -29,7 +32,7 @@ class ChangementPrincipalOrigineTest extends OrigineBonusIntegrationTestCase
         $ancien = PersonnageFactory::createOne(['territoire' => $origine, 'user' => $user]);
         $nouveau = PersonnageFactory::createOne(['territoire' => $origine, 'user' => $user]);
         $groupeGn = $this->groupeGn([$origine]);
-        $groupeGn->getGn()->setDateJeu(1000);
+        self::nonNull($groupeGn->getGn())->setDateJeu(1000);
         $participant = $this->participant($ancien, $groupeGn);
         $this->chronologie($ancien, $participant, 1000);
         $this->chronologie($ancien, $participant, 990); // même libellé, autre année : conservé

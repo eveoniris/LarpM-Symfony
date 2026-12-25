@@ -4,30 +4,34 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use SplFileObject;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Lit les dernières entrées du fichier de log de l'environnement courant (texte en dev, JSON en prod).
+ * Lit les dernières entrées des logs de l'environnement courant (texte en dev, JSON en prod).
+ * En prod les fichiers sont datés par jour (prod-AAAA-MM-JJ.log) ; le nom sans date reste lu.
  */
 class LogReaderService
 {
-    private const CHUNK_SIZE = 8192;
+    private readonly LogFiles $files;
 
     public function __construct(
         #[Autowire('%kernel.logs_dir%/%kernel.environment%.log')]
         private readonly string $logFile,
     ) {
+        $this->files = new LogFiles($logFile);
     }
 
+    /**
+     * Fichier le plus récent, ou le nom sans date s'il n'y en a aucun.
+     */
     public function getFilename(): string
     {
-        return $this->logFile;
+        return $this->files->lisibles()[0] ?? $this->logFile;
     }
 
     public function exists(): bool
     {
-        return is_file($this->logFile) && is_readable($this->logFile);
+        return [] !== $this->files->lisibles();
     }
 
     /**
@@ -39,15 +43,11 @@ class LogReaderService
      */
     public function read(int $limit = 200, array $levels = [], string $search = ''): array
     {
-        if (!$this->exists()) {
-            return [];
-        }
-
         $levels = array_map(strtoupper(...), $levels);
         $search = mb_strtolower($search);
         $entries = [];
 
-        foreach ($this->readLinesReversed() as $line) {
+        foreach ($this->files->lignesInversees() as $line) {
             if ('' === trim($line)) {
                 continue;
             }
@@ -71,43 +71,12 @@ class LogReaderService
     }
 
     /**
-     * Vide le fichier de log courant.
+     * Vide tous les fichiers de log de l'environnement.
      */
     public function clear(): void
     {
-        if ($this->exists()) {
-            file_put_contents($this->logFile, '');
-        }
-    }
-
-    /**
-     * Génère les lignes du fichier de la dernière à la première, en lisant par blocs depuis la fin.
-     *
-     * @return \Generator<int, string>
-     */
-    private function readLinesReversed(): \Generator
-    {
-        $file = new SplFileObject($this->logFile, 'rb');
-        $position = (int) $file->getSize();
-        $buffer = '';
-
-        while ($position > 0) {
-            $read = min(self::CHUNK_SIZE, $position);
-            $position -= $read;
-            $file->fseek($position);
-            $buffer = (string) $file->fread($read) . $buffer;
-
-            $parts = explode("\n", $buffer);
-            // le premier morceau peut être incomplet : on le garde pour le bloc suivant
-            $buffer = (string) array_shift($parts);
-
-            for ($i = \count($parts) - 1; $i >= 0; --$i) {
-                yield $parts[$i];
-            }
-        }
-
-        if ('' !== $buffer) {
-            yield $buffer;
+        foreach ($this->files->lisibles() as $file) {
+            file_put_contents($file, '');
         }
     }
 }

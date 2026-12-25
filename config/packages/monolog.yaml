@@ -41,8 +41,11 @@ when@prod:
                 channels: ["!deprecation", "!csp"]
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
             nested:
-                type: stream
+                # Un fichier par jour. La durée de conservation (31 jours) est assurée par app:journaux:purger :
+                # max_files compte des fichiers, pas des jours.
+                type: rotating_file
                 path: "%kernel.logs_dir%/%kernel.environment%.log" # path: php://stderr
+                max_files: 31
                 level: debug
                 formatter: monolog.formatter.json
             console:
@@ -50,8 +53,9 @@ when@prod:
                 process_psr_3_messages: false
                 channels: ["!event", "!doctrine"]
             csp:
-                type: stream
+                type: rotating_file
                 path: "%kernel.logs_dir%/csp.log"
+                max_files: 31
                 level: warning
                 channels: [csp]
                 formatter: monolog.formatter.json

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Message;
 
+use App\Tests\Support\NonNull;
 use App\Entity\Message;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
@@ -14,6 +15,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class MessageMasseTest extends WebTestCase
 {
+    use NonNull;
+
     public function testNonAdminRefuse(): void
     {
         $client = static::createClient();
@@ -85,6 +88,6 @@ class MessageMasseTest extends WebTestCase
         $message = static::getContainer()->get(EntityManagerInterface::class)->getRepository(Message::class)->findOneBy(['title' => 'Par user']);
         static::assertNotNull($message);
         static::assertFalse($message->isSystem());
-        static::assertSame($admin->getId(), $message->getUserRelatedByAuteur()->getId());
+        static::assertSame($admin->getId(), self::nonNull($message->getUserRelatedByAuteur())->getId());
     }
 }

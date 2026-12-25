@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Scenariste;
 
+use App\Tests\Support\NonNull;
 use App\Entity\DemandeDonnees;
 use App\Entity\DemandeDonneesScenariste;
 use App\Entity\User;
@@ -23,6 +24,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 #[Group('functional')]
 class NettoyageDonneesTest extends WebTestCase
 {
+    use NonNull;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -105,7 +108,7 @@ class NettoyageDonneesTest extends WebTestCase
 
         static::assertResponseRedirects('/scenariste/nettoyage-donnees');
         $this->em()->clear();
-        static::assertNotNull($this->em()->find(DemandeDonneesScenariste::class, $ligne->getId())->getNettoyageFaitLe());
+        static::assertNotNull(self::nonNull($this->em()->find(DemandeDonneesScenariste::class, $ligne->getId()))->getNettoyageFaitLe());
         $this->client->followRedirect();
         static::assertStringContainsString('Déjà faits', (string) $this->client->getResponse()->getContent());
     }
@@ -121,7 +124,7 @@ class NettoyageDonneesTest extends WebTestCase
 
         static::assertResponseStatusCodeSame(403);
         $this->em()->clear();
-        static::assertNull($this->em()->find(DemandeDonneesScenariste::class, $ligne->getId())->getNettoyageFaitLe());
+        static::assertNull(self::nonNull($this->em()->find(DemandeDonneesScenariste::class, $ligne->getId()))->getNettoyageFaitLe());
     }
 
     public function testCsrfInvalideRejete(): void
@@ -134,6 +137,6 @@ class NettoyageDonneesTest extends WebTestCase
 
         static::assertResponseStatusCodeSame(403);
         $this->em()->clear();
-        static::assertNull($this->em()->find(DemandeDonneesScenariste::class, $ligne->getId())->getNettoyageFaitLe());
+        static::assertNull(self::nonNull($this->em()->find(DemandeDonneesScenariste::class, $ligne->getId()))->getNettoyageFaitLe());
     }
 }

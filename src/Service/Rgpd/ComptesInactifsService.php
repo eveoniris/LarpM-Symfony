@@ -189,8 +189,6 @@ class ComptesInactifsService
                 'alerte_le' => $compte->alerte?->format('Y-m-d H:i:s'),
             ]);
             $demande->confirmer($now);
-            // Même format que les autres demandes : une liste de lignes (le setter est typé en tableau associatif).
-            // @mago-expect analysis:invalid-argument
             $demande->setRapport($rapport);
             $demande->marquerExecutee($this->partielle($rapport), null, $now);
 

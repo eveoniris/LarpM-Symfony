@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Tests\Support\NonNull;
 use App\Repository\ApiClientRepository;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -13,10 +14,12 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('functional')]
 class ApiClientCommandsTest extends KernelTestCase
 {
+    use NonNull;
+
     public function testCreerListerRevoquer(): void
     {
         self::bootKernel();
-        $application = new Application(self::$kernel);
+        $application = new Application(self::nonNull(self::$kernel));
 
         $create = new CommandTester($application->find('api:client:create'));
         $create->execute(['name' => 'app-cli', '--role' => ['ROLE_API_ADMIN']]);
@@ -43,7 +46,7 @@ class ApiClientCommandsTest extends KernelTestCase
     public function testNomDejaPrisEstRefuse(): void
     {
         self::bootKernel();
-        $application = new Application(self::$kernel);
+        $application = new Application(self::nonNull(self::$kernel));
 
         $first = new CommandTester($application->find('api:client:create'));
         $first->execute(['name' => 'app-doublon']);
@@ -60,7 +63,7 @@ class ApiClientCommandsTest extends KernelTestCase
     public function testRevoquerClientInconnuEchoue(): void
     {
         self::bootKernel();
-        $application = new Application(self::$kernel);
+        $application = new Application(self::nonNull(self::$kernel));
 
         $revoke = new CommandTester($application->find('api:client:revoke'));
         $revoke->execute(['client_id' => 'lm_inconnu']);
