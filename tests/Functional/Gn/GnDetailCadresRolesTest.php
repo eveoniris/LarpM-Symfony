@@ -21,7 +21,7 @@ class GnDetailCadresRolesTest extends WebTestCase
         $client = static::createClient();
         $gn = GnFactory::createOne();
         $admin = UserFactory::createOne(['roles' => ['ROLE_ADMIN', 'ROLE_WARGAME']]);
-        $admin->setUiTheme($beta ? 'beta' : null);
+        $admin->setUiTheme($beta ? null : 'ancien');
         static::getContainer()->get('doctrine')->getManager()->flush();
 
         $client->loginUser($admin);

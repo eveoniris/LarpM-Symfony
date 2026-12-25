@@ -71,13 +71,13 @@ final class ControleursSansGardeDeClasseTest extends WebTestCase
         static::assertResponseRedirects('/competenceFamily');
     }
 
-    /** Chronologie des GN : réservée à l'interface bêta, introuvable pour les autres comptes. */
+    /** Chronologie des GN : réservée au nouveau thème, introuvable pour les comptes revenus à l’ancien. */
     public function testLaChronologieDesGnNeSOuvreQuEnInterfaceBeta(): void
     {
         $this->client->request('GET', '/gn-chronologie');
         static::assertResponseRedirects('/access_denied');
 
-        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER'], 'uiTheme' => 'ancien']));
         $this->client->request('GET', '/gn-chronologie');
         static::assertResponseStatusCodeSame(404);
 

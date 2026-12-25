@@ -4,7 +4,7 @@
 
 {% block body %}
 
-	{% set beta = app.user is not null and app.user.uiBeta %}
+	{% set beta = app.user is null or app.user.uiBeta %}
 
 	{% include '_partials/breadcrumb.twig' with {'items' :
 		[

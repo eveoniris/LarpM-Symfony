@@ -165,7 +165,7 @@ class ClasseController extends AbstractController
         ];
 
         // Interface bêta : filtre par type et matrice classes x familles de compétences
-        if ($this->getUser()?->isUiBeta()) {
+        if ($this->getUser()?->isUiBeta() ?? true) {
             $parameters += $this->betaParameters($request, $competenceFamilyRepository, $classeRepository, iterator_to_array($paginator, false));
         }
 

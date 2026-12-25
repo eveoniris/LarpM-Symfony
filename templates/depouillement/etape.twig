@@ -1,7 +1,7 @@
 {% extends "base.html.twig" %}
 
 {# Interface bêta (lm-design) : les composants lm-* s'ajoutent à Bootstrap, les autres comptes gardent le rendu Bootstrap. #}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 
 {% block title %}Dépouillement {{ depouillement.type.label }} {{ depouillement.numero }}{% endblock title %}
 

@@ -187,7 +187,7 @@ class CompetenceController extends AbstractController
 
         // Interface bêta : grille par famille, toutes les compétences sur la même page (une famille ne doit pas être coupée,
         // et le pagineur est plafonné à 100 lignes). Le niveau Grand Maître n'est montré qu'à ceux qui y ont accès.
-        if ($this->getUser()?->isUiBeta()) {
+        if ($this->getUser()?->isUiBeta() ?? true) {
             $maxLevel = $isAdmin || $canViewAdmin ? 5 : 4;
             $parameters['levels'] = array_values(array_filter($levelRepository->findBy([], ['index' => 'ASC']), static fn ($level): bool => $level->getIndex() <= $maxLevel));
             $parameters['paginator'] = $competenceRepository

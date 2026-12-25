@@ -89,7 +89,7 @@ class GroupeSecondaireListTest extends WebTestCase
     private function admin(bool $beta): object
     {
         $admin = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_GROUPE_TRANSVERSE']]);
-        $admin->setUiTheme($beta ? 'beta' : null);
+        $admin->setUiTheme($beta ? null : 'ancien');
         $this->em->flush();
 
         return $admin;

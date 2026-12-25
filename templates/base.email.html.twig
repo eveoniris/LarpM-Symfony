@@ -1,8 +1,8 @@
 {#
 Point d'entrée commun des emails (les gabarits enfants étendent celui-ci).
 Le contexte d'envoi fournit `uiBeta` (ui_theme du destinataire) : nouveau gabarit lm-design
-pour les comptes bêta, ancien gabarit pour les autres. Le choix clair/sombre n'est pas connu
+par défaut, ancien gabarit pour les comptes revenus à l'ancien thème. Le choix clair/sombre n'est pas connu
 du serveur : le nouveau gabarit suit le thème du client mail (prefers-color-scheme).
 Blocs : subject, body_text, body_html.
 #}
-{% extends uiBeta|default(false) ? 'base.email.beta.html.twig' : 'base.email.legacy.html.twig' %}
+{% extends uiBeta ?? true ? 'base.email.beta.html.twig' : 'base.email.legacy.html.twig' %}

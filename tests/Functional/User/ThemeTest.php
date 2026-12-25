@@ -30,10 +30,36 @@ class ThemeTest extends WebTestCase
         static::assertNotNull($fresh);
         static::assertTrue($fresh->isUiLight());
         static::assertTrue($fresh->isUiBeta());
-        static::assertSame('beta light', $fresh->getUiTheme());
+        static::assertSame('light', $fresh->getUiTheme());
 
         $crawler = $client->request('GET', '/');
         static::assertSame('light', $crawler->filter('html')->attr('data-bs-theme'));
+    }
+
+    public function testNouveauThemeParDefaut(): void
+    {
+        foreach ([null, 'light', 'beta', 'beta light', 'rien'] as $theme) {
+            static::assertTrue(
+                (new User())
+                    ->setUiTheme($theme)
+                    ->isUiBeta(),
+                (string) $theme,
+            );
+        }
+
+        static::assertFalse(
+            (new User())
+                ->setUiTheme('ancien light')
+                ->isUiBeta(),
+        );
+    }
+
+    public function testVisiteurAnonymeAuNouveauTheme(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/login');
+
+        static::assertSame('beta', $crawler->filter('html')->attr('data-ui'));
     }
 
     public function testJetonInvalideRefuse(): void
@@ -50,11 +76,17 @@ class ThemeTest extends WebTestCase
     {
         $user = new User();
         $user->setUiLight(true)->setUiBeta(true);
-        static::assertSame('beta light', $user->getUiTheme());
-
-        $user->setUiTheme('rien');
         static::assertSame('light', $user->getUiTheme());
+
+        $user->setUiBeta(false);
+        static::assertSame('ancien light', $user->getUiTheme());
         static::assertFalse($user->isUiBeta());
+
+        $user->setUiLight(false);
+        static::assertSame('ancien', $user->getUiTheme());
+
+        $user->setUiLight(true)->setUiBeta(true);
+        static::assertSame('light', $user->getUiTheme());
 
         $user->setUiLight(false);
         static::assertNull($user->getUiTheme());

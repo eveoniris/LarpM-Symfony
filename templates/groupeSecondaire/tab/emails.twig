@@ -1,5 +1,5 @@
 {% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 
 {% set lists = [
     {'id': 'gs-emails-all', 'title': 'E-mails des membres du groupe', 'values': emails},
