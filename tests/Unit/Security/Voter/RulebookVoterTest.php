@@ -54,6 +54,11 @@ class RulebookVoterTest extends TestCase
         $this->assertSame(VoterInterface::ACCESS_DENIED, $this->vote([Role::USER], RulebookVoter::ACCESS));
     }
 
+    public function testAccesScenaristeRefusePendantLaBeta(): void
+    {
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $this->vote([Role::SCENARISTE], RulebookVoter::ACCESS));
+    }
+
     #[DataProvider('rolesAvecAcces')]
     public function testAccesAutorise(Role $role): void
     {
@@ -63,7 +68,7 @@ class RulebookVoterTest extends TestCase
     /** @return array<string, array{Role}> */
     public static function rolesAvecAcces(): array
     {
-        return ['scenariste' => [Role::SCENARISTE], 'regle' => [Role::REGLE]];
+        return ['regle' => [Role::REGLE]];
     }
 
     public function testScenaristeVoitRegleValidePubliee(): void

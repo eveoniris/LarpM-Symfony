@@ -15,14 +15,15 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Droits sur le rulebook.
  *
- * - ACCESS (sans sujet) : entrer dans le rulebook. Scénaristes, équipe règle, admins.
+ * - ACCESS (sans sujet) : entrer dans le rulebook. Équipe règle et admins.
  * - VIEW (sur une règle) : version claire. Équipe règle : toutes les règles. Scénaristes : seulement les règles visibles
  *   d'eux (publiées, statut public, version claire rédigée).
  * - VIEW_TECHNIQUE : détail technique, statuts non publics, brouillons. Équipe règle uniquement.
  * - EDIT : créer, modifier, restaurer une règle. Équipe règle uniquement.
  * - MANAGE_DOMAINES (sans sujet) : créer, renommer, réordonner les domaines. Admin uniquement.
  *
- * ROLE_ADMIN hérite de ROLE_REGLE et ROLE_SCENARISTE (security.yaml).
+ * ROLE_ADMIN hérite de ROLE_REGLE et ROLE_SCENARISTE (security.yaml). Les routes exigent ACCESS : la lecture
+ * prévue pour les scénaristes reste fermée tant que le rulebook est en bêta.
  */
 class RulebookVoter extends Voter
 {
@@ -58,7 +59,7 @@ class RulebookVoter extends Voter
 
         return match ($attribute) {
             self::MANAGE_DOMAINES => $this->security->isGranted(Role::ADMIN->value),
-            self::ACCESS => $this->estEquipeRegle() || $this->security->isGranted(Role::SCENARISTE->value),
+            self::ACCESS => $this->estEquipeRegle(),
             self::VIEW => $this->estEquipeRegle() || $subject instanceof RulebookRegle && $subject->isVisibleScenariste() && $this->security->isGranted(Role::SCENARISTE->value),
             self::VIEW_TECHNIQUE, self::EDIT => $this->estEquipeRegle(),
             default => false,

@@ -30,8 +30,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Consultation du rulebook (règles de gameplay), réservée à ROLE_BETA_TEST le temps du test.
  *
- * Scénaristes : version claire des règles publiées. Équipe règle (ROLE_REGLE) et admins : toutes les règles, détail
- * technique, statuts et brouillons. Voir {@see RulebookVoter}.
+ * Réservé à l'équipe règle (ROLE_REGLE) et aux admins : toutes les règles, détail technique, statuts et brouillons.
+ * Voir {@see RulebookVoter}.
  */
 // @mago-expect lint:cyclomatic-complexity
 // @mago-expect lint:kan-defect

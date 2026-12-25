@@ -11,7 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
- * Les référentiels sont rangés dans « Règles » et « Fanatisme » dans « Univers » :
+ * Les référentiels et « Fanatisme » sont rangés dans « Règles » :
  * chaque rôle ne voit que les liens des pages qui lui sont ouvertes.
  */
 #[Group('functional')]
@@ -40,13 +40,13 @@ class MenuReferentielsTest extends WebTestCase
     /**
      * @param list<string> $regles liens attendus dans « Règles »
      */
-    #[TestWith(['ROLE_ADMIN', self::REFERENTIELS, true])]
-    #[TestWith(['ROLE_SCENARISTE', self::REFERENTIELS, true])]
-    #[TestWith(['ROLE_REGLE', ['Langues', 'Ingredients'], true])]
-    #[TestWith(['ROLE_COHERENCE', ['Langues'], false])]
-    #[TestWith(['ROLE_ORGA', [], true])]
-    #[TestWith(['ROLE_USER', [], false])]
-    public function testLiensDesReferentielsSelonLeRole(string $role, array $regles, bool $fanatisme): void
+    #[TestWith(['ROLE_ADMIN', self::REFERENTIELS])]
+    #[TestWith(['ROLE_SCENARISTE', self::REFERENTIELS])]
+    #[TestWith(['ROLE_REGLE', ['Langues', 'Ingredients']])]
+    #[TestWith(['ROLE_COHERENCE', ['Langues']])]
+    #[TestWith(['ROLE_ORGA', []])]
+    #[TestWith(['ROLE_USER', []])]
+    public function testLiensDesReferentielsSelonLeRole(string $role, array $regles): void
     {
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
@@ -60,13 +60,12 @@ class MenuReferentielsTest extends WebTestCase
             static::assertSame(in_array($libelle, $regles, true), array_key_exists($libelle, $menuRegles), $libelle);
             static::assertArrayNotHasKey($libelle, $menuJeu);
         }
-        static::assertSame($fanatisme, array_key_exists('Fanatisme', $menuUnivers));
+        static::assertArrayHasKey('Fanatisme', $menuRegles);
+        static::assertArrayNotHasKey('Fanatisme', $menuUnivers);
         static::assertArrayNotHasKey('Fanatisme', $menuJeu);
 
         $visibles = array_intersect_key($menuRegles, array_flip(self::REFERENTIELS));
-        if ($fanatisme) {
-            $visibles['Fanatisme'] = $menuUnivers['Fanatisme'];
-        }
+        $visibles['Fanatisme'] = $menuRegles['Fanatisme'];
         foreach ($visibles as $adresse) {
             $client->request('GET', $adresse);
             static::assertResponseIsSuccessful($adresse);

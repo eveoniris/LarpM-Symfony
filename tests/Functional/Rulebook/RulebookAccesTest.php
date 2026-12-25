@@ -15,7 +15,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * Consultation du rulebook : bêta + rôle scénariste (version claire des règles publiées) ou rôle règle (tout).
+ * Consultation du rulebook : bêta + rôle règle (ou admin).
  * DAMA annule chaque test à la fin.
  */
 // @mago-expect lint:too-many-methods
@@ -75,7 +75,8 @@ class RulebookAccesTest extends WebTestCase
         return [
             'scenariste sans beta' => [['ROLE_USER', 'ROLE_SCENARISTE']],
             'regle sans beta' => [['ROLE_USER', 'ROLE_REGLE']],
-            'beta sans role scenariste ni regle' => [['ROLE_USER', 'ROLE_BETA_TEST']],
+            'beta sans role regle' => [['ROLE_USER', 'ROLE_BETA_TEST']],
+            'scenariste avec beta' => [['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']],
         ];
     }
 
@@ -88,49 +89,6 @@ class RulebookAccesTest extends WebTestCase
 
         // L'application redirige les accès refusés vers sa page dédiée au lieu de répondre 403.
         $this->assertResponseRedirects('/access_denied');
-    }
-
-    public function testScenaristeVoitSeulementLesReglesPubliquesEtPubliees(): void
-    {
-        $this->connecter(['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']);
-        $this->client->request('GET', '/rulebook');
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('body', 'Coût public');
-        $this->assertSelectorTextNotContains('body', 'Brouillon interne');
-        $this->assertSelectorTextNotContains('body', 'Règle buguée');
-        $this->assertSelectorNotExists('select[name="statut"]');
-    }
-
-    public function testScenaristeLitLaVersionClaireSansLeDetailTechnique(): void
-    {
-        $this->connecter(['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']);
-        $this->client->request('GET', '/rulebook/regle/XP-01');
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('strong');
-        $this->assertSelectorTextContains('body', 'Texte clair public.');
-        $this->assertSelectorTextNotContains('body', 'Formule secrète.');
-        $this->assertSelectorTextNotContains('body', 'tests/Unit/XpTest.php');
-    }
-
-    public function testScenaristeVoitUneRegleReserveeCommeInexistante(): void
-    {
-        $this->connecter(['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']);
-
-        foreach (['XP-02', 'XP-03', 'XP-99'] as $code) {
-            $this->client->request('GET', '/rulebook/regle/' . $code);
-            $this->assertResponseStatusCodeSame(404);
-        }
-    }
-
-    public function testRechercheDuScenaristeNeFouillePasLeDetailTechnique(): void
-    {
-        $this->connecter(['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']);
-        $this->client->request('GET', '/rulebook', ['q' => 'secrète']);
-
-        $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextNotContains('body', 'Coût public');
     }
 
     public function testEquipeRegleVoitToutAvecStatutsEtDetailTechnique(): void
