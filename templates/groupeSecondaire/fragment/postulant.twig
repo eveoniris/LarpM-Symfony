@@ -3,7 +3,7 @@ Candidature : avatar, nom, statut, message, décisions (Accepter, Rejeter, menu 
 Variables : postulant, et le contexte de la page.
 #}
 {% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 {% set personnage = postulant.personnage %}
 
 <div class="border-bottom">

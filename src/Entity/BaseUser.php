@@ -247,7 +247,7 @@ abstract class BaseUser
     #[Column(name: 'discord_id', type: Types::STRING, length: 32, unique: true, nullable: true)]
     private ?string $discordId = null;
 
-    /** Interface choisie : null = interface actuelle, 'beta' = nouveau thème (bêta). */
+    /** Préférences d'affichage : null = nouveau thème sombre ; jetons `ancien` et `light`. */
     #[Column(name: 'ui_theme', type: Types::STRING, length: 16, nullable: true)]
     private ?string $uiTheme = null;
 
@@ -693,12 +693,12 @@ abstract class BaseUser
     }
 
     /**
-     * `ui_theme` contient des jetons séparés par une espace : `beta` (interface bêta) et `light` (mode clair).
+     * `ui_theme` contient des jetons séparés par une espace : `ancien` (retour à l'ancien thème) et `light` (mode clair).
      * Seuls ces jetons sont reconnus ; le reste est ignoré.
      */
     public function setUiTheme(?string $uiTheme): static
     {
-        $this->uiTheme = $this->composeUiTheme(\in_array('beta', $this->uiTokens($uiTheme), strict: true), $this->isUiLight());
+        $this->uiTheme = $this->composeUiTheme(!\in_array('ancien', $this->uiTokens($uiTheme), strict: true), $this->isUiLight());
 
         return $this;
     }
@@ -715,9 +715,10 @@ abstract class BaseUser
         return $this;
     }
 
+    /** Nouveau thème, actif pour tous sauf retour explicite à l'ancien. */
     public function isUiBeta(): bool
     {
-        return \in_array('beta', $this->uiTokens($this->uiTheme), strict: true);
+        return !\in_array('ancien', $this->uiTokens($this->uiTheme), strict: true);
     }
 
     public function setUiBeta(bool $beta): static
@@ -748,7 +749,7 @@ abstract class BaseUser
 
     private function composeUiTheme(bool $beta, bool $light): ?string
     {
-        $tokens = array_filter([$beta ? 'beta' : null, $light ? 'light' : null]);
+        $tokens = array_filter([$beta ? null : 'ancien', $light ? 'light' : null]);
 
         return [] === $tokens ? null : implode(' ', $tokens);
     }

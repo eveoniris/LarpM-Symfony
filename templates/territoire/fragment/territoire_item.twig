@@ -1,7 +1,7 @@
 {% set step = t.stepCount %}
 {% set indent = '' %}
 {% if step == 1 %}{% set indent = 'ps-4' %}{% elseif step >= 2 %}{% set indent = 'ps-5' %}{% endif %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 {% set levelIcons = ['fa-crown', 'fa-map', 'fa-location-dot'] %}
 {% set levelLabels = ['Royaume', 'Région', 'Fief'] %}
 <li class="list-group-item {{ indent }}{{ beta ? ' lm-territoire-item' : '' }}"{% if beta %} id="terr-{{ t.id }}" data-level="{{ min(step, 2) }}"{% endif %}>

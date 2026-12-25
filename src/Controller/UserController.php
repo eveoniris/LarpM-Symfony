@@ -439,9 +439,9 @@ class UserController extends AbstractController
             if (null !== $user->getDiscordPseudo() && !preg_match('/^[a-z0-9_.]{2,32}$/i', $user->getDiscordPseudo())) {
                 $errors[] = 'ID Discord invalide : 2 à 32 caractères (lettres, chiffres, "_" et ".").';
             }
-            // Interface bêta : choix personnel, ouvert à tous les comptes.
+            // Retour à l'ancien thème : choix personnel, ouvert à tous les comptes.
             if ($request->request->has('ui_theme_form') && $user->getId() === $this->getUser()?->getId()) {
-                $user->setUiBeta('beta' === $request->request->getString('ui_theme'));
+                $user->setUiBeta('ancien' !== $request->request->getString('ui_theme'));
             }
             if ($request->request->has('username')) {
                 $user->setUsername((string) $request->request->getString('username'));
@@ -474,7 +474,7 @@ class UserController extends AbstractController
             if ([] === $errors) {
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
-                $this->addFlash('alert', 'Saved account information.');
+                $this->addFlash('alert', 'Informations du compte enregistrées.');
             }
         }
 

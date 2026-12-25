@@ -1,5 +1,5 @@
 {# Formulaire des restrictions alimentaires : cases regroupées par catégorie (ordre alphabétique dans chacune), « Aucune » en tête et « Autre » en fin (ordre de la liste). #}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 {% set bouton = form.save ?? form.valider ?? null %}
 
 {{ form_start(form) }}

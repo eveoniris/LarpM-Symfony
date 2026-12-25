@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-{# Interface bêta : réservée aux comptes qui l'ont activée (user.ui_theme). Le CSS bêta n'est chargé que pour eux. #}
-{% set uiBeta = app.user is not null and app.user.uiBeta %}
+{# Nouveau thème par défaut, visiteurs compris. L'ancien reste disponible par choix du compte (user.ui_theme). #}
+{% set uiBeta = app.user is null or app.user.uiBeta %}
 <html lang="fr" data-bs-theme="{{ app.user is not null and app.user.uiLight ? 'light' : 'dark' }}"{% if uiBeta %} data-ui="beta"{% endif %}>
 <head>
     {% block head %}

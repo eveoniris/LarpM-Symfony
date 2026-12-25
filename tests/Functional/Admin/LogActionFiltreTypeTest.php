@@ -37,7 +37,7 @@ class LogActionFiltreTypeTest extends WebTestCase
         }
         $em->flush();
 
-        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ADMIN']]));
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_ADMIN'], 'uiTheme' => 'ancien']));
 
         $crawler = $client->request('GET', '/admin/action/logs');
         static::assertResponseIsSuccessful();

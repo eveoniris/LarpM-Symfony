@@ -1,4 +1,4 @@
-{% set _lmBeta = app.user is not null and app.user.uiBeta %}
+{% set _lmBeta = app.user is null or app.user.uiBeta %}
 {% if _lmBeta %}
     {% set _q = app.request.query.all %}
     {% set _total = paginator.count %}

@@ -216,7 +216,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
     public function testNonBetaMembersTabHasNoShowMore(): void
     {
         $group = $this->createGroup(members: 30);
-        $admin = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_GROUPE_TRANSVERSE']]);
+        $admin = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_GROUPE_TRANSVERSE'], 'uiTheme' => 'ancien']);
         $this->client->loginUser($admin);
 
         $this->client->request('GET', $this->url($group, 'membres'));

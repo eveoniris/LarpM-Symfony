@@ -25,7 +25,7 @@ class CompetenceVisibilityTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        $user = UserFactory::createOne(['roles' => ['ROLE_USER'], 'uiTheme' => 'ancien']);
         $client->loginUser($user);
 
         $client->request('GET', '/competence');
@@ -37,7 +37,7 @@ class CompetenceVisibilityTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
+        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE'], 'uiTheme' => 'ancien']);
         $client->loginUser($user);
 
         $client->request('GET', '/competence');
@@ -53,7 +53,7 @@ class CompetenceVisibilityTest extends WebTestCase
         $level = LevelFactory::createOne(['index' => 1, 'label' => 'Apprentice']);
         CompetenceFactory::createOne(['competenceFamily' => $family, 'level' => $level, 'secret' => false]);
 
-        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
+        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE'], 'uiTheme' => 'ancien']);
         $client->loginUser($user);
 
         $crawler = $client->request('GET', '/competence');
@@ -71,7 +71,7 @@ class CompetenceVisibilityTest extends WebTestCase
         $level = LevelFactory::createOne(['index' => 1, 'label' => 'Apprentice']);
         CompetenceFactory::createOne(['competenceFamily' => $family, 'level' => $level, 'secret' => false]);
 
-        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
+        $user = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE'], 'uiTheme' => 'ancien']);
         $client->loginUser($user);
 
         $crawler = $client->request('GET', '/competence');
@@ -88,7 +88,7 @@ class CompetenceVisibilityTest extends WebTestCase
         $level = LevelFactory::createOne(['index' => 1, 'label' => 'Apprentice']);
         CompetenceFactory::createOne(['competenceFamily' => $family, 'level' => $level, 'secret' => false]);
 
-        $user = UserFactory::createOne(['roles' => ['ROLE_REGLE']]);
+        $user = UserFactory::createOne(['roles' => ['ROLE_REGLE'], 'uiTheme' => 'ancien']);
         $client->loginUser($user);
 
         $crawler = $client->request('GET', '/competence');
@@ -105,7 +105,7 @@ class CompetenceVisibilityTest extends WebTestCase
         $level = LevelFactory::createOne(['index' => 1, 'label' => 'Apprentice']);
         CompetenceFactory::createOne(['competenceFamily' => $family, 'level' => $level, 'secret' => false]);
 
-        $user = UserFactory::createOne(['roles' => ['ROLE_USER']]);
+        $user = UserFactory::createOne(['roles' => ['ROLE_USER'], 'uiTheme' => 'ancien']);
         $client->loginUser($user);
 
         $crawler = $client->request('GET', '/competence');

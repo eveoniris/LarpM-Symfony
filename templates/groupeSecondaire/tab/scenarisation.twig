@@ -1,5 +1,5 @@
 {% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 
 <div class="row g-3">
     <div class="col-md-6">

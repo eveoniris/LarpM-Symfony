@@ -3,7 +3,7 @@ Ligne compacte d'un membre : avatar, nom, statut, accès, menu d'actions.
 Variables : row {personnage, membre, isChef}, et le contexte de la page.
 #}
 {% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 {% set personnage = row.personnage %}
 {% set membre = row.membre %}
 {% set inscrit = inscriptions[personnage.id] is defined %}
