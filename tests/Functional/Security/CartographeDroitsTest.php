@@ -70,6 +70,10 @@ class CartographeDroitsTest extends WebTestCase
         foreach (['ROLE_ORGA' => true, 'ROLE_COHERENCE' => true, 'ROLE_CARTOGRAPHE' => true, 'ROLE_SCENARISTE' => true, 'ROLE_REGLE' => false] as $role => $ok) {
             yield 'cultures ' . $role => [$role, '/culture', $ok];
             yield 'especes ' . $role => [$role, '/espece', $ok];
+        }
+
+        // Autres mondes : cohérence seulement
+        foreach (['ROLE_COHERENCE' => true, 'ROLE_ORGA' => false, 'ROLE_CARTOGRAPHE' => false, 'ROLE_SCENARISTE' => false] as $role => $ok) {
             yield 'autres mondes ' . $role => [$role, '/autre-monde', $ok];
         }
 

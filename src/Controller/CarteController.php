@@ -24,9 +24,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 
 /**
- * Magna Carta dynamique, affichée en calque sur la carte du monde (/world).
+ * Données de la Magna Carta dynamique (page /magna-carta).
  *
- * Lecture réservée aux organisateurs, écriture au cartographe et au super admin (ROLE_ADMIN n'hérite pas de ROLE_CARTOGRAPHE).
+ * Lecture réservée aux admins et aux cartographes, écriture au cartographe et au super admin (ROLE_ADMIN n'hérite pas de ROLE_CARTOGRAPHE).
  */
 #[Route('/world/magna-carta', name: 'world.magna.')]
 class CarteController extends AbstractController
@@ -34,16 +34,11 @@ class CarteController extends AbstractController
     /** Identifiant du jeton CSRF commun à toutes les écritures de la carte. */
     public const string JETON = 'carte_edition';
 
-    public static function getAccesLecture(): MultiRolesExpression
-    {
-        return new MultiRolesExpression(Role::CARTOGRAPHE, Role::ORGA, Role::SCENARISTE, Role::WARGAME, Role::COHERENCE);
-    }
-
     /**
      * Ressource d'export et constructions de chaque territoire.
      */
     #[Route('/territoires', name: 'territoires', methods: ['GET'])]
-    #[IsGranted(new MultiRolesExpression(Role::CARTOGRAPHE, Role::ORGA, Role::SCENARISTE, Role::WARGAME, Role::COHERENCE))]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
     public function territoiresAction(TerritoireRepository $territoireRepository): JsonResponse
     {
         $slugger = new AsciiSlugger('fr');
@@ -69,7 +64,7 @@ class CarteController extends AbstractController
     }
 
     #[Route('/symboles', name: 'symboles', methods: ['GET'])]
-    #[IsGranted(new MultiRolesExpression(Role::CARTOGRAPHE, Role::ORGA, Role::SCENARISTE, Role::WARGAME, Role::COHERENCE))]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
     public function symbolesAction(Request $request, CarteSymboleRepository $carteSymboleRepository): JsonResponse
     {
         return new JsonResponse(array_map($this->decrireSymbole(...), $carteSymboleRepository->findPourOpus($this->getOpus($request->query->getInt('gn')))));

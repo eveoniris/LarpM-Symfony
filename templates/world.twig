@@ -1,8 +1,11 @@
 {% extends "layout_fs.twig" %}
 
-{% block title %}Le monde{% endblock title %}
+{# Deux cartes distinctes : /world (carte du monde, pour tous) et /magna-carta (magnaCarta = true, admins et cartographes) #}
+{% block title %}{{ magnaCarta ? 'Magna Carta' : 'Carte du monde' }}{% endblock title %}
 
 {% block style %}
+    {# Jetons et composants lm-* du guide de style (/design) #}
+    <link rel="stylesheet" href="{{ asset('styles/lm-design.css') }}">
 
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet-1.0.3/leaflet.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet/L.Control.MousePosition.css"/>
@@ -10,151 +13,67 @@
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet.draw/leaflet.draw.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet/Control.MiniMap.min.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet-fullscreen/Control.FullScreen.css"/>
-    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=1"/>
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=2"/>
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/carte.css?v=1"/>
 
-    <style>
-
-        body {
-            padding: 0;
-            margin: 0;
-        }
-
-        html, body, #map {
-            height: 100vh;
-            width: 100vw;
-        }
-
-
-        #content {
-            padding: 0px;
-            margin: 0px;
-        }
-
-        .navbar {
-            margin-bottom: 0px;
-        }
-
-        #aide {
-            font-style: italic;
-            color: green;
-        }
-
-        .leaflet-control-window .title {
-            color: #000;
-        }
-
-        .mapbox {
-            position: relative;
-        }
-
-        .mapbox .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 314159;
-            pointer-events: none;
-        }
-
-        .mapbox .overlay .btn {
-            pointer-events: initial;
-        }
-
-        .territoire, .fief, .region, .itineraire {
-            padding: 6px 8px;
-            font: 14px/16px Arial, Helvetica, sans-serif;
-            background: white;
-            background: rgba(255, 255, 255, 0.8);
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
-            border-radius: 5px;
-            width: 300px;
-        }
-
-        #description {
-            z-index: 314160;
-        }
-
-        .info {
-            padding: 6px 8px;
-            font: 14px/16px Arial, Helvetica, sans-serif;
-        }
-
-        .info h4, .territoire h4, .region h4, .fief h4, .itineraire h4 {
-            margin: 0 0 5px;
-            color: #777;
-        }
-
-        .geom {
-            display: none;
-        }
-
-        .leaflet-draw-toolbar .leaflet-draw-draw-territoire {
-            background-position: -31px -2px;
-        }
-
-        .leaflet-draw-toolbar .leaflet-draw-draw-fief {
-            background-position: -31px -2px;
-        }
-
-        .leaflet-draw-toolbar .leaflet-draw-draw-itineraire {
-            background-position: 0 -1px;
-        }
-
-        label {
-            margin-bottom: 0px;
-        }
-
-        /* remove label background elements */
-        .leaflet-tooltip.my-labels {
-            background-color: transparent;
-            border: transparent;
-            box-shadow: none;
-            font-weight: bold;
-            font-size: 20px;
-        }
-    </style>
 {% endblock %}
 
 {% block body %}
-    <div class="clearfix">
-        <div class="mapbox">
-            <div class="row-fluid some" id="map"
-                 data-images="{{ app.request.basepath }}/img/magna-carta/"
-                 data-lecture="{{ magnaCarta ? 1 : 0 }}"
-                 {% if is_granted('ROLE_CARTOGRAPHE') %}data-jeton="{{ csrf_token('carte_edition') }}"{% endif %}
-                 data-opus="{{ gnCourant.id ?? '' }}"></div>
-            {% if magnaCarta %}
-                <template id="magna-carta-panneau">
-                    <button type="button" class="mc-titre" aria-expanded="false">Magna Carta</button>
-                    <div class="mc-corps" hidden>
-                        <label for="mc-opus">Opus</label>
-                        <select id="mc-opus">
-                            {% for gn in gns %}
-                                <option value="{{ gn.id }}"{{ gnCourant and gn.id == gnCourant.id ? ' selected' }}>{{ gn.label }}</option>
+    <header class="carte-barre">
+        <a class="lm-btn lm-btn--ghost" href="{{ path('homepage') }}" aria-label="Accueil"><span aria-hidden="true">←</span><span class="carte-barre-long">Accueil</span></a>
+        <h1>{{ magnaCarta ? 'Magna Carta' : 'Carte du monde' }}</h1>
+        {% if magnaCarta %}
+            <a class="lm-btn" href="{{ path('world') }}">Monde</a>
+        {% elseif is_granted('ROLE_ADMIN') or is_granted('ROLE_CARTOGRAPHE') %}
+            <a class="lm-btn" href="{{ path('magna_carta') }}">Magna Carta</a>
+        {% endif %}
+        {% if is_granted('ROLE_CARTOGRAPHE') %}
+            <button type="button" class="lm-btn" id="mode-edition" aria-pressed="false">Éditer</button>
+        {% endif %}
+    </header>
+    <div id="map"
+         data-images="{{ app.request.basepath }}/img/magna-carta/"
+         data-magna="{{ magnaCarta ? 1 : 0 }}"
+         {% if is_granted('ROLE_CARTOGRAPHE') %}data-jeton="{{ csrf_token('carte_edition') }}"{% endif %}
+         data-opus="{{ gnCourant.id ?? '' }}"></div>
+    {% if magnaCarta %}
+        <template id="carte-panneau">
+            <button type="button" class="mc-titre" aria-expanded="false">Opus et symboles</button>
+            <div class="mc-corps" hidden>
+                <label for="mc-opus">Opus</label>
+                <select id="mc-opus">
+                    {% for gn in gns %}
+                        <option value="{{ gn.id }}"{{ gnCourant and gn.id == gnCourant.id ? ' selected' }}>{{ gn.label }}</option>
+                    {% endfor %}
+                </select>
+                {% if is_granted('ROLE_CARTOGRAPHE') %}
+                    <div class="mc-edition">
+                        <label for="mc-libelle">Nom sur le symbole (groupe...)</label>
+                        <input type="text" id="mc-libelle" maxlength="100">
+                        <div class="mc-outils">
+                            {% for type in symboleTypes %}
+                                <button type="button" data-type="{{ type.value }}" data-geometrie="{{ type.geometrie }}" data-points="{{ type.nombrePoints }}">
+                                    <span class="mc-vignette">{% if type.image %}<img src="{{ app.request.basepath }}/img/magna-carta/{{ type.image }}" alt="">{% elseif type.value == 'exploration' %}<b class="mc-exploration">E</b>{% else %}<i class="mc-route"></i>{% endif %}</span>
+                                    {{ type.label }}
+                                </button>
                             {% endfor %}
-                        </select>
-                        {% if is_granted('ROLE_CARTOGRAPHE') %}
-                            <label for="mc-libelle">Nom sur le symbole (groupe...)</label>
-                            <input type="text" id="mc-libelle" maxlength="100">
-                            <div class="mc-outils">
-                                {% for type in symboleTypes %}
-                                    <button type="button" data-type="{{ type.value }}" data-geometrie="{{ type.geometrie }}" data-points="{{ type.nombrePoints }}" title="{{ type.label }}">
-                                        {% if type.image %}<img src="{{ app.request.basepath }}/img/magna-carta/{{ type.image }}" alt="">{% elseif type.value == 'exploration' %}<span class="mc-exploration">E</span>{% else %}<span class="mc-route"></span>{% endif %}
-                                        {{ type.label }}
-                                    </button>
-                                {% endfor %}
-                            </div>
-                            <p class="mc-aide" role="status"></p>
-                            <div class="mc-actions" hidden>
-                                <button type="button" data-action="terminer">Terminer</button>
-                                <button type="button" data-action="annuler">Annuler</button>
-                            </div>
-                            <details class="mc-sans-trace" hidden><summary></summary><ul></ul></details>
-                        {% endif %}
+                        </div>
                     </div>
-                </template>
+                {% endif %}
+            </div>
+            {% if is_granted('ROLE_CARTOGRAPHE') %}
+                <p class="mc-aide" role="status"></p>
+                <div class="mc-actions" hidden>
+                    <button type="button" data-action="terminer">Terminer</button>
+                    <button type="button" data-action="annuler">Annuler</button>
+                </div>
             {% endif %}
-        </div>
-    </div>
+        </template>
+    {% elseif is_granted('ROLE_CARTOGRAPHE') %}
+        <template id="carte-panneau">
+            <details class="mc-sans-trace"><summary>Fiefs sans tracé</summary><ul></ul></details>
+        </template>
+    {% endif %}
 {% endblock %}
 
 {% block javascripts %}
@@ -172,7 +91,7 @@
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/Tooltip.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Feature.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Marker.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Polyline.js"></script>
+    <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Polyline.js?v=2"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/handler/Draw.Polygon.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/draw/DrawToolbar.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/leaflet.draw/ext/LineUtil.Intersect.js"></script>
@@ -187,7 +106,7 @@
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/turf/turf-3.0.11.min.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=1"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=2"></script>
 
 
     <script>
@@ -282,6 +201,9 @@
                 itinerairePanel: null,
                 itinerairePanelDiv: null,
 
+                // Mode édition : choisi par le cartographe, jamais actif à l'arrivée sur la page
+                modeEdition: false,
+
                 // Geometrie courante
                 currentGeom: null,
 
@@ -335,8 +257,9 @@
                     });
 
                     this.descriptionWin = L.control.window(map, {
-                        title: 'Hello world!',
-                        content: 'This is my first control window.'
+                        title: '',
+                        maxWidth: 380,
+                        content: ''
                     })
                 },
 
@@ -500,6 +423,13 @@
                 // Creation des controles de dessins
                 createDrawControl: function () {
 
+                    var barre = L.drawLocal.draw.toolbar, aides = L.drawLocal.draw.handlers;
+                    barre.actions = {title: 'Abandonner', text: 'Annuler'};
+                    barre.finish = {title: 'Terminer', text: 'Terminer'};
+                    barre.undo = {title: 'Retirer le dernier point', text: 'Retirer un point'};
+                    aides.polygon.tooltip = {start: 'Cliquez pour commencer le tracé.', cont: 'Cliquez pour continuer.', end: 'Cliquez le premier point pour fermer.'};
+                    aides.polyline.tooltip = {start: 'Cliquez le départ.', cont: 'Cliquez l\'étape suivante.', end: 'Cliquez le dernier point pour terminer.'};
+
                     L.Draw.Territoire = L.Draw.Polygon.extend({
                         initialize: function (map, options) {
                             L.Draw.Polygon.prototype.initialize.call(this, map, options);
@@ -531,23 +461,21 @@
                     L.DrawToolbar.include({
                         getModeHandlers: function (map) {
                             return [
-                                {% if is_granted('ROLE_CARTOGRAPHE') %}
                                 {
-                                    enabled: true,
+                                    enabled: cartographie.modeEdition,
                                     handler: new L.Draw.Territoire(map),
                                     title: 'Tracer un territoire'
                                 },
                                 {
-                                    enabled: true,
+                                    enabled: cartographie.modeEdition,
                                     handler: new L.Draw.Region(map),
                                     title: 'Tracer une région'
                                 },
                                 {
-                                    enabled: true,
+                                    enabled: cartographie.modeEdition,
                                     handler: new L.Draw.Fief(map),
                                     title: 'Tracer un fief'
                                 },
-                                {% endif %}
                                 {
                                     enabled: true,
                                     handler: new L.Draw.Itineraire(map, {
@@ -558,7 +486,7 @@
                                         },
                                         showLength: false
                                     }),
-                                    title: 'Calculer un itineraire'
+                                    title: 'Calculer un itinéraire'
                                 },
                             ];
                         }
@@ -752,6 +680,7 @@
                         cartographie.itinerairePanelDiv.innerHTML = '';
                         $(cartographie.itinerairePanelDiv).hide();
                         this.currentGeom = null;
+                        L.DomEvent.disableClickPropagation(cartographie.itinerairePanelDiv);
                         return cartographie.itinerairePanelDiv;
                     };
                 },
@@ -889,9 +818,9 @@
                 displayItinerairePanel: function (layer) {
                     var distance = this.distance(layer._latlngs);
                     distance = Math.round((distance / 2000) * 100) / 100;
-                    var select = '<h4>Détail de votre itineraire</h4>';
-                    select += '<strong>Distance :</strong><br /><span style="color:green">' + distance + ' Km' + '</span><br />';
-                    select += '<label>Moyen de transport</label>'
+                    var select = '<h4>Détail de votre itinéraire</h4>';
+                    select += '<strong>Distance :</strong><br /><span class="carte-resultat">' + distance + ' Km' + '</span><br />';
+                    select += '<label for="selectTempsVoyage">Moyen de transport</label>'
                         + '<select id="selectTempsVoyage">'
                         + '<option value="0">Pied</option>'
                         + '<option value="1">Cheval</option>'
@@ -907,11 +836,11 @@
                         + '<option value="11">Vol (migratoire)</option>'
                         + '<option value="12">Vol d\'oiseau moyen</option>'
                         + '</select>'
-                        + '<label>Durée de la journée</label>'
-                        + '<input type="number" id="heureParJour" value="8" size="2"></input><br />'
+                        + '<label for="heureParJour">Heures de route par jour</label>'
+                        + '<input type="number" id="heureParJour" value="8" min="1" max="24">'
                         + '<strong>Durée du voyage</strong><br />'
-                        + '<div id="tempsVoyage" style="color:green;"></div>'
-                        + '<a href="#" onclick="cartographie.closeItinerairePanel(); return false;" style="float: right;">Fermer</a>';
+                        + '<div id="tempsVoyage" class="carte-resultat"></div>'
+                        + '<button type="button" onclick="cartographie.closeItinerairePanel()">Fermer</button>';
 
                     cartographie.itinerairePanelDiv.innerHTML = select;
                     $(cartographie.itinerairePanelDiv).show();
@@ -957,11 +886,11 @@
                                 }
 
                                 cartographie.countriesList[country.id] = country;
-                                cartographie.map.spin(false);
+                                {% if not magnaCarta %}cartographie.map.spin(false);{% endif %}
                             });
                         }
                     }).fail(function () {
-                        cartographie.map.spin(false);
+                        {% if not magnaCarta %}cartographie.map.spin(false);{% endif %}
                     });
                 },
 
@@ -1015,9 +944,11 @@
 
                                 cartographie.fiefsList[country.id] = country;
                             });
+                            {% if magnaCarta %}cartographie.map.spin(false);{% endif %}
                             window.MagnaCarta.fiefsCharges();
                         }
                     }).fail(function () {
+                        {% if magnaCarta %}cartographie.map.spin(false);{% endif %}
                     });
                 },
 
@@ -1163,6 +1094,17 @@
                     this.currentGeom = null;
                 },
 
+                // Affiche ou retire les outils de tracé. L'itinéraire reste toujours proposé.
+                changerMode: function (actif) {
+                    this.modeEdition = actif;
+                    {% if not magnaCarta %}
+                    this.annulerDessin();
+                    this.closeItinerairePanel();
+                    this.map.removeControl(this.drawControl);
+                    this.map.addControl(this.drawControl);
+                    {% endif %}
+                },
+
                 // Evenement création geometrie
                 drawCreated: function (e) {
                     var type = e.layerType,
@@ -1187,7 +1129,7 @@
 
                 // Applique les geometries et les layers sur la carte
                 applyOnMap: function () {
-                    this.countriesGeom.addTo(this.map);
+                    this.{{ magnaCarta ? 'fiefsGeom' : 'countriesGeom' }}.addTo(this.map);
 
                     //this.groupesGeom.addTo(this.map);
 
@@ -1209,7 +1151,7 @@
                         baseMaps,
                         overlayMaps).addTo(this.map);
 
-                    L.control.mousePosition().addTo(this.map);
+                    L.control.mousePosition({emptyString: ''}).addTo(this.map);
 
                     L.control.minimap(this.minimapLayer).addTo(this.map);
 
@@ -1219,7 +1161,7 @@
 
                     //this.languagePattern.addTo(this.map);
 
-                    {% if is_granted('ROLE_USER', app.user) %}
+                    {% if not magnaCarta %}
                     this.map.addControl(this.drawControl);
                     {% endif %}
 
@@ -1243,6 +1185,8 @@
             cartographie.createWorkingTileLayer();
             cartographie.createMinimapLayer();
             cartographie.createBaseTileLayer();
+            {% if magnaCarta %}cartographie.map.removeLayer(cartographie.baseTileLayer);{% endif %}
+
 
             cartographie.fitMap();
 

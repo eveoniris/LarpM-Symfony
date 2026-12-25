@@ -1,91 +1,30 @@
-.mc-panneau {
-    width: 250px;
-    padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.92);
-    color: #222;
-    border-radius: 5px;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
-    font: 14px/18px Arial, Helvetica, sans-serif;
-}
+/* Icônes et symboles de la Magna Carta. Les panneaux et la mise en page sont dans carte.css. */
 
-.mc-panneau, .mc-panneau * {
-    box-sizing: border-box;
-}
-
-.mc-panneau .mc-titre {
-    width: 100%;
-    border: 0;
-    background: none;
-    color: inherit;
-    font-weight: bold;
-    text-align: left;
-}
-
-.mc-panneau .mc-titre::after {
-    content: '▾';
-    float: right;
-}
-
-.mc-panneau .mc-titre[aria-expanded="true"]::after {
-    content: '▴';
-}
-
-.mc-panneau .mc-corps {
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-.mc-panneau select, .mc-panneau input {
-    width: 100%;
-    margin-bottom: 6px;
-}
-
-.mc-outils button {
-    display: flex;
+/* Dessins noirs : toujours sur fond clair, quel que soit le thème */
+.mc-vignette {
+    display: inline-flex;
+    flex: 0 0 34px;
     align-items: center;
-    gap: 8px;
-    width: 100%;
-    margin-bottom: 3px;
-    padding: 2px 6px;
-    border: 1px solid #bbb;
-    border-radius: 4px;
-    background: #fff;
-    color: inherit;
-    text-align: left;
-}
-
-.mc-outils button.actif {
-    border-color: #0b5ed7;
-    background: #dbe9ff;
-}
-
-.mc-outils img, .mc-outils span {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-}
-
-.mc-aide {
-    margin: 4px 0;
-    font-style: italic;
-}
-
-.mc-sans-trace ul {
-    margin: 0;
-    padding-left: 18px;
-}
-
-.mc-exploration {
-    font: bold 26px/28px 'Times New Roman', serif;
-    font-style: italic;
-    text-align: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #efe7d8;
     color: #111;
 }
 
+.mc-vignette img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.mc-exploration {
+    font: italic bold 26px/1 'Times New Roman', serif;
+}
+
 .mc-route {
-    align-self: center;
-    height: 0 !important;
+    width: 100%;
     border-top: 6px dashed #660099;
 }
 
@@ -157,8 +96,8 @@
     gap: 6px;
 }
 
-.mc-constructions img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
+.mc-vignette.mc-roue {
+    --t: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #777 0 24%, #efe7d8 26% 30%, #777 32% 100%);
 }

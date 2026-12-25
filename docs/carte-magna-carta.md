@@ -1,17 +1,22 @@
 # Carte du monde et Magna Carta
 
-La page `/world` affiche la carte, les tracés des territoires et, pour les organisateurs, la Magna Carta en calques.
+Deux cartes distinctes, sur le même fond et les mêmes tracés :
+
+- `/world`, la carte du monde : territoires et calcul d'itinéraire, ouverte à tous ;
+- `/magna-carta` : ressources, bâtiments et symboles de l'opus, réservée aux admins et aux cartographes.
 
 ## Droits
 
 | Qui | Quoi |
 |-----|------|
-| Tout le monde | carte, tracés, image de la dernière Magna Carta imprimée |
-| Joueur connecté | calcul d'itinéraire et de temps de trajet |
-| Orga, scénariste, wargame, cohérence, admin | calques « Ressources et bâtiments » et « Symboles » |
-| `ROLE_CARTOGRAPHE` et super admin | modification des tracés, pose des symboles |
+| Tout le monde, même sans compte | carte du monde, distance et temps de trajet |
+| `ROLE_ADMIN` | lecture de la Magna Carta |
+| `ROLE_CARTOGRAPHE` et super admin | lecture de la Magna Carta et mode édition des deux cartes |
 
 `ROLE_ADMIN` n'hérite pas de `ROLE_CARTOGRAPHE` : il faut attribuer le rôle.
+
+Le bouton « Éditer » active le mode édition : tracés sur la carte du monde, symboles sur la Magna Carta. Il est
+toujours inactif à l'ouverture de la page.
 
 ## D'où viennent les icônes
 
