@@ -66,6 +66,7 @@ class PersonnageServiceStaffTest extends TestCase
                 $this->createStub(IngredientRepository::class),
                 $this->createStub(ItemRepository::class),
                 $this->createStub(RessourceRepository::class),
+                $this->createStub(EntityManagerInterface::class),
             ),
             $personnageRepository ?? $this->createStub(PersonnageRepository::class),
             $this->createStub(ReligionRepository::class),
