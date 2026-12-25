@@ -56,6 +56,18 @@
 					<div class="list-group-item-text ps-1">{{ construction.defense }}</div>
 				</div>
 
+				<div class="list-group-item">
+					<div class="list-group-item-heading fw-bold mb-1">Icône sur la Magna Carta</div>
+					<div class="list-group-item-text ps-1">
+						{% if construction.icone %}
+							<img src="{{ app.request.basepath }}/img/magna-carta/{{ construction.icone.image }}" alt="" height="60">
+							{{ construction.icone.label }}
+						{% else %}
+							Aucune
+						{% endif %}
+					</div>
+				</div>
+
 				<div class="list-group-item mb-4">
 					<div class="list-group-item-heading fw-bold mb-1">Description</div>
 					<div class="list-group-item-text ps-1">{{ construction.description|markdown_to_html }}</div>

@@ -339,12 +339,11 @@ L.Draw.Polyline = L.Draw.Feature.extend({
 		var lastPtDistance
 		if (this._markers.length > 0) {
 				var finishMarker;
-				if (this.type === L.Draw.Polyline.TYPE) {
-					finishMarker = this._markers[this._markers.length - 1];
-				} else if (this.type === L.Draw.Polygon.TYPE) {
+				// LarpManager : les outils de /world ont leur propre type (fief, itineraire...), on teste donc la classe
+				if (this instanceof L.Draw.Polygon) {
 					finishMarker = this._markers[0];
 				} else {
-					return Infinity;
+					finishMarker = this._markers[this._markers.length - 1];
 				}
 				var lastMarkerPoint = this._map.latLngToContainerPoint(finishMarker.getLatLng()),
 				potentialMarker = new L.Marker(potentialLatLng, {

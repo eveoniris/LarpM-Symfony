@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Security;
 
 use App\Tests\Factory\TerritoireFactory;
 use App\Tests\Factory\UserFactory;
+use App\Tests\Functional\Territoire\Trait\JetonCarteTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -19,6 +20,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 class CartographeDroitsTest extends WebTestCase
 {
+    use JetonCarteTrait;
+
     private const GEOM = '{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,0]]]}}';
 
     /**
@@ -42,7 +45,7 @@ class CartographeDroitsTest extends WebTestCase
         $territoire = TerritoireFactory::createOne();
         $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
 
-        $client->request('POST', '/world/countries/' . $territoire->getId() . '/update', ['geom' => self::GEOM, 'color' => '#336699']);
+        $client->request('POST', '/world/countries/' . $territoire->getId() . '/update', ['geom' => self::GEOM, 'color' => '#336699', '_token' => $this->jetonCarte($client)]);
 
         static::assertSame($autorise, $client->getResponse()->isSuccessful());
     }

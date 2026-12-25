@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Entity\Construction;
+use App\Enum\IconeConstruction;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -35,6 +37,12 @@ class ConstructionType extends AbstractType
         ])->add('revenu', IntegerType::class, [
             'label' => "Le revenu (pièces d'argent) apporté par la construction",
             'required' => true,
+        ])->add('icone', EnumType::class, [
+            'class' => IconeConstruction::class,
+            'label' => 'Icône sur la Magna Carta',
+            'choice_label' => static fn (IconeConstruction $icone): string => $icone->getLabel(),
+            'placeholder' => 'Aucune',
+            'required' => false,
         ]);
     }
 
