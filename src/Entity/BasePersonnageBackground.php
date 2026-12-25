@@ -26,7 +26,7 @@ abstract class BasePersonnageBackground
     #[Id, Column(type: Types::INTEGER), GeneratedValue(strategy: 'AUTO')]
     protected ?int $id = null;
 
-    #[Column(type: Types::STRING, nullable: true)]
+    #[Column(type: Types::TEXT, nullable: true)]
     #[Assert\NotNull]
     protected ?string $text = null;
 

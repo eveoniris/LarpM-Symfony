@@ -21,7 +21,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[Entity(repositoryClass: BaseUserRepository::class)]
-#[ORM\Table(name: 'user')]
+#[ORM\Table(name: 'user', options: ['charset' => 'utf8mb3', 'collation' => 'utf8mb3_unicode_ci'])]
 #[ORM\Index(columns: ['etat_civil_id'], name: 'fk_user_etat_civil1_idx')]
 #[ORM\Index(columns: ['personnage_id'], name: 'fk_user_personnage1_idx')]
 #[ORM\UniqueConstraint(name: 'email_UNIQUE', columns: ['email'])]
@@ -42,13 +42,13 @@ abstract class BaseUser
     #[Assert\NotBlank]
     protected string $email = '';
 
-    #[Column(type: Types::STRING, length: 255)]
+    #[Column(type: Types::STRING, length: 255, nullable: true)]
     protected ?string $password = '';
 
-    #[Column(type: Types::STRING, length: 255)]
+    #[Column(type: Types::STRING, length: 255, nullable: true)]
     protected ?string $pwd = '';
 
-    #[Column(type: Types::STRING, length: 100, unique: true)]
+    #[Column(type: Types::STRING, length: 100, unique: true, options: ['charset' => 'utf8mb4', 'collation' => 'utf8mb4_bin'])]
     #[Assert\NotBlank]
     // #[Assert\Required]
     protected ?string $username = null;
@@ -72,7 +72,7 @@ abstract class BaseUser
     #[Column(name: 'confirmationToken', type: Types::STRING, length: 100, nullable: true)]
     protected ?string $confirmationToken = null;
 
-    #[Column(name: 'timePasswordResetRequested', type: Types::INTEGER, nullable: true)]
+    #[Column(name: 'timePasswordResetRequested', type: Types::INTEGER, nullable: true, options: ['unsigned' => true])]
     protected ?int $timePasswordResetRequested = null;
 
     /**

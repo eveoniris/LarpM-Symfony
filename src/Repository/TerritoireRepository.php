@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Construction;
 use App\Entity\Territoire;
+use App\Enum\IconeConstruction;
 use App\Service\OrderBy;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -237,5 +238,44 @@ class TerritoireRepository extends BaseRepository
             'description' => $this->translator->trans('Description', domain: 'repository'),
             'nom' => $this->translator->trans('Nom', domain: 'repository'),
         ];
+    }
+
+    /**
+     * Ressource d'export (au sens des règles) de chaque territoire, pour le calque Magna Carta.
+     *
+     * Attention au nom : elle est saisie dans `importations`. Le champ `exportations` contient toute la production.
+     * Vérifié en comparant la base à la Magna Carta LH7 imprimée.
+     *
+     * @return list<array{id: int, label: ?string}>
+     */
+    public function findRessourcesCarte(): array
+    {
+        return array_values($this->getEntityManager()->createQuery('SELECT t.id, r.label FROM App\Entity\Territoire t JOIN t.importations r ORDER BY r.label ASC')->getArrayResult());
+    }
+
+    /**
+     * Constructions, pour le calque Magna Carta.
+     *
+     * @return list<array{id: int, label: ?string, icone: ?IconeConstruction}>
+     */
+    public function findConstructionsCarte(): array
+    {
+        return array_values($this->getEntityManager()->createQuery('SELECT t.id, c.label, c.icone FROM App\Entity\Territoire t JOIN t.constructions c ORDER BY c.label ASC')->getArrayResult());
+    }
+
+    /**
+     * Merveilles actives, pour le calque Magna Carta.
+     *
+     * @return list<array{id: int, nom: ?string}>
+     */
+    public function findMerveillesCarte(): array
+    {
+        return array_values(
+            $this
+                ->getEntityManager()
+                ->createQuery('SELECT t.id, m.nom FROM App\Entity\Merveille m JOIN m.territoire t WHERE m.statut = :active ORDER BY m.nom ASC')
+                ->setParameter('active', 'active')
+                ->getArrayResult(),
+        );
     }
 }

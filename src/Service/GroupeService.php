@@ -21,6 +21,7 @@ use App\Entity\Personnage;
 use App\Entity\PersonnageIngredient;
 use App\Entity\PersonnageLangues;
 use App\Entity\PersonnageRessource;
+use App\Entity\Quality;
 use App\Entity\Rarete;
 use App\Entity\Ressource;
 use App\Entity\SecondaryGroup;
@@ -38,6 +39,7 @@ use Carbon\Carbon;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -55,6 +57,7 @@ readonly class GroupeService
         private RessourceRepository $ressourceRepository,
         private ItemRepository $itemRepository,
         private GnRepository $gnRepository,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -623,13 +626,18 @@ readonly class GroupeService
                     // Generate one
                     $item = new Item();
                     $item->setLabel($itemData['label'] ?? $bonus->getTitre());
-                    $item->setNumero($itemData['numero'] ?? (int) $bonus->getValeur());
-                    $item->setIdentification($itemData['identification'] ?? 0);
+                    $item->setNumero((int) ($itemData['numero'] ?? $bonus->getValeur()));
+                    $item->setIdentification((string) ($itemData['identification'] ?? 0));
                     $item->setCouleur($itemData['couleur'] ?? 'aucune');
                     $item->setDescription($itemData['description'] ?? $bonus->getDescription());
                     $item->setSpecial($itemData['special'] ?? null);
-                    /* @phpstan-ignore argument.type */
-                    $item->setQuality(isset($itemData['quality']) ? (int) $itemData['quality'] : null);
+                    // Pas de qualité par défaut : l'objet n'en porte une que si le bonus en désigne une existante.
+                    $quality = is_numeric($itemData['quality'] ?? null)
+                        ? $this->entityManager->find(Quality::class, (int) $itemData['quality'])
+                        : null;
+                    if ($quality) {
+                        $item->setQuality($quality);
+                    }
                 }
 
                 $source = '';

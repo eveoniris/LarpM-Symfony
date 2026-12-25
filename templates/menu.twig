@@ -100,6 +100,9 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item text-body-emphasis"
                                href="{{ path('religion.list') }}">Religions</a></li>
+                        {% if is_granted('ROLE_ORGA', app.user) or is_granted('ROLE_REGLE', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
+                            <li><a class="dropdown-item" href="{{ path('religion.level') }}">Fanatisme</a></li>
+                        {% endif %}
                         <li><a class="dropdown-item text-body-emphasis" href="{{ path('world') }}">Carte</a></li>
                         {% if is_granted('ROLE_ORGA', app.user) or is_granted('ROLE_COHERENCE', app.user) or is_granted('ROLE_CARTOGRAPHE', app.user) or is_granted('ROLE_SCENARISTE', app.user) or is_granted('ROLE_ADMIN', app.user) %}
                             <li>
@@ -177,17 +180,6 @@
                                     commerciales</a></li>
                             <li><a class="dropdown-item"
                                    href="{{ path('trombinoscope.index') }}">Trombinoscope</a></li>
-                            <li><a class="dropdown-item" href="{{ path('appelation.index') }}">Appelations</a>
-                            </li>
-                            <li><a class="dropdown-item" href="{{ path('titre.list') }}">Titres</a></li>
-                            <li><a class="dropdown-item" href="{{ path('langue.index') }}">Langues</a></li>
-                            <li><a class="dropdown-item" href="{{ path('ressource.index') }}">Ressources</a>
-                            </li>
-                            <li><a class="dropdown-item" href="{{ path('ingredient.list') }}">Ingredients</a>
-                            </li>
-                            <li><a class="dropdown-item" href="{{ path('religion.level') }}">Fanatisme</a></li>
-                            <li><a class="dropdown-item" href="{{ path('monnaie.list') }}">Monnaie</a></li>
-                            <li><a class="dropdown-item" href="{{ path('quality.list') }}">Qualité</a></li>
                         </ul>
                     </li>
                 {% endif %}
@@ -240,6 +232,21 @@
                             </li>
                             <li><a class="dropdown-item" href="{{ path('bonus.list') }}">Bonus</a></li>
                             <li><a class="dropdown-item" href="{{ path('merveille.list') }}">Merveilles</a></li>
+                        {% endif %}
+                        {# Référentiels : chaque lien reprend la garde de son contrôleur #}
+                        {% if is_granted('ROLE_SCENARISTE', app.user) or is_granted('ROLE_REGLE', app.user) or is_granted('ROLE_COHERENCE', app.user) %}
+                            <li><h6 class="lm-menu-section">Référentiels</h6></li>
+                            <li><a class="dropdown-item" href="{{ path('langue.index') }}">Langues</a></li>
+                            {% if is_granted('ROLE_SCENARISTE', app.user) or is_granted('ROLE_REGLE', app.user) %}
+                                <li><a class="dropdown-item" href="{{ path('ingredient.list') }}">Ingredients</a></li>
+                            {% endif %}
+                            {% if is_granted('ROLE_SCENARISTE', app.user) %}
+                                <li><a class="dropdown-item" href="{{ path('ressource.index') }}">Ressources</a></li>
+                                <li><a class="dropdown-item" href="{{ path('monnaie.list') }}">Monnaie</a></li>
+                                <li><a class="dropdown-item" href="{{ path('quality.list') }}">Qualité</a></li>
+                                <li><a class="dropdown-item" href="{{ path('titre.list') }}">Titres</a></li>
+                                <li><a class="dropdown-item" href="{{ path('appelation.index') }}">Appelations</a></li>
+                            {% endif %}
                         {% endif %}
                     </ul>
                 </li>

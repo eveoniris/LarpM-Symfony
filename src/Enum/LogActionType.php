@@ -107,4 +107,13 @@ enum LogActionType: string
 
     /** Bonus ajouté ou retiré d'une espèce et propagé à ses membres (data : espece, bonus, action ajout/retrait, personnages). */
     case ESPECE_BONUS_PROPAGATION = 'espece_bonus_propagation';
+
+    /**
+     * Tracé d'un territoire remplacé sur la carte (data : territoire, ancien geojson, ancienne couleur). Permet de
+     * retrouver l'ancien tracé après une erreur.
+     */
+    case CARTE_TRACE = 'carte_trace';
+
+    /** Symbole de la Magna Carta posé, modifié ou supprimé (data : action, symbole, type, libellé, gn, geojson). */
+    case CARTE_SYMBOLE = 'carte_symbole';
 }

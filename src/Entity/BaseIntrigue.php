@@ -43,7 +43,7 @@ abstract class BaseIntrigue
     #[Column(type: Types::TEXT)]
     protected string $text = '';
 
-    #[Column(type: Types::TEXT)]
+    #[Column(type: Types::TEXT, nullable: true)]
     protected ?string $resolution = null;
 
     #[Column(type: Types::DATETIME_MUTABLE)]

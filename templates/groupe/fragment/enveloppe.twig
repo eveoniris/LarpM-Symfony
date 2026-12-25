@@ -105,7 +105,7 @@
         {% set allItems = groupeService.allItems(groupe) %}
         {% for item in allItems %}
             <li>
-                {% if voitToutesLesEnveloppes %}<a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}</a>{% else %}<strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}{% endif %}</li>
+                {% if voitToutesLesEnveloppes and item.id %}<a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}</a>{% else %}<strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}{% endif %}</li>
         {% else %}
             <li>Aucun</li>
         {% endfor %}
@@ -171,7 +171,7 @@
                         <ul>
                             {% for item in items %}
                                 <li>
-                                    {% if voitToutesLesEnveloppes %}<a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}</a>{% else %}<strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}{% endif %}
+                                    {% if voitToutesLesEnveloppes and item.id %}<a href="{{ path('item.detail', {'item':item.id}) }}"><strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}</a>{% else %}<strong>{{ item.numero }}</strong>&nbsp;{{ item.label }}{% endif %}
                                 </li>
                             {% else %}
                                 <li>Aucun</li>
