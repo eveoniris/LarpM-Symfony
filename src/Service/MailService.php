@@ -97,7 +97,7 @@ final class MailService
             'message' => $message->getText(),
             'auteur' => $message->getAuteurLabel(),
             'repondable' => !$message->isSystem(),
-            'uiBeta' => $destinataire?->isUiBeta() ?? false,
+            'uiBeta' => $destinataire?->isUiBeta() ?? true,
         ]);
         // Le gabarit impose un sujet générique : on le remplace par le titre du message (ou l'expéditeur à défaut).
         $notification->subject($message->getTitle() ?: 'Nouveau message de ' . ($message->getUserRelatedByAuteur()?->getDisplayName() ?? Message::SYSTEM_AUTEUR_LABEL));

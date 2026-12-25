@@ -3,7 +3,7 @@
     {% set form = pagerService.getForm.createView %}
 {% endif %}
 
-{% if app.user is not null and app.user.uiBeta %}
+{% if app.user is null or app.user.uiBeta %}
     {# Interface bêta : recherche toujours visible, autres critères dans un panneau « Filtres (n) » replié, puces des filtres actifs. #}
     {% set _term = form.value.vars.value|default('') %}
     {% set _hasType = form.type is defined %}

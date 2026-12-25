@@ -1,5 +1,5 @@
-{# For base.email.html.twig : bouton lm-design pour les comptes bêta (uiBeta), ancien bouton sinon #}
-{% if uiBeta|default(false) %}
+{# For base.email.html.twig : bouton lm-design par défaut, ancien bouton pour les comptes restés à l'ancien thème (uiBeta faux) #}
+{% if uiBeta ?? true %}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px;">
     <tr>
         <td class="btn" align="center" bgcolor="#d98a3d" style="background:#d98a3d;border-radius:6px;">

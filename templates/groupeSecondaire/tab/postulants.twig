@@ -1,6 +1,6 @@
 {% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
 {% import 'groupeSecondaire/fragment/_more.twig' as more %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 
 {# File de décisions. Le chef et les membres ayant accès au secret voient les postulants (pseudos uniquement). #}
 <div class="{{ beta ? 'lm-card' : 'card' }}">

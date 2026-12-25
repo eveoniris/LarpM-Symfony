@@ -3,7 +3,7 @@
 {% block title %}Statistiques - {{ interJeu.nom }}{% endblock title %}
 
 {% block body %}
-    {% set beta = app.user is not null and app.user.uiBeta %}
+    {% set beta = app.user is null or app.user.uiBeta %}
 
     {% if gestionnaire %}
         {% include '_partials/breadcrumb.twig' with {'items': [

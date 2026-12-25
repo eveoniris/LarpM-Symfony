@@ -84,7 +84,7 @@ class ClasseCompetenceBetaTest extends WebTestCase
     {
         $client = static::createClient();
         $this->creerClasse('Chevalier');
-        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER'], 'uiTheme' => 'ancien']));
 
         $crawler = $client->request('GET', '/classe?type=social');
 
@@ -160,7 +160,7 @@ class ClasseCompetenceBetaTest extends WebTestCase
     public function testListeCompetencesHorsBetaSansGrille(): void
     {
         $client = static::createClient();
-        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER'], 'uiTheme' => 'ancien']));
 
         $crawler = $client->request('GET', '/competence');
 

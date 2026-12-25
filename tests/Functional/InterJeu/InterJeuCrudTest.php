@@ -106,7 +106,7 @@ class InterJeuCrudTest extends WebTestCase
         $client->request('GET', '/inter-jeu/' . $interJeu->getId());
 
         static::assertResponseIsSuccessful();
-        static::assertSelectorExists('a[href*="chronologie"]');
+        static::assertSelectorExists('a[href*="/chronologie"]');
     }
 
     public function testChronologieButtonAbsentWhenDateFuture(): void
@@ -121,7 +121,7 @@ class InterJeuCrudTest extends WebTestCase
         $client->request('GET', '/inter-jeu/' . $interJeu->getId());
 
         static::assertResponseIsSuccessful();
-        static::assertSelectorNotExists('a[href*="chronologie"]');
+        static::assertSelectorNotExists('a[href*="/chronologie"]');
     }
 
     public function testChronologieConfirmPageIsAccessible(): void

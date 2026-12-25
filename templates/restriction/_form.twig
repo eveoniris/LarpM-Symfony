@@ -1,5 +1,5 @@
 {# Formulaire d'une valeur de restriction. Variables : form, categories (datalist). #}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 
 {{ form_start(form) }}
 	{{ form_row(form.label) }}

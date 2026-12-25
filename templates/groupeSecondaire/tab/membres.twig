@@ -1,6 +1,6 @@
 {% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
 {% import 'groupeSecondaire/fragment/_more.twig' as more %}
-{% set beta = app.user is not null and app.user.uiBeta %}
+{% set beta = app.user is null or app.user.uiBeta %}
 
 {% if not canSeeMembres %}
     {% include '_partials/cardNotif.twig' with {'type' : 'warning', 'content' : "Vous ne pouvez distinguer les membres"} %}

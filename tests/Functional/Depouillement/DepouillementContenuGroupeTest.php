@@ -104,11 +104,11 @@ class DepouillementContenuGroupeTest extends WebTestCase
         $client->followRedirect();
         static::assertSelectorTextContains('body', 'Contenu de l\'enveloppe de groupe enregistré');
         static::assertSelectorTextContains('body', '1 enveloppe(s) de joueur');
-        static::assertSelectorTextContains('table.w-auto', 'Bois');
+        static::assertSelectorTextContains('table.lm-table', 'Bois');
         // Reliquat : bois 5 (groupe) + 2 (surplus du joueur) = 7 ; soie 5 trouvées moins 3 consommées par une action acceptée = 2.
         $lignes = $client
             ->getCrawler()
-            ->filter('table.w-auto tbody tr')
+            ->filter('table.lm-table tbody tr')
             ->each(static fn ($ligne): string => preg_replace('/\s+/', replacement: ' ', subject: trim($ligne->text())));
         static::assertSame(['Soie 0 2 2', 'Bois 5 2 7'], $lignes);
 
