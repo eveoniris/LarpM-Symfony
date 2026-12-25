@@ -22,7 +22,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
- * Calque Magna Carta de la carte du monde : lecture par les organisateurs, écriture par le cartographe.
+ * Magna Carta, distincte de la carte du monde : lecture par les admins, écriture par le cartographe.
  */
 #[Group('functional')]
 class MagnaCartaTest extends WebTestCase
@@ -59,24 +59,46 @@ class MagnaCartaTest extends WebTestCase
     public static function rolesLecture(): iterable
     {
         yield 'joueur' => ['ROLE_USER', false];
-        yield 'scénariste' => ['ROLE_SCENARISTE', true];
+        yield 'scénariste' => ['ROLE_SCENARISTE', false];
+        yield 'orga' => ['ROLE_ORGA', false];
         yield 'admin' => ['ROLE_ADMIN', true];
         yield 'cartographe' => ['ROLE_CARTOGRAPHE', true];
     }
 
     #[DataProvider('rolesLecture')]
-    public function testLectureReserveeAuxOrganisateurs(string $role, bool $autorise): void
+    public function testMagnaCartaReserveeAuxAdmins(string $role, bool $autorise): void
     {
         $this->connecter($role);
 
-        foreach (['territoires', 'symboles'] as $page) {
-            $this->client->request('GET', '/world/magna-carta/' . $page);
+        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles'] as $page) {
+            $this->client->request('GET', $page);
             static::assertSame($autorise, $this->client->getResponse()->isSuccessful(), $page);
         }
 
         $crawler = $this->client->request('GET', '/world');
         static::assertResponseIsSuccessful();
-        static::assertCount($autorise ? 1 : 0, $crawler->filter('#magna-carta-panneau'));
+        static::assertCount($autorise ? 1 : 0, $crawler->filter('a[href="/magna-carta"]'));
+        static::assertSame('0', $crawler->filter('#map')->attr('data-magna'));
+    }
+
+    public function testLeModeEditionEstProposeAuSeulCartographe(): void
+    {
+        foreach (['ROLE_ADMIN' => 0, 'ROLE_CARTOGRAPHE' => 1] as $role => $nombre) {
+            $this->connecter($role);
+            foreach (['/world', '/magna-carta'] as $page) {
+                static::assertCount($nombre, $this->client->request('GET', $page)->filter('#mode-edition'), $role . ' ' . $page);
+            }
+        }
+    }
+
+    public function testCarteDuMondeEtItineraireOuvertsSansCompte(): void
+    {
+        $crawler = $this->client->request('GET', '/world');
+
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString('this.map.addControl(this.drawControl)', $crawler->html());
+        static::assertNull($crawler->filter('#map')->attr('data-jeton'));
+        static::assertCount(0, $crawler->filter('#mode-edition, #carte-panneau, a[href="/magna-carta"]'));
     }
 
     public function testUneConstructionAvecIconeFigureSurSonFief(): void
@@ -90,7 +112,7 @@ class MagnaCartaTest extends WebTestCase
         $this->em()->find(Territoire::class, $id)?->addConstruction($construction);
         $this->em()->flush();
 
-        $this->connecter('ROLE_ORGA');
+        $this->connecter('ROLE_ADMIN');
         $this->client->request('GET', '/world/magna-carta/territoires');
 
         static::assertSame([['label' => 'Port de pêche', 'icone' => 'port', 'image' => 'quartiers/port.png', 'roue' => true]], $this->reponse()[$id]['constructions']);
@@ -115,7 +137,7 @@ class MagnaCartaTest extends WebTestCase
         $em->find(Territoire::class, $id)?->addImportation($metaux)->addExportation($vins);
         $em->flush();
 
-        $this->connecter('ROLE_ORGA');
+        $this->connecter('ROLE_ADMIN');
         $this->client->request('GET', '/world/magna-carta/territoires');
 
         static::assertSame([['label' => 'Métaux simples', 'image' => 'ressources/metaux-simples.png']], $this->reponse()[$id]['ressources']);

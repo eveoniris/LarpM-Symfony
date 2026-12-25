@@ -425,3 +425,9 @@ html:not([data-ui="beta"]) .lm-anomalie { color: #8a5a00; }
   white-space: nowrap;
 }
 .dropdown-menu li:first-child > .lm-menu-section { margin-top: 0; border-top: 0; padding-top: .25rem; }
+
+/* Icône de la Magna Carta : dessins noirs, donc toujours sur fond clair (ou sur le disque gris de la roue) */
+.vignette-carte { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px;
+                  margin-right: 8px; padding: 4px; vertical-align: middle; border-radius: 6px; background: #efe7d8; }
+.vignette-carte img { width: 100%; height: 100%; object-fit: contain; }
+.vignette-carte--roue { padding: 0; border-radius: 50%; background: radial-gradient(circle, #777 0 24%, #efe7d8 26% 30%, #777 32% 100%); }

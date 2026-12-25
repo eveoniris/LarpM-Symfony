@@ -210,7 +210,17 @@ L.Draw.Polyline = L.Draw.Feature.extend({
 		}
 	},
 
-	_finishShape: function () {
+	// LarpManager : après un appui tactile, le navigateur simule un clic au même endroit
+	_isSimulatedClick: function () {
+		return Date.now() - (this._lastTouch || 0) < 700;
+	},
+
+	_finishShape: function (e) {
+		// ce clic simulé tombe sur le point qui vient d'être posé : il ne doit pas terminer le tracé
+		if (e && e.type === 'click' && e.target === this._markers[this._markers.length - 1] && this._isSimulatedClick()) {
+			return;
+		}
+
 		var latlngs = this._poly._defaultShape ? this._poly._defaultShape() : this._poly.getLatLngs();
 		var intersects = this._poly.newLatLngIntersects(latlngs[latlngs.length - 1]);
 
@@ -269,7 +279,7 @@ L.Draw.Polyline = L.Draw.Feature.extend({
 	},
 
 	_onMouseDown: function (e) {
-		if (!this._clickHandled && !this._touchHandled && !this._disableMarkers) {
+		if (!this._clickHandled && !this._touchHandled && !this._disableMarkers && !this._isSimulatedClick()) {
 			this._onMouseMove(e);
 			this._clickHandled = true;
 			this._disableNewMarkers();
@@ -318,6 +328,7 @@ L.Draw.Polyline = L.Draw.Feature.extend({
 			clientY = originalEvent.touches[0].clientY;
 			this._disableNewMarkers();
 			this._touchHandled = true;
+			this._lastTouch = Date.now();
 			this._startPoint.call(this, clientX, clientY);
 			this._endPoint.call(this, clientX, clientY, e);
 			this._touchHandled = null;
