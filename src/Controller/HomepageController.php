@@ -8,18 +8,20 @@ use App\Entity\Gn;
 use App\Entity\Territoire;
 use App\Enum\CarteSymboleType;
 use App\Enum\LogActionType;
+use App\Enum\Role;
 use App\Repository\GnRepository;
 use App\Repository\TerritoireRepository;
+use App\Security\MultiRolesExpression;
 use App\Service\CarteGeometrieService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Exception;
+use OpenApi\Attributes as OA;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\DependencyInjection\Attribute\When;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use OpenApi\Attributes as OA;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -202,18 +204,25 @@ class HomepageController extends AbstractController
     }
 
     /**
-     * Affiche une carte du monde.
+     * Affiche une carte du monde. Ouverte à tous, calcul d'itinéraire compris.
      */
     #[Route('/world', name: 'world')]
-    public function worldAction(GnRepository $gnRepository): Response
+    public function worldAction(): Response
     {
-        // Les symboles et les bâtiments de la Magna Carta ne sont montrés qu'aux organisateurs.
-        $magnaCarta = $this->isGranted(CarteController::getAccesLecture());
+        return $this->render('world.twig', ['magnaCarta' => false]);
+    }
 
+    /**
+     * Magna Carta : une carte distincte de celle du monde, réservée aux admins et aux cartographes.
+     */
+    #[Route('/magna-carta', name: 'magna_carta')]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
+    public function magnaCartaAction(GnRepository $gnRepository): Response
+    {
         return $this->render('world.twig', [
-            'magnaCarta' => $magnaCarta,
-            'gns' => $magnaCarta ? $gnRepository->findBy([], ['date_debut' => 'DESC']) : [],
-            'gnCourant' => $magnaCarta ? $gnRepository->findNext() : null,
+            'magnaCarta' => true,
+            'gns' => $gnRepository->findBy([], ['date_debut' => 'DESC']),
+            'gnCourant' => $gnRepository->findNext(),
             'symboleTypes' => CarteSymboleType::cases(),
         ]);
     }

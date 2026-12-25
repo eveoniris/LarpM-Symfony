@@ -5,6 +5,9 @@ fichier. Mode d'emploi : `docs/carte-magna-carta.md`.
 
 ## 0. Corrections apportées au plan pendant la réalisation
 
+- Décisions du 2026-12-25 : la Magna Carta est une page à part (`/magna-carta`), réservée aux admins et aux cartographes. La carte du
+  monde et le calcul d'itinéraire sont ouverts à tous. Le mode édition s'active à la demande.
+
 - Rôles : `ROLE_CARTOGRAPHE` a été sorti de l'héritage d'ADMIN et d'ORGA entre-temps. C'est le rôle dédié (Q2, B9 réglés).
 - Vraie cause des enregistrements impossibles : le bouton « Sauver » appelait `cartographie`, variable locale au script.
 - Modules leaflet.draw jamais chargés (intersections, tactile) : fermer un tracé en cliquant son point échouait pour tous (corrigé).

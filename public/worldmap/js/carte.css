@@ -1,0 +1,305 @@
+/* Mise en page et habillage des cartes /world et /magna-carta, avec les jetons du guide de style (/design). */
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--lm-bg);
+}
+
+#content {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    color: var(--lm-fg);
+    font: 400 1rem/1.45 var(--lm-font-body);
+}
+
+#map {
+    flex: 1;
+    min-height: 0;
+    background: #d9c9ab;
+    font-family: var(--lm-font-body);
+}
+
+.carte-barre, .carte-barre *, .mc-panneau, .mc-panneau *, .territoire, .region, .fief, .itineraire,
+.territoire *, .region *, .fief *, .itineraire * {
+    box-sizing: border-box;
+}
+
+.carte-barre {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--lm-line);
+    background: var(--lm-surface);
+}
+
+.carte-barre h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font: 700 1.1rem/1.3 var(--lm-font-display);
+    letter-spacing: .04em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.carte-barre .lm-btn {
+    flex: none;
+    white-space: nowrap;
+}
+
+/* ---------- Panneaux ---------- */
+.mc-panneau, .territoire, .region, .fief, .itineraire {
+    width: min(290px, calc(100vw - 20px));
+    padding: 10px 12px;
+    border: 1px solid var(--lm-line);
+    border-radius: var(--lm-radius-lg);
+    background: var(--lm-surface);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+    color: var(--lm-fg);
+    font: 400 .95rem/1.4 var(--lm-font-body);
+}
+
+.itineraire h4 {
+    margin: 0 0 6px;
+    font: 700 1rem/1.3 var(--lm-font-display);
+}
+
+.carte-resultat {
+    color: var(--lm-ok-text);
+    font-weight: 600;
+}
+
+.mc-panneau label, .territoire label, .region label, .fief label, .itineraire label, #map .leaflet-popup label {
+    display: block;
+    margin: 8px 0 4px;
+    font-weight: 600;
+}
+
+#map select, #map input[type=text], #map input[type=number] {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--lm-line);
+    border-radius: var(--lm-radius);
+    background: var(--lm-raised);
+    color: var(--lm-fg);
+    font: 400 1rem var(--lm-font-body);
+}
+
+.mc-panneau button, .territoire button, .region button, .fief button, .itineraire button,
+#map input[type=submit], #map .leaflet-popup button {
+    min-height: 40px;
+    margin-top: 8px;
+    padding: 0 14px;
+    border: 1px solid var(--lm-line);
+    border-radius: var(--lm-radius);
+    background: var(--lm-raised);
+    color: var(--lm-fg);
+    font: 600 .95rem var(--lm-font-body);
+    cursor: pointer;
+}
+
+#map input[type=submit], .mc-panneau [data-action=enregistrer], .mc-panneau [data-action=terminer] {
+    border-color: var(--lm-accent);
+    background: var(--lm-accent);
+    color: var(--lm-on-accent);
+}
+
+.mc-panneau .mc-titre {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.mc-panneau .mc-titre::after {
+    content: '▾';
+}
+
+.mc-panneau .mc-titre[aria-expanded="true"]::after {
+    content: '▴';
+}
+
+.mc-panneau .mc-corps {
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow-y: auto;
+}
+
+.mc-panneau .mc-outils button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 3px 8px;
+    text-align: left;
+}
+
+.mc-panneau .mc-outils button.actif {
+    border-color: var(--lm-accent);
+}
+
+.mc-aide {
+    margin: 6px 0 0;
+    color: var(--lm-muted);
+}
+
+.mc-aide:empty {
+    display: none;
+}
+
+.mc-sans-trace summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mc-sans-trace ul {
+    max-height: 40vh;
+    margin: 6px 0 0;
+    padding-left: 18px;
+    overflow-y: auto;
+}
+
+/* Outils visibles seulement quand le cartographe a choisi le mode édition */
+.mc-edition {
+    display: none;
+}
+
+.carte-edition .mc-edition {
+    display: block;
+}
+
+/* ---------- Leaflet ---------- */
+/* Boutons à icône sombre (sprites) : fond parchemin dans les deux thèmes */
+#map .leaflet-bar a, #map .leaflet-control-layers-toggle {
+    background-color: #efe7d8;
+    color: #2a2118;
+}
+
+#map .leaflet-control-layers-expanded {
+    padding: 8px 12px;
+    border-color: var(--lm-line);
+    background: var(--lm-surface);
+    color: var(--lm-fg);
+    font: 400 1rem/1.4 var(--lm-font-body);
+}
+
+#map .leaflet-control-layers-expanded label {
+    padding: 4px 0;
+}
+
+#map .leaflet-control-layers-separator {
+    border-top-color: var(--lm-line);
+}
+
+.leaflet-draw-toolbar .leaflet-draw-draw-territoire, .leaflet-draw-toolbar .leaflet-draw-draw-fief,
+.leaflet-draw-toolbar .leaflet-draw-draw-region {
+    background-position: -31px -2px;
+}
+
+.leaflet-draw-toolbar .leaflet-draw-draw-itineraire {
+    background-position: 0 -1px;
+}
+
+#map .leaflet-popup-content-wrapper, #map .leaflet-popup-tip {
+    background: var(--lm-surface);
+    color: var(--lm-fg);
+}
+
+#map .control-window {
+    border: 1px solid var(--lm-line);
+    border-radius: var(--lm-radius-lg);
+    background: var(--lm-surface);
+    color: var(--lm-fg);
+    font: 400 1rem/1.5 var(--lm-font-body);
+}
+
+#map .leaflet-control-window .title {
+    margin: 0;
+    color: var(--lm-fg);
+    font: 700 1.1rem/1.3 var(--lm-font-display);
+}
+
+#map .leaflet-control-window .content {
+    margin-top: 0;
+    padding: 0 12px 12px;
+}
+
+#map .leaflet-control-window .promptButtons {
+    padding: 0;
+}
+
+#map .control-window a:not(.close) {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--lm-link);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+    .carte-barre {
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    .carte-barre .lm-btn {
+        padding: 0 10px;
+    }
+
+    .carte-barre h1 {
+        font-size: .9rem;
+        line-height: 1.15;
+        white-space: normal;
+    }
+
+    .carte-barre-long, .leaflet-control-minimap, .leaflet-control-mouseposition, #map .leaflet-control-attribution {
+        display: none;
+    }
+
+    /* la fiche d'un territoire et l'itinéraire s'ouvrent en bas, la carte reste visible au-dessus */
+    #map .leaflet-control-window {
+        position: fixed;
+        inset: auto 0 0 0;
+        max-width: none !important;
+        max-height: 55vh;
+        max-height: 55dvh;
+        margin: 0;
+        border-radius: var(--lm-radius-lg) var(--lm-radius-lg) 0 0;
+        overflow-y: auto;
+        transform: none !important;
+    }
+
+    #map .leaflet-control-window .titlebar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--lm-surface);
+    }
+
+    #map .leaflet-control-window .close {
+        width: 36px;
+        height: 36px;
+        line-height: 32px;
+    }
+
+    #map .leaflet-control-window .content {
+        max-height: none !important;
+        overflow: visible;
+    }
+
+    .itineraire {
+        width: calc(100vw - 20px);
+    }
+}

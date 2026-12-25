@@ -60,7 +60,7 @@
 					<div class="list-group-item-heading fw-bold mb-1">Icône sur la Magna Carta</div>
 					<div class="list-group-item-text ps-1">
 						{% if construction.icone %}
-							<img src="{{ app.request.basepath }}/img/magna-carta/{{ construction.icone.image }}" alt="" height="60">
+							<span class="vignette-carte{{ construction.icone.estDansLaRoue ? ' vignette-carte--roue' }}"><img src="{{ app.request.basepath }}/img/magna-carta/{{ construction.icone.image }}" alt=""></span>
 							{{ construction.icone.label }}
 						{% else %}
 							Aucune
