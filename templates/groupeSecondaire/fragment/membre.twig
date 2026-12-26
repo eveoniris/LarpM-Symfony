@@ -37,6 +37,21 @@ Variables : row {personnage, membre, isChef}, et le contexte de la page.
                 {% endif %}
             {% endif %}
         </div>
+        {# Groupe anonyme : qui connaît le responsable. Un membre qui voit les secrets le voit déjà. #}
+        {% if canManage and membre and not row.isChef and groupeSecondaire.private and not membre.secret %}
+            <form class="mt-1" method="post"
+                  action="{{ path('groupeSecondaire.private', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"
+                  data-controller="auto-submit">
+                <input type="hidden" name="_token" value="{{ csrf_token('membre_private_' ~ membre.id) }}">
+                <div class="form-check small mb-0">
+                    <input class="form-check-input" type="checkbox" name="private" value="1"
+                           id="membre-private-{{ membre.id }}" data-action="change->auto-submit#submit"
+                           {{ membre.private ? 'checked' }}>
+                    <label class="form-check-label" for="membre-private-{{ membre.id }}">Voit l'identité du responsable</label>
+                </div>
+                <noscript><button type="submit" class="{{ ui.btn('default', beta, true) }}">Enregistrer</button></noscript>
+            </form>
+        {% endif %}
     </div>
 
     {# Participation et religion #}
