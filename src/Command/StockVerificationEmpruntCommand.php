@@ -13,10 +13,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(
-    name: 'app:stock:verifier-emprunt',
-    description: 'Contrôles automatiques de la création des dossiers d\'emprunt (données temporaires)'
-)]
+#[AsCommand(name: 'app:stock:verifier-emprunt', description: 'Contrôles automatiques de la création des dossiers d\'emprunt (données temporaires)')]
 final class StockVerificationEmpruntCommand extends Command
 {
     use StockTestOutilsTrait;
@@ -78,7 +75,10 @@ final class StockVerificationEmpruntCommand extends Command
             $this->verifier('Dossier A : une seule ligne de 8 (lignes fusionnees)', [8] === array_map('intval', $lignes));
             $this->verifier('Dossier A : stock physique inchange (20)', 20 === $this->nombreDb($idObjet));
             $this->verifier('Dossier A : statut En cours', 'En cours' === $this->statutDossierDb($a->getId()));
-            $this->verifier('Dossier A : responsable du pret enregistre', (int) $connexion->fetchOne('SELECT responsable_pret_sortie_id FROM stock_emprunt WHERE id = ?', [$a->getId()]) === $user->getId());
+            $this->verifier(
+                'Dossier A : responsable du pret enregistre',
+                (int) $connexion->fetchOne('SELECT responsable_pret_sortie_id FROM stock_emprunt WHERE id = ?', [$a->getId()]) === $user->getId(),
+            );
             $this->verifier('Quantite disponible = 12', 12 === $this->objetRepository->getQuantiteDisponiblePourEmprunt($objet));
 
             // Dossier B : les 12 restantes.

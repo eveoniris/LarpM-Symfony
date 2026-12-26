@@ -76,7 +76,9 @@ final readonly class StockPanierService
         $this->controlerQuantite($objet, $total);
 
         if (null === $ligne) {
-            $ligne = (new StockPanierObjet())->setObjet($objet)->setQuantite($total);
+            $ligne = (new StockPanierObjet())
+                ->setObjet($objet)
+                ->setQuantite($total);
             $panier->addLigne($ligne);
             $this->entityManager->persist($ligne);
         } else {
@@ -206,14 +208,22 @@ final readonly class StockPanierService
         $raisonComplete = $this->avecInstance($raison, $d);
 
         return $this->transaction(function () use ($panier, $nom, $telephone, $email, $piece, $retour, $memes, $raisonComplete, $lieu, $d): StockPanier {
-            $panier->setNomEmprunteur($nom)->setAdresse($this->texte($d['adresse'] ?? null))->setTelephone($telephone)
-                ->setEmail($email)->setPieceIdentite($piece)->setDateRetourPrevue($retour)
-                ->setMemesRaisonEtLieu($memes)->setRaisonEmprunt($memes ? $raisonComplete : null)->setLieuUtilisation($memes ? $lieu : null)
+            $panier
+                ->setNomEmprunteur($nom)
+                ->setAdresse($this->texte($d['adresse'] ?? null))
+                ->setTelephone($telephone)
+                ->setEmail($email)
+                ->setPieceIdentite($piece)
+                ->setDateRetourPrevue($retour)
+                ->setMemesRaisonEtLieu($memes)
+                ->setRaisonEmprunt($memes ? $raisonComplete : null)
+                ->setLieuUtilisation($memes ? $lieu : null)
                 ->setCommentaire($this->texte($d['commentaire'] ?? null));
 
             foreach ($panier->getLignes() as $ligne) {
                 $saisie = $d['lignes'][(int) $ligne->getId()] ?? [];
-                $ligne->setRaisonEmprunt($memes ? null : $this->avecInstance($this->texte($saisie['raison'] ?? null), $saisie))
+                $ligne
+                    ->setRaisonEmprunt($memes ? null : $this->avecInstance($this->texte($saisie['raison'] ?? null), $saisie))
                     ->setLieuUtilisation($memes ? null : $this->texte($saisie['lieu'] ?? null));
             }
 
@@ -248,7 +258,8 @@ final readonly class StockPanierService
 
         $memes = $panier->isMemesRaisonEtLieu();
         $emprunt = (new StockEmprunt())->setDateEmprunt(new \DateTimeImmutable('today'));
-        $emprunt->setNumeroDossier((string) $panier->getNumeroDemande())
+        $emprunt
+            ->setNumeroDossier((string) $panier->getNumeroDemande())
             ->setNomEmprunteur((string) $panier->getNomEmprunteur())
             ->setAdresse($panier->getAdresse())
             ->setTelephone((string) $panier->getTelephone())
@@ -270,7 +281,11 @@ final readonly class StockPanierService
             }
         }
 
-        $panier->setStatut(StockPanier::STATUT_ACCEPTE)->setEmprunt($emprunt)->setTraitePar($logistique)->setDateTraitement(new \DateTimeImmutable());
+        $panier
+            ->setStatut(StockPanier::STATUT_ACCEPTE)
+            ->setEmprunt($emprunt)
+            ->setTraitePar($logistique)
+            ->setDateTraitement(new \DateTimeImmutable());
         $this->entityManager->flush();
 
         return $emprunt;
@@ -287,7 +302,11 @@ final readonly class StockPanierService
             throw new \InvalidArgumentException('Indiquez le motif du refus (l’emprunteur le verra).');
         }
 
-        $panier->setStatut(StockPanier::STATUT_REFUSE)->setMotifRefus($motif)->setTraitePar($logistique)->setDateTraitement(new \DateTimeImmutable());
+        $panier
+            ->setStatut(StockPanier::STATUT_REFUSE)
+            ->setMotifRefus($motif)
+            ->setTraitePar($logistique)
+            ->setDateTraitement(new \DateTimeImmutable());
         $this->entityManager->flush();
     }
 
@@ -306,9 +325,9 @@ final readonly class StockPanierService
 
     private function prochainNumero(\DateTimeImmutable $date): string
     {
-        $prefixe = 'EMP-'.$date->format('Y-m').'-';
+        $prefixe = 'EMP-' . $date->format('Y-m') . '-';
 
-        return $prefixe.str_pad((string) ($this->paniers->dernierNumeroSequence($prefixe) + 1), 3, '0', STR_PAD_LEFT);
+        return $prefixe . str_pad((string) ($this->paniers->dernierNumeroSequence($prefixe) + 1), 3, '0', STR_PAD_LEFT);
     }
 
     private function controlerEmpruntable(?StockObjet $objet): void
@@ -378,9 +397,9 @@ final readonly class StockPanierService
     public function instancesDuRoyaume(): array
     {
         $sources = [
-            'royaume' => 'SELECT t.nom AS n FROM '.\App\Entity\Territoire::class.' t ORDER BY t.nom ASC',
-            'groupe' => 'SELECT g.nom AS n FROM '.\App\Entity\Groupe::class.' g ORDER BY g.nom ASC',
-            'transverse' => 'SELECT s.label AS n FROM '.\App\Entity\SecondaryGroup::class.' s ORDER BY s.label ASC',
+            'royaume' => 'SELECT t.nom AS n FROM ' . \App\Entity\Territoire::class . ' t ORDER BY t.nom ASC',
+            'groupe' => 'SELECT g.nom AS n FROM ' . \App\Entity\Groupe::class . ' g ORDER BY g.nom ASC',
+            'transverse' => 'SELECT s.label AS n FROM ' . \App\Entity\SecondaryGroup::class . ' s ORDER BY s.label ASC',
         ];
         $resultat = ['royaume' => [], 'groupe' => [], 'transverse' => []];
         foreach ($sources as $cle => $dql) {
@@ -421,9 +440,9 @@ final readonly class StockPanierService
             if (mb_strlen($valeur) > 150) {
                 throw new \InvalidArgumentException(sprintf('Le nom choisi dans « %s » est trop long.', $titre));
             }
-            $parties[] = $titre.' : '.$valeur;
+            $parties[] = $titre . ' : ' . $valeur;
         }
 
-        return [] === $parties ? $raison : '['.implode(' | ', $parties).'] '.$raison;
+        return [] === $parties ? $raison : '[' . implode(' | ', $parties) . '] ' . $raison;
     }
 }

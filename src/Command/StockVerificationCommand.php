@@ -13,10 +13,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(
-    name: 'app:stock:verifier',
-    description: 'Contrôles automatiques du nouveau module stock (retours, doublons, index, sauvegarde)'
-)]
+#[AsCommand(name: 'app:stock:verifier', description: 'Contrôles automatiques du nouveau module stock (retours, doublons, index, sauvegarde)')]
 final class StockVerificationCommand extends Command
 {
     use StockTestOutilsTrait;
@@ -86,10 +83,15 @@ final class StockVerificationCommand extends Command
             $this->verifier('Depart : 8 empruntees, 12 disponibles', 8 === $this->restanteDb($idLigne));
 
             // Retour 1 : 3 en bon etat + 2 abimes reparables (retours physiques).
-            $this->retourService->enregistrerRetour($emprunt, $user, [
-                ['empruntObjet' => $ligne, 'quantite' => 3, 'etatReception' => 'Bon état'],
-                ['empruntObjet' => $ligne, 'quantite' => 2, 'etatReception' => 'Abîmé réparable'],
-            ], 'Test automatique : retour partiel');
+            $this->retourService->enregistrerRetour(
+                $emprunt,
+                $user,
+                [
+                    ['empruntObjet' => $ligne, 'quantite' => 3, 'etatReception' => 'Bon état'],
+                    ['empruntObjet' => $ligne, 'quantite' => 2, 'etatReception' => 'Abîmé réparable'],
+                ],
+                'Test automatique : retour partiel',
+            );
 
             $l = $this->ligneDb($idLigne);
             $this->verifier('Retour partiel : 5 rendues physiquement', 5 === (int) $l['quantite_retournee']);
@@ -99,10 +101,15 @@ final class StockVerificationCommand extends Command
             $this->verifier('Retour partiel : dossier reste En cours', 'En cours' === $this->statutDossierDb($idEmprunt));
 
             // Retour 2 : 2 detruites + 1 perdue (regularisations).
-            $this->retourService->enregistrerRetour($emprunt, $user, [
-                ['empruntObjet' => $ligne, 'quantite' => 2, 'etatReception' => 'Détruit'],
-                ['empruntObjet' => $ligne, 'quantite' => 1, 'etatReception' => 'Perdu'],
-            ], 'Test automatique : regularisation');
+            $this->retourService->enregistrerRetour(
+                $emprunt,
+                $user,
+                [
+                    ['empruntObjet' => $ligne, 'quantite' => 2, 'etatReception' => 'Détruit'],
+                    ['empruntObjet' => $ligne, 'quantite' => 1, 'etatReception' => 'Perdu'],
+                ],
+                'Test automatique : regularisation',
+            );
 
             $l = $this->ligneDb($idLigne);
             $this->verifier('Regularisation : 3 regularisees', 3 === (int) $l['quantite_regularisee']);
@@ -209,10 +216,7 @@ final class StockVerificationCommand extends Command
         }
 
         $connexion = $this->em->getConnection();
-        $tables = array_values(array_filter(
-            $connexion->createSchemaManager()->listTableNames(),
-            static fn (string $t): bool => str_starts_with($t, 'stock_')
-        ));
+        $tables = array_values(array_filter($connexion->createSchemaManager()->listTableNames(), static fn (string $t): bool => str_starts_with($t, 'stock_')));
         sort($tables);
 
         $h = fopen($fichier, 'wb');
@@ -220,7 +224,7 @@ final class StockVerificationCommand extends Command
             throw new \RuntimeException('Impossible d\'ecrire le fichier ' . $fichier);
         }
 
-        fwrite($h, "-- Sauvegarde des tables stock_* du nouveau module (" . date('Y-m-d H:i:s') . ")\nSET FOREIGN_KEY_CHECKS=0;\n");
+        fwrite($h, '-- Sauvegarde des tables stock_* du nouveau module (' . date('Y-m-d H:i:s') . ")\nSET FOREIGN_KEY_CHECKS=0;\n");
 
         foreach ($tables as $table) {
             $q = '`' . str_replace('`', '``', $table) . '`';
@@ -230,10 +234,7 @@ final class StockVerificationCommand extends Command
 
             $n = 0;
             foreach ($connexion->iterateAssociative('SELECT * FROM ' . $q) as $ligne) {
-                $valeurs = array_map(
-                    static fn ($v): string => null === $v ? 'NULL' : $connexion->quote((string) $v),
-                    $ligne
-                );
+                $valeurs = array_map(static fn ($v): string => null === $v ? 'NULL' : $connexion->quote((string) $v), $ligne);
                 fwrite($h, 'INSERT INTO ' . $q . ' VALUES (' . implode(',', $valeurs) . ");\n");
                 ++$n;
             }

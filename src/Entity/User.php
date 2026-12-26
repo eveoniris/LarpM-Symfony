@@ -20,11 +20,12 @@ use Symfony\Component\Validator\Mapping\ClassMetadata;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserInterface, Stringable
 {
-/**
+    /**
      * @var Collection<int, StockLocalisationResponsable>
      */
     #[ORM\OneToMany(targetEntity: StockLocalisationResponsable::class, mappedBy: 'responsable')]
     private Collection $stockLocalisationResponsables;
+
     public const ROLE_ADMIN = 'ROLE_ADMIN';
     public const ROLE_CARTOGRAPHE = 'ROLE_CARTOGRAPHE';
     public const ROLE_MODERATOR = 'ROLE_MODERATOR';
@@ -591,7 +592,8 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
 
         return null;
     }
- /**
+
+    /**
      * @return Collection<int, StockLocalisationResponsable>
      */
     public function getStockLocalisationResponsables(): Collection

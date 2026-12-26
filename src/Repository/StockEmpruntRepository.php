@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\StockEmprunt;
@@ -18,10 +20,13 @@ class StockEmpruntRepository extends ServiceEntityRepository
 
     /**
      * Liste les dossiers selon leur statut.
+     *
+     * @return list<StockEmprunt>
      */
     public function findByStatut(string $statut): array
     {
-        return $this->createQueryBuilder('e')
+        return $this
+            ->createQueryBuilder('e')
             ->andWhere('e.statutDossier = :statut')
             ->setParameter('statut', $statut)
             ->orderBy('e.dateEmprunt', 'DESC')
@@ -31,6 +36,8 @@ class StockEmpruntRepository extends ServiceEntityRepository
 
     /**
      * Liste les dossiers en cours.
+     *
+     * @return list<StockEmprunt>
      */
     public function findDossiersEnCours(): array
     {
@@ -39,6 +46,8 @@ class StockEmpruntRepository extends ServiceEntityRepository
 
     /**
      * Liste les dossiers clôturés.
+     *
+     * @return list<StockEmprunt>
      */
     public function findDossiersClotures(): array
     {
@@ -47,6 +56,8 @@ class StockEmpruntRepository extends ServiceEntityRepository
 
     /**
      * Liste les dossiers en litige.
+     *
+     * @return list<StockEmprunt>
      */
     public function findDossiersEnLitige(): array
     {
@@ -65,10 +76,13 @@ class StockEmpruntRepository extends ServiceEntityRepository
 
     /**
      * Retrouve les dossiers d'un emprunteur.
+     *
+     * @return list<StockEmprunt>
      */
     public function findByNomEmprunteur(string $nom): array
     {
-        return $this->createQueryBuilder('e')
+        return $this
+            ->createQueryBuilder('e')
             ->andWhere('LOWER(e.nomEmprunteur) LIKE LOWER(:nom)')
             ->setParameter('nom', '%' . trim($nom) . '%')
             ->orderBy('e.dateEmprunt', 'DESC')
@@ -79,10 +93,13 @@ class StockEmpruntRepository extends ServiceEntityRepository
     /**
      * Liste les dossiers dont la date de retour prévue est dépassée
      * et qui ne sont pas clôturés.
+     *
+     * @return list<StockEmprunt>
      */
     public function findDossiersEnRetard(): array
     {
-        return $this->createQueryBuilder('e')
+        return $this
+            ->createQueryBuilder('e')
             ->andWhere('e.dateRetourPrevue < :aujourdhui')
             ->andWhere('e.statutDossier NOT IN (:statutsExclus)')
             ->setParameter('aujourdhui', new \DateTimeImmutable('today'))

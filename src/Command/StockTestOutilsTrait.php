@@ -22,7 +22,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  */
 trait StockTestOutilsTrait
 {
-    private ?SymfonyStyle $io = null;
+    private SymfonyStyle $io;
     private int $echecs = 0;
 
     private function initialiserTest(InputInterface $input, OutputInterface $output): void
@@ -72,13 +72,21 @@ trait StockTestOutilsTrait
         $s = strtoupper(bin2hex(random_bytes(3)));
 
         $localisation = new StockLocalisation();
-        $localisation->setNom('Localisation de test')->setCode('ZZT' . $s)->setActif(true);
+        $localisation
+            ->setNom('Localisation de test')
+            ->setCode('ZZT' . $s)
+            ->setActif(true);
 
         $rangement = new StockRangement();
-        $rangement->setNom('Rangement de test')->setCode('R' . $s)->setLocalisation($localisation)->setActif(true);
+        $rangement
+            ->setNom('Rangement de test')
+            ->setCode('R' . $s)
+            ->setLocalisation($localisation)
+            ->setActif(true);
 
         $objet = new StockObjet();
-        $objet->setNumero('TEST-' . $s)
+        $objet
+            ->setNumero('TEST-' . $s)
             ->setNom('Chaises de test')
             ->setNature('HRP')
             ->setLocalisation($localisation)
@@ -101,7 +109,8 @@ trait StockTestOutilsTrait
     private function nouvelEmpruntTest(User $user): StockEmprunt
     {
         $emprunt = new StockEmprunt();
-        $emprunt->setNumeroDossier('TEST-' . strtoupper(bin2hex(random_bytes(4))))
+        $emprunt
+            ->setNumeroDossier('TEST-' . strtoupper(bin2hex(random_bytes(4))))
             ->setNomEmprunteur('Emprunteur de test')
             ->setTelephone('0000000000')
             ->setRaisonEmprunt('Test automatique')
@@ -133,25 +142,22 @@ trait StockTestOutilsTrait
     /**
      * @return array<string, mixed>
      */
-    private function ligneDb(int $id): array
+    private function ligneDb(?int $id): array
     {
-        return $this->em->getConnection()->fetchAssociative(
-            'SELECT quantite_empruntee, quantite_retournee, quantite_regularisee FROM stock_emprunt_objet WHERE id = ?',
-            [$id]
-        ) ?: [];
+        return $this->em->getConnection()->fetchAssociative('SELECT quantite_empruntee, quantite_retournee, quantite_regularisee FROM stock_emprunt_objet WHERE id = ?', [$id]) ?: [];
     }
 
-    private function nombreDb(int $objetId): int
+    private function nombreDb(?int $objetId): int
     {
         return (int) $this->em->getConnection()->fetchOne('SELECT nombre FROM stock_objet WHERE id = ?', [$objetId]);
     }
 
-    private function statutDossierDb(int $empruntId): string
+    private function statutDossierDb(?int $empruntId): string
     {
         return (string) $this->em->getConnection()->fetchOne('SELECT statut_dossier FROM stock_emprunt WHERE id = ?', [$empruntId]);
     }
 
-    private function restanteDb(int $ligneId): int
+    private function restanteDb(?int $ligneId): int
     {
         $l = $this->ligneDb($ligneId);
 

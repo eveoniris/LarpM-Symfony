@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockMouvementRepository;
@@ -93,9 +95,7 @@ class StockMouvement
     public function setQuantite(int $quantite): static
     {
         if ($quantite <= 0) {
-            throw new \InvalidArgumentException(
-                'La quantité déplacée doit être strictement supérieure à zéro.'
-            );
+            throw new \InvalidArgumentException('La quantité déplacée doit être strictement supérieure à zéro.');
         }
 
         $this->quantite = $quantite;
@@ -134,14 +134,8 @@ class StockMouvement
 
     public function setRangementOrigine(?StockRangement $rangementOrigine): static
     {
-        if (
-            $rangementOrigine !== null
-            && $this->localisationOrigine !== null
-            && $rangementOrigine->getLocalisation() !== $this->localisationOrigine
-        ) {
-            throw new \InvalidArgumentException(
-                'Le rangement d’origine ne correspond pas à la localisation d’origine.'
-            );
+        if ($rangementOrigine !== null && $this->localisationOrigine !== null && $rangementOrigine->getLocalisation() !== $this->localisationOrigine) {
+            throw new \InvalidArgumentException('Le rangement d’origine ne correspond pas à la localisation d’origine.');
         }
 
         $this->rangementOrigine = $rangementOrigine;
@@ -156,14 +150,8 @@ class StockMouvement
 
     public function setRangementDestination(?StockRangement $rangementDestination): static
     {
-        if (
-            $rangementDestination !== null
-            && $this->localisationDestination !== null
-            && $rangementDestination->getLocalisation() !== $this->localisationDestination
-        ) {
-            throw new \InvalidArgumentException(
-                'Le rangement de destination ne correspond pas à la localisation de destination.'
-            );
+        if ($rangementDestination !== null && $this->localisationDestination !== null && $rangementDestination->getLocalisation() !== $this->localisationDestination) {
+            throw new \InvalidArgumentException('Le rangement de destination ne correspond pas à la localisation de destination.');
         }
 
         $this->rangementDestination = $rangementDestination;

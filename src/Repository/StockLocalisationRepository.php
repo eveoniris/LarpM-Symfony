@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\StockLocalisation;
@@ -18,10 +20,13 @@ class StockLocalisationRepository extends ServiceEntityRepository
 
     /**
      * Liste toutes les localisations actives.
+     *
+     * @return list<StockLocalisation>
      */
     public function findLocalisationsActives(): array
     {
-        return $this->createQueryBuilder('l')
+        return $this
+            ->createQueryBuilder('l')
             ->andWhere('l.actif = :actif')
             ->setParameter('actif', true)
             ->orderBy('l.nom', 'ASC')
@@ -41,10 +46,13 @@ class StockLocalisationRepository extends ServiceEntityRepository
 
     /**
      * Recherche des localisations par nom.
+     *
+     * @return list<StockLocalisation>
      */
     public function findByNom(string $nom): array
     {
-        return $this->createQueryBuilder('l')
+        return $this
+            ->createQueryBuilder('l')
             ->andWhere('LOWER(l.nom) LIKE LOWER(:nom)')
             ->setParameter('nom', '%' . trim($nom) . '%')
             ->orderBy('l.nom', 'ASC')
@@ -57,7 +65,8 @@ class StockLocalisationRepository extends ServiceEntityRepository
      */
     public function findAvecRangements(int $id): ?StockLocalisation
     {
-        return $this->createQueryBuilder('l')
+        return $this
+            ->createQueryBuilder('l')
             ->leftJoin('l.stockRangements', 'r')
             ->addSelect('r')
             ->andWhere('l.id = :id')
@@ -68,10 +77,13 @@ class StockLocalisationRepository extends ServiceEntityRepository
 
     /**
      * Liste les localisations qui contiennent au moins un objet.
+     *
+     * @return list<StockLocalisation>
      */
     public function findLocalisationsAvecObjets(): array
     {
-        return $this->createQueryBuilder('l')
+        return $this
+            ->createQueryBuilder('l')
             ->innerJoin('App\Entity\StockObjet', 'o', 'WITH', 'o.localisation = l')
             ->distinct()
             ->orderBy('l.nom', 'ASC')

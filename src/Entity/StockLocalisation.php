@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockLocalisationRepository;
@@ -28,7 +30,7 @@ class StockLocalisation
     private ?string $description = null;
 
     #[ORM\Column]
-    private ?bool $actif = true;
+    private bool $actif = true;
 
     /**
      * @var Collection<int, StockRangement>
@@ -122,9 +124,7 @@ class StockLocalisation
     public function removeStockRangement(StockRangement $stockRangement): static
     {
         if ($stockRangement->getLocalisation() === $this) {
-            throw new \LogicException(
-                'Un rangement ne peut pas être détaché de sa localisation. Attribuez-lui une autre localisation ou désactivez-le.'
-            );
+            throw new \LogicException('Un rangement ne peut pas être détaché de sa localisation. Attribuez-lui une autre localisation ou désactivez-le.');
         }
 
         $this->stockRangements->removeElement($stockRangement);
@@ -150,4 +150,3 @@ class StockLocalisation
         return $this;
     }
 }
-

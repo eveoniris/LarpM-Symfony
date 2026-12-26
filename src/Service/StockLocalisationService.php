@@ -74,7 +74,11 @@ final readonly class StockLocalisationService
         }
 
         if ([] !== $raisons) {
-            throw new \InvalidArgumentException(sprintf('Impossible de supprimer la localisation « %s » : %s. Décochez « Actif » pour ne plus l’utiliser.', $localisation->getCode(), implode(' ; ', $raisons)));
+            throw new \InvalidArgumentException(sprintf(
+                'Impossible de supprimer la localisation « %s » : %s. Décochez « Actif » pour ne plus l’utiliser.',
+                $localisation->getCode(),
+                implode(' ; ', $raisons),
+            ));
         }
 
         // Les associations sont supprimées par l'ORM (et non par une requête directe) pour que

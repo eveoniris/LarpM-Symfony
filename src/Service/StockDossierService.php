@@ -77,7 +77,7 @@ final readonly class StockDossierService
     /**
      * Crée un dossier d'emprunt avec ses lignes (contrôles préalables, puis StockEmpruntService).
      *
-     * @param list<array{objet: StockObjet, quantite: int}> $lignes
+     * @param list<array<string, mixed>> $lignes (objet, quantite)
      */
     public function creerDossier(StockEmprunt $emprunt, User $responsable, array $lignes): StockEmprunt
     {
@@ -104,7 +104,7 @@ final readonly class StockDossierService
      * Ajoute des objets à un dossier non clôturé. Un objet déjà présent voit sa quantité augmentée
      * (un objet n'apparaît qu'une fois par dossier).
      *
-     * @param list<array{objet: StockObjet, quantite: int}> $lignes
+     * @param list<array<string, mixed>> $lignes (objet, quantite)
      */
     public function ajouterLignes(StockEmprunt $emprunt, array $lignes): void
     {
@@ -266,7 +266,7 @@ final readonly class StockDossierService
     }
 
     /**
-     * @param list<array{objet: StockObjet, quantite: int}> $lignes
+     * @param list<array<string, mixed>> $lignes (objet, quantite)
      *
      * @return array{0: array<int, StockObjet>, 1: array<int, int>}
      */
@@ -360,7 +360,7 @@ final readonly class StockDossierService
         $utilisateurs = $this->entityManager->getRepository(User::class)->findAll();
         foreach ($utilisateurs as $u) {
             $libelle = StockExtension::libelleUtilisateur($u);
-            $liste[isset($liste[$libelle]) ? $libelle.' (n° '.$u->getId().')' : $libelle] = $u;
+            $liste[isset($liste[$libelle]) ? $libelle . ' (n° ' . $u->getId() . ')' : $libelle] = $u;
         }
         uksort($liste, static fn (string $a, string $b): int => strcasecmp($a, $b));
 
@@ -374,7 +374,7 @@ final readonly class StockDossierService
      */
     public function nomsResponsablesPossibles(): array
     {
-        return array_keys($this->utilisateursPourResponsable());
+        return array_map(strval(...), array_keys($this->utilisateursPourResponsable()));
     }
 
     /**
@@ -398,7 +398,7 @@ final readonly class StockDossierService
 
         $trouve = null;
         foreach ($this->utilisateursPourResponsable() as $libelle => $utilisateur) {
-            if (0 === mb_strcasecmp($libelle, $nom)) {
+            if (mb_strtolower((string) $libelle) === mb_strtolower($nom)) {
                 $trouve = $utilisateur;
                 break;
             }

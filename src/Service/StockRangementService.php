@@ -45,8 +45,12 @@ final readonly class StockRangementService
         }
 
         $rangement = new StockRangement();
-        $rangement->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))
-            ->setLocalisation($localisation)->setActif($actif);
+        $rangement
+            ->setNom($nom)
+            ->setCode($code)
+            ->setDescription($this->nettoyer($description))
+            ->setLocalisation($localisation)
+            ->setActif($actif);
 
         $this->entityManager->persist($rangement);
         $this->entityManager->flush();
@@ -87,12 +91,13 @@ final readonly class StockRangementService
 
             if ($changeLocalisation) {
                 /** @var list<StockObjet> $objets */
-                $objets = $em->createQuery('SELECT o FROM '.StockObjet::class.' o WHERE o.rangement = :rangement ORDER BY o.id')
+                $objets = $em
+                    ->createQuery('SELECT o FROM ' . StockObjet::class . ' o WHERE o.rangement = :rangement ORDER BY o.id')
                     ->setParameter('rangement', $rangement)
                     ->setLockMode(LockMode::PESSIMISTIC_WRITE)
                     ->getResult();
 
-                $ancienneLocalisation = $rangement->getLocalisation();
+                $ancienneLocalisation = $rangement->getLocalisation() ?? throw new \LogicException('Ce rangement n’a pas de localisation.');
 
                 // 1) Mouvements : partie « origine », avant de déplacer le rangement.
                 $mouvements = [];
@@ -102,14 +107,15 @@ final readonly class StockRangementService
                     }
 
                     $mouvement = new StockMouvement();
-                    $mouvement->setObjetOrigine($objet)
+                    $mouvement
+                        ->setObjetOrigine($objet)
                         ->setObjetDestination($objet)
                         ->setQuantite((int) $objet->getNombre())
                         ->setLocalisationOrigine($ancienneLocalisation)
                         ->setLocalisationDestination($localisation)
                         ->setRangementOrigine($rangement)
                         ->setResponsable($responsable)
-                        ->setCommentaire(sprintf('Déplacement du rangement %s de %s vers %s.', $rangement->getCode(), $ancienneLocalisation?->getCode(), $localisation->getCode()));
+                        ->setCommentaire(sprintf('Déplacement du rangement %s de %s vers %s.', $rangement->getCode(), $ancienneLocalisation->getCode(), $localisation->getCode()));
                     $mouvements[] = $mouvement;
                 }
 

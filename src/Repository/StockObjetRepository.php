@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\StockObjet;
@@ -35,14 +37,12 @@ class StockObjetRepository extends ServiceEntityRepository
      */
     public function getQuantiteEmpruntee(int $objetId): int
     {
-        $resultat = $this->getEntityManager()
+        $resultat = $this
+            ->getEntityManager()
             ->getConnection()
-            ->executeQuery(
-                'SELECT COALESCE(SUM(' . self::SQL_RESTANT . '), 0)
+            ->executeQuery('SELECT COALESCE(SUM(' . self::SQL_RESTANT . '), 0)
                  FROM stock_emprunt_objet
-                 WHERE objet_id = ?',
-                [$objetId]
-            )
+                 WHERE objet_id = ?', [$objetId])
             ->fetchOne();
 
         return max(0, (int) $resultat);
@@ -69,15 +69,13 @@ class StockObjetRepository extends ServiceEntityRepository
         $resultat = array_fill_keys($objetIds, 0);
         $marqueurs = implode(',', array_fill(0, count($objetIds), '?'));
 
-        $lignes = $this->getEntityManager()
+        $lignes = $this
+            ->getEntityManager()
             ->getConnection()
-            ->executeQuery(
-                'SELECT objet_id, COALESCE(SUM(' . self::SQL_RESTANT . '), 0) AS total
+            ->executeQuery('SELECT objet_id, COALESCE(SUM(' . self::SQL_RESTANT . '), 0) AS total
                  FROM stock_emprunt_objet
                  WHERE objet_id IN (' . $marqueurs . ')
-                 GROUP BY objet_id',
-                $objetIds
-            )
+                 GROUP BY objet_id', $objetIds)
             ->fetchAllAssociative();
 
         foreach ($lignes as $ligne) {
@@ -102,14 +100,9 @@ class StockObjetRepository extends ServiceEntityRepository
             return max(0, $objet->getNombre());
         }
 
-        $quantiteEmpruntee = $this->getQuantiteEmpruntee(
-            $objet->getId()
-        );
+        $quantiteEmpruntee = $this->getQuantiteEmpruntee($objet->getId());
 
-        return max(
-            0,
-            $objet->getNombre() - $quantiteEmpruntee
-        );
+        return max(0, $objet->getNombre() - $quantiteEmpruntee);
     }
 
     /**
@@ -119,14 +112,13 @@ class StockObjetRepository extends ServiceEntityRepository
      */
     public function verifierDisponibilite(
         StockObjet $objet,
-        int $quantiteDemandee
+        int $quantiteDemandee,
     ): bool {
         if ($quantiteDemandee <= 0) {
             return false;
         }
 
-        return $quantiteDemandee <=
-            $this->getQuantiteDisponiblePourEmprunt($objet);
+        return $quantiteDemandee <= $this->getQuantiteDisponiblePourEmprunt($objet);
     }
 
     /**
@@ -153,9 +145,7 @@ class StockObjetRepository extends ServiceEntityRepository
         }
 
         // 2) Verrou des lignes d'emprunt de cet objet.
-        $quantiteEmpruntee = $this->getQuantiteEmprunteeVerrouillee(
-            $objet->getId()
-        );
+        $quantiteEmpruntee = $this->getQuantiteEmprunteeVerrouillee((int) $objet->getId());
 
         return max(0, $objet->getNombre() - $quantiteEmpruntee);
     }
@@ -166,14 +156,13 @@ class StockObjetRepository extends ServiceEntityRepository
      */
     public function verifierDisponibiliteVerrouillee(
         StockObjet $objet,
-        int $quantiteDemandee
+        int $quantiteDemandee,
     ): bool {
         if ($quantiteDemandee <= 0) {
             return false;
         }
 
-        return $quantiteDemandee <=
-            $this->getQuantiteDisponibleVerrouillee($objet);
+        return $quantiteDemandee <= $this->getQuantiteDisponibleVerrouillee($objet);
     }
 
     /**
@@ -186,21 +175,16 @@ class StockObjetRepository extends ServiceEntityRepository
 
         $connexion = $this->getEntityManager()->getConnection();
 
-        $lignes = $connexion->executeQuery(
-            'SELECT quantite_empruntee, quantite_retournee, quantite_regularisee
+        $lignes = $connexion->executeQuery('SELECT quantite_empruntee, quantite_retournee, quantite_regularisee
              FROM stock_emprunt_objet
              WHERE objet_id = ?
              ORDER BY id
-             FOR UPDATE',
-            [$objetId]
-        )->fetchAllAssociative();
+             FOR UPDATE', [$objetId])->fetchAllAssociative();
 
         $total = 0;
 
         foreach ($lignes as $ligne) {
-            $restante = (int) $ligne['quantite_empruntee']
-                - (int) $ligne['quantite_retournee']
-                - (int) $ligne['quantite_regularisee'];
+            $restante = (int) $ligne['quantite_empruntee'] - (int) $ligne['quantite_retournee'] - (int) $ligne['quantite_regularisee'];
 
             $total += max(0, $restante);
         }
@@ -215,9 +199,7 @@ class StockObjetRepository extends ServiceEntityRepository
     private function exigerTransaction(): void
     {
         if (!$this->getEntityManager()->getConnection()->isTransactionActive()) {
-            throw new \LogicException(
-                'Cette opération de lecture verrouillée doit être exécutée dans une transaction.'
-            );
+            throw new \LogicException('Cette opération de lecture verrouillée doit être exécutée dans une transaction.');
         }
     }
 }

@@ -49,16 +49,17 @@ final readonly class StockTransfertService
         $commentaire = null === $commentaire || '' === trim($commentaire) ? null : trim($commentaire);
 
         // Contrôle préalable (sans verrou) : les erreurs courantes sont signalées avant toute transaction.
-        $this->controler(
+        $this->controler($objet, $quantite, $localisationDestination, $rangementDestination, $nouveauNumero, $this->objetRepository->getQuantiteEmpruntee((int) $objet->getId()));
+
+        return $this->transaction(function (EntityManagerInterface $em) use (
             $objet,
             $quantite,
             $localisationDestination,
             $rangementDestination,
+            $responsable,
             $nouveauNumero,
-            $this->objetRepository->getQuantiteEmpruntee((int) $objet->getId())
-        );
-
-        return $this->transaction(function (EntityManagerInterface $em) use ($objet, $quantite, $localisationDestination, $rangementDestination, $responsable, $nouveauNumero, $commentaire): StockMouvement {
+            $commentaire,
+        ): StockMouvement {
             // Verrouillage : l'objet d'abord, puis ses lignes d'emprunt (même ordre que les autres services).
             $em->lock($objet, LockMode::PESSIMISTIC_WRITE);
             $em->refresh($objet);
@@ -67,11 +68,13 @@ final readonly class StockTransfertService
             $this->controler($objet, $quantite, $localisationDestination, $rangementDestination, $nouveauNumero, $empruntee);
 
             $nombre = (int) $objet->getNombre();
+            $origine = $objet->getLocalisation() ?? throw new \LogicException('Cet objet n’a pas de localisation.');
 
             $mouvement = new StockMouvement();
-            $mouvement->setObjetOrigine($objet)
+            $mouvement
+                ->setObjetOrigine($objet)
                 ->setQuantite($quantite)
-                ->setLocalisationOrigine($objet->getLocalisation())
+                ->setLocalisationOrigine($origine)
                 ->setLocalisationDestination($localisationDestination)
                 ->setRangementOrigine($objet->getRangement())
                 ->setRangementDestination($rangementDestination)
@@ -88,7 +91,8 @@ final readonly class StockTransfertService
             } else {
                 // Transfert partiel : nouvelle fiche pour la quantité transférée.
                 $nouvelle = new StockObjet();
-                $nouvelle->setNumero((string) $nouveauNumero)
+                $nouvelle
+                    ->setNumero((string) $nouveauNumero)
                     ->setNom((string) $objet->getNom())
                     ->setNature((string) $objet->getNature())
                     ->setDescription($objet->getDescription())

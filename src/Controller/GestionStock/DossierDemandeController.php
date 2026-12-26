@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use App\Entity\StockPanier;
@@ -33,7 +35,10 @@ class DossierDemandeController extends GestionStockController
 
         $disponibles = [];
         foreach ($panier->getLignes() as $ligne) {
-            $disponibles[(int) $ligne->getId()] = $this->panierService->disponible($ligne->getObjet());
+            $objet = $ligne->getObjet();
+            if (null !== $objet) {
+                $disponibles[(int) $ligne->getId()] = $this->panierService->disponible($objet);
+            }
         }
 
         return $this->afficher('panier/demande.twig', ['panier' => $panier, 'logistique' => true, 'disponibles' => $disponibles]);
@@ -43,16 +48,17 @@ class DossierDemandeController extends GestionStockController
     public function accepter(Request $request, int $id): Response
     {
         $panier = $this->charger(StockPanier::class, $id);
-        if (!$this->isCsrfTokenValid('gs_demande'.$id, (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('gs_demande' . $id, (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'Action refusée (jeton de sécurité invalide). Réessayez.');
 
             return $this->redirectToRoute('gestion_stock.emprunt.demande.fiche', ['id' => $id], 303);
         }
 
         $emprunt = null;
-        if ($this->executer(function () use ($panier, &$emprunt): void {
+        $reussi = $this->executer(function () use ($panier, &$emprunt): void {
             $emprunt = $this->panierService->accepter($panier, $this->utilisateur());
-        }, 'Demande acceptée : le dossier d’emprunt a été créé.')) {
+        }, 'Demande acceptée : le dossier d’emprunt a été créé.');
+        if ($reussi && null !== $emprunt) {
             return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $emprunt->getId()], 303);
         }
 
@@ -63,7 +69,7 @@ class DossierDemandeController extends GestionStockController
     public function refuser(Request $request, int $id): Response
     {
         $panier = $this->charger(StockPanier::class, $id);
-        if (!$this->isCsrfTokenValid('gs_demande'.$id, (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('gs_demande' . $id, (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'Action refusée (jeton de sécurité invalide). Réessayez.');
         } else {
             $this->executer(fn () => $this->panierService->refuser($panier, $this->utilisateur(), (string) $request->request->get('motif', '')), 'Demande refusée.');

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use App\Service\StockRechercheService;
@@ -12,8 +14,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/gestion-stock/mouvements')]
 class MouvementController extends GestionStockController
 {
-    public function __construct(private readonly StockRechercheService $recherche)
-    {
+    public function __construct(
+        private readonly StockRechercheService $recherche,
+    ) {
     }
 
     #[Route('', name: 'gestion_stock.mouvement.liste', methods: ['GET'])]

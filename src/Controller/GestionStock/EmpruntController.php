@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use App\Entity\StockEmprunt;
@@ -72,9 +74,10 @@ class EmpruntController extends GestionStockController
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
             $emprunt = null;
-            if ($this->executer(function () use ($d, &$emprunt): void {
+            $reussi = $this->executer(function () use ($d, &$emprunt): void {
                 $emprunt = (new StockEmprunt())->setDateEmprunt(new \DateTimeImmutable('today'));
-                $emprunt->setNumeroDossier(trim((string) $d['numeroDossier']))
+                $emprunt
+                    ->setNumeroDossier(trim((string) $d['numeroDossier']))
                     ->setNomEmprunteur(trim((string) $d['nomEmprunteur']))
                     ->setAdresse($this->texte($d['adresse']))
                     ->setTelephone(trim((string) $d['telephone']))
@@ -88,7 +91,8 @@ class EmpruntController extends GestionStockController
                     ->setCommentaire($this->texte($d['commentaire']));
                 $lignes = $this->dossiers->lignesDepuisNumeros($this->saisies($d));
                 $emprunt = $this->dossiers->creerDossier($emprunt, $this->utilisateur(), $lignes);
-            }, 'Dossier créé.')) {
+            }, 'Dossier créé.');
+            if ($reussi && null !== $emprunt) {
                 return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $emprunt->getId()], 303);
             }
 
@@ -97,7 +101,12 @@ class EmpruntController extends GestionStockController
             }
         }
 
-        return $this->afficher('formulaire.twig', ['titre' => 'Nouveau dossier d’emprunt', 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.emprunt.liste'), 'aide' => 'Indiquez le numéro exact de chaque objet emprunté et la quantité. Emprunter ne diminue pas le stock physique.']);
+        return $this->afficher('formulaire.twig', [
+            'titre' => 'Nouveau dossier d’emprunt',
+            'form' => $form->createView(),
+            'retour' => $this->generateUrl('gestion_stock.emprunt.liste'),
+            'aide' => 'Indiquez le numéro exact de chaque objet emprunté et la quantité. Emprunter ne diminue pas le stock physique.',
+        ]);
     }
 
     #[Route('/{id<\d+>}', name: 'gestion_stock.emprunt.fiche', methods: ['GET'])]
@@ -111,18 +120,25 @@ class EmpruntController extends GestionStockController
     {
         $emprunt = $this->charger(StockEmprunt::class, $id);
         $builder = $this->createFormBuilder([
-            'adresse' => $emprunt->getAdresse(), 'telephone' => $emprunt->getTelephone(), 'email' => $emprunt->getEmail(),
-            'pieceIdentite' => $emprunt->getPieceIdentite(), 'raisonEmprunt' => $emprunt->getRaisonEmprunt(),
-            'lieuUtilisation' => $emprunt->getLieuUtilisation(), 'dateRetourPrevue' => $emprunt->getDateRetourPrevue(),
-            'montantCaution' => $emprunt->getMontantCaution(), 'modePaiementCaution' => $emprunt->getModePaiementCaution(),
-            'commentaire' => $emprunt->getCommentaire(), 'montantRetenu' => $emprunt->getMontantRetenu(),
+            'adresse' => $emprunt->getAdresse(),
+            'telephone' => $emprunt->getTelephone(),
+            'email' => $emprunt->getEmail(),
+            'pieceIdentite' => $emprunt->getPieceIdentite(),
+            'raisonEmprunt' => $emprunt->getRaisonEmprunt(),
+            'lieuUtilisation' => $emprunt->getLieuUtilisation(),
+            'dateRetourPrevue' => $emprunt->getDateRetourPrevue(),
+            'montantCaution' => $emprunt->getMontantCaution(),
+            'modePaiementCaution' => $emprunt->getModePaiementCaution(),
+            'commentaire' => $emprunt->getCommentaire(),
+            'montantRetenu' => $emprunt->getMontantRetenu(),
             'statutDossier' => $emprunt->getStatutDossier(),
         ]);
         $this->champsDossier($builder);
         $form = $builder
             ->add('montantRetenu', NumberType::class, ['required' => false, 'input' => 'string', 'scale' => 2, 'label' => 'Montant de caution retenu (€)'])
             ->add('statutDossier', ChoiceType::class, ['choices' => array_combine(StockDossierService::STATUTS_MODIFIABLES, StockDossierService::STATUTS_MODIFIABLES), 'label' => 'Statut du dossier'])
-            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer'])->getForm();
+            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer'])
+            ->getForm();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -137,7 +153,12 @@ class EmpruntController extends GestionStockController
             }
         }
 
-        return $this->afficher('formulaire.twig', ['titre' => 'Modifier le dossier '.$emprunt->getNumeroDossier(), 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]), 'aide' => 'Un dossier « Litige » n’est jamais clôturé automatiquement. Un dossier clôturé ne peut plus changer de statut.']);
+        return $this->afficher('formulaire.twig', [
+            'titre' => 'Modifier le dossier ' . $emprunt->getNumeroDossier(),
+            'form' => $form->createView(),
+            'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]),
+            'aide' => 'Un dossier « Litige » n’est jamais clôturé automatiquement. Un dossier clôturé ne peut plus changer de statut.',
+        ]);
     }
 
     #[Route('/{id<\d+>}/responsable-sortie', name: 'gestion_stock.emprunt.responsable', methods: ['GET', 'POST'])]
@@ -145,14 +166,16 @@ class EmpruntController extends GestionStockController
     {
         $emprunt = $this->charger(StockEmprunt::class, $id);
         $actuel = $emprunt->getResponsableSortieNom() ?? StockExtension::libelleUtilisateur($emprunt->getResponsablePretSortie());
-        $form = $this->createFormBuilder(['responsable' => $actuel])
+        $form = $this
+            ->createFormBuilder(['responsable' => $actuel])
             ->add('responsable', TextType::class, [
                 'label' => 'Prénom et nom du responsable de sortie',
                 'attr' => ['list' => 'gs-responsables', 'autocomplete' => 'off', 'maxlength' => 150],
                 'constraints' => [new Assert\NotBlank(message: 'Indiquez le prénom et le nom du responsable de sortie.'), new Assert\Length(max: 150)],
                 'help' => 'Tapez librement un prénom et un nom. Si le nom correspond à une personne inscrite, elle est proposée pendant la saisie.',
             ])
-            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer le responsable de sortie'])->getForm();
+            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer le responsable de sortie'])
+            ->getForm();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -167,7 +190,7 @@ class EmpruntController extends GestionStockController
         }
 
         return $this->afficher('formulaire.twig', [
-            'titre' => 'Responsable de sortie du dossier '.$emprunt->getNumeroDossier(),
+            'titre' => 'Responsable de sortie du dossier ' . $emprunt->getNumeroDossier(),
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]),
             'aide' => 'Un responsable de sortie doit être présent le jour du retrait des objets. Si une autre personne gère le retrait à votre place, indiquez son prénom et son nom.',
@@ -186,9 +209,10 @@ class EmpruntController extends GestionStockController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
-            if ($this->executer(function () use ($emprunt, $d): void {
+            $reussi = $this->executer(function () use ($emprunt, $d): void {
                 $this->dossiers->ajouterLignes($emprunt, $this->dossiers->lignesDepuisNumeros($this->saisies($d)));
-            }, 'Objets ajoutés au dossier.')) {
+            }, 'Objets ajoutés au dossier.');
+            if ($reussi) {
                 return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $id], 303);
             }
 
@@ -197,7 +221,12 @@ class EmpruntController extends GestionStockController
             }
         }
 
-        return $this->afficher('formulaire.twig', ['titre' => 'Ajouter des objets au dossier '.$emprunt->getNumeroDossier(), 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]), 'aide' => 'Un objet déjà présent dans le dossier voit sa quantité augmentée.']);
+        return $this->afficher('formulaire.twig', [
+            'titre' => 'Ajouter des objets au dossier ' . $emprunt->getNumeroDossier(),
+            'form' => $form->createView(),
+            'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]),
+            'aide' => 'Un objet déjà présent dans le dossier voit sa quantité augmentée.',
+        ]);
     }
 
     #[Route('/{id<\d+>}/retour', name: 'gestion_stock.emprunt.retour', methods: ['GET', 'POST'])]
@@ -221,23 +250,24 @@ class EmpruntController extends GestionStockController
         $builder = $this->createFormBuilder();
         foreach ($lignes as $ligneId => $ligne) {
             foreach (self::ETATS_RETOUR as $i => $etat) {
-                $builder->add('q_'.$ligneId.'_'.$i, IntegerType::class, ['required' => false, 'label' => $etat, 'attr' => ['min' => 0], 'constraints' => [new Assert\PositiveOrZero()]]);
+                $builder->add('q_' . $ligneId . '_' . $i, IntegerType::class, ['required' => false, 'label' => $etat, 'attr' => ['min' => 0], 'constraints' => [new Assert\PositiveOrZero()]]);
             }
         }
 
         $form = $builder
             ->add('commentaire', TextareaType::class, ['required' => false, 'label' => 'Commentaire du retour'])
-            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer le retour'])->getForm();
+            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer le retour'])
+            ->getForm();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
-            if ($this->executer(function () use ($emprunt, $d, $lignes): void {
+            $reussi = $this->executer(function () use ($emprunt, $d, $lignes): void {
                 $saisies = [];
                 foreach ($lignes as $ligneId => $ligne) {
                     $total = 0;
                     foreach (self::ETATS_RETOUR as $i => $etat) {
-                        $quantite = (int) ($d['q_'.$ligneId.'_'.$i] ?? 0);
+                        $quantite = (int) ($d['q_' . $ligneId . '_' . $i] ?? 0);
                         if ($quantite > 0) {
                             $saisies[] = ['empruntObjet' => $ligne, 'quantite' => $quantite, 'etatReception' => $etat];
                             $total += $quantite;
@@ -245,7 +275,12 @@ class EmpruntController extends GestionStockController
                     }
 
                     if ($total > $ligne->getQuantiteRestante()) {
-                        throw new \InvalidArgumentException(sprintf('Objet « %s » : %d unité(s) saisies pour %d restante(s).', $ligne->getObjet()?->getNumero(), $total, $ligne->getQuantiteRestante()));
+                        throw new \InvalidArgumentException(sprintf(
+                            'Objet « %s » : %d unité(s) saisies pour %d restante(s).',
+                            $ligne->getObjet()?->getNumero(),
+                            $total,
+                            $ligne->getQuantiteRestante(),
+                        ));
                     }
                 }
 
@@ -254,7 +289,8 @@ class EmpruntController extends GestionStockController
                 }
 
                 $this->retours->enregistrerRetour($emprunt, $this->utilisateur(), $saisies, $this->texte($d['commentaire']));
-            }, 'Retour enregistré.')) {
+            }, 'Retour enregistré.');
+            if ($reussi) {
                 return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $id], 303);
             }
 
@@ -285,8 +321,8 @@ class EmpruntController extends GestionStockController
     {
         for ($i = 1; $i <= self::EMPLACEMENTS; ++$i) {
             $builder
-                ->add('numero'.$i, TextType::class, ['required' => false, 'label' => 'Objet n° '.$i.' (numéro d’inventaire)'])
-                ->add('quantite'.$i, IntegerType::class, ['required' => false, 'label' => 'Quantité']);
+                ->add('numero' . $i, TextType::class, ['required' => false, 'label' => 'Objet n° ' . $i . ' (numéro d’inventaire)'])
+                ->add('quantite' . $i, IntegerType::class, ['required' => false, 'label' => 'Quantité']);
         }
     }
 
@@ -299,7 +335,7 @@ class EmpruntController extends GestionStockController
     {
         $saisies = [];
         for ($i = 1; $i <= self::EMPLACEMENTS; ++$i) {
-            $saisies[] = ['numero' => $donnees['numero'.$i] ?? null, 'quantite' => $donnees['quantite'.$i] ?? null];
+            $saisies[] = ['numero' => $donnees['numero' . $i] ?? null, 'quantite' => $donnees['quantite' . $i] ?? null];
         }
 
         return $saisies;

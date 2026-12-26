@@ -20,7 +20,7 @@ final class StockAcces
 
     public static function roleDeLocalisation(string $code): string
     {
-        return self::PREFIXE.strtoupper(trim($code));
+        return self::PREFIXE . strtoupper(trim($code));
     }
 
     /**
@@ -59,7 +59,11 @@ final class StockAcces
                 if ('' === $code || 'ADMIN' === $code) {
                     continue;
                 }
-                $roles[self::roleDeLocalisation($code)] = sprintf('Stock — responsable de la localisation %s (%s) : modification des objets et rangements de cette localisation, dossiers d\'emprunt, demandes et emprunts', $code, (string) $l->getNom());
+                $roles[self::roleDeLocalisation($code)] = sprintf(
+                    'Stock — responsable de la localisation %s (%s) : modification des objets et rangements de cette localisation, dossiers d\'emprunt, demandes et emprunts',
+                    $code,
+                    (string) $l->getNom(),
+                );
             }
         } catch (\Throwable) {
             // Table absente ou base indisponible : aucune ligne supplémentaire dans la liste des rôles.

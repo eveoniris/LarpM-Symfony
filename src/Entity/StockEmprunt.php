@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockEmpruntRepository;
@@ -51,7 +53,7 @@ class StockEmprunt
     private ?\DateTimeImmutable $dateRetourEffective = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: false)]
-    private ?string $montantCaution = '0.00';
+    private string $montantCaution = '0.00';
 
     #[ORM\Column(length: 40, nullable: true)]
     private ?string $modePaiementCaution = null;
@@ -76,19 +78,13 @@ class StockEmprunt
     /**
      * @var Collection<int, StockEmpruntObjet>
      */
-    #[ORM\OneToMany(
-        targetEntity: StockEmpruntObjet::class,
-        mappedBy: 'emprunt'
-    )]
+    #[ORM\OneToMany(targetEntity: StockEmpruntObjet::class, mappedBy: 'emprunt')]
     private Collection $stockEmpruntObjets;
 
     /**
      * @var Collection<int, StockRetour>
      */
-    #[ORM\OneToMany(
-        targetEntity: StockRetour::class,
-        mappedBy: 'emprunt'
-    )]
+    #[ORM\OneToMany(targetEntity: StockRetour::class, mappedBy: 'emprunt')]
     private Collection $stockRetours;
 
     public function __construct()
@@ -113,9 +109,7 @@ class StockEmprunt
     public function setNumeroDossier(string $numeroDossier): static
     {
         if (trim($numeroDossier) === '') {
-            throw new \InvalidArgumentException(
-                'Le numéro de dossier est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le numéro de dossier est obligatoire.');
         }
 
         $this->numeroDossier = $numeroDossier;
@@ -131,9 +125,7 @@ class StockEmprunt
     public function setNomEmprunteur(string $nomEmprunteur): static
     {
         if (trim($nomEmprunteur) === '') {
-            throw new \InvalidArgumentException(
-                'Le nom de l’emprunteur est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le nom de l’emprunteur est obligatoire.');
         }
 
         $this->nomEmprunteur = $nomEmprunteur;
@@ -161,9 +153,7 @@ class StockEmprunt
     public function setTelephone(string $telephone): static
     {
         if (trim($telephone) === '') {
-            throw new \InvalidArgumentException(
-                'Le téléphone de l’emprunteur est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le téléphone de l’emprunteur est obligatoire.');
         }
 
         $this->telephone = $telephone;
@@ -203,9 +193,7 @@ class StockEmprunt
     public function setRaisonEmprunt(string $raisonEmprunt): static
     {
         if (trim($raisonEmprunt) === '') {
-            throw new \InvalidArgumentException(
-                'La raison de l’emprunt est obligatoire.'
-            );
+            throw new \InvalidArgumentException('La raison de l’emprunt est obligatoire.');
         }
 
         $this->raisonEmprunt = $raisonEmprunt;
@@ -221,9 +209,7 @@ class StockEmprunt
     public function setLieuUtilisation(string $lieuUtilisation): static
     {
         if (trim($lieuUtilisation) === '') {
-            throw new \InvalidArgumentException(
-                'Le lieu d’utilisation est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le lieu d’utilisation est obligatoire.');
         }
 
         $this->lieuUtilisation = $lieuUtilisation;
@@ -237,24 +223,14 @@ class StockEmprunt
     }
 
     public function setDateEmprunt(
-        \DateTimeImmutable $dateEmprunt
+        \DateTimeImmutable $dateEmprunt,
     ): static {
-        if (
-            $this->dateRetourPrevue !== null
-            && $this->dateRetourPrevue < $dateEmprunt
-        ) {
-            throw new \InvalidArgumentException(
-                'La date d’emprunt ne peut pas être postérieure à la date de retour prévue.'
-            );
+        if ($this->dateRetourPrevue !== null && $this->dateRetourPrevue < $dateEmprunt) {
+            throw new \InvalidArgumentException('La date d’emprunt ne peut pas être postérieure à la date de retour prévue.');
         }
 
-        if (
-            $this->dateRetourEffective !== null
-            && $this->dateRetourEffective < $dateEmprunt
-        ) {
-            throw new \InvalidArgumentException(
-                'La date d’emprunt ne peut pas être postérieure à la date de retour effective.'
-            );
+        if ($this->dateRetourEffective !== null && $this->dateRetourEffective < $dateEmprunt) {
+            throw new \InvalidArgumentException('La date d’emprunt ne peut pas être postérieure à la date de retour effective.');
         }
 
         $this->dateEmprunt = $dateEmprunt;
@@ -268,16 +244,10 @@ class StockEmprunt
     }
 
     public function setDateRetourPrevue(
-        ?\DateTimeImmutable $dateRetourPrevue
+        ?\DateTimeImmutable $dateRetourPrevue,
     ): static {
-        if (
-            $dateRetourPrevue !== null
-            && $this->dateEmprunt !== null
-            && $dateRetourPrevue < $this->dateEmprunt
-        ) {
-            throw new \InvalidArgumentException(
-                'La date de retour prévue ne peut pas être antérieure à la date d’emprunt.'
-            );
+        if ($dateRetourPrevue !== null && $this->dateEmprunt !== null && $dateRetourPrevue < $this->dateEmprunt) {
+            throw new \InvalidArgumentException('La date de retour prévue ne peut pas être antérieure à la date d’emprunt.');
         }
 
         $this->dateRetourPrevue = $dateRetourPrevue;
@@ -291,16 +261,10 @@ class StockEmprunt
     }
 
     public function setDateRetourEffective(
-        ?\DateTimeImmutable $dateRetourEffective
+        ?\DateTimeImmutable $dateRetourEffective,
     ): static {
-        if (
-            $dateRetourEffective !== null
-            && $this->dateEmprunt !== null
-            && $dateRetourEffective < $this->dateEmprunt
-        ) {
-            throw new \InvalidArgumentException(
-                'La date de retour effective ne peut pas être antérieure à la date d’emprunt.'
-            );
+        if ($dateRetourEffective !== null && $this->dateEmprunt !== null && $dateRetourEffective < $this->dateEmprunt) {
+            throw new \InvalidArgumentException('La date de retour effective ne peut pas être antérieure à la date d’emprunt.');
         }
 
         $this->dateRetourEffective = $dateRetourEffective;
@@ -316,26 +280,14 @@ class StockEmprunt
     public function setMontantCaution(string $montantCaution): static
     {
         if (!is_numeric($montantCaution) || (float) $montantCaution < 0) {
-            throw new \InvalidArgumentException(
-                'Le montant de la caution doit être un nombre positif ou nul.'
-            );
+            throw new \InvalidArgumentException('Le montant de la caution doit être un nombre positif ou nul.');
         }
 
-        if (
-            $this->montantRetenu !== null
-            && (float) $this->montantRetenu > (float) $montantCaution
-        ) {
-            throw new \InvalidArgumentException(
-                'Le montant de la caution ne peut pas être inférieur au montant retenu.'
-            );
+        if ($this->montantRetenu !== null && (float) $this->montantRetenu > (float) $montantCaution) {
+            throw new \InvalidArgumentException('Le montant de la caution ne peut pas être inférieur au montant retenu.');
         }
 
-        $this->montantCaution = number_format(
-            (float) $montantCaution,
-            2,
-            '.',
-            ''
-        );
+        $this->montantCaution = number_format((float) $montantCaution, 2, '.', '');
 
         $this->mettreAJourStatutCaution();
 
@@ -348,7 +300,7 @@ class StockEmprunt
     }
 
     public function setModePaiementCaution(
-        ?string $modePaiementCaution
+        ?string $modePaiementCaution,
     ): static {
         $modesAutorises = [
             'Espèces',
@@ -356,13 +308,8 @@ class StockEmprunt
             'Virement',
         ];
 
-        if (
-            $modePaiementCaution !== null
-            && !in_array($modePaiementCaution, $modesAutorises, true)
-        ) {
-            throw new \InvalidArgumentException(
-                'Le mode de paiement de la caution est invalide.'
-            );
+        if ($modePaiementCaution !== null && !in_array($modePaiementCaution, $modesAutorises, true)) {
+            throw new \InvalidArgumentException('Le mode de paiement de la caution est invalide.');
         }
 
         $this->modePaiementCaution = $modePaiementCaution;
@@ -383,29 +330,15 @@ class StockEmprunt
     public function setMontantRetenu(?string $montantRetenu): static
     {
         if ($montantRetenu !== null) {
-            if (
-                !is_numeric($montantRetenu)
-                || (float) $montantRetenu < 0
-            ) {
-                throw new \InvalidArgumentException(
-                    'Le montant retenu doit être un nombre positif ou nul.'
-                );
+            if (!is_numeric($montantRetenu) || (float) $montantRetenu < 0) {
+                throw new \InvalidArgumentException('Le montant retenu doit être un nombre positif ou nul.');
             }
 
-            if (
-                (float) $montantRetenu > (float) $this->montantCaution
-            ) {
-                throw new \InvalidArgumentException(
-                    'Le montant retenu ne peut pas dépasser la caution initiale.'
-                );
+            if ((float) $montantRetenu > (float) $this->montantCaution) {
+                throw new \InvalidArgumentException('Le montant retenu ne peut pas dépasser la caution initiale.');
             }
 
-            $montantRetenu = number_format(
-                (float) $montantRetenu,
-                2,
-                '.',
-                ''
-            );
+            $montantRetenu = number_format((float) $montantRetenu, 2, '.', '');
         }
 
         $this->montantRetenu = $montantRetenu;
@@ -451,22 +384,16 @@ class StockEmprunt
         ];
 
         if (!in_array($statutDossier, $statutsAutorises, true)) {
-            throw new \InvalidArgumentException(
-                'Le statut du dossier est invalide.'
-            );
+            throw new \InvalidArgumentException('Le statut du dossier est invalide.');
         }
 
         if ($statutDossier === 'Clôturé') {
             if ($this->stockEmpruntObjets->isEmpty()) {
-                throw new \InvalidArgumentException(
-                    'Impossible de clôturer un dossier sans objet.'
-                );
+                throw new \InvalidArgumentException('Impossible de clôturer un dossier sans objet.');
             }
 
             if (!$this->isEntierementRestitue()) {
-                throw new \InvalidArgumentException(
-                    'Impossible de clôturer le dossier : du matériel reste à restituer.'
-                );
+                throw new \InvalidArgumentException('Impossible de clôturer le dossier : du matériel reste à restituer.');
             }
         }
 
@@ -481,14 +408,14 @@ class StockEmprunt
     }
 
     public function setResponsablePretSortie(
-        User $responsablePretSortie
+        User $responsablePretSortie,
     ): static {
         $this->responsablePretSortie = $responsablePretSortie;
 
         return $this;
     }
 
-      public function getCommentaire(): ?string
+    public function getCommentaire(): ?string
     {
         return $this->commentaire;
     }
@@ -527,7 +454,7 @@ class StockEmprunt
     }
 
     public function addStockEmpruntObjet(
-        StockEmpruntObjet $stockEmpruntObjet
+        StockEmpruntObjet $stockEmpruntObjet,
     ): static {
         if (!$this->stockEmpruntObjets->contains($stockEmpruntObjet)) {
             $this->stockEmpruntObjets->add($stockEmpruntObjet);
@@ -538,7 +465,7 @@ class StockEmprunt
     }
 
     public function removeStockEmpruntObjet(
-        StockEmpruntObjet $stockEmpruntObjet
+        StockEmpruntObjet $stockEmpruntObjet,
     ): static {
         // On conserve la ligne pour préserver l'historique des emprunts.
         return $this;

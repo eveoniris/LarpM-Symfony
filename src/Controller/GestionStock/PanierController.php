@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use App\Entity\StockObjet;
@@ -41,7 +43,10 @@ class PanierController extends GestionStockController
         $panier = $this->paniers->trouverEnCours($utilisateur);
         $disponibles = [];
         foreach ($panier?->getLignes() ?? [] as $ligne) {
-            $disponibles[(int) $ligne->getId()] = $this->panierService->disponible($ligne->getObjet());
+            $objet = $ligne->getObjet();
+            if (null !== $objet) {
+                $disponibles[(int) $ligne->getId()] = $this->panierService->disponible($objet);
+            }
         }
 
         return $this->afficher('panier/voir.twig', [
@@ -64,7 +69,7 @@ class PanierController extends GestionStockController
         $objet = $this->charger(StockObjet::class, $id);
         $quantite = (int) $request->request->get('quantite', 1);
         $numero = (string) $objet->getNumero();
-        $this->executer(fn () => $this->panierService->ajouter($this->utilisateur(), $objet, $quantite), 'Objet « '.$numero.' » ajouté au panier.');
+        $this->executer(fn () => $this->panierService->ajouter($this->utilisateur(), $objet, $quantite), 'Objet « ' . $numero . ' » ajouté au panier.');
 
         return $this->redirect($retour, 303);
     }
@@ -123,21 +128,28 @@ class PanierController extends GestionStockController
             return $this->redirectToRoute('gestion_stock.panier.voir', [], 303);
         }
 
-        $form = $this->formulaire($panier, StockExtension::libelleUtilisateur($utilisateur), method_exists($utilisateur, 'getEmail') ? (string) $utilisateur->getEmail() : '');
+        $form = $this->formulaire($panier, StockExtension::libelleUtilisateur($utilisateur), (string) $utilisateur->getEmail());
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
             $lignes = [];
             foreach ($panier->getLignes() as $ligne) {
-                $lignes[(int) $ligne->getId()] = ['royaume' => $d['l'.$ligne->getId().'_royaume'] ?? null, 'groupe' => $d['l'.$ligne->getId().'_groupe'] ?? null, 'transverse' => $d['l'.$ligne->getId().'_transverse'] ?? null, 'raison' => $d['l'.$ligne->getId().'_raison'] ?? null, 'lieu' => $d['l'.$ligne->getId().'_lieu'] ?? null];
+                $lignes[(int) $ligne->getId()] = [
+                    'royaume' => $d['l' . $ligne->getId() . '_royaume'] ?? null,
+                    'groupe' => $d['l' . $ligne->getId() . '_groupe'] ?? null,
+                    'transverse' => $d['l' . $ligne->getId() . '_transverse'] ?? null,
+                    'raison' => $d['l' . $ligne->getId() . '_raison'] ?? null,
+                    'lieu' => $d['l' . $ligne->getId() . '_lieu'] ?? null,
+                ];
             }
             $d['lignes'] = $lignes;
 
             $demande = null;
-            if ($this->executer(function () use ($utilisateur, $d, &$demande): void {
+            $reussi = $this->executer(function () use ($utilisateur, $d, &$demande): void {
                 $demande = $this->panierService->demander($utilisateur, $d);
-            }, 'Votre demande d’emprunt a été envoyée à la logistique.')) {
+            }, 'Votre demande d’emprunt a été envoyée à la logistique.');
+            if ($reussi && null !== $demande) {
                 return $this->redirectToRoute('gestion_stock.panier.demande', ['id' => $demande->getId()], 303);
             }
 
@@ -188,8 +200,8 @@ class PanierController extends GestionStockController
             'commentaire' => $panier->getCommentaire(),
         ];
         foreach ($panier->getLignes() as $ligne) {
-            $donnees['l'.$ligne->getId().'_raison'] = $ligne->getRaisonEmprunt();
-            $donnees['l'.$ligne->getId().'_lieu'] = $ligne->getLieuUtilisation();
+            $donnees['l' . $ligne->getId() . '_raison'] = $ligne->getRaisonEmprunt();
+            $donnees['l' . $ligne->getId() . '_lieu'] = $ligne->getLieuUtilisation();
         }
 
         // Trois menus déroulants facultatifs : Royaume (territoires), Groupe, Groupe transversal.
@@ -200,10 +212,14 @@ class PanierController extends GestionStockController
             'transverse' => 'Groupe transversal (Facultatif)',
         ];
         $champ = static fn (string $cle, array $listes, array $menus): array => [
-            'label' => $menus[$cle], 'required' => false, 'choices' => array_combine($listes[$cle], $listes[$cle]), 'placeholder' => '— Aucun —',
+            'label' => $menus[$cle],
+            'required' => false,
+            'choices' => array_combine($listes[$cle], $listes[$cle]),
+            'placeholder' => '— Aucun —',
         ];
 
-        $b = $this->createFormBuilder($donnees)
+        $b = $this
+            ->createFormBuilder($donnees)
             ->add('nomEmprunteur', TextType::class, ['label' => 'Nom et prénom de l’emprunteur', 'required' => true])
             ->add('telephone', TextType::class, ['label' => 'Téléphone', 'required' => true])
             ->add('email', TextType::class, ['label' => 'Adresse e-mail (pour les relances)', 'required' => false])
@@ -214,19 +230,34 @@ class PanierController extends GestionStockController
             ->add('royaume', ChoiceType::class, $champ('royaume', $listes, $menus))
             ->add('groupe', ChoiceType::class, $champ('groupe', $listes, $menus))
             ->add('transverse', ChoiceType::class, $champ('transverse', $listes, $menus))
-            ->add('raisonEmprunt', TextareaType::class, ['label' => 'Raison de l’emprunt', 'required' => false, 'attr' => ['rows' => 3], 'help' => 'Motif : S’il y a lieu, nom de l’instance. Indiquez l’usage en jeu, prêt pour un événement extérieur, réparation externe, prêt à un autre GN, etc.'])
-            ->add('lieuUtilisation', TextareaType::class, ['label' => 'Lieu d’utilisation', 'required' => false, 'attr' => ['rows' => 3], 'help' => 'Essentiel à la logistique pour préparer la livraison, en particulier pour la mise en place d’un LH avec de nombreuses demandes.']);
+            ->add('raisonEmprunt', TextareaType::class, [
+                'label' => 'Raison de l’emprunt',
+                'required' => false,
+                'attr' => ['rows' => 3],
+                'help' => 'Motif : S’il y a lieu, nom de l’instance. Indiquez l’usage en jeu, prêt pour un événement extérieur, réparation externe, prêt à un autre GN, etc.',
+            ])
+            ->add('lieuUtilisation', TextareaType::class, [
+                'label' => 'Lieu d’utilisation',
+                'required' => false,
+                'attr' => ['rows' => 3],
+                'help' => 'Essentiel à la logistique pour préparer la livraison, en particulier pour la mise en place d’un LH avec de nombreuses demandes.',
+            ]);
 
         foreach ($panier->getLignes() as $ligne) {
             foreach (array_keys($menus) as $cle) {
-                $b->add('l'.$ligne->getId().'_'.$cle, ChoiceType::class, $champ($cle, $listes, $menus));
+                $b->add('l' . $ligne->getId() . '_' . $cle, ChoiceType::class, $champ($cle, $listes, $menus));
             }
-            $b->add('l'.$ligne->getId().'_raison', TextareaType::class, ['label' => 'Raison de l’emprunt', 'required' => false, 'attr' => ['rows' => 2]]);
-            $b->add('l'.$ligne->getId().'_lieu', TextareaType::class, ['label' => 'Lieu d’utilisation', 'required' => false, 'attr' => ['rows' => 2]]);
+            $b->add('l' . $ligne->getId() . '_raison', TextareaType::class, ['label' => 'Raison de l’emprunt', 'required' => false, 'attr' => ['rows' => 2]]);
+            $b->add('l' . $ligne->getId() . '_lieu', TextareaType::class, ['label' => 'Lieu d’utilisation', 'required' => false, 'attr' => ['rows' => 2]]);
         }
 
         return $b
-            ->add('commentaire', TextareaType::class, ['label' => 'Commentaire (facultatif)', 'required' => false, 'attr' => ['rows' => 2], 'help' => 'Donnez des détails sur le but du projet ou des effets désirés (Ex : éclairage vert pour une ambiance de zombie).'])
+            ->add('commentaire', TextareaType::class, [
+                'label' => 'Commentaire (facultatif)',
+                'required' => false,
+                'attr' => ['rows' => 2],
+                'help' => 'Donnez des détails sur le but du projet ou des effets désirés (Ex : éclairage vert pour une ambiance de zombie).',
+            ])
             ->add('envoyer', SubmitType::class, ['label' => 'Envoyer la demande à la logistique'])
             ->getForm();
     }

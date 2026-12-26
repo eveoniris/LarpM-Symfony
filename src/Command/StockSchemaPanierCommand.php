@@ -17,8 +17,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'app:stock:schema-panier', description: 'Verifie la presence des tables du panier d\'emprunt (lecture seule).')]
 final class StockSchemaPanierCommand extends Command
 {
-    public function __construct(private readonly Connection $connexion)
-    {
+    public function __construct(
+        private readonly Connection $connexion,
+    ) {
         parent::__construct();
     }
 
@@ -30,7 +31,13 @@ final class StockSchemaPanierCommand extends Command
                 $manque[] = "table $t";
             }
         }
-        foreach ([['stock_emprunt', 'memes_raison_et_lieu'], ['stock_emprunt', 'responsable_sortie_nom'], ['stock_emprunt_objet', 'raison_emprunt'], ['stock_emprunt_objet', 'lieu_utilisation']] as [$t, $c]) {
+        $colonnes = [
+            ['stock_emprunt',       'memes_raison_et_lieu'],
+            ['stock_emprunt',       'responsable_sortie_nom'],
+            ['stock_emprunt_objet', 'raison_emprunt'],
+            ['stock_emprunt_objet', 'lieu_utilisation'],
+        ];
+        foreach ($colonnes as [$t, $c]) {
             if ((int) $this->connexion->fetchOne('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$t, $c]) < 1) {
                 $manque[] = "colonne $t.$c";
             }

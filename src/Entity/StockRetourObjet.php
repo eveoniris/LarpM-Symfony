@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockRetourObjetRepository;
@@ -64,9 +66,7 @@ class StockRetourObjet
     public function setQuantite(int $quantite): static
     {
         if ($quantite <= 0) {
-            throw new \InvalidArgumentException(
-                'La quantité restituée doit être supérieure à zéro.'
-            );
+            throw new \InvalidArgumentException('La quantité restituée doit être supérieure à zéro.');
         }
 
         $this->quantite = $quantite;
@@ -82,9 +82,7 @@ class StockRetourObjet
     public function setEtatReception(string $etatReception): static
     {
         if (!in_array($etatReception, self::ETATS_AUTORISES, true)) {
-            throw new \InvalidArgumentException(
-                'L’état de réception indiqué n’est pas autorisé.'
-            );
+            throw new \InvalidArgumentException('L’état de réception indiqué n’est pas autorisé.');
         }
 
         $this->etatReception = $etatReception;
@@ -94,21 +92,14 @@ class StockRetourObjet
 
     public function estRetourPhysique(): bool
     {
-        return in_array(
-            $this->etatReception,
-            ['Bon état', 'Abîmé réparable'],
-            true
-        );
+        return in_array($this->etatReception, ['Bon état', 'Abîmé réparable'], true);
     }
 
     public function estRegularisation(): bool
     {
-        return in_array(
-            $this->etatReception,
-            ['Vendu', 'Détruit', 'Perdu'],
-            true
-        );
+        return in_array($this->etatReception, ['Vendu', 'Détruit', 'Perdu'], true);
     }
+
     public function getRetour(): ?StockRetour
     {
         return $this->retour;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockObjetRepository;
@@ -94,19 +96,13 @@ class StockObjet
     /**
      * @var Collection<int, StockTag>
      */
-    #[ORM\ManyToMany(
-        targetEntity: StockTag::class,
-        inversedBy: 'stockObjets'
-    )]
+    #[ORM\ManyToMany(targetEntity: StockTag::class, inversedBy: 'stockObjets')]
     private Collection $tags;
 
     /**
      * @var Collection<int, StockEmpruntObjet>
      */
-    #[ORM\OneToMany(
-        targetEntity: StockEmpruntObjet::class,
-        mappedBy: 'objet'
-    )]
+    #[ORM\OneToMany(targetEntity: StockEmpruntObjet::class, mappedBy: 'objet')]
     private Collection $stockEmpruntObjets;
 
     /**
@@ -143,9 +139,7 @@ class StockObjet
     public function setNumero(string $numero): static
     {
         if (trim($numero) === '') {
-            throw new \InvalidArgumentException(
-                'Le numéro d’inventaire est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le numéro d’inventaire est obligatoire.');
         }
 
         // Le numéro est conservé exactement comme il a été saisi.
@@ -163,9 +157,7 @@ class StockObjet
     public function setNom(string $nom): static
     {
         if (trim($nom) === '') {
-            throw new \InvalidArgumentException(
-                'Le nom de l’objet est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le nom de l’objet est obligatoire.');
         }
 
         $this->nom = $nom;
@@ -181,9 +173,7 @@ class StockObjet
     public function setNature(string $nature): static
     {
         if (!in_array($nature, self::NATURES_AUTORISEES, true)) {
-            throw new \InvalidArgumentException(
-                'La nature doit être HRP, RP ou ODJ.'
-            );
+            throw new \InvalidArgumentException('La nature doit être HRP, RP ou ODJ.');
         }
 
         $this->nature = $nature;
@@ -221,15 +211,10 @@ class StockObjet
     }
 
     public function setLocalisation(
-        StockLocalisation $localisation
+        StockLocalisation $localisation,
     ): static {
-        if (
-            $this->rangement !== null
-            && $localisation !== $this->rangement->getLocalisation()
-        ) {
-            throw new \InvalidArgumentException(
-                'La nouvelle localisation ne correspond pas au rangement actuel de cet objet.'
-            );
+        if ($this->rangement !== null && $localisation !== $this->rangement->getLocalisation()) {
+            throw new \InvalidArgumentException('La nouvelle localisation ne correspond pas au rangement actuel de cet objet.');
         }
 
         $this->localisation = $localisation;
@@ -243,16 +228,10 @@ class StockObjet
     }
 
     public function setRangement(
-        ?StockRangement $rangement
+        ?StockRangement $rangement,
     ): static {
-        if (
-            $rangement !== null
-            && $this->localisation !== null
-            && $rangement->getLocalisation() !== $this->localisation
-        ) {
-            throw new \InvalidArgumentException(
-                'Le rangement sélectionné ne correspond pas à la localisation de cet objet.'
-            );
+        if ($rangement !== null && $this->localisation !== null && $rangement->getLocalisation() !== $this->localisation) {
+            throw new \InvalidArgumentException('Le rangement sélectionné ne correspond pas à la localisation de cet objet.');
         }
 
         $this->rangement = $rangement;
@@ -280,18 +259,11 @@ class StockObjet
     public function setStatut(string $statut): static
     {
         if (!in_array($statut, self::STATUTS_AUTORISES, true)) {
-            throw new \InvalidArgumentException(
-                'Le statut doit être En stock, Emprunté ou Hors stock.'
-            );
+            throw new \InvalidArgumentException('Le statut doit être En stock, Emprunté ou Hors stock.');
         }
 
-        if (
-            $statut === 'Hors stock'
-            && $this->getQuantiteEmpruntee() > 0
-        ) {
-            throw new \InvalidArgumentException(
-                'Impossible de mettre cet objet hors stock tant que des exemplaires sont empruntés.'
-            );
+        if ($statut === 'Hors stock' && $this->getQuantiteEmpruntee() > 0) {
+            throw new \InvalidArgumentException('Impossible de mettre cet objet hors stock tant que des exemplaires sont empruntés.');
         }
 
         $this->statut = $statut;
@@ -307,9 +279,7 @@ class StockObjet
     public function setEtat(string $etat): static
     {
         if (!in_array($etat, self::ETATS_AUTORISES, true)) {
-            throw new \InvalidArgumentException(
-                'L’état renseigné n’est pas autorisé.'
-            );
+            throw new \InvalidArgumentException('L’état renseigné n’est pas autorisé.');
         }
 
         $this->etat = $etat;
@@ -337,9 +307,7 @@ class StockObjet
     public function setProprietaire(string $proprietaire): static
     {
         if (trim($proprietaire) === '') {
-            throw new \InvalidArgumentException(
-                'Le propriétaire est obligatoire.'
-            );
+            throw new \InvalidArgumentException('Le propriétaire est obligatoire.');
         }
 
         $this->proprietaire = $proprietaire;
@@ -359,15 +327,11 @@ class StockObjet
     public function retirerQuantiteRegularisee(int $quantite): static
     {
         if ($quantite <= 0) {
-            throw new \InvalidArgumentException(
-                'La quantité à régulariser doit être supérieure à zéro.'
-            );
+            throw new \InvalidArgumentException('La quantité à régulariser doit être supérieure à zéro.');
         }
 
         if ($this->nombre === null || $quantite > $this->nombre) {
-            throw new \InvalidArgumentException(
-                'La quantité à régulariser dépasse le stock physique.'
-            );
+            throw new \InvalidArgumentException('La quantité à régulariser dépasse le stock physique.');
         }
 
         $this->nombre -= $quantite;
@@ -378,18 +342,15 @@ class StockObjet
 
         return $this;
     }
+
     public function setNombre(int $nombre): static
     {
         if ($nombre < 0) {
-            throw new \InvalidArgumentException(
-                'Le nombre ne peut pas etre negatif.'
-            );
+            throw new \InvalidArgumentException('Le nombre ne peut pas etre negatif.');
         }
 
         if ($nombre < $this->getQuantiteEmpruntee()) {
-            throw new \InvalidArgumentException(
-                'Le nombre ne peut pas etre inferieur a la quantite actuellement empruntee.'
-            );
+            throw new \InvalidArgumentException('Le nombre ne peut pas etre inferieur a la quantite actuellement empruntee.');
         }
 
         $ancienNombre = $this->nombre;
@@ -417,10 +378,7 @@ class StockObjet
             $retournee = $ligneEmprunt->getQuantiteRetournee();
             $regularisee = $ligneEmprunt->getQuantiteRegularisee();
 
-            $quantiteEmpruntee += max(
-                0,
-                $empruntee - $retournee - $regularisee
-            );
+            $quantiteEmpruntee += max(0, $empruntee - $retournee - $regularisee);
         }
 
         return $quantiteEmpruntee;
@@ -435,10 +393,7 @@ class StockObjet
             return 0;
         }
 
-        return max(
-            0,
-            ($this->nombre ?? 0) - $this->getQuantiteEmpruntee()
-        );
+        return max(0, ($this->nombre ?? 0) - $this->getQuantiteEmpruntee());
     }
 
     /**
@@ -481,9 +436,7 @@ class StockObjet
         ];
 
         if (!in_array($unite, $unitesAutorisees, true)) {
-            throw new \InvalidArgumentException(
-                'L’unité doit être U, Litre, Kg ou Mètre.'
-            );
+            throw new \InvalidArgumentException('L’unité doit être U, Litre, Kg ou Mètre.');
         }
 
         $this->unite = $unite;
@@ -509,7 +462,7 @@ class StockObjet
     }
 
     public function setLastStock(
-        ?\DateTimeImmutable $lastStock
+        ?\DateTimeImmutable $lastStock,
     ): static {
         $this->lastStock = $lastStock;
 
@@ -522,7 +475,7 @@ class StockObjet
     }
 
     public function setCreationDate(
-        \DateTimeImmutable $creationDate
+        \DateTimeImmutable $creationDate,
     ): static {
         $this->creationDate = $creationDate;
 
@@ -562,7 +515,7 @@ class StockObjet
     }
 
     public function addStockEmpruntObjet(
-        StockEmpruntObjet $stockEmpruntObjet
+        StockEmpruntObjet $stockEmpruntObjet,
     ): static {
         if (!$this->stockEmpruntObjets->contains($stockEmpruntObjet)) {
             $this->stockEmpruntObjets->add($stockEmpruntObjet);
@@ -573,7 +526,7 @@ class StockObjet
     }
 
     public function removeStockEmpruntObjet(
-        StockEmpruntObjet $stockEmpruntObjet
+        StockEmpruntObjet $stockEmpruntObjet,
     ): static {
         // On conserve les lignes d'emprunt pour préserver l'historique.
         return $this;
@@ -597,11 +550,11 @@ class StockObjet
         return $this;
     }
 
-public function removeStockMouvement(StockMouvement $stockMouvement): static
-{
-    // Les mouvements sont conservés pour préserver l'historique.
-    return $this;
-}
+    public function removeStockMouvement(StockMouvement $stockMouvement): static
+    {
+        // Les mouvements sont conservés pour préserver l'historique.
+        return $this;
+    }
 
     /**
      * @return Collection<int, StockMouvement>
@@ -621,10 +574,9 @@ public function removeStockMouvement(StockMouvement $stockMouvement): static
         return $this;
     }
 
-public function removeStockMouvementsDestination(StockMouvement $stockMouvementsDestination): static
-{
-    // Les mouvements sont conservés pour préserver l'historique.
-    return $this;
-}
-
+    public function removeStockMouvementsDestination(StockMouvement $stockMouvementsDestination): static
+    {
+        // Les mouvements sont conservés pour préserver l'historique.
+        return $this;
+    }
 }

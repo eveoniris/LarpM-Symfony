@@ -80,9 +80,15 @@ final class StockVerificationEcransCommand extends Command
         }
 
         $controleurs = [
-            AccueilController::class => $this->accueil, ObjetController::class => $this->objetCtrl, TagController::class => $this->tagCtrl,
-            LocalisationController::class => $this->locCtrl, EmpruntController::class => $this->empruntCtrl, MouvementController::class => $this->mouvementCtrl,
-            PanierController::class => $this->panierCtrl, DemandeController::class => $this->demandeCtrl, DossierDemandeController::class => $this->dossierDemandeCtrl,
+            AccueilController::class => $this->accueil,
+            ObjetController::class => $this->objetCtrl,
+            TagController::class => $this->tagCtrl,
+            LocalisationController::class => $this->locCtrl,
+            EmpruntController::class => $this->empruntCtrl,
+            MouvementController::class => $this->mouvementCtrl,
+            PanierController::class => $this->panierCtrl,
+            DemandeController::class => $this->demandeCtrl,
+            DossierDemandeController::class => $this->dossierDemandeCtrl,
         ];
         $session = new Session(new MockArraySessionStorage());
         $requete = Request::create('/gestion-stock');
@@ -131,33 +137,41 @@ final class StockVerificationEcransCommand extends Command
             // Droits selon le rôle : administrateur du stock, responsable de localisation, scénariste, sans rôle.
             $codeLoc = (string) $donnees['loc']->getCode();
             $objetLoc = $donnees['objet'];
-            $autreLoc = $this->localisations->creer('Droits '.$codeLoc, 'zg'.strtolower(substr($codeLoc, -4)));
+            $autreLoc = $this->localisations->creer('Droits ' . $codeLoc, 'zg' . strtolower(substr($codeLoc, -4)));
+            $accord = static fn (bool $droit): string => $droit ? 'accordée' : 'refusée';
             $cas = [
                 ['Administrateur du stock', ['ROLE_STOCK_ADMIN'], ['STOCK_ADMIN' => true, 'STOCK_LOGISTIQUE' => true, 'STOCK_LIRE' => true, 'STOCK_EMPRUNTER' => true], true, true],
-                ['Responsable de la localisation', [\App\Service\StockAcces::roleDeLocalisation($codeLoc)], ['STOCK_ADMIN' => false, 'STOCK_LOGISTIQUE' => true, 'STOCK_LIRE' => true, 'STOCK_EMPRUNTER' => true], true, false],
+                [
+                    'Responsable de la localisation',
+                    [\App\Service\StockAcces::roleDeLocalisation($codeLoc)],
+                    ['STOCK_ADMIN' => false, 'STOCK_LOGISTIQUE' => true, 'STOCK_LIRE' => true, 'STOCK_EMPRUNTER' => true],
+                    true,
+                    false,
+                ],
                 ['Scénariste', ['ROLE_SCENARISTE'], ['STOCK_ADMIN' => false, 'STOCK_LOGISTIQUE' => false, 'STOCK_LIRE' => true, 'STOCK_EMPRUNTER' => true], false, false],
                 ['Ancien rôle ROLE_STOCK (ancien module)', ['ROLE_STOCK'], ['STOCK_ADMIN' => false, 'STOCK_LOGISTIQUE' => false, 'STOCK_LIRE' => false, 'STOCK_EMPRUNTER' => false], false, false],
             ];
             foreach ($cas as [$nom, $roles, $attendus, $modifieSien, $modifieAutre]) {
                 $jetons->setToken(new UsernamePasswordToken($utilisateur, 'main', $roles));
                 foreach ($attendus as $attribut => $attendu) {
-                    $this->verifier($io, $attendu === $this->autorisation->isGranted($attribut), $nom.' : '.$attribut.' '.($attendu ? 'accordé' : 'refusé'));
+                    $this->verifier($io, $attendu === $this->autorisation->isGranted($attribut), $nom . ' : ' . $attribut . ' ' . ($attendu ? 'accordé' : 'refusé'));
                 }
-                $this->verifier($io, $modifieSien === $this->autorisation->isGranted('STOCK_MODIFIER', $objetLoc), $nom.' : modification d’un objet de sa localisation '.($modifieSien ? 'accordée' : 'refusée'));
-                $this->verifier($io, $modifieAutre === $this->autorisation->isGranted('STOCK_MODIFIER', $autreLoc), $nom.' : modification d’une autre localisation '.($modifieAutre ? 'accordée' : 'refusée'));
+                $this->verifier($io, $modifieSien === $this->autorisation->isGranted('STOCK_MODIFIER', $objetLoc), $nom . ' : modification d’un objet de sa localisation ' . $accord($modifieSien));
+                $this->verifier($io, $modifieAutre === $this->autorisation->isGranted('STOCK_MODIFIER', $autreLoc), $nom . ' : modification d’une autre localisation ' . $accord($modifieAutre));
             }
 
             // Affichage des écrans de lecture avec les droits réduits (les gabarits ne doivent pas planter).
             foreach ([['Responsable de localisation', [\App\Service\StockAcces::roleDeLocalisation($codeLoc)]], ['Scénariste', ['ROLE_SCENARISTE']]] as [$nomRole, $rolesTest]) {
                 $jetons->setToken(new UsernamePasswordToken($utilisateur, 'main', $rolesTest));
-                foreach ([
+                $lectures = [
                     ['Accueil', AccueilController::class, 'accueil', []],
                     ['Liste des objets', ObjetController::class, 'liste', [$requete]],
                     ['Fiche objet', ObjetController::class, 'fiche', [$requete, $donnees['objet']]],
                     ['Liste des étiquettes', TagController::class, 'liste', []],
                     ['Panier d’emprunt', PanierController::class, 'voir', []],
-                ] as [$nom, $classe, $methode, $arguments]) {
-                    $this->afficherPage($io, $controleurs, $nomRole.' : '.$nom, $classe, $methode, $arguments);
+                ];
+                foreach ($lectures as [$nom, $classe, $methode, $arguments]) {
+                    $this->afficherPage($io, $controleurs, $nomRole . ' : ' . $nom, $classe, $methode, $arguments);
                 }
             }
             $jetons->setToken(new UsernamePasswordToken($utilisateur, 'main', array_merge($utilisateur->getRoles(), ['ROLE_STOCK_ADMIN'])));
@@ -172,8 +186,12 @@ final class StockVerificationEcransCommand extends Command
                 $this->afficherPage($io, $controleurs, $nom, $classe, $methode, $arguments);
             }
             $demande = $this->paniers->demander($utilisateur, [
-                'nomEmprunteur' => 'Testeur', 'telephone' => '0600000000', 'dateRetourPrevue' => new \DateTimeImmutable('+5 days'),
-                'memesRaisonEtLieu' => true, 'raisonEmprunt' => 'Test', 'lieuUtilisation' => 'Ici',
+                'nomEmprunteur' => 'Testeur',
+                'telephone' => '0600000000',
+                'dateRetourPrevue' => new \DateTimeImmutable('+5 days'),
+                'memesRaisonEtLieu' => true,
+                'raisonEmprunt' => 'Test',
+                'lieuUtilisation' => 'Ici',
             ]);
             $demandePages = [
                 ['Demande (vue emprunteur)', PanierController::class, 'demande', [$demande]],
@@ -185,7 +203,7 @@ final class StockVerificationEcransCommand extends Command
                 $this->afficherPage($io, $controleurs, $nom, $classe, $methode, $arguments);
             }
         } catch (\Throwable $e) {
-            $this->verifier($io, false, 'Préparation des écrans impossible', $e::class.' : '.$e->getMessage());
+            $this->verifier($io, false, 'Préparation des écrans impossible', $e::class . ' : ' . $e->getMessage());
         } finally {
             $jetons->setToken(null);
         }
@@ -199,27 +217,41 @@ final class StockVerificationEcransCommand extends Command
     private function preparer(User $utilisateur): array
     {
         $s = strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-        $loc = $this->localisations->creer('Écran '.$s, 'ze'.$s);
+        $loc = $this->localisations->creer('Écran ' . $s, 'ze' . $s);
         $rg = $this->rangements->creer($loc, 'Rangement', 'e1');
-        $tag = $this->tags->creer('ZZ Écran '.$s);
+        $tag = $this->tags->creer('ZZ Écran ' . $s);
         $this->responsables->affecter($loc, $utilisateur);
         $objet = $this->objets->creer([
-            'numero' => 'LOG-ZE'.$s.'-E0001', 'nom' => 'Objet écran', 'nature' => 'HRP', 'localisation' => $loc, 'rangement' => $rg,
-            'etat' => 'Bon état', 'proprietaire' => 'Test', 'nombre' => 5, 'unite' => 'U', 'empruntable' => true,
-        ], [$tag->getId()]);
-        $autre = $this->localisations->creer('Écran bis '.$s, 'zf'.$s);
-        $this->transferts->transferer($objet, 1, $autre, null, $utilisateur, 'LOG-ZF'.$s.'-E0002');
+            'numero' => 'LOG-ZE' . $s . '-E0001',
+            'nom' => 'Objet écran',
+            'nature' => 'HRP',
+            'localisation' => $loc,
+            'rangement' => $rg,
+            'etat' => 'Bon état',
+            'proprietaire' => 'Test',
+            'nombre' => 5,
+            'unite' => 'U',
+            'empruntable' => true,
+        ], [(int) $tag->getId()]);
+        $autre = $this->localisations->creer('Écran bis ' . $s, 'zf' . $s);
+        $this->transferts->transferer($objet, 1, $autre, null, $utilisateur, 'LOG-ZF' . $s . '-E0002');
 
         $emprunt = (new StockEmprunt())->setDateEmprunt(new \DateTimeImmutable('today'));
-        $emprunt->setNumeroDossier('ZE-'.$s)->setNomEmprunteur('Testeur')->setTelephone('0600000000')
-            ->setRaisonEmprunt('Test')->setLieuUtilisation('Ici')->setMontantCaution('10.00');
+        $emprunt
+            ->setNumeroDossier('ZE-' . $s)
+            ->setNomEmprunteur('Testeur')
+            ->setTelephone('0600000000')
+            ->setRaisonEmprunt('Test')
+            ->setLieuUtilisation('Ici')
+            ->setMontantCaution('10.00');
         $dossier = $this->dossiers->creerDossier($emprunt, $utilisateur, [['objet' => $objet, 'quantite' => 2]]);
 
         return compact('loc', 'rg', 'tag', 'objet', 'dossier');
     }
 
     /**
-     * @param list<mixed> $arguments
+     * @param array<class-string, object> $controleurs
+     * @param list<mixed>                 $arguments
      */
     private function afficherPage(SymfonyStyle $io, array $controleurs, string $nom, string $classe, string $methode, array $arguments): void
     {
@@ -236,9 +268,9 @@ final class StockVerificationEcransCommand extends Command
             }
 
             $ok = 200 === $reponse->getStatusCode() && '' !== trim((string) $reponse->getContent());
-            $this->verifier($io, $ok, $nom, 'code HTTP '.$reponse->getStatusCode());
+            $this->verifier($io, $ok, $nom, 'code HTTP ' . $reponse->getStatusCode());
         } catch (\Throwable $e) {
-            $this->verifier($io, false, $nom, $e::class.' : '.mb_substr($e->getMessage(), 0, 300));
+            $this->verifier($io, false, $nom, $e::class . ' : ' . mb_substr($e->getMessage(), 0, 300));
         }
     }
 }

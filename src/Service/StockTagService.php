@@ -63,7 +63,11 @@ final readonly class StockTagService
             ->getSingleScalarResult();
 
         if ($nombre > 0) {
-            throw new \InvalidArgumentException(sprintf('Impossible de supprimer l’étiquette « %s » : %d objet(s) l’utilisent. Retirez-la de ces objets, ou décochez « Active » pour ne plus la proposer.', $tag->getNom(), $nombre));
+            throw new \InvalidArgumentException(sprintf(
+                'Impossible de supprimer l’étiquette « %s » : %d objet(s) l’utilisent. Retirez-la de ces objets, ou décochez « Active » pour ne plus la proposer.',
+                $tag->getNom(),
+                $nombre,
+            ));
         }
 
         $this->entityManager->remove($tag);

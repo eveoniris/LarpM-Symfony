@@ -23,14 +23,12 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *
  * À planifier une fois par jour (cron) : docker compose exec -T webserver php bin/console app:stock:maj-retards
  */
-#[AsCommand(
-    name: 'app:stock:maj-retards',
-    description: 'Met à jour le statut « En retard » des dossiers d\'emprunt du nouveau module stock'
-)]
+#[AsCommand(name: 'app:stock:maj-retards', description: 'Met à jour le statut « En retard » des dossiers d\'emprunt du nouveau module stock')]
 final class StockMajRetardsCommand extends Command
 {
-    public function __construct(private readonly EntityManagerInterface $em)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+    ) {
         parent::__construct();
     }
 
@@ -45,19 +43,17 @@ final class StockMajRetardsCommand extends Command
         $simulation = (bool) $input->getOption('dry-run');
         $aujourdhui = new \DateTimeImmutable('today');
 
-        $idsRetard = $this->em->createQuery(
-            'SELECT e.id FROM ' . StockEmprunt::class . ' e
-             WHERE e.statutDossier = :statut AND e.dateRetourPrevue IS NOT NULL AND e.dateRetourPrevue < :aujourdhui'
-        )
+        $idsRetard = $this->em
+            ->createQuery('SELECT e.id FROM ' . StockEmprunt::class . ' e
+             WHERE e.statutDossier = :statut AND e.dateRetourPrevue IS NOT NULL AND e.dateRetourPrevue < :aujourdhui')
             ->setParameter('statut', 'En cours')
             ->setParameter('aujourdhui', $aujourdhui, Types::DATE_IMMUTABLE)
             ->getScalarResult();
         $idsRetard = array_column($idsRetard, 'id');
 
-        $idsRetablir = $this->em->createQuery(
-            'SELECT e.id FROM ' . StockEmprunt::class . ' e
-             WHERE e.statutDossier = :statut AND (e.dateRetourPrevue IS NULL OR e.dateRetourPrevue >= :aujourdhui)'
-        )
+        $idsRetablir = $this->em
+            ->createQuery('SELECT e.id FROM ' . StockEmprunt::class . ' e
+             WHERE e.statutDossier = :statut AND (e.dateRetourPrevue IS NULL OR e.dateRetourPrevue >= :aujourdhui)')
             ->setParameter('statut', 'En retard')
             ->setParameter('aujourdhui', $aujourdhui, Types::DATE_IMMUTABLE)
             ->getScalarResult();
@@ -72,7 +68,11 @@ final class StockMajRetardsCommand extends Command
         }
 
         $modifies = 0;
-        foreach ([['En cours', 'En retard', $idsRetard], ['En retard', 'En cours', $idsRetablir]] as [$ancien, $nouveau, $ids]) {
+        $passages = [
+            ['En cours',  'En retard', $idsRetard],
+            ['En retard', 'En cours',  $idsRetablir],
+        ];
+        foreach ($passages as [$ancien, $nouveau, $ids]) {
             foreach ($ids as $id) {
                 $modifies += $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($id, $ancien, $nouveau, $aujourdhui): int {
                     $emprunt = $em->find(StockEmprunt::class, $id, LockMode::PESSIMISTIC_WRITE);

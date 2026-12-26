@@ -79,6 +79,6 @@ final class StockExtension extends AbstractExtension
             }
         }
 
-        return method_exists($utilisateur, 'getId') ? '#'.$utilisateur->getId() : '—';
+        return method_exists($utilisateur, 'getId') ? '#' . $utilisateur->getId() : '—';
     }
 }

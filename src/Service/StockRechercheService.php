@@ -61,13 +61,13 @@ final readonly class StockRechercheService
         };
 
         return [
-            'objets' => $compter('SELECT COUNT(o.id) FROM '.StockObjet::class.' o'),
-            'horsStock' => $compter('SELECT COUNT(o.id) FROM '.StockObjet::class.' o WHERE o.statut = :s', ['s' => 'Hors stock']),
-            'localisations' => $compter('SELECT COUNT(l.id) FROM '.StockLocalisation::class.' l WHERE l.actif = true'),
-            'tags' => $compter('SELECT COUNT(t.id) FROM '.StockTag::class.' t WHERE t.actif = true'),
-            'empruntsEnCours' => $compter('SELECT COUNT(e.id) FROM '.StockEmprunt::class.' e WHERE e.statutDossier = :s', ['s' => 'En cours']),
-            'empruntsEnRetard' => $compter('SELECT COUNT(e.id) FROM '.StockEmprunt::class.' e WHERE e.statutDossier = :s', ['s' => 'En retard']),
-            'empruntsLitige' => $compter('SELECT COUNT(e.id) FROM '.StockEmprunt::class.' e WHERE e.statutDossier = :s', ['s' => 'Litige']),
+            'objets' => $compter('SELECT COUNT(o.id) FROM ' . StockObjet::class . ' o'),
+            'horsStock' => $compter('SELECT COUNT(o.id) FROM ' . StockObjet::class . ' o WHERE o.statut = :s', ['s' => 'Hors stock']),
+            'localisations' => $compter('SELECT COUNT(l.id) FROM ' . StockLocalisation::class . ' l WHERE l.actif = true'),
+            'tags' => $compter('SELECT COUNT(t.id) FROM ' . StockTag::class . ' t WHERE t.actif = true'),
+            'empruntsEnCours' => $compter('SELECT COUNT(e.id) FROM ' . StockEmprunt::class . ' e WHERE e.statutDossier = :s', ['s' => 'En cours']),
+            'empruntsEnRetard' => $compter('SELECT COUNT(e.id) FROM ' . StockEmprunt::class . ' e WHERE e.statutDossier = :s', ['s' => 'En retard']),
+            'empruntsLitige' => $compter('SELECT COUNT(e.id) FROM ' . StockEmprunt::class . ' e WHERE e.statutDossier = :s', ['s' => 'Litige']),
         ];
     }
 
@@ -76,8 +76,10 @@ final readonly class StockRechercheService
      */
     public function derniersObjets(int $limite = 8): array
     {
-        return $this->entityManager->createQuery('SELECT o FROM '.StockObjet::class.' o ORDER BY o.id DESC')
-            ->setMaxResults($limite)->getResult();
+        return $this->entityManager
+            ->createQuery('SELECT o FROM ' . StockObjet::class . ' o ORDER BY o.id DESC')
+            ->setMaxResults($limite)
+            ->getResult();
     }
 
     /**
@@ -87,9 +89,11 @@ final readonly class StockRechercheService
      */
     public function dossiersASurveiller(int $limite = 10): array
     {
-        return $this->entityManager->createQuery('SELECT e FROM '.StockEmprunt::class.' e WHERE e.statutDossier IN (:s) ORDER BY e.dateRetourPrevue ASC')
+        return $this->entityManager
+            ->createQuery('SELECT e FROM ' . StockEmprunt::class . ' e WHERE e.statutDossier IN (:s) ORDER BY e.dateRetourPrevue ASC')
             ->setParameter('s', ['En retard', 'Litige'])
-            ->setMaxResults($limite)->getResult();
+            ->setMaxResults($limite)
+            ->getResult();
     }
 
     /**
@@ -109,10 +113,12 @@ final readonly class StockRechercheService
         $page = min(max(1, $page), $pages);
 
         /** @var list<StockObjet> $objets */
-        $objets = $qb->orderBy('o.numero', 'ASC')
+        $objets = $qb
+            ->orderBy('o.numero', 'ASC')
             ->setFirstResult(($page - 1) * self::PAR_PAGE)
             ->setMaxResults(self::PAR_PAGE)
-            ->getQuery()->getResult();
+            ->getQuery()
+            ->getResult();
 
         $empruntees = $this->objetRepository->getQuantitesEmpruntees(array_map(static fn (StockObjet $o): int => (int) $o->getId(), $objets));
 
@@ -156,9 +162,10 @@ final readonly class StockRechercheService
      */
     public function mouvementsObjet(StockObjet $objet): array
     {
-        return $this->entityManager->createQuery(
-            'SELECT m FROM '.StockMouvement::class.' m WHERE m.objetOrigine = :o OR m.objetDestination = :o ORDER BY m.dateMouvement DESC, m.id DESC'
-        )->setParameter('o', $objet)->getResult();
+        return $this->entityManager
+            ->createQuery('SELECT m FROM ' . StockMouvement::class . ' m WHERE m.objetOrigine = :o OR m.objetDestination = :o ORDER BY m.dateMouvement DESC, m.id DESC')
+            ->setParameter('o', $objet)
+            ->getResult();
     }
 
     /**
@@ -168,7 +175,8 @@ final readonly class StockRechercheService
      */
     public function rechercherMouvements(?string $texte, int $page): array
     {
-        $qb = $this->entityManager->createQueryBuilder()
+        $qb = $this->entityManager
+            ->createQueryBuilder()
             ->select('m', 'oo', 'od', 'lo', 'ld')
             ->from(StockMouvement::class, 'm')
             ->join('m.objetOrigine', 'oo')
@@ -179,7 +187,7 @@ final readonly class StockRechercheService
         $texte = null === $texte ? '' : mb_strtolower(trim($texte));
         if ('' !== $texte) {
             $qb->andWhere('LOWER(oo.numero) LIKE :t OR LOWER(oo.nom) LIKE :t OR LOWER(od.numero) LIKE :t OR LOWER(od.nom) LIKE :t')
-                ->setParameter('t', '%'.$texte.'%');
+                ->setParameter('t', '%' . $texte . '%');
         }
 
         $total = (int) (clone $qb)->select('COUNT(m.id)')->getQuery()->getSingleScalarResult();
@@ -187,10 +195,13 @@ final readonly class StockRechercheService
         $page = min(max(1, $page), $pages);
 
         /** @var list<StockMouvement> $mouvements */
-        $mouvements = $qb->orderBy('m.dateMouvement', 'DESC')->addOrderBy('m.id', 'DESC')
+        $mouvements = $qb
+            ->orderBy('m.dateMouvement', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
             ->setFirstResult(($page - 1) * self::PAR_PAGE)
             ->setMaxResults(self::PAR_PAGE)
-            ->getQuery()->getResult();
+            ->getQuery()
+            ->getResult();
 
         return ['mouvements' => $mouvements, 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
@@ -200,8 +211,10 @@ final readonly class StockRechercheService
      */
     public function derniersMouvements(int $limite = 8): array
     {
-        return $this->entityManager->createQuery('SELECT m FROM '.StockMouvement::class.' m ORDER BY m.dateMouvement DESC, m.id DESC')
-            ->setMaxResults($limite)->getResult();
+        return $this->entityManager
+            ->createQuery('SELECT m FROM ' . StockMouvement::class . ' m ORDER BY m.dateMouvement DESC, m.id DESC')
+            ->setMaxResults($limite)
+            ->getResult();
     }
 
     /**
@@ -220,7 +233,7 @@ final readonly class StockRechercheService
         $texte = null === $texte ? '' : mb_strtolower(trim($texte));
         if ('' !== $texte) {
             $qb->andWhere('LOWER(e.numeroDossier) LIKE :t OR LOWER(e.nomEmprunteur) LIKE :t')
-                ->setParameter('t', '%'.$texte.'%');
+                ->setParameter('t', '%' . $texte . '%');
         }
 
         $total = (int) (clone $qb)->select('COUNT(e.id)')->getQuery()->getSingleScalarResult();
@@ -228,10 +241,13 @@ final readonly class StockRechercheService
         $page = min(max(1, $page), $pages);
 
         /** @var list<StockEmprunt> $emprunts */
-        $emprunts = $qb->orderBy('e.dateEmprunt', 'DESC')->addOrderBy('e.id', 'DESC')
+        $emprunts = $qb
+            ->orderBy('e.dateEmprunt', 'DESC')
+            ->addOrderBy('e.id', 'DESC')
             ->setFirstResult(($page - 1) * self::PAR_PAGE)
             ->setMaxResults(self::PAR_PAGE)
-            ->getQuery()->getResult();
+            ->getQuery()
+            ->getResult();
 
         return ['emprunts' => $emprunts, 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
@@ -255,7 +271,7 @@ final readonly class StockRechercheService
                 $qb->andWhere('e.statutDossier = :statut')->setParameter('statut', $statut);
             }
             if ('' !== $texte) {
-                $qb->andWhere('LOWER(e.numeroDossier) LIKE :t OR LOWER(e.nomEmprunteur) LIKE :t')->setParameter('t', '%'.$texte.'%');
+                $qb->andWhere('LOWER(e.numeroDossier) LIKE :t OR LOWER(e.nomEmprunteur) LIKE :t')->setParameter('t', '%' . $texte . '%');
             }
             /** @var list<StockEmprunt> $emprunts */
             $emprunts = $qb->getQuery()->getResult();
@@ -268,19 +284,28 @@ final readonly class StockRechercheService
                     }
                 }
                 $lignes[] = [
-                    'type' => 'dossier', 'id' => (int) $e->getId(), 'numero' => (string) $e->getNumeroDossier(), 'emprunteur' => (string) $e->getNomEmprunteur(),
-                    'localisations' => implode(', ', $localisations), 'lieu' => (string) $e->getLieuUtilisation(),
-                    'retour' => $e->getDateRetourPrevue(), 'statut' => (string) $e->getStatutDossier(),
-                    'tri' => $e->getDateEmprunt()?->format('Y-m-d').sprintf('%010d', (int) $e->getId()),
+                    'type' => 'dossier',
+                    'id' => (int) $e->getId(),
+                    'numero' => (string) $e->getNumeroDossier(),
+                    'emprunteur' => (string) $e->getNomEmprunteur(),
+                    'localisations' => implode(', ', $localisations),
+                    'lieu' => (string) $e->getLieuUtilisation(),
+                    'retour' => $e->getDateRetourPrevue(),
+                    'statut' => (string) $e->getStatutDossier(),
+                    'tri' => $e->getDateEmprunt()?->format('Y-m-d') . sprintf('%010d', (int) $e->getId()),
                 ];
             }
         }
 
         if ('' === $statut || in_array($statut, $statutsDemande, true)) {
-            $qb = $this->entityManager->createQueryBuilder()->select('p')->from(StockPanier::class, 'p')
-                ->andWhere('p.statut IN (:s)')->setParameter('s', '' === $statut ? $statutsDemande : [$statut]);
+            $qb = $this->entityManager
+                ->createQueryBuilder()
+                ->select('p')
+                ->from(StockPanier::class, 'p')
+                ->andWhere('p.statut IN (:s)')
+                ->setParameter('s', '' === $statut ? $statutsDemande : [$statut]);
             if ('' !== $texte) {
-                $qb->andWhere('LOWER(p.numeroDemande) LIKE :t OR LOWER(p.nomEmprunteur) LIKE :t')->setParameter('t', '%'.$texte.'%');
+                $qb->andWhere('LOWER(p.numeroDemande) LIKE :t OR LOWER(p.nomEmprunteur) LIKE :t')->setParameter('t', '%' . $texte . '%');
             }
             /** @var list<StockPanier> $demandes */
             $demandes = $qb->getQuery()->getResult();
@@ -293,11 +318,15 @@ final readonly class StockRechercheService
                     }
                 }
                 $lignes[] = [
-                    'type' => 'demande', 'id' => (int) $d->getId(), 'numero' => (string) $d->getNumeroDemande(), 'emprunteur' => (string) $d->getNomEmprunteur(),
+                    'type' => 'demande',
+                    'id' => (int) $d->getId(),
+                    'numero' => (string) $d->getNumeroDemande(),
+                    'emprunteur' => (string) $d->getNomEmprunteur(),
                     'localisations' => implode(', ', $localisations),
                     'lieu' => $d->isMemesRaisonEtLieu() ? (string) $d->getLieuUtilisation() : 'Variable : voir le détail de chaque objet',
-                    'retour' => $d->getDateRetourPrevue(), 'statut' => (string) $d->getStatut(),
-                    'tri' => $d->getDateDemande()?->format('Y-m-d').sprintf('%010d', (int) $d->getId()),
+                    'retour' => $d->getDateRetourPrevue(),
+                    'statut' => (string) $d->getStatut(),
+                    'tri' => $d->getDateDemande()?->format('Y-m-d') . sprintf('%010d', (int) $d->getId()),
                 ];
             }
         }
@@ -317,9 +346,10 @@ final readonly class StockRechercheService
      */
     public function nombreObjetsParRangement(StockLocalisation $localisation): array
     {
-        $lignes = $this->entityManager->createQuery(
-            'SELECT IDENTITY(o.rangement) AS rid, COUNT(o.id) AS n FROM '.StockObjet::class.' o WHERE o.localisation = :l AND o.rangement IS NOT NULL GROUP BY o.rangement'
-        )->setParameter('l', $localisation)->getArrayResult();
+        $lignes = $this->entityManager
+            ->createQuery('SELECT IDENTITY(o.rangement) AS rid, COUNT(o.id) AS n FROM ' . StockObjet::class . ' o WHERE o.localisation = :l AND o.rangement IS NOT NULL GROUP BY o.rangement')
+            ->setParameter('l', $localisation)
+            ->getArrayResult();
 
         $resultat = [];
         foreach ($lignes as $ligne) {
@@ -337,7 +367,7 @@ final readonly class StockRechercheService
         $texte = isset($f['q']) ? mb_strtolower(trim((string) $f['q'])) : '';
         if ('' !== $texte) {
             $qb->andWhere('LOWER(o.numero) LIKE :q OR LOWER(o.nom) LIKE :q OR LOWER(o.description) LIKE :q')
-                ->setParameter('q', '%'.$texte.'%');
+                ->setParameter('q', '%' . $texte . '%');
         }
 
         if (!empty($f['localisation'])) {
@@ -354,13 +384,13 @@ final readonly class StockRechercheService
 
         foreach (['nature', 'etat', 'statut'] as $champ) {
             if (isset($f[$champ]) && '' !== $f[$champ]) {
-                $qb->andWhere('o.'.$champ.' = :'.$champ)->setParameter($champ, $f[$champ]);
+                $qb->andWhere('o.' . $champ . ' = :' . $champ)->setParameter($champ, $f[$champ]);
             }
         }
 
         $proprietaire = isset($f['proprietaire']) ? mb_strtolower(trim((string) $f['proprietaire'])) : '';
         if ('' !== $proprietaire) {
-            $qb->andWhere('LOWER(o.proprietaire) LIKE :proprietaire')->setParameter('proprietaire', '%'.$proprietaire.'%');
+            $qb->andWhere('LOWER(o.proprietaire) LIKE :proprietaire')->setParameter('proprietaire', '%' . $proprietaire . '%');
         }
     }
 }

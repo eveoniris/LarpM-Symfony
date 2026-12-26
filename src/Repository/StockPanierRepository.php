@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\StockEmprunt;
@@ -30,11 +32,16 @@ class StockPanierRepository extends ServiceEntityRepository
      */
     public function demandesDe(User $utilisateur): array
     {
-        return $this->createQueryBuilder('p')
-            ->andWhere('p.utilisateur = :u')->andWhere('p.statut <> :c')
-            ->setParameter('u', $utilisateur)->setParameter('c', StockPanier::STATUT_EN_COURS)
-            ->orderBy('p.dateDemande', 'DESC')->addOrderBy('p.id', 'DESC')
-            ->getQuery()->getResult();
+        return $this
+            ->createQueryBuilder('p')
+            ->andWhere('p.utilisateur = :u')
+            ->andWhere('p.statut <> :c')
+            ->setParameter('u', $utilisateur)
+            ->setParameter('c', StockPanier::STATUT_EN_COURS)
+            ->orderBy('p.dateDemande', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     /**
@@ -52,16 +59,23 @@ class StockPanierRepository extends ServiceEntityRepository
 
     public function compterParStatut(string $statut): int
     {
-        return (int) $this->createQueryBuilder('p')->select('COUNT(p.id)')
-            ->andWhere('p.statut = :s')->setParameter('s', $statut)
-            ->getQuery()->getSingleScalarResult();
+        return (int) $this
+            ->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->andWhere('p.statut = :s')
+            ->setParameter('s', $statut)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     public function compterLignes(User $utilisateur): int
     {
-        return (int) $this->getEntityManager()->createQuery(
-            'SELECT COUNT(l.id) FROM App\Entity\StockPanierObjet l JOIN l.panier p WHERE p.utilisateur = :u AND p.statut = :s'
-        )->setParameter('u', $utilisateur)->setParameter('s', StockPanier::STATUT_EN_COURS)->getSingleScalarResult();
+        return (int) $this
+            ->getEntityManager()
+            ->createQuery('SELECT COUNT(l.id) FROM App\Entity\StockPanierObjet l JOIN l.panier p WHERE p.utilisateur = :u AND p.statut = :s')
+            ->setParameter('u', $utilisateur)
+            ->setParameter('s', StockPanier::STATUT_EN_COURS)
+            ->getSingleScalarResult();
     }
 
     /**
@@ -71,12 +85,17 @@ class StockPanierRepository extends ServiceEntityRepository
     {
         $max = 0;
         $requetes = [
-            ['SELECT p.numeroDemande AS n FROM '.StockPanier::class.' p WHERE p.numeroDemande LIKE :p'],
-            ['SELECT e.numeroDossier AS n FROM '.StockEmprunt::class.' e WHERE e.numeroDossier LIKE :p'],
+            ['SELECT p.numeroDemande AS n FROM ' . StockPanier::class . ' p WHERE p.numeroDemande LIKE :p'],
+            ['SELECT e.numeroDossier AS n FROM ' . StockEmprunt::class . ' e WHERE e.numeroDossier LIKE :p'],
         ];
         foreach ($requetes as [$dql]) {
-            foreach ($this->getEntityManager()->createQuery($dql)->setParameter('p', $prefixe.'%')->getScalarResult() as $ligne) {
-                if (preg_match('/^'.preg_quote($prefixe, '/').'(\d+)$/', (string) $ligne['n'], $m)) {
+            $lignes = $this
+                ->getEntityManager()
+                ->createQuery($dql)
+                ->setParameter('p', $prefixe . '%')
+                ->getScalarResult();
+            foreach ($lignes as $ligne) {
+                if (preg_match('/^' . preg_quote($prefixe, '/') . '(\d+)$/', (string) $ligne['n'], $m)) {
                     $max = max($max, (int) $m[1]);
                 }
             }

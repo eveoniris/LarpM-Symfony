@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockRetourRepository;
@@ -33,10 +35,7 @@ class StockRetour
     /**
      * @var Collection<int, StockRetourObjet>
      */
-    #[ORM\OneToMany(
-        targetEntity: StockRetourObjet::class,
-        mappedBy: 'retour'
-    )]
+    #[ORM\OneToMany(targetEntity: StockRetourObjet::class, mappedBy: 'retour')]
     private Collection $stockRetourObjets;
 
     public function __construct()

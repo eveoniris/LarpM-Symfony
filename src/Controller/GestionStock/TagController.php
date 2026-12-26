@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use App\Entity\StockTag;
@@ -30,7 +32,7 @@ class TagController extends GestionStockController
     public function liste(): Response
     {
         $nombres = [];
-        foreach ($this->entityManager->createQuery('SELECT t.id AS id, COUNT(o.id) AS n FROM '.StockTag::class.' t LEFT JOIN t.stockObjets o GROUP BY t.id')->getArrayResult() as $ligne) {
+        foreach ($this->entityManager->createQuery('SELECT t.id AS id, COUNT(o.id) AS n FROM ' . StockTag::class . ' t LEFT JOIN t.stockObjets o GROUP BY t.id')->getArrayResult() as $ligne) {
             $nombres[(int) $ligne['id']] = (int) $ligne['n'];
         }
 
@@ -58,7 +60,12 @@ class TagController extends GestionStockController
             }
         }
 
-        return $this->afficher('formulaire.twig', ['titre' => 'Nouvelle étiquette', 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.tag.liste'), 'aide' => 'Les étiquettes se créent ici uniquement : dans les fiches objets, on ne peut choisir que des étiquettes existantes.']);
+        return $this->afficher('formulaire.twig', [
+            'titre' => 'Nouvelle étiquette',
+            'form' => $form->createView(),
+            'retour' => $this->generateUrl('gestion_stock.tag.liste'),
+            'aide' => 'Les étiquettes se créent ici uniquement : dans les fiches objets, on ne peut choisir que des étiquettes existantes.',
+        ]);
     }
 
     #[IsGranted('STOCK_ADMIN')]
@@ -80,13 +87,19 @@ class TagController extends GestionStockController
             }
         }
 
-        return $this->afficher('formulaire.twig', ['titre' => 'Modifier l’étiquette « '.$tag->getNom().' »', 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.tag.liste'), 'aide' => null, 'supprimer' => [
-            'action' => $this->generateUrl('gestion_stock.tag.supprimer', ['id' => $id]),
-            'jeton' => 'gs_suppr_tag'.$id,
-            'libelle' => 'Supprimer cette étiquette',
-            'confirmation' => 'Supprimer définitivement l’étiquette « '.$tag->getNom().' » ?',
-            'aide' => 'La suppression n’est possible que si aucun objet n’utilise l’étiquette. Sinon, décochez « Active ».',
-        ]]);
+        return $this->afficher('formulaire.twig', [
+            'titre' => 'Modifier l’étiquette « ' . $tag->getNom() . ' »',
+            'form' => $form->createView(),
+            'retour' => $this->generateUrl('gestion_stock.tag.liste'),
+            'aide' => null,
+            'supprimer' => [
+                'action' => $this->generateUrl('gestion_stock.tag.supprimer', ['id' => $id]),
+                'jeton' => 'gs_suppr_tag' . $id,
+                'libelle' => 'Supprimer cette étiquette',
+                'confirmation' => 'Supprimer définitivement l’étiquette « ' . $tag->getNom() . ' » ?',
+                'aide' => 'La suppression n’est possible que si aucun objet n’utilise l’étiquette. Sinon, décochez « Active ».',
+            ],
+        ]);
     }
 
     #[IsGranted('STOCK_ADMIN')]
@@ -95,14 +108,14 @@ class TagController extends GestionStockController
     {
         $tag = $this->charger(StockTag::class, $id);
 
-        if (!$this->isCsrfTokenValid('gs_suppr_tag'.$id, (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('gs_suppr_tag' . $id, (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'Action refusée (jeton de sécurité invalide). Réessayez.');
 
             return $this->redirectToRoute('gestion_stock.tag.modifier', ['id' => $id], 303);
         }
 
         $nom = $tag->getNom();
-        if ($this->executer(fn () => $this->tags->supprimer($tag), 'Étiquette « '.$nom.' » supprimée.')) {
+        if ($this->executer(fn () => $this->tags->supprimer($tag), 'Étiquette « ' . $nom . ' » supprimée.')) {
             return $this->redirectToRoute('gestion_stock.tag.liste', [], 303);
         }
 
@@ -114,7 +127,8 @@ class TagController extends GestionStockController
      */
     private function formulaire(array $donnees): FormInterface
     {
-        return $this->createFormBuilder($donnees)
+        return $this
+            ->createFormBuilder($donnees)
             ->add('nom', TextType::class, ['label' => 'Nom', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 50)]])
             ->add('description', TextareaType::class, ['required' => false, 'label' => 'Description'])
             ->add('actif', CheckboxType::class, ['required' => false, 'label' => 'Active'])

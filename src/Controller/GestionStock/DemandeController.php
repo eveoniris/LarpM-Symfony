@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use App\Entity\StockPanier;
@@ -20,8 +22,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DemandeController extends GestionStockController
 {
     public const STATUTS = [
-        StockPanier::STATUT_EN_COURS, StockPanier::STATUT_DEMANDE, StockPanier::STATUT_ACCEPTE,
-        StockPanier::STATUT_REFUSE, StockPanier::STATUT_ANNULE, StockPanierService::STATUT_RESTITUE,
+        StockPanier::STATUT_EN_COURS,
+        StockPanier::STATUT_DEMANDE,
+        StockPanier::STATUT_ACCEPTE,
+        StockPanier::STATUT_REFUSE,
+        StockPanier::STATUT_ANNULE,
+        StockPanierService::STATUT_RESTITUE,
     ];
 
     public function __construct(

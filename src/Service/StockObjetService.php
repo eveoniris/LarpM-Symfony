@@ -73,7 +73,8 @@ final readonly class StockObjetService
         }
 
         $objet = new StockObjet();
-        $objet->setNumero($numero)
+        $objet
+            ->setNumero($numero)
             ->setNom(trim((string) ($donnees['nom'] ?? '')))
             ->setNature((string) ($donnees['nature'] ?? ''))
             ->setDescription($this->nettoyer($donnees['description'] ?? null))
@@ -227,11 +228,11 @@ final readonly class StockObjetService
             return 'Le numéro devrait commencer par une famille suivie d’un tiret : LOG, OBJ, COS ou DEC.';
         }
 
-        if (null !== $localisation && !str_starts_with($numero, $famille.'-'.$localisation->getCode())) {
+        if (null !== $localisation && !str_starts_with($numero, $famille . '-' . $localisation->getCode())) {
             return sprintf('Le numéro devrait contenir le code de la localisation (%s) après la famille.', $localisation->getCode());
         }
 
-        if (null !== $rangement && !str_contains($numero, '-'.$rangement->getCode())) {
+        if (null !== $rangement && !str_contains($numero, '-' . $rangement->getCode())) {
             return sprintf('Le numéro devrait se terminer par le code du rangement (%s).', $rangement->getCode());
         }
 
@@ -257,7 +258,7 @@ final readonly class StockObjetService
     {
         $ids = [];
         foreach ($tagIds as $id) {
-            if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
+            if (!is_int($id) && !ctype_digit($id)) {
                 throw new \InvalidArgumentException('Identifiant de tag invalide.');
             }
 

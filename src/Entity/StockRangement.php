@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockRangementRepository;
@@ -30,7 +32,7 @@ class StockRangement
     private ?StockLocalisation $localisation = null;
 
     #[ORM\Column]
-    private ?bool $actif = true;
+    private bool $actif = true;
 
     public function getId(): ?int
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockEmpruntObjetRepository;
@@ -40,10 +42,7 @@ class StockEmpruntObjet
     /**
      * @var Collection<int, StockRetourObjet>
      */
-    #[ORM\OneToMany(
-        targetEntity: StockRetourObjet::class,
-        mappedBy: 'empruntObjet'
-    )]
+    #[ORM\OneToMany(targetEntity: StockRetourObjet::class, mappedBy: 'empruntObjet')]
     private Collection $stockRetourObjets;
 
     public function __construct()
@@ -88,15 +87,11 @@ class StockEmpruntObjet
     public function setQuantiteEmpruntee(int $quantiteEmpruntee): static
     {
         if ($quantiteEmpruntee <= 0) {
-            throw new \InvalidArgumentException(
-                'La quantité empruntée doit être supérieure à zéro.'
-            );
+            throw new \InvalidArgumentException('La quantité empruntée doit être supérieure à zéro.');
         }
 
         if ($quantiteEmpruntee < ($this->quantiteRetournee + $this->quantiteRegularisee)) {
-            throw new \InvalidArgumentException(
-                'La quantité empruntée ne peut pas être inférieure à la quantité déjà retournée.'
-            );
+            throw new \InvalidArgumentException('La quantité empruntée ne peut pas être inférieure à la quantité déjà retournée.');
         }
 
         $this->quantiteEmpruntee = $quantiteEmpruntee;
@@ -116,37 +111,21 @@ class StockEmpruntObjet
 
     public function getQuantiteRestante(): int
     {
-        return max(
-            0,
-            ($this->quantiteEmpruntee ?? 0)
-                - $this->quantiteRetournee
-                - $this->quantiteRegularisee
-        );
+        return max(0, ($this->quantiteEmpruntee ?? 0) - $this->quantiteRetournee - $this->quantiteRegularisee);
     }
 
     private function verifierQuantiteComptable(int $quantite): void
     {
         if ($quantite <= 0) {
-            throw new \InvalidArgumentException(
-                'La quantite doit etre superieure a zero.'
-            );
+            throw new \InvalidArgumentException('La quantite doit etre superieure a zero.');
         }
 
         if ($this->quantiteEmpruntee === null) {
-            throw new \LogicException(
-                'La quantite empruntee doit etre definie avant un retour.'
-            );
+            throw new \LogicException('La quantite empruntee doit etre definie avant un retour.');
         }
 
-        if (
-            $this->quantiteRetournee
-            + $this->quantiteRegularisee
-            + $quantite
-            > $this->quantiteEmpruntee
-        ) {
-            throw new \InvalidArgumentException(
-                'La quantite comptabilisee ne peut pas depasser la quantite empruntee.'
-            );
+        if (($this->quantiteRetournee + $this->quantiteRegularisee + $quantite) > $this->quantiteEmpruntee) {
+            throw new \InvalidArgumentException('La quantite comptabilisee ne peut pas depasser la quantite empruntee.');
         }
     }
 
@@ -170,6 +149,7 @@ class StockEmpruntObjet
 
         return $this;
     }
+
     public function getCommentaire(): ?string
     {
         return $this->commentaire;

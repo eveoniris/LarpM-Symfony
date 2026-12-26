@@ -19,10 +19,6 @@ trait StockTestGestionTrait
     private function demarrer(EntityManagerInterface $em): void
     {
         $connexion = $em->getConnection();
-        if (method_exists($connexion, 'setNestTransactionsWithSavepoints')) {
-            $connexion->setNestTransactionsWithSavepoints(true);
-        }
-
         $connexion->beginTransaction();
     }
 
@@ -48,13 +44,13 @@ trait StockTestGestionTrait
     {
         if ($condition) {
             ++$this->nbOk;
-            $io->writeln('  [OK] '.$libelle);
+            $io->writeln('  [OK] ' . $libelle);
 
             return;
         }
 
         ++$this->nbErreurs;
-        $io->writeln('  [ERREUR] '.$libelle.('' !== $detail ? ' — '.$detail : ''));
+        $io->writeln('  [ERREUR] ' . $libelle . ('' !== $detail ? ' — ' . $detail : ''));
     }
 
     /**
@@ -65,11 +61,11 @@ trait StockTestGestionTrait
         try {
             $action();
         } catch (\InvalidArgumentException|\LogicException $e) {
-            $this->verifier($io, '' === $fragment || false !== mb_stripos($e->getMessage(), $fragment), $libelle, 'refus avec un autre message : '.$e->getMessage());
+            $this->verifier($io, '' === $fragment || false !== mb_stripos($e->getMessage(), $fragment), $libelle, 'refus avec un autre message : ' . $e->getMessage());
 
             return;
         } catch (\Throwable $e) {
-            $this->verifier($io, false, $libelle, 'exception inattendue : '.$e::class.' '.$e->getMessage());
+            $this->verifier($io, false, $libelle, 'exception inattendue : ' . $e::class . ' ' . $e->getMessage());
 
             return;
         }
@@ -88,12 +84,15 @@ trait StockTestGestionTrait
 
             return $resultat;
         } catch (\Throwable $e) {
-            $this->verifier($io, false, $libelle, $e::class.' : '.$e->getMessage());
+            $this->verifier($io, false, $libelle, $e::class . ' : ' . $e->getMessage());
 
             return null;
         }
     }
 
+    /**
+     * @param list<mixed> $parametres
+     */
     private function scalaire(EntityManagerInterface $em, string $sql, array $parametres = []): mixed
     {
         return $em->getConnection()->fetchOne($sql, $parametres);

@@ -1,16 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\StockLocalisationResponsableRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: StockLocalisationResponsableRepository::class)]
-#[ORM\UniqueConstraint(
-    name: 'UNIQ_STOCK_LOC_RESP',
-    columns: ['localisation_id', 'responsable_id']
-)]
-
+#[ORM\UniqueConstraint(name: 'UNIQ_STOCK_LOC_RESP', columns: ['localisation_id', 'responsable_id'])]
 class StockLocalisationResponsable
 {
     #[ORM\Id]

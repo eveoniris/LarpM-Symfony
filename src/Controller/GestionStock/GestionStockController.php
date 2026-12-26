@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\GestionStock;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as BaseController;
@@ -121,6 +123,6 @@ abstract class GestionStockController extends BaseController
      */
     protected function afficher(string $gabarit, array $parametres = []): Response
     {
-        return $this->render('gestion_stock/'.$gabarit, $parametres);
+        return $this->render('gestion_stock/' . $gabarit, $parametres);
     }
 }
