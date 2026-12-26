@@ -258,6 +258,9 @@ window.MagnaCarta = (function () {
     // --- Modification d'un tracé existant ---
 
     function groupeDe(layer) {
+        // copie d'une région affichée parmi les pays : le tracé appartient à la couche « Régions »
+        if (layer.feature.properties.horsPays) return carto.regionsGeom;
+
         return [carto.countriesGeom, carto.regionsGeom, carto.fiefsGeom].filter(function (groupe) {
             return groupe.hasLayer(layer);
         })[0];

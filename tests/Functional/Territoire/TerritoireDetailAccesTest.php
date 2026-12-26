@@ -26,4 +26,16 @@ class TerritoireDetailAccesTest extends WebTestCase
 
         static::assertResponseIsSuccessful();
     }
+
+    public function testJoueurVoitLeDetailDUneRegionSansGroupe(): void
+    {
+        $client = static::createClient();
+        $region = TerritoireFactory::createOne(['territoire' => TerritoireFactory::createOne()]);
+        TerritoireFactory::createOne(['territoire' => $region]);
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER']]));
+
+        $client->request('GET', '/territoire/' . $region->getId());
+
+        static::assertResponseIsSuccessful();
+    }
 }

@@ -1,6 +1,18 @@
 # Plan : lien « détail » de la carte vers /territoire/{id} parfois inaccessible
 
-Statut global au 2026-12-17 : **correctif de la route en prod (commit 46347dcc)** ; restent la vérification (2, 3, 4b, 6), le redessin du zonage du 438 (5b) et le message au signaleur (8).
+Statut global au 2026-12-26 : route en prod (commit 46347dcc). Cause du zonage absent trouvée et corrigée sur la branche
+`fix/258-carte-monde-sans-trace` ; reste la mise en prod et le message au signaleur (8).
+
+## Cause réelle (2026-12-26)
+
+438 a bien un `geojson` : l'hypothèse « NULL » ci-dessous est fausse, les étapes 4b et 5b sont sans objet. En prod, 438 a un
+parent et un enfant : il est classé « région » (`findRegions`), et la couche « Régions » est masquée par défaut sur `/world`.
+Sans pays tracé autour de lui, rien n'est cliquable. Même cas pour 362 et 88.
+
+Correctif : `public/worldmap/js/regions-hors-pays.js` recopie dans la couche « Pays » les régions couvertes à moins de 50 %
+par un pays tracé (`afficherRegionsHorsPays` dans `templates/world.twig`). Vérifié dans le navigateur avec les données publiques
+de prod : 362, 438 et 88 apparaissent, 438 est cliquable. Pas de test automatisé du JavaScript ; l'enregistrement d'un tracé
+modifié depuis une copie n'a pas été essayé.
 
 ## Problème signalé
 
@@ -80,9 +92,9 @@ Il faut un exemple réel (id + code HTTP) avant d'aller plus loin.
 | 2 | Obtenir les cas réels : code HTTP exact (403, 404, 500, redirection login) sur un territoire sans groupe | TODO | piste déjà connue : territoire sans groupe + joueur connecté ; un exemple (id + compte) reste utile |
 | 3 | Reproduire en local (comptes de test, mot de passe `azerty`) : territoire sans groupe, joueur simple vs scénariste ; écrire un test fonctionnel qui échoue | TODO | prévoir aussi le cas avec groupe (doit continuer à passer) |
 | 4 | Règle voulue : un joueur connecté voit la même page qu'avec un groupe, y compris sans groupe | FAIT (décision 2026-11-06) | pas de vue allégée ; vérifier seulement que le template supporte un groupe `null` |
-| 4b | Confirmer en prod que 438 a `geojson` NULL et si d'autres territoires sont dans ce cas | TODO | requête SQL lecture seule |
+| 4b | Confirmer en prod que 438 a `geojson` NULL et si d'autres territoires sont dans ce cas | SANS OBJET | voir « Cause réelle » |
 | 5 | Corriger : restaurer la route `POST /world/countries/{territoire}/update` | FAIT, en prod (commit 46347dcc, 2026-11-06) | route dans `HomepageController` |
-| 5b | Redessiner le zonage de 438 (et des autres sans géométrie) une fois la route rétablie | TODO | action manuelle d'un cartographe |
+| 5b | Redessiner le zonage de 438 (et des autres sans géométrie) une fois la route rétablie | SANS OBJET | voir « Cause réelle » |
 | 6 | Vérifier la carte : lien de la fenêtre pour plusieurs territoires, plusieurs rôles | TODO | |
 | 7 | Mago (format + lint) sur les fichiers touchés, tests, commit sans trailer Claude | FAIT avec le commit 46347dcc | |
 | 8 | Merge main puis déploiement prod, prévenir le signaleur | TODO | demander avant de pousser |
