@@ -1,0 +1,10 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Mouvements</h1></div></div>
+<form method="get" class="lm-bare"><div class="lm-filters"><label class="lm-search"><span style="position:absolute;left:-9999px">Recherche (numéro ou nom d’objet)</span><input class="lm-field" type="search" name="q" value="{{ texte }}" placeholder="Rechercher par numéro ou nom d’objet"></label><button class="lm-btn lm-btn--primary" type="submit">Filtrer</button>{% if texte %}<a class="lm-btn lm-btn--ghost" href="{{ path('gestion_stock.mouvement.liste') }}">Réinitialiser</a>{% endif %}</div></form>
+{% include 'gestion_stock/_pagination.twig' with {haut: true} %}
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Date</th><th>Objet</th><th class="num">Qté</th><th>De</th><th>Vers</th><th>Responsable</th><th>Commentaire</th></tr></thead><tbody>
+{% for m in resultat.mouvements %}<tr><td data-label="Date">{{ m.dateMouvement|date('d/m/Y H:i') }}</td><td class="lm-cell-main" data-label="Objet">{{ m.objetOrigine.numero }}{{ m.objetDestination.id != m.objetOrigine.id ? ' → ' ~ m.objetDestination.numero : '' }}</td><td class="num" data-label="Qté">{{ m.quantite }}</td><td data-label="De">{{ m.localisationOrigine.code }}{{ m.rangementOrigine ? ' / ' ~ m.rangementOrigine.code : '' }}</td><td data-label="Vers">{{ m.localisationDestination.code }}{{ m.rangementDestination ? ' / ' ~ m.rangementDestination.code : '' }}</td><td data-label="Responsable">{{ m.responsable|gs_utilisateur }}</td><td data-label="Commentaire">{{ m.commentaire }}</td></tr>{% else %}<tr><td colspan="7">Aucun mouvement.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'gestion_stock/_pagination.twig' %}
+{% endblock %}

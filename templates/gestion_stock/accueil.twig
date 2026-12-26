@@ -1,0 +1,35 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Gestion du stock</h1></div><div class="lm-actions gs-actions">{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-btn lm-btn lm-btn--primary" href="{{ path('gestion_stock.objet.nouveau') }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-plus"/></svg>{% endif %}Nouvel objet</a>{% endif %}{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-btn lm-btn" href="{{ path('gestion_stock.emprunt.nouveau') }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-plus"/></svg>{% endif %}Nouveau dossier d’emprunt</a>{% endif %}</div></div>
+<div class="gs-cartes lm-kpis">
+<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.objet.liste') }}"><b class="lm-kpi-value">{{ stats.objets }}</b><span class="lm-kpi-label">fiches d’objets</span></a>
+<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.objet.liste', {'form[statut]': 'Hors stock'}) }}"><b class="lm-kpi-value">{{ stats.horsStock }}</b><span class="lm-kpi-label">hors stock</span></a>
+{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.localisation.liste') }}"><b class="lm-kpi-value">{{ stats.localisations }}</b><span class="lm-kpi-label">localisations</span></a>{% endif %}
+<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.tag.liste') }}"><b class="lm-kpi-value">{{ stats.tags }}</b><span class="lm-kpi-label">étiquettes</span></a>
+{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.emprunt.liste', {statut: 'Demandé'}) }}"{% if gs_demandes_en_attente() > 0 %} data-role="warn"{% endif %}><b class="lm-kpi-value">{{ gs_demandes_en_attente() }}</b><span class="lm-kpi-label">dossiers demandés à traiter</span></a>{% endif %}
+{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.emprunt.liste', {statut: 'En cours'}) }}"><b class="lm-kpi-value">{{ stats.empruntsEnCours }}</b><span class="lm-kpi-label">dossiers en cours</span></a>{% endif %}
+{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.emprunt.liste', {statut: 'En retard'}) }}"{% if stats.empruntsEnRetard > 0 %} data-role="warn"{% endif %}><b class="lm-kpi-value">{{ stats.empruntsEnRetard }}</b><span class="lm-kpi-label">en retard</span></a>{% endif %}
+{% if is_granted('STOCK_LOGISTIQUE') %}<a class="gs-carte lm-kpi" href="{{ path('gestion_stock.emprunt.liste', {statut: 'Litige'}) }}"{% if stats.empruntsLitige > 0 %} data-role="err"{% endif %}><b class="lm-kpi-value">{{ stats.empruntsLitige }}</b><span class="lm-kpi-label">en litige</span></a>{% endif %}
+</div>
+{% if is_granted('STOCK_LOGISTIQUE') %}{% if dossiers is empty %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Dossiers à surveiller</h2></div>
+<div class="lm-card-body"><p>Aucun dossier en retard ou en litige.</p></div>
+</section>
+{% else %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Dossiers à surveiller</h2></div>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Dossier</th><th>Emprunteur</th><th>Retour prévu</th><th>Statut</th></tr></thead><tbody>
+{% for e in dossiers %}<tr><td class="lm-cell-main" data-label="Dossier"><a href="{{ path('gestion_stock.emprunt.fiche', {id: e.id}) }}">{{ e.numeroDossier }}</a></td><td data-label="Emprunteur">{{ e.nomEmprunteur }}</td><td data-label="Retour prévu">{{ e.dateRetourPrevue ? e.dateRetourPrevue|date('d/m/Y') : '—' }}</td><td data-label="Statut">{% include 'gestion_stock/_statut.twig' with {statut: e.statutDossier} %}</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+{% endif %}{% endif %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Derniers objets</h2><div class="lm-actions"><a class="gs-btn lm-btn lm-btn--sm" href="{{ path('gestion_stock.objet.liste') }}">Tous les objets</a></div></div>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Numéro</th><th>Nom</th><th class="num">Quantité</th><th>Localisation</th></tr></thead><tbody>
+{% for o in objets %}<tr><td class="lm-cell-main" data-label="Numéro"><a href="{{ path('gestion_stock.objet.fiche', {id: o.id}) }}">{{ o.numero }}</a></td><td data-label="Nom">{{ o.nom }}</td><td class="num" data-label="Quantité">{{ o.nombre }} {{ o.unite }}</td><td data-label="Localisation">{{ o.localisation.code }}</td></tr>{% else %}<tr><td colspan="4">Aucun objet.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+{% if is_granted('STOCK_LOGISTIQUE') %}<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Derniers mouvements</h2><div class="lm-actions"><a class="gs-btn lm-btn lm-btn--sm" href="{{ path('gestion_stock.mouvement.liste') }}">Historique complet</a></div></div>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Date</th><th>Objet</th><th class="num">Qté</th><th>De</th><th>Vers</th></tr></thead><tbody>
+{% for m in mouvements %}<tr><td data-label="Date">{{ m.dateMouvement|date('d/m/Y H:i') }}</td><td class="lm-cell-main" data-label="Objet">{{ m.objetOrigine.numero }}</td><td class="num" data-label="Qté">{{ m.quantite }}</td><td data-label="De">{{ m.localisationOrigine.code }}</td><td data-label="Vers">{{ m.localisationDestination.code }}</td></tr>{% else %}<tr><td colspan="5">Aucun mouvement.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>{% endif %}
+{% endblock %}

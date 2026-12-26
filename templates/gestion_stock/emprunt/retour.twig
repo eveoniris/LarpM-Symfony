@@ -1,0 +1,12 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Retour — dossier {{ emprunt.numeroDossier }}</h1></div></div>
+{% if gs_beta %}<div class="lm-callout" data-role="info"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#i-info"/></svg>Comment remplir</p><p>Pour chaque objet, indiquez combien d’unités reviennent dans chaque état. « Bon état » et « Abîmé réparable » remettent les unités en stock ; « Vendu », « Détruit » et « Perdu » les sortent du stock physique.</p></div>{% else %}<p class="gs-aide">Pour chaque objet, indiquez combien d’unités reviennent dans chaque état. « Bon état » et « Abîmé réparable » remettent les unités en stock ; « Vendu », « Détruit » et « Perdu » les sortent du stock physique.</p>{% endif %}
+{{ form_start(form) }}
+<div class="lm-table-wrap"><table class="lm-table gs-retour"><thead><tr><th>Objet</th><th class="num">Restante</th>{% for e in etats %}<th class="num">{{ e }}</th>{% endfor %}</tr></thead><tbody>
+{% for id, l in lignes %}<tr><td class="lm-cell-main">{{ l.objet.numero }} — {{ l.objet.nom }}</td><td class="num">{{ l.quantiteRestante }}</td>{% for e in etats %}<td class="num">{{ form_widget(attribute(form, 'q_' ~ id ~ '_' ~ loop.index0)) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+{{ form_row(form.commentaire) }}
+{{ form_end(form) }}
+<p><a class="lm-btn lm-btn--ghost" href="{{ path('gestion_stock.emprunt.fiche', {id: emprunt.id}) }}">&larr; Retour au dossier</a></p>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><h1 class="lm-page-title">{{ titre }}</h1></div>
+{% if aide %}{% if gs_beta %}<div class="lm-callout" data-role="info"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#i-info"/></svg>À savoir</p><p>{{ aide }}</p></div>{% else %}<p class="gs-aide">{{ aide }}</p>{% endif %}{% endif %}
+{{ form_start(form) }}
+{{ form_widget(form) }}
+{{ form_end(form) }}
+{% if datalist is defined and datalist %}<datalist id="{{ datalist.id }}">{% for v in datalist.valeurs %}<option value="{{ v }}"></option>{% endfor %}</datalist>{% endif %}
+{% if supprimer is defined and supprimer %}
+{% if gs_beta %}
+<div class="lm-card"><div class="lm-card-body lm-formbar" style="border-top:0;padding-top:var(--lm-s4)">
+<div><b>Zone de suppression</b>{% if supprimer.aide %}<div class="lm-help">{{ supprimer.aide }}</div>{% endif %}</div>
+<div class="lm-actions"><button class="lm-btn lm-btn--danger" type="button" onclick="document.getElementById('gs-suppr-dlg').showModal()"><svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{{ supprimer.libelle }}</button></div>
+</div></div>
+<dialog class="gs-dlg" id="gs-suppr-dlg" aria-labelledby="gs-suppr-titre">
+<h2 id="gs-suppr-titre">Confirmer la suppression</h2>
+<p>{{ supprimer.confirmation }}</p>
+<form method="post" action="{{ supprimer.action }}" class="lm-bare">
+<input type="hidden" name="_token" value="{{ csrf_token(supprimer.jeton) }}">
+<div class="lm-actions lm-actions--end"><button class="lm-btn" type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="lm-btn lm-btn--danger" type="submit"><svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer définitivement</button></div>
+</form>
+</dialog>
+{% else %}
+<div class="gs-aide" style="margin-top:24px;border:1px solid #f19a9a">
+<p><b>Zone de suppression</b></p>
+{% if supprimer.aide %}<p>{{ supprimer.aide }}</p>{% endif %}
+<form method="post" action="{{ supprimer.action }}" onsubmit="{{ ('return confirm(' ~ (supprimer.confirmation|json_encode) ~ ');')|e('html_attr') }}">
+<input type="hidden" name="_token" value="{{ csrf_token(supprimer.jeton) }}">
+<button type="submit" style="border-color:#b42318;color:#b42318">{{ supprimer.libelle }}</button>
+</form>
+</div>
+{% endif %}
+{% endif %}
+<p><a class="lm-btn lm-btn--ghost" href="{{ retour }}">&larr; Retour</a></p>
+{% endblock %}

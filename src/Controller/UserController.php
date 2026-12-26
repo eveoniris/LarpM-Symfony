@@ -478,7 +478,7 @@ class UserController extends AbstractController
             }
         }
 
-        $availableLabels = Role::getLabels();
+        $availableLabels = Role::getLabels() + \App\Service\StockAcces::rolesLocalisations($this->entityManager);
         $reservedRoles = [];
         if (!$this->isGranted(Role::SUPER_ADMIN->value)) {
             // Rôles réservés au super admin : non proposés à la saisie, affichés en lecture seule s'ils sont déjà attribués.

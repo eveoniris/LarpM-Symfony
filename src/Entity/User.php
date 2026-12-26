@@ -20,6 +20,12 @@ use Symfony\Component\Validator\Mapping\ClassMetadata;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserInterface, Stringable
 {
+    /**
+     * @var Collection<int, StockLocalisationResponsable>
+     */
+    #[ORM\OneToMany(targetEntity: StockLocalisationResponsable::class, mappedBy: 'responsable')]
+    private Collection $stockLocalisationResponsables;
+
     public const ROLE_ADMIN = 'ROLE_ADMIN';
     public const ROLE_CARTOGRAPHE = 'ROLE_CARTOGRAPHE';
     public const ROLE_MODERATOR = 'ROLE_MODERATOR';
@@ -28,6 +34,7 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
     public const ROLE_REGLE = 'ROLE_REGLE';
     public const ROLE_SCENARISTE = 'ROLE_SCENARISTE';
     public const ROLE_STOCK = 'ROLE_STOCK';
+    public const ROLE_STOCK_ADMIN = 'ROLE_STOCK_ADMIN';
     public const ROLE_USER = 'ROLE_USER';
     public const ROLE_WARGAME = 'ROLE_WARGAME';
 
@@ -38,6 +45,7 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
 
         $this->email = $email;
         $this->setCreationDate(new DateTime('NOW'));
+        $this->stockLocalisationResponsables = new ArrayCollection();
         parent::__construct();
     }
 
@@ -59,6 +67,7 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
             self::ROLE_REGLE => 'Droit de modification sur les règles',
             self::ROLE_SCENARISTE => 'Droit de modification sur le scénario, les groupes et le background',
             self::ROLE_STOCK => 'Droit de modification sur le stock',
+            self::ROLE_STOCK_ADMIN => 'Gestion du stock : tous les droits',
             self::ROLE_USER => 'Utilisateur de larpManager',
             self::ROLE_WARGAME => 'Jeu de domaine de larpManager',
         ];
@@ -582,5 +591,23 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
         }
 
         return null;
+    }
+
+    /**
+     * @return Collection<int, StockLocalisationResponsable>
+     */
+    public function getStockLocalisationResponsables(): Collection
+    {
+        return $this->stockLocalisationResponsables;
+    }
+
+    public function addStockLocalisationResponsable(StockLocalisationResponsable $association): static
+    {
+        if (!$this->stockLocalisationResponsables->contains($association)) {
+            $this->stockLocalisationResponsables->add($association);
+            $association->setResponsable($this);
+        }
+
+        return $this;
     }
 }
