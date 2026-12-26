@@ -106,7 +106,8 @@
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/turf/turf-3.0.11.min.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=2"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=3"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1"></script>
 
 
     <script>
@@ -865,6 +866,27 @@
                     $(cartographie.itinerairePanelDiv).hide();
                 },
 
+                // Une région sans pays tracé autour d'elle est reprise dans la couche « Pays », pour rester cliquable.
+                // Rejoué après chaque chargement ou enregistrement : les copies sont retirées puis recalculées.
+                afficherRegionsHorsPays: function () {
+                    {% if not magnaCarta %}
+                    if (!this.paysCharges || !this.regionsChargees) return;
+
+                    var pays = this.countriesGeom;
+                    pays.eachLayer(function (layer) {
+                        if (layer.feature.properties.horsPays) pays.removeLayer(layer);
+                    });
+                    var enGeoJson = function (layer) {
+                        return layer.toGeoJSON();
+                    };
+                    window.RegionsHorsPays.regionsHorsPays(this.regionsGeom.getLayers().map(enGeoJson), pays.getLayers().map(enGeoJson))
+                        .forEach(function (region) {
+                            region.properties = $.extend({}, region.properties, {horsPays: true});
+                            pays.addData(region);
+                        });
+                    {% endif %}
+                },
+
                 // Chargement des pays
                 // Les geometries sont stocké dans les collections correspondates
                 // La liste des pays est mise à jour
@@ -888,6 +910,8 @@
                                 cartographie.countriesList[country.id] = country;
                                 {% if not magnaCarta %}cartographie.map.spin(false);{% endif %}
                             });
+                            cartographie.paysCharges = true;
+                            cartographie.afficherRegionsHorsPays();
                         }
                     }).fail(function () {
                         {% if not magnaCarta %}cartographie.map.spin(false);{% endif %}
@@ -916,6 +940,8 @@
 
                                 cartographie.regionsList[country.id] = country;
                             });
+                            cartographie.regionsChargees = true;
+                            cartographie.afficherRegionsHorsPays();
                         }
                     }).fail(function () {
                     });
@@ -1040,6 +1066,7 @@
                         success: function (data) {
                             if (apres) apres();
                             cartographie.addSavedGeom(layerGroup, data);
+                            cartographie.afficherRegionsHorsPays();
                             window.MagnaCarta.fiefsCharges();
                             alert("la geographie a été enregistrée");
                         }
