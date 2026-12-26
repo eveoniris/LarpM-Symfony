@@ -128,6 +128,92 @@ class GroupeSecondaireAccesTest extends WebTestCase
         static::assertResponseIsSuccessful();
     }
 
+    public function testDansUnGroupeAnonymeLeMembreSansDroitNeVoitPasLeResponsable(): void
+    {
+        [, $groupe] = $this->groupeAnonyme();
+        $membre = $this->joueurAvecPersonnage();
+        $this->ajouterMembre($groupe, $membre, private: false);
+
+        $this->client->loginUser($membre);
+        $this->client->request('GET', '/groupeTransverse/' . $groupe->getId() . '/detail');
+
+        static::assertSelectorTextContains('body', 'Identité masquée');
+    }
+
+    public function testDansUnGroupeAnonymeLeMembreAvecDroitVoitLeResponsable(): void
+    {
+        [, $groupe] = $this->groupeAnonyme();
+        $membre = $this->joueurAvecPersonnage();
+        $this->ajouterMembre($groupe, $membre, private: true);
+
+        $this->client->loginUser($membre);
+        $this->client->request('GET', '/groupeTransverse/' . $groupe->getId() . '/detail');
+
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextNotContains('body', 'Identité masquée');
+    }
+
+    public function testLeResponsableCochePuisDecocheLeDroit(): void
+    {
+        [$responsable, $groupe] = $this->groupeAnonyme();
+        $membre = $this->ajouterMembre($groupe, $this->joueurAvecPersonnage(), private: false);
+        $membreId = $membre->getId();
+        $onglet = '/groupeTransverse/' . $groupe->getId() . '/detail/membres';
+
+        $this->client->loginUser($responsable);
+
+        foreach ([true, false] as $coche) {
+            $crawler = $this->client->request('GET', $onglet);
+            $form = $crawler->filter('#membre-private-' . $membreId)->closest('form');
+            static::assertNotNull($form);
+            $formulaire = $form->form();
+            $coche ? $formulaire['private']->tick() : $formulaire['private']->untick();
+            $this->client->submit($formulaire);
+
+            static::assertResponseStatusCodeSame(303);
+            $this->em->clear();
+            static::assertSame($coche, $this->em->find(Membre::class, $membreId)?->isPrivate());
+        }
+    }
+
+    public function testUnSimpleMembreNePeutPasAccorderLeDroit(): void
+    {
+        [, $groupe] = $this->groupeAnonyme();
+        $joueur = $this->joueurAvecPersonnage();
+        $membre = $this->ajouterMembre($groupe, $joueur, private: false);
+
+        $this->client->loginUser($joueur);
+        $this->client->request('POST', '/groupeTransverse/' . $groupe->getId() . '/private/' . $membre->getId(), [
+            'private' => '1',
+        ]);
+
+        static::assertResponseRedirects('/access_denied');
+    }
+
+    public function testLeResponsableNAgitPasSurLeMembreDUnAutreGroupe(): void
+    {
+        [$responsable, $groupe] = $this->groupeAnonyme();
+        [, $autre] = $this->groupeAnonyme();
+        $membre = $this->ajouterMembre($autre, $this->joueurAvecPersonnage(), private: false);
+
+        $this->client->loginUser($responsable);
+        $this->client->request('POST', '/groupeTransverse/' . $groupe->getId() . '/private/' . $membre->getId(), [
+            'private' => '1',
+        ]);
+
+        static::assertResponseStatusCodeSame(404);
+    }
+
+    /** @return array{User, SecondaryGroup} */
+    private function groupeAnonyme(): array
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $groupe->setPrivate(true);
+        $this->em->flush();
+
+        return [$responsable, $groupe];
+    }
+
     /** @return array{User, SecondaryGroup} */
     private function groupeAvecResponsable(): array
     {
@@ -163,7 +249,7 @@ class GroupeSecondaireAccesTest extends WebTestCase
         return $user;
     }
 
-    private function ajouterMembre(SecondaryGroup $groupe, User $joueur, bool $private): void
+    private function ajouterMembre(SecondaryGroup $groupe, User $joueur, bool $private): Membre
     {
         $personnage = $joueur->getPersonnages()->first();
         static::assertInstanceOf(Personnage::class, $personnage);
@@ -175,5 +261,7 @@ class GroupeSecondaireAccesTest extends WebTestCase
         $groupe->addMembre($membre);
         $this->em->persist($membre);
         $this->em->flush();
+
+        return $membre;
     }
 }

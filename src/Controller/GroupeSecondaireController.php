@@ -916,6 +916,34 @@ class GroupeSecondaireController extends AbstractController
         return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
+    /** Accorde ou retire à un membre la vue sur les éléments privés du groupe (identité du responsable). */
+    #[Route('/groupeSecondaire/{groupeSecondaire}/private/{membre}', name: 'groupeSecondaire.private', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/private/{membre}', name: 'groupeTransverse.private', methods: ['POST'])]
+    public function privateAction(
+        Request $request,
+        #[MapEntity]
+        SecondaryGroup $groupeSecondaire,
+        #[MapEntity]
+        Membre $membre,
+    ): Response {
+        $this->canManageGroup($groupeSecondaire);
+
+        if ($membre->getSecondaryGroup()->getId() !== $groupeSecondaire->getId()) {
+            throw $this->createNotFoundException('Ce membre ne fait pas partie du groupe.');
+        }
+
+        if (!$this->isCsrfTokenValid('membre_private_' . $membre->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $membre->setPrivate($request->request->getBoolean('private'));
+        $this->entityManager->flush();
+
+        $this->addFlash('info', 'L\'accès du membre a été mis à jour');
+
+        return $this->redirectToRoute('groupeSecondaire.detail.tab', ['groupeSecondaire' => $groupeSecondaire->getId(), 'tab' => 'membres'], 303);
+    }
+
     #[Route('/groupeSecondaire/{groupeSecondaire}/update', name: 'groupeSecondaire.update')]
     #[Route('/groupeTransverse/{groupeSecondaire}/update', name: 'groupeTransverse.update')]
     public function updateAction(
