@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Controller\GestionStock;
+
+use App\Entity\StockTag;
+use App\Service\StockTagService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[IsGranted('STOCK_LIRE')]
+#[Route('/gestion-stock/etiquettes')]
+class TagController extends GestionStockController
+{
+    public function __construct(
+        private readonly StockTagService $tags,
+        private readonly EntityManagerInterface $entityManager,
+    ) {
+    }
+
+    #[Route('', name: 'gestion_stock.tag.liste', methods: ['GET'])]
+    public function liste(): Response
+    {
+        $nombres = [];
+        foreach ($this->entityManager->createQuery('SELECT t.id AS id, COUNT(o.id) AS n FROM '.StockTag::class.' t LEFT JOIN t.stockObjets o GROUP BY t.id')->getArrayResult() as $ligne) {
+            $nombres[(int) $ligne['id']] = (int) $ligne['n'];
+        }
+
+        return $this->afficher('tag/liste.twig', [
+            'tags' => $this->entityManager->getRepository(StockTag::class)->findBy([], ['nom' => 'ASC']),
+            'nombres' => $nombres,
+        ]);
+    }
+
+    #[IsGranted('STOCK_ADMIN')]
+    #[Route('/nouvelle', name: 'gestion_stock.tag.nouveau', methods: ['GET', 'POST'])]
+    public function nouveau(Request $request): Response
+    {
+        $form = $this->formulaire(['actif' => true]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $d = $form->getData();
+            if ($this->executer(fn () => $this->tags->creer((string) $d['nom'], $d['description'], (bool) $d['actif']), 'Étiquette créée.')) {
+                return $this->redirectToRoute('gestion_stock.tag.liste', [], 303);
+            }
+
+            if ($reponse = $this->rechargerSiNecessaire($request)) {
+                return $reponse;
+            }
+        }
+
+        return $this->afficher('formulaire.twig', ['titre' => 'Nouvelle étiquette', 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.tag.liste'), 'aide' => 'Les étiquettes se créent ici uniquement : dans les fiches objets, on ne peut choisir que des étiquettes existantes.']);
+    }
+
+    #[IsGranted('STOCK_ADMIN')]
+    #[Route('/{id<\d+>}/modifier', name: 'gestion_stock.tag.modifier', methods: ['GET', 'POST'])]
+    public function modifier(Request $request, int $id): Response
+    {
+        $tag = $this->charger(StockTag::class, $id);
+        $form = $this->formulaire(['nom' => $tag->getNom(), 'description' => $tag->getDescription(), 'actif' => $tag->isActif()]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $d = $form->getData();
+            if ($this->executer(fn () => $this->tags->modifier($tag, (string) $d['nom'], $d['description'], (bool) $d['actif']), 'Étiquette modifiée.')) {
+                return $this->redirectToRoute('gestion_stock.tag.liste', [], 303);
+            }
+
+            if ($reponse = $this->rechargerSiNecessaire($request)) {
+                return $reponse;
+            }
+        }
+
+        return $this->afficher('formulaire.twig', ['titre' => 'Modifier l’étiquette « '.$tag->getNom().' »', 'form' => $form->createView(), 'retour' => $this->generateUrl('gestion_stock.tag.liste'), 'aide' => null, 'supprimer' => [
+            'action' => $this->generateUrl('gestion_stock.tag.supprimer', ['id' => $id]),
+            'jeton' => 'gs_suppr_tag'.$id,
+            'libelle' => 'Supprimer cette étiquette',
+            'confirmation' => 'Supprimer définitivement l’étiquette « '.$tag->getNom().' » ?',
+            'aide' => 'La suppression n’est possible que si aucun objet n’utilise l’étiquette. Sinon, décochez « Active ».',
+        ]]);
+    }
+
+    #[IsGranted('STOCK_ADMIN')]
+    #[Route('/{id<\d+>}/supprimer', name: 'gestion_stock.tag.supprimer', methods: ['POST'])]
+    public function supprimer(Request $request, int $id): Response
+    {
+        $tag = $this->charger(StockTag::class, $id);
+
+        if (!$this->isCsrfTokenValid('gs_suppr_tag'.$id, (string) $request->request->get('_token'))) {
+            $this->addFlash('danger', 'Action refusée (jeton de sécurité invalide). Réessayez.');
+
+            return $this->redirectToRoute('gestion_stock.tag.modifier', ['id' => $id], 303);
+        }
+
+        $nom = $tag->getNom();
+        if ($this->executer(fn () => $this->tags->supprimer($tag), 'Étiquette « '.$nom.' » supprimée.')) {
+            return $this->redirectToRoute('gestion_stock.tag.liste', [], 303);
+        }
+
+        return $this->redirectToRoute('gestion_stock.tag.modifier', ['id' => $id], 303);
+    }
+
+    /**
+     * @param array<string, mixed> $donnees
+     */
+    private function formulaire(array $donnees): FormInterface
+    {
+        return $this->createFormBuilder($donnees)
+            ->add('nom', TextType::class, ['label' => 'Nom', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 50)]])
+            ->add('description', TextareaType::class, ['required' => false, 'label' => 'Description'])
+            ->add('actif', CheckboxType::class, ['required' => false, 'label' => 'Active'])
+            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer'])
+            ->getForm();
+    }
+}

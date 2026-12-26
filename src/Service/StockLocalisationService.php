@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service;
+
+use App\Entity\StockLocalisation;
+use App\Repository\StockLocalisationRepository;
+use Doctrine\ORM\EntityManagerInterface;
+
+final readonly class StockLocalisationService
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private StockLocalisationRepository $localisationRepository,
+    ) {
+    }
+
+    public function creer(string $nom, string $code, ?string $description = null, bool $actif = true): StockLocalisation
+    {
+        $nom = $this->normaliserNom($nom);
+        $code = self::normaliserCode($code);
+
+        if (null !== $this->localisationRepository->findOneByCode($code)) {
+            throw new \InvalidArgumentException(sprintf('Le code de localisation « %s » est déjà utilisé.', $code));
+        }
+
+        $localisation = new StockLocalisation();
+        $localisation->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))->setActif($actif);
+
+        $this->entityManager->persist($localisation);
+        $this->entityManager->flush();
+
+        return $localisation;
+    }
+
+    public function modifier(StockLocalisation $localisation, string $nom, string $code, ?string $description, bool $actif): StockLocalisation
+    {
+        $nom = $this->normaliserNom($nom);
+        $code = self::normaliserCode($code);
+
+        $autre = $this->localisationRepository->findOneByCode($code);
+        if (null !== $autre && $autre->getId() !== $localisation->getId()) {
+            throw new \InvalidArgumentException(sprintf('Le code de localisation « %s » est déjà utilisé.', $code));
+        }
+
+        $localisation->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))->setActif($actif);
+        $this->entityManager->flush();
+
+        return $localisation;
+    }
+
+    /**
+     * Supprime une localisation vide : sans objet, sans rangement et sans historique de mouvement.
+     * Ses associations de responsables sont supprimées avec elle.
+     */
+    public function supprimer(StockLocalisation $localisation): void
+    {
+        $compter = fn (string $dql): int => (int) $this->entityManager->createQuery($dql)->setParameter('l', $localisation)->getSingleScalarResult();
+
+        $objets = $compter('SELECT COUNT(o.id) FROM App\\Entity\\StockObjet o WHERE o.localisation = :l');
+        $rangements = $compter('SELECT COUNT(r.id) FROM App\\Entity\\StockRangement r WHERE r.localisation = :l');
+        $mouvements = $compter('SELECT COUNT(m.id) FROM App\\Entity\\StockMouvement m WHERE m.localisationOrigine = :l OR m.localisationDestination = :l');
+
+        $raisons = [];
+        if ($objets > 0) {
+            $raisons[] = sprintf('%d objet(s) y sont rangés', $objets);
+        }
+        if ($rangements > 0) {
+            $raisons[] = sprintf('%d rangement(s) en dépendent', $rangements);
+        }
+        if ($mouvements > 0) {
+            $raisons[] = sprintf('%d mouvement(s) de l’historique y font référence', $mouvements);
+        }
+
+        if ([] !== $raisons) {
+            throw new \InvalidArgumentException(sprintf('Impossible de supprimer la localisation « %s » : %s. Décochez « Actif » pour ne plus l’utiliser.', $localisation->getCode(), implode(' ; ', $raisons)));
+        }
+
+        // Les associations sont supprimées par l'ORM (et non par une requête directe) pour que
+        // le gestionnaire d'entités ne garde aucune association orpheline en mémoire.
+        foreach ($this->entityManager->getRepository(\App\Entity\StockLocalisationResponsable::class)->findBy(['localisation' => $localisation]) as $association) {
+            $this->entityManager->remove($association);
+        }
+
+        $this->entityManager->remove($localisation);
+        $this->entityManager->flush();
+    }
+
+    /**
+     * Code en majuscules, sans espace : lettres, chiffres, tiret ou underscore (20 caractères maximum).
+     */
+    public static function normaliserCode(string $code): string
+    {
+        $code = strtoupper(trim($code));
+
+        if ('' === $code) {
+            throw new \InvalidArgumentException('Le code est obligatoire.');
+        }
+
+        if (1 !== preg_match('/^[A-Z0-9_-]{1,20}$/', $code)) {
+            throw new \InvalidArgumentException('Le code ne peut contenir que des lettres, des chiffres, des tirets et des underscores (20 caractères maximum, sans espace).');
+        }
+
+        return $code;
+    }
+
+    private function normaliserNom(string $nom): string
+    {
+        $nom = trim($nom);
+
+        if ('' === $nom) {
+            throw new \InvalidArgumentException('Le nom est obligatoire.');
+        }
+
+        if (mb_strlen($nom) > 100) {
+            throw new \InvalidArgumentException('Le nom ne peut pas dépasser 100 caractères.');
+        }
+
+        return $nom;
+    }
+
+    private function nettoyer(?string $texte): ?string
+    {
+        $texte = null === $texte ? null : trim($texte);
+
+        return '' === $texte ? null : $texte;
+    }
+}

@@ -1,0 +1,7 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Étiquettes</h1></div><div class="lm-actions gs-actions">{% if is_granted('STOCK_ADMIN') %}<a class="gs-btn lm-btn lm-btn--primary" href="{{ path('gestion_stock.tag.nouveau') }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-plus"/></svg>{% endif %}Nouvelle étiquette</a>{% endif %}</div></div>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Nom</th><th>Description</th><th class="num">Objets</th><th>Active</th><th></th></tr></thead><tbody>
+{% for t in tags %}<tr><td class="lm-cell-main" data-label="Nom">{{ t.nom }}</td><td data-label="Description">{{ t.description }}</td><td class="num" data-label="Objets">{{ nombres[t.id] ?? 0 }}</td><td data-label="Active">{% if gs_beta %}<span class="lm-badge"{% if t.actif %} data-role="ok"{% endif %}>{{ t.actif ? 'Oui' : 'Non' }}</span>{% else %}{{ t.actif ? 'Oui' : 'Non' }}{% endif %}</td><td class="lm-col-actions"><div class="lm-actions lm-actions--end">{% if is_granted('STOCK_ADMIN') %}<a class="gs-btn lm-btn lm-btn--sm" href="{{ path('gestion_stock.tag.modifier', {id: t.id}) }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-edit"/></svg>{% endif %}Modifier</a>{% endif %}</div></td></tr>{% else %}<tr><td colspan="5">Aucune étiquette.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
