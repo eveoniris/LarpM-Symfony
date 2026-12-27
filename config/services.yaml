@@ -12,6 +12,8 @@ parameters:
     projectDir: "%kernel.project_dir%/"
     # Photos des enveloppes (dépouillement) : hors du dossier public, servies par le contrôleur après contrôle des droits
     depouillement.upload_dir: "%kernel.project_dir%/var/uploads/depouillements"
+    # Photos des objets (module Gestion du stock) : même principe
+    stock.upload_dir: "%kernel.project_dir%/var/uploads/stock_objets"
     fromEmailAddress: "no-reply@eveoniris.com"
     fromEmailName: "Eve-oniris"
     passwordTokenTTL: 600
@@ -105,6 +107,7 @@ services:
 when@test:
     parameters:
         depouillement.upload_dir: "%kernel.project_dir%/var/test-uploads/depouillements"
+        stock.upload_dir: "%kernel.project_dir%/var/test-uploads/stock_objets"
     services:
         App\Service\Rulebook\RulebookExporter:
             autowire: true

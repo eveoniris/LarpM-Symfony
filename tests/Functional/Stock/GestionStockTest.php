@@ -165,4 +165,66 @@ final class GestionStockTest extends WebTestCase
         static::assertResponseIsSuccessful();
         static::assertSame($visible ? 1 : 0, $page->filter('nav a.nav-link[href="/gestion-stock"]')->count());
     }
+
+    /** Photo d'un objet : envoi, affichage, refus d'un fichier qui n'est pas une image, droits et suppression. */
+    public function testPhotoDUnObjet(): void
+    {
+        $client = static::createClient();
+        $conteneur = static::getContainer();
+        $administrateur = UserFactory::createOne(['roles' => ['ROLE_STOCK_ADMIN']]);
+        $scenariste = UserFactory::createOne(['roles' => ['ROLE_SCENARISTE']]);
+        $localisation = $conteneur->get(StockLocalisationService::class)->creer('Photo', 'PHOTO1');
+        $objet = $conteneur->get(StockObjetService::class)->creer([
+            'numero' => 'LOG-PHOTO1-R1',
+            'nom' => 'Objet photographié',
+            'nature' => 'HRP',
+            'localisation' => $localisation,
+            'etat' => 'Bon état',
+            'proprietaire' => 'Test',
+            'nombre' => 1,
+            'unite' => 'U',
+            'empruntable' => true,
+        ]);
+        $fiche = '/gestion-stock/objets/' . $objet->getId();
+        $image = tempnam(sys_get_temp_dir(), prefix: 'gs') . '.png';
+        file_put_contents($image, (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', strict: true));
+        $texte = tempnam(sys_get_temp_dir(), prefix: 'gs') . '.jpg';
+        file_put_contents($texte, 'ceci n’est pas une image');
+
+        $client->loginUser($administrateur);
+        $client->request('GET', $fiche . '/photo');
+        static::assertResponseStatusCodeSame(404);
+
+        $formulaire = $client->request('GET', $fiche)->filter('#gs-photo-form')->form();
+        $formulaire['photo']->upload($texte);
+        $client->submit($formulaire);
+        $page = $client->followRedirect();
+        static::assertCount(0, $page->filter('.gs-photo-voir'));
+        static::assertStringContainsString('Format non accepté', $page->text());
+
+        $formulaire = $page->filter('#gs-photo-form')->form();
+        $formulaire['photo']->upload($image);
+        $client->submit($formulaire);
+        $page = $client->followRedirect();
+        static::assertCount(1, $page->filter('.gs-photo-voir'));
+        $client->request('GET', $fiche . '/photo');
+        static::assertResponseIsSuccessful();
+        static::assertResponseHeaderSame('Content-Type', 'image/png');
+
+        $client->loginUser($scenariste);
+        $page = $client->request('GET', $fiche);
+        static::assertCount(1, $page->filter('.gs-photo-voir'));
+        static::assertCount(0, $page->filter('#gs-photo-form'));
+        $client->request('POST', $fiche . '/photo');
+        static::assertResponseRedirects('/access_denied');
+
+        $client->loginUser($administrateur);
+        $page = $client->request('GET', $fiche);
+        $client->submit($page->filter('form[action$="/photo/supprimer"]')->form());
+        $client->request('GET', $fiche . '/photo');
+        static::assertResponseStatusCodeSame(404);
+
+        unlink($image);
+        unlink($texte);
+    }
 }

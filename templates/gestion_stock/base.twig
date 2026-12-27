@@ -99,6 +99,13 @@
 .gs dialog.gs-dlg{border:1px solid rgba(128,128,128,.6);border-radius:10px;background:var(--lm-surface,#222);color:var(--lm-fg,#eee);padding:20px;max-width:min(92vw,460px)}
 .gs dialog.gs-dlg::backdrop{background:rgba(0,0,0,.72)}
 .gs dialog.gs-dlg textarea{width:100%;max-width:100%}
+.gs .gs-photo{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;padding:12px}
+.gs .gs-photo-voir{padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}
+.gs .gs-photo-voir img{display:block;max-width:100%;max-height:360px;border-radius:8px}
+.gs #gs-photo-form{display:grid;gap:8px;justify-items:start;max-width:100%}
+.gs #gs-photo-form input[type=file]{max-width:100%}
+.gs dialog.gs-photo-dlg{max-width:95vw}
+.gs dialog.gs-photo-dlg img{display:block;max-width:100%;max-height:80vh;margin:0 auto 12px}
 @media (max-width:1400px){.gs .gs-opt1{display:none}}
 @media (max-width:1150px){.gs .gs-opt2{display:none}}
 @media (max-width:700px){

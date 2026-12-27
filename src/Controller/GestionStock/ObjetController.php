@@ -9,6 +9,7 @@ use App\Entity\StockObjet;
 use App\Entity\StockRangement;
 use App\Entity\StockTag;
 use App\Service\StockObjetService;
+use App\Service\StockPhotoService;
 use App\Service\StockRechercheService;
 use App\Service\StockTransfertService;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -38,6 +39,7 @@ class ObjetController extends GestionStockController
         private readonly StockObjetService $objets,
         private readonly StockRechercheService $recherche,
         private readonly StockTransfertService $transferts,
+        private readonly StockPhotoService $photos,
     ) {
     }
 
@@ -126,6 +128,7 @@ class ObjetController extends GestionStockController
             'objet' => $objet,
             'quantites' => $this->recherche->quantitesObjet($objet),
             'mouvements' => $this->recherche->mouvementsObjet($objet),
+            'photo' => null !== $this->photos->chemin($objet),
         ]);
     }
 
