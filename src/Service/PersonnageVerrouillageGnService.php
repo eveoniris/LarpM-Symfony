@@ -385,7 +385,7 @@ final class PersonnageVerrouillageGnService
 
                     ++$i;
                     if ($asGenerator) {
-                        yield ++$i;
+                        yield $i;
                     }
                 }
             }
