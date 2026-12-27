@@ -9,6 +9,7 @@ use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\Langue;
 use App\Entity\Participant;
+use App\Enum\CompetenceFamilyType;
 use App\Repository\ClasseRepository;
 use App\Repository\CompetenceRepository;
 use App\Repository\GroupeGnRepository;
@@ -187,13 +188,20 @@ readonly class StatistiqueDashboardService
                 ->select('cf.label AS label', 'COUNT(DISTINCT p.id) AS value')
                 ->leftJoin('c.personnages', 'p')
                 ->innerJoin('p.participants', 'part')
-                ->where('part.gn = :gn')
+                // andWhere : where() effacerait le filtre des compétences secrètes de la requête de base
+                ->andWhere('part.gn = :gn')
+                ->andWhere('cf.id >= 0')
                 ->groupBy('cf.id', 'cf.label')
                 ->orderBy('cf.label')
                 ->setParameter('gn', $gn),
         )
             ->getQuery()
             ->getArrayResult();
+        // La pseudo-famille secrète n'est pas affichée
+        $competencesFamily = array_values(array_filter(
+            $competencesFamily,
+            static fn (array $row): bool => CompetenceFamilyType::SECRET !== CompetenceFamilyType::getFromLabel((string) $row['label']),
+        ));
 
         $genres = Population::personnages(
             $em

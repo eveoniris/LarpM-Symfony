@@ -62,6 +62,24 @@ class StatistiqueFamillesTest extends WebTestCase
         static::assertSame([['label' => 'Guérison', 'value' => 1]], static::getContainer()->get(StatistiqueDashboardService::class)->getRepartitions($gn)['competencesFamily']);
     }
 
+    public function testPlusieursGnSontComparesColonneParColonne(): void
+    {
+        static::createClient();
+        $premier = GnFactory::createOne(['label' => 'Opus 1']);
+        $second = GnFactory::createOne(['label' => 'Opus 2']);
+        $armes = $this->famille('Armes à distance', [1]);
+        $soins = $this->famille('Guérison', [1]);
+        $this->inscrire($premier, $soins);
+        $this->inscrire($second, $soins);
+        $this->inscrire($second, $soins);
+        $this->inscrire($second, $armes);
+
+        $tableau = static::getContainer()->get(Familles::class)->tableaux([$premier, $second])['familles'];
+
+        static::assertSame(['Famille', 'Opus 1', 'Opus 2'], $tableau->entetes);
+        static::assertSame([['Armes à distance', 0, 1], ['Guérison', 1, 2]], $tableau->lignes);
+    }
+
     public function testPnjMortsEtAidesDeCampNeSontPasComptes(): void
     {
         static::createClient();
@@ -82,9 +100,11 @@ class StatistiqueFamillesTest extends WebTestCase
         [$visible] = $this->famille('Guérison', [1]);
         [$secrete] = $this->famille('Occulte', [1]);
         $secrete->setSecret(true);
-        $this->inscrire($gn, [$visible, $secrete]);
+        [$pseudoFamille] = $this->famille('SECRET', [1]);
+        $this->inscrire($gn, [$visible, $secrete, $pseudoFamille]);
 
         static::assertSame([['Guérison', 1]], $this->tableaux($gn)['familles']->lignes);
+        static::assertSame([['label' => 'Guérison', 'value' => 1]], static::getContainer()->get(StatistiqueDashboardService::class)->getRepartitions($gn)['competencesFamily']);
     }
 
     public function testLesFamillesRaresSontClasseesSelonLesDeuxSignaux(): void
