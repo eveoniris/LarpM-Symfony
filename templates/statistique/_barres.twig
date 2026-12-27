@@ -1,0 +1,9 @@
+<div class="card mb-3">
+	<div class="card-header d-flex justify-content-between align-items-center gap-2">
+		<span>{{ tableau.titre }}</span>
+		<a class="btn btn-sm btn-outline-secondary" href="{{ path(route ~ '.export', {cle: cle, gn: gns|map(g => g.id)}) }}">CSV</a>
+	</div>
+	<div class="card-body" data-barres="{{ tableau.barres|json_encode|e('html_attr') }}">
+		<canvas id="chart-{{ cle }}" role="img" aria-label="{{ tableau.titre }}"></canvas>
+	</div>
+</div>

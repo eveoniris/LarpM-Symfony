@@ -12,13 +12,15 @@ use App\Entity\Participant;
 use App\Repository\ClasseRepository;
 use App\Repository\CompetenceRepository;
 use App\Repository\GroupeGnRepository;
+use App\Service\Statistique\Population;
+use App\Service\Statistique\Tableau;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
 /**
- * Chiffres de la page /statistique pour un GN, calculés à partir des participants du GN.
+ * Chiffres du tableau de bord /statistique, calculés à partir des participants des GN.
  *
- * Les participants dont le billet ne compte pas dans les places (aide de camp) sont exclus des compteurs.
+ * La population comptée suit la règle commune Statistique\Population.
  */
 readonly class StatistiqueDashboardService
 {
@@ -34,14 +36,15 @@ readonly class StatistiqueDashboardService
      * @return array{
      *     participants: int, joueurs: int, personnages: int, etatCivil: int, sansGroupe: int,
      *     placesTotal: int, placesPrises: int, placesLibres: int,
-     *     tauxPersonnages: float, tauxEtatCivil: float, tauxPlaces: float
+     *     tauxPersonnages: float, tauxEtatCivil: float, tauxPlaces: float,
+     *     pnj: int, morts: int, pjEtPnj: int
      * }
      */
     public function getKpis(Gn $gn): array
     {
         $participants = $this->countParticipants($gn, 'COUNT(part.id)');
         $joueurs = $this->countParticipants($gn, 'COUNT(DISTINCT part.user)');
-        $personnages = $this->countParticipants($gn, 'COUNT(part.id)', 'part.personnage IS NOT NULL');
+        $personnages = $this->countPersonnages($gn);
         $etatCivil = $this->countParticipants($gn, 'COUNT(DISTINCT part.user)', 'u.etatCivil IS NOT NULL');
         $sansGroupe = $this->countParticipants($gn, 'COUNT(part.id)', 'part.groupeGn IS NULL');
 
@@ -64,7 +67,67 @@ readonly class StatistiqueDashboardService
             'tauxPersonnages' => $this->pourcentage($personnages, $placesTotal),
             'tauxEtatCivil' => $this->pourcentage($etatCivil, $joueurs),
             'tauxPlaces' => $this->pourcentage($placesPrises, $placesTotal),
+            'pnj' => $this->countParticipants($gn, 'COUNT(part.id)', 'b.id IS NOT NULL AND ' . \sprintf(Population::SQL_PNJ, 'b')),
+            'morts' => $this->countParticipants($gn, 'COUNT(DISTINCT pe.id)', 'pe.vivant = false', 'pe'),
+            'pjEtPnj' => $this->countPjEtPnj($gn),
         ];
+    }
+
+    /**
+     * Chiffres clés comparés d'un GN à l'autre.
+     *
+     * @param non-empty-list<Gn> $gns
+     */
+    public function tableauChiffres(array $gns): Tableau
+    {
+        $indicateurs = [
+            'joueurs' => 'Joueurs inscrits',
+            'personnages' => 'Personnages PJ vivants',
+            'etatCivil' => 'État civil rempli',
+            'placesTotal' => 'Places des groupes PJ',
+            'placesPrises' => 'Places prises',
+            'placesLibres' => 'Places libres',
+            'sansGroupe' => 'Sans groupe',
+            'pnj' => 'PNJ',
+            'morts' => 'Personnages morts',
+            'pjEtPnj' => 'Personnages ayant été PJ et PNJ',
+        ];
+        $kpis = array_map($this->getKpis(...), $gns);
+
+        $lignes = [];
+        foreach ($indicateurs as $cle => $libelle) {
+            $lignes[] = [$libelle, ...array_column($kpis, $cle)];
+        }
+
+        return new Tableau('Chiffres clés', ['Indicateur', ...$this->libelles($gns)], $lignes);
+    }
+
+    /**
+     * Répartitions comparées d'un GN à l'autre, indexées par l'identifiant de leur export CSV.
+     *
+     * @param non-empty-list<Gn> $gns
+     *
+     * @return array<string, Tableau>
+     */
+    public function tableauxRepartitions(array $gns): array
+    {
+        $titres = [
+            'langues' => ['Territoires des groupes inscrits par langue', 'Langue'],
+            'classes' => ['Personnages par classe', 'Classe'],
+            'genres' => ['Personnages par genre', 'Genre'],
+            'competencesFamily' => ['Compétences par famille', 'Famille'],
+            'competences' => ['Compétences par famille et niveau', 'Compétence'],
+            'constructions' => ['Constructions par territoire', 'Territoire'],
+        ];
+        $repartitions = array_map($this->getRepartitions(...), $gns);
+        $colonnes = $this->libelles($gns);
+
+        $tableaux = [];
+        foreach ($titres as $cle => [$titre, $premiereColonne]) {
+            $tableaux[$cle] = Tableau::comparaison($titre, $premiereColonne, $colonnes, array_column($repartitions, $cle));
+        }
+
+        return $tableaux;
     }
 
     /**
@@ -78,63 +141,67 @@ readonly class StatistiqueDashboardService
 
         $langues = $em
             ->createQueryBuilder()
-            ->select('l.label', 'COUNT(t.id) AS value')
+            ->select('l.label', 'COUNT(DISTINCT t.id) AS value')
             ->from(Langue::class, 'l')
-            ->leftJoin('l.territoires', 't')
-            ->leftJoin('t.groupe', 'g')
-            ->leftJoin('g.groupeGns', 'ggn')
+            ->innerJoin('l.territoires', 't')
+            ->innerJoin('t.groupe', 'g')
+            ->innerJoin('g.groupeGns', 'ggn')
             ->where('ggn.gn = :gn')
-            ->orWhere('t.groupe IS NULL')
             ->groupBy('l.id', 'l.label')
             ->orderBy('l.label')
             ->setParameter('gn', $gn)
             ->getQuery()
             ->getArrayResult();
 
-        $classes = $this->classeRepository
-            ->getQueryBuilderFindAllOrderedByLabel()
-            ->select('c.label_masculin AS label', 'COUNT(p.id) AS value')
-            ->leftJoin('c.personnages', 'p')
-            ->innerJoin('p.participants', 'part')
-            ->where('part.gn = :gn')
-            ->groupBy('c.id', 'c.label_masculin')
-            ->setParameter('gn', $gn)
+        $classes = Population::personnages(
+            $this->classeRepository
+                ->getQueryBuilderFindAllOrderedByLabel()
+                ->select('c.label_masculin AS label', 'COUNT(DISTINCT p.id) AS value')
+                ->leftJoin('c.personnages', 'p')
+                ->innerJoin('p.participants', 'part')
+                ->where('part.gn = :gn')
+                ->groupBy('c.id', 'c.label_masculin')
+                ->setParameter('gn', $gn),
+        )
             ->getQuery()
             ->getArrayResult();
 
-        $competences = $this->competenceRepository
-            ->getQueryBuilderFindAllOrderedByLabel()
-            ->select('cf.label AS family_label', 'l.label AS level_label', 'COUNT(p.id) AS value')
-            ->leftJoin('c.personnages', 'p')
-            ->innerJoin('p.participants', 'part')
-            ->where('part.gn = :gn')
-            ->groupBy('c.id', 'cf.label', 'l.index', 'l.label')
-            ->setParameter('gn', $gn)
+        $competences = Population::personnages(
+            $this->competenceRepository
+                ->getQueryBuilderFindAllOrderedByLabel()
+                ->select('cf.label AS family_label', 'l.label AS level_label', 'COUNT(DISTINCT p.id) AS value')
+                ->leftJoin('c.personnages', 'p')
+                ->innerJoin('p.participants', 'part')
+                ->where('part.gn = :gn')
+                ->groupBy('c.id', 'cf.label', 'l.index', 'l.label')
+                ->setParameter('gn', $gn),
+        )
             ->getQuery()
             ->getArrayResult();
 
-        $genres = $em
-            ->createQueryBuilder()
-            ->select('g.label', 'COUNT(p.id) AS value')
-            ->from(Genre::class, 'g')
-            ->leftJoin('g.personnages', 'p')
-            ->innerJoin('p.participants', 'part')
-            ->where('part.gn = :gn')
-            ->groupBy('g.id', 'g.label')
-            ->orderBy('g.label')
-            ->setParameter('gn', $gn)
+        $genres = Population::personnages(
+            $em
+                ->createQueryBuilder()
+                ->select('g.label', 'COUNT(DISTINCT p.id) AS value')
+                ->from(Genre::class, 'g')
+                ->leftJoin('g.personnages', 'p')
+                ->innerJoin('p.participants', 'part')
+                ->where('part.gn = :gn')
+                ->groupBy('g.id', 'g.label')
+                ->orderBy('g.label')
+                ->setParameter('gn', $gn),
+        )
             ->getQuery()
             ->getArrayResult();
 
         $constructions = $em
             ->createQueryBuilder()
-            ->select('t.nom AS label', 'COUNT(con.id) AS value')
+            ->select('t.nom AS label', 'COUNT(DISTINCT con.id) AS value')
             ->from('App\\Entity\\Territoire', 't')
             ->leftJoin('t.constructions', 'con')
-            ->leftJoin('t.groupe', 'g')
-            ->leftJoin('g.groupeGns', 'ggn')
+            ->innerJoin('t.groupe', 'g')
+            ->innerJoin('g.groupeGns', 'ggn')
             ->where('ggn.gn = :gn')
-            ->orWhere('t.groupe IS NULL')
             ->groupBy('t.id', 't.nom')
             ->orderBy('t.nom')
             ->setParameter('gn', $gn)
@@ -188,9 +255,61 @@ readonly class StatistiqueDashboardService
     }
 
     /**
+     * Personnages PJ vivants inscrits au GN.
+     */
+    private function countPersonnages(Gn $gn): int
+    {
+        $qb = $this->entityManager
+            ->createQueryBuilder()
+            ->select('COUNT(DISTINCT pe.id)')
+            ->from(Participant::class, 'part')
+            ->innerJoin('part.user', 'u')
+            ->innerJoin('part.personnage', 'pe')
+            ->where('part.gn = :gn')
+            ->setParameter('gn', $gn);
+
+        return (int) Population::personnages($qb, personnage: 'pe')->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Personnages inscrits au GN qui ont, tous GN confondus, une participation PNJ et une participation PJ.
+     */
+    private function countPjEtPnj(Gn $gn): int
+    {
+        $pnj =
+            'EXISTS (SELECT pn.id FROM '
+            . Participant::class
+            . ' pn INNER JOIN pn.billet bn'
+            . ' WHERE pn.personnage = pe AND bn.compteDansPlaces = true AND '
+            . \sprintf(Population::SQL_PNJ, 'bn')
+            . ')';
+        $pj =
+            'EXISTS (SELECT pp.id FROM '
+            . Participant::class
+            . ' pp LEFT JOIN pp.billet bj'
+            . ' WHERE pp.personnage = pe AND (bj.id IS NULL OR (bj.compteDansPlaces = true AND NOT ('
+            . \sprintf(Population::SQL_PNJ, 'bj')
+            . '))))';
+
+        $qb = $this->entityManager
+            ->createQueryBuilder()
+            ->select('COUNT(DISTINCT pe.id)')
+            ->from(Participant::class, 'part')
+            ->innerJoin('part.personnage', 'pe')
+            ->where('part.gn = :gn')
+            ->setParameter('gn', $gn);
+
+        return (int) Population::participants($qb)
+            ->andWhere($pnj)
+            ->andWhere($pj)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Compte sur les participants du GN qui comptent dans les places (aides de camp exclus).
      */
-    private function countParticipants(Gn $gn, string $select, ?string $condition = null): int
+    private function countParticipants(Gn $gn, string $select, ?string $condition = null, ?string $personnage = null): int
     {
         /** @var QueryBuilder $qb */
         $qb = $this->entityManager
@@ -203,11 +322,25 @@ readonly class StatistiqueDashboardService
             ->andWhere('b.id IS NULL OR b.compteDansPlaces = true')
             ->setParameter('gn', $gn);
 
+        if (null !== $personnage) {
+            $qb->innerJoin('part.personnage', $personnage);
+        }
+
         if (null !== $condition) {
             $qb->andWhere($condition);
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * @param list<Gn> $gns
+     *
+     * @return list<string>
+     */
+    private function libelles(array $gns): array
+    {
+        return array_map(static fn (Gn $gn): string => (string) $gn->getLabel(), $gns);
     }
 
     private function pourcentage(int $valeur, int $total): float
