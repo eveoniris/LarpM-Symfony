@@ -69,7 +69,7 @@ class StockEmprunt
 
     // Responsable obligatoire lors de la sortie du matériel.
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $responsablePretSortie = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

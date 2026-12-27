@@ -21,7 +21,7 @@ class StockLocalisationResponsable
     private ?StockLocalisation $localisation = null;
 
     #[ORM\ManyToOne(inversedBy: 'stockLocalisationResponsables')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $responsable = null;
 
     #[ORM\Column(options: ['default' => true])]

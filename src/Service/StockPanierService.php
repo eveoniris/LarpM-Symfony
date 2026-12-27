@@ -11,6 +11,7 @@ use App\Entity\StockPanierObjet;
 use App\Entity\User;
 use App\Repository\StockObjetRepository;
 use App\Repository\StockPanierRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -237,77 +238,76 @@ final readonly class StockPanierService
     /**
      * La logistique accepte la demande : le dossier d'emprunt est créé (statut « En cours »),
      * avec le même numéro que la demande. La personne qui accepte devient responsable de la sortie.
+     *
+     * Le dossier et le passage à « Accepté » forment une seule transaction : l'un n'existe jamais sans l'autre.
      */
     public function accepter(StockPanier $panier, User $logistique): StockEmprunt
     {
-        if (StockPanier::STATUT_DEMANDE !== $panier->getStatut()) {
-            throw new \InvalidArgumentException('Seule une demande au statut « Demandé » peut être acceptée.');
-        }
+        return $this->transaction(function () use ($panier, $logistique): StockEmprunt {
+            $this->verrouillerDemande($panier, 'Seule une demande au statut « Demandé » peut être acceptée.');
 
-        $retour = $panier->getDateRetourPrevue();
-        if (null !== $retour && $retour < new \DateTimeImmutable('today')) {
-            throw new \InvalidArgumentException('La date de retour prévue est déjà dépassée : refusez la demande, l’emprunteur en refera une.');
-        }
-
-        $lignes = [];
-        $parObjet = [];
-        foreach ($panier->getLignes() as $ligne) {
-            $lignes[] = ['objet' => $ligne->getObjet(), 'quantite' => $ligne->getQuantite()];
-            $parObjet[(int) $ligne->getObjet()?->getId()] = $ligne;
-        }
-
-        $memes = $panier->isMemesRaisonEtLieu();
-        $emprunt = (new StockEmprunt())->setDateEmprunt(new \DateTimeImmutable('today'));
-        $emprunt
-            ->setNumeroDossier((string) $panier->getNumeroDemande())
-            ->setNomEmprunteur((string) $panier->getNomEmprunteur())
-            ->setAdresse($panier->getAdresse())
-            ->setTelephone((string) $panier->getTelephone())
-            ->setEmail($panier->getEmail())
-            ->setPieceIdentite($panier->getPieceIdentite())
-            ->setRaisonEmprunt($memes ? (string) $panier->getRaisonEmprunt() : self::TEXTE_VARIABLE)
-            ->setLieuUtilisation($memes ? (string) $panier->getLieuUtilisation() : self::TEXTE_VARIABLE)
-            ->setMemesRaisonEtLieu($memes)
-            ->setDateRetourPrevue($retour)
-            ->setMontantCaution('0.00')
-            ->setCommentaire($panier->getCommentaire());
-
-        $emprunt = $this->dossiers->creerDossier($emprunt, $logistique, $lignes);
-
-        foreach ($emprunt->getStockEmpruntObjets() as $ligneEmprunt) {
-            $source = $parObjet[(int) $ligneEmprunt->getObjet()?->getId()] ?? null;
-            if (!$memes && null !== $source) {
-                $ligneEmprunt->setRaisonEmprunt($source->getRaisonEmprunt())->setLieuUtilisation($source->getLieuUtilisation());
+            $retour = $panier->getDateRetourPrevue();
+            if (null !== $retour && $retour < new \DateTimeImmutable('today')) {
+                throw new \InvalidArgumentException('La date de retour prévue est déjà dépassée : refusez la demande, l’emprunteur en refera une.');
             }
-        }
 
-        $panier
-            ->setStatut(StockPanier::STATUT_ACCEPTE)
-            ->setEmprunt($emprunt)
-            ->setTraitePar($logistique)
-            ->setDateTraitement(new \DateTimeImmutable());
-        $this->entityManager->flush();
+            $lignes = [];
+            $parObjet = [];
+            foreach ($panier->getLignes() as $ligne) {
+                $lignes[] = ['objet' => $ligne->getObjet(), 'quantite' => $ligne->getQuantite()];
+                $parObjet[(int) $ligne->getObjet()?->getId()] = $ligne;
+            }
 
-        return $emprunt;
+            $memes = $panier->isMemesRaisonEtLieu();
+            $emprunt = (new StockEmprunt())->setDateEmprunt(new \DateTimeImmutable('today'));
+            $emprunt
+                ->setNumeroDossier((string) $panier->getNumeroDemande())
+                ->setNomEmprunteur((string) $panier->getNomEmprunteur())
+                ->setAdresse($panier->getAdresse())
+                ->setTelephone((string) $panier->getTelephone())
+                ->setEmail($panier->getEmail())
+                ->setPieceIdentite($panier->getPieceIdentite())
+                ->setRaisonEmprunt($memes ? (string) $panier->getRaisonEmprunt() : self::TEXTE_VARIABLE)
+                ->setLieuUtilisation($memes ? (string) $panier->getLieuUtilisation() : self::TEXTE_VARIABLE)
+                ->setMemesRaisonEtLieu($memes)
+                ->setDateRetourPrevue($retour)
+                ->setMontantCaution('0.00')
+                ->setCommentaire($panier->getCommentaire());
+
+            $emprunt = $this->dossiers->creerDossier($emprunt, $logistique, $lignes);
+
+            foreach ($emprunt->getStockEmpruntObjets() as $ligneEmprunt) {
+                $source = $parObjet[(int) $ligneEmprunt->getObjet()?->getId()] ?? null;
+                if (!$memes && null !== $source) {
+                    $ligneEmprunt->setRaisonEmprunt($source->getRaisonEmprunt())->setLieuUtilisation($source->getLieuUtilisation());
+                }
+            }
+
+            $panier
+                ->setStatut(StockPanier::STATUT_ACCEPTE)
+                ->setEmprunt($emprunt)
+                ->setTraitePar($logistique)
+                ->setDateTraitement(new \DateTimeImmutable());
+
+            return $emprunt;
+        });
     }
 
     public function refuser(StockPanier $panier, User $logistique, string $motif): void
     {
-        if (StockPanier::STATUT_DEMANDE !== $panier->getStatut()) {
-            throw new \InvalidArgumentException('Seule une demande au statut « Demandé » peut être refusée.');
-        }
-
         $motif = trim($motif);
         if (mb_strlen($motif) < 3) {
             throw new \InvalidArgumentException('Indiquez le motif du refus (l’emprunteur le verra).');
         }
 
-        $panier
-            ->setStatut(StockPanier::STATUT_REFUSE)
-            ->setMotifRefus($motif)
-            ->setTraitePar($logistique)
-            ->setDateTraitement(new \DateTimeImmutable());
-        $this->entityManager->flush();
+        $this->transaction(function () use ($panier, $logistique, $motif): void {
+            $this->verrouillerDemande($panier, 'Seule une demande au statut « Demandé » peut être refusée.');
+            $panier
+                ->setStatut(StockPanier::STATUT_REFUSE)
+                ->setMotifRefus($motif)
+                ->setTraitePar($logistique)
+                ->setDateTraitement(new \DateTimeImmutable());
+        });
     }
 
     public function annuler(User $utilisateur, StockPanier $panier): void
@@ -315,12 +315,11 @@ final readonly class StockPanierService
         if ($panier->getUtilisateur()?->getId() !== $utilisateur->getId()) {
             throw new \LogicException('Cette demande ne vous appartient pas.');
         }
-        if (StockPanier::STATUT_DEMANDE !== $panier->getStatut()) {
-            throw new \InvalidArgumentException('Seule une demande en attente peut être annulée.');
-        }
 
-        $panier->setStatut(StockPanier::STATUT_ANNULE)->setDateTraitement(new \DateTimeImmutable());
-        $this->entityManager->flush();
+        $this->transaction(function () use ($panier): void {
+            $this->verrouillerDemande($panier, 'Seule une demande en attente peut être annulée.');
+            $panier->setStatut(StockPanier::STATUT_ANNULE)->setDateTraitement(new \DateTimeImmutable());
+        });
     }
 
     /**
@@ -329,15 +328,31 @@ final readonly class StockPanierService
      */
     public function supprimer(StockPanier $panier): void
     {
-        if (StockPanier::STATUT_EN_COURS === $panier->getStatut()) {
-            throw new \LogicException('Un panier en préparation appartient à son emprunteur : il ne peut pas être supprimé ici.');
-        }
-        if (null !== $panier->getEmprunt()) {
-            throw new \LogicException('Cette demande a été acceptée : supprimez son dossier d’emprunt.');
-        }
+        $this->transaction(static function (EntityManagerInterface $em) use ($panier): void {
+            $em->refresh($panier, LockMode::PESSIMISTIC_WRITE);
 
-        $this->entityManager->remove($panier);
-        $this->entityManager->flush();
+            if (StockPanier::STATUT_EN_COURS === $panier->getStatut()) {
+                throw new \LogicException('Un panier en préparation appartient à son emprunteur : il ne peut pas être supprimé ici.');
+            }
+            if (null !== $panier->getEmprunt()) {
+                throw new \LogicException('Cette demande a été acceptée : supprimez son dossier d’emprunt.');
+            }
+
+            $em->remove($panier);
+        });
+    }
+
+    /**
+     * Verrouille la demande et la RELIT en base : si quelqu'un d'autre l'a traitée entre-temps, son statut a changé
+     * et l'action est refusée. À appeler dans une transaction, avant toute modification.
+     */
+    private function verrouillerDemande(StockPanier $panier, string $refus): void
+    {
+        $this->entityManager->refresh($panier, LockMode::PESSIMISTIC_WRITE);
+
+        if (StockPanier::STATUT_DEMANDE !== $panier->getStatut()) {
+            throw new \InvalidArgumentException($refus);
+        }
     }
 
     private function prochainNumero(\DateTimeImmutable $date): string

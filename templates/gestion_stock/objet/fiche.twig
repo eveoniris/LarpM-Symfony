@@ -7,9 +7,10 @@
 </tbody></table></div>
 </section>
 {% include 'gestion_stock/objet/_photo.twig' %}
-<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Historique des mouvements</h2></div>
+{% if mouvements is not null %}<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Historique des mouvements</h2></div>
 <div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Date</th><th class="num">Qté</th><th>De</th><th>Vers</th><th>Responsable</th><th>Commentaire</th></tr></thead><tbody>
 {% for m in mouvements %}<tr><td data-label="Date">{{ m.dateMouvement|date('d/m/Y H:i') }}</td><td class="num" data-label="Qté">{{ m.quantite }}</td><td data-label="De">{{ m.localisationOrigine.code }}{{ m.rangementOrigine ? ' / ' ~ m.rangementOrigine.code : '' }}</td><td data-label="Vers">{{ m.localisationDestination.code }}{{ m.rangementDestination ? ' / ' ~ m.rangementDestination.code : '' }}</td><td data-label="Responsable">{{ m.responsable|gs_utilisateur }}</td><td data-label="Commentaire">{{ m.commentaire }}</td></tr>{% else %}<tr><td colspan="6">Aucun mouvement.</td></tr>{% endfor %}
 </tbody></table></div>
 </section>
+{% endif %}
 {% endblock %}

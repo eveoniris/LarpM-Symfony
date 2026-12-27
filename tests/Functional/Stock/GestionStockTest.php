@@ -63,6 +63,7 @@ final class GestionStockTest extends WebTestCase
     public function testAccesSelonLeRole(string $role, string $url, bool $autorise): void
     {
         $client = static::createClient();
+        static::getContainer()->get(StockLocalisationService::class)->creer('Localisation de test', 'CONT1');
         $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
         $client->request('GET', $url);
 
@@ -86,6 +87,7 @@ final class GestionStockTest extends WebTestCase
     public function testOngletDesDossiers(string $role, bool $visible): void
     {
         $client = static::createClient();
+        static::getContainer()->get(StockLocalisationService::class)->creer('Localisation de test', 'CONT1');
         $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
         $page = $client->request('GET', '/gestion-stock');
 
@@ -99,9 +101,9 @@ final class GestionStockTest extends WebTestCase
     {
         $client = static::createClient();
         $conteneur = static::getContainer();
-        $responsable = UserFactory::createOne(['roles' => ['ROLE_STOCK_SUPPR1']]);
         $administrateur = UserFactory::createOne(['roles' => ['ROLE_STOCK_ADMIN']]);
         $localisation = $conteneur->get(StockLocalisationService::class)->creer('Suppression', 'SUPPR1');
+        $responsable = UserFactory::createOne(['roles' => ['ROLE_STOCK_SUPPR1']]);
         $objet = $conteneur->get(StockObjetService::class)->creer([
             'numero' => 'LOG-SUPPR1-R1',
             'nom' => 'Objet à emprunter',
@@ -159,6 +161,7 @@ final class GestionStockTest extends WebTestCase
     public function testLienDansLeMenuDuSite(string $role, bool $visible): void
     {
         $client = static::createClient();
+        static::getContainer()->get(StockLocalisationService::class)->creer('Localisation de test', 'CONT1');
         $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
         $page = $client->request('GET', '/');
 

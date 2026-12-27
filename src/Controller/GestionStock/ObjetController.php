@@ -127,7 +127,7 @@ class ObjetController extends GestionStockController
         return $this->afficher('objet/fiche.twig', [
             'objet' => $objet,
             'quantites' => $this->recherche->quantitesObjet($objet),
-            'mouvements' => $this->recherche->mouvementsObjet($objet),
+            'mouvements' => $this->isGranted('STOCK_LOGISTIQUE') ? $this->recherche->mouvementsObjet($objet) : null,
             'photo' => null !== $this->photos->chemin($objet),
         ]);
     }

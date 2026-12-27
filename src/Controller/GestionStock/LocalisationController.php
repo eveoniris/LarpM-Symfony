@@ -8,6 +8,7 @@ use App\Entity\StockLocalisation;
 use App\Entity\StockLocalisationResponsable;
 use App\Entity\StockRangement;
 use App\Entity\User;
+use App\Service\StockAcces;
 use App\Service\StockLocalisationService;
 use App\Service\StockRangementService;
 use App\Service\StockRechercheService;
@@ -73,7 +74,7 @@ class LocalisationController extends GestionStockController
             'titre' => 'Nouvelle localisation',
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.localisation.liste'),
-            'aide' => 'Le code est mis en majuscules automatiquement (lettres, chiffres, - et _ ; 20 caractères maximum).',
+            'aide' => 'Le code est mis en majuscules automatiquement (lettres, chiffres, - et _ ; 20 caractères maximum). Il ne pourra plus être modifié ensuite.',
         ]);
     }
 
@@ -98,12 +99,12 @@ class LocalisationController extends GestionStockController
             'code' => $localisation->getCode(),
             'description' => $localisation->getDescription(),
             'actif' => $localisation->isActif(),
-        ]);
+        ], codeFige: true);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
-            if ($this->executer(fn () => $this->localisations->modifier($localisation, (string) $d['nom'], (string) $d['code'], $d['description'], (bool) $d['actif']), 'Localisation modifiée.')) {
+            if ($this->executer(fn () => $this->localisations->modifier($localisation, (string) $d['nom'], $d['description'], (bool) $d['actif']), 'Localisation modifiée.')) {
                 return $this->redirectToRoute('gestion_stock.localisation.fiche', ['id' => $id], 303);
             }
 
@@ -116,13 +117,13 @@ class LocalisationController extends GestionStockController
             'titre' => 'Modifier la localisation ' . $localisation->getCode(),
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.localisation.fiche', ['id' => $id]),
-            'aide' => null,
+            'aide' => 'Le code ne se modifie pas : le rôle des responsables (' . StockAcces::roleDeLocalisation((string) $localisation->getCode()) . ') en dépend.',
             'supprimer' => [
                 'action' => $this->generateUrl('gestion_stock.localisation.supprimer', ['id' => $id]),
                 'jeton' => 'gs_suppr_loc' . $id,
                 'libelle' => 'Supprimer cette localisation',
                 'confirmation' => 'Supprimer définitivement la localisation « ' . $localisation->getCode() . ' » ?',
-                'aide' => 'La suppression n’est possible que pour une localisation vide : sans objet, sans rangement et sans historique de mouvement. Sinon, décochez « Actif ».',
+                'aide' => 'La suppression n’est possible que pour une localisation vide : sans objet, sans rangement et sans historique de mouvement. Sinon, décochez « Actif ». Le rôle de cette localisation sera retiré aux comptes qui le portent.',
             ],
         ]);
     }
@@ -140,7 +141,18 @@ class LocalisationController extends GestionStockController
         }
 
         $code = $localisation->getCode();
-        if ($this->executer(fn () => $this->localisations->supprimer($localisation), 'Localisation « ' . $code . ' » supprimée.')) {
+        $comptes = 0;
+        $reussi = $this->executer(
+            function () use ($localisation, &$comptes): void {
+                $comptes = $this->localisations->supprimer($localisation);
+            },
+            'Localisation « ' . $code . ' » supprimée.',
+        );
+        if ($reussi) {
+            if ($comptes > 0) {
+                $this->addFlash('info', sprintf('Le rôle de cette localisation a été retiré à %d compte(s).', $comptes));
+            }
+
             return $this->redirectToRoute('gestion_stock.localisation.liste', [], 303);
         }
 
@@ -265,7 +277,10 @@ class LocalisationController extends GestionStockController
             'titre' => 'Ajouter un responsable à ' . $localisation->getCode(),
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.localisation.fiche', ['id' => $id]),
-            'aide' => 'Une localisation peut avoir plusieurs responsables. Un ancien responsable est réactivé, pas recréé.',
+            'aide' =>
+                'Cette liste est indicative : elle ne donne aucun droit. Pour les droits, attribuez au compte le rôle '
+                    . StockAcces::roleDeLocalisation((string) $localisation->getCode())
+                    . ' (page de l’utilisateur). Une localisation peut avoir plusieurs responsables.',
         ]);
     }
 
@@ -292,12 +307,12 @@ class LocalisationController extends GestionStockController
      * @param array<string, mixed>  $donnees
      * @param array<string, string> $attr
      */
-    private function formulaireLocalisation(array $donnees, string $libelleBouton = 'Enregistrer', bool $avecLocalisation = false, array $attr = []): FormInterface
+    private function formulaireLocalisation(array $donnees, string $libelleBouton = 'Enregistrer', bool $avecLocalisation = false, array $attr = [], bool $codeFige = false): FormInterface
     {
         $builder = $this
             ->createFormBuilder($donnees, ['attr' => $attr])
             ->add('nom', TextType::class, ['label' => 'Nom', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 100)]])
-            ->add('code', TextType::class, ['label' => 'Code', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 20)]])
+            ->add('code', TextType::class, ['label' => 'Code', 'disabled' => $codeFige, 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 20)]])
             ->add('description', TextareaType::class, ['required' => false, 'label' => 'Description'])
             ->add('actif', CheckboxType::class, ['required' => false, 'label' => 'Actif']);
 

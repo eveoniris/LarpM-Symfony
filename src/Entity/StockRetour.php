@@ -22,7 +22,7 @@ class StockRetour
     private ?\DateTimeImmutable $dateRetour = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $responsable = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

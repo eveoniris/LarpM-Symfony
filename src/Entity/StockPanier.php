@@ -31,7 +31,7 @@ class StockPanier
     private ?int $id = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $utilisateur = null;
 
     #[ORM\Column(length: 20)]
@@ -80,6 +80,7 @@ class StockPanier
     private ?string $motifRefus = null;
 
     #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $traitePar = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\StockLocalisation;
+use App\Entity\StockLocalisationResponsable;
+use App\Entity\User;
 use App\Repository\StockLocalisationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -24,6 +26,12 @@ final readonly class StockLocalisationService
         if (null !== $this->localisationRepository->findOneByCode($code)) {
             throw new \InvalidArgumentException(sprintf('Le code de localisation « %s » est déjà utilisé.', $code));
         }
+        if (StockAcces::ROLE_ADMIN === StockAcces::roleDeLocalisation($code)) {
+            throw new \InvalidArgumentException(sprintf('Le code « %s » est réservé : il correspond au rôle de l’administrateur du stock.', $code));
+        }
+
+        // Un ancien rôle portant ce code ne doit pas donner de droits sur la nouvelle localisation.
+        $this->retirerRole($code);
 
         $localisation = new StockLocalisation();
         $localisation->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))->setActif($actif);
@@ -34,17 +42,12 @@ final readonly class StockLocalisationService
         return $localisation;
     }
 
-    public function modifier(StockLocalisation $localisation, string $nom, string $code, ?string $description, bool $actif): StockLocalisation
+    /**
+     * Le code n'est pas modifiable : le rôle ROLE_STOCK_<CODE> des responsables et les numéros d'objets en dépendent.
+     */
+    public function modifier(StockLocalisation $localisation, string $nom, ?string $description, bool $actif): StockLocalisation
     {
-        $nom = $this->normaliserNom($nom);
-        $code = self::normaliserCode($code);
-
-        $autre = $this->localisationRepository->findOneByCode($code);
-        if (null !== $autre && $autre->getId() !== $localisation->getId()) {
-            throw new \InvalidArgumentException(sprintf('Le code de localisation « %s » est déjà utilisé.', $code));
-        }
-
-        $localisation->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))->setActif($actif);
+        $localisation->setNom($this->normaliserNom($nom))->setDescription($this->nettoyer($description))->setActif($actif);
         $this->entityManager->flush();
 
         return $localisation;
@@ -52,9 +55,11 @@ final readonly class StockLocalisationService
 
     /**
      * Supprime une localisation vide : sans objet, sans rangement et sans historique de mouvement.
-     * Ses associations de responsables sont supprimées avec elle.
+     * Ses associations de responsables sont supprimées avec elle, et son rôle est retiré aux comptes qui le portent.
+     *
+     * @return int nombre de comptes auxquels le rôle a été retiré
      */
-    public function supprimer(StockLocalisation $localisation): void
+    public function supprimer(StockLocalisation $localisation): int
     {
         $compter = fn (string $dql): int => (int) $this->entityManager->createQuery($dql)->setParameter('l', $localisation)->getSingleScalarResult();
 
@@ -83,12 +88,43 @@ final readonly class StockLocalisationService
 
         // Les associations sont supprimées par l'ORM (et non par une requête directe) pour que
         // le gestionnaire d'entités ne garde aucune association orpheline en mémoire.
-        foreach ($this->entityManager->getRepository(\App\Entity\StockLocalisationResponsable::class)->findBy(['localisation' => $localisation]) as $association) {
+        foreach ($this->entityManager->getRepository(StockLocalisationResponsable::class)->findBy(['localisation' => $localisation]) as $association) {
             $this->entityManager->remove($association);
         }
 
+        $comptes = $this->retirerRole((string) $localisation->getCode());
         $this->entityManager->remove($localisation);
         $this->entityManager->flush();
+
+        return $comptes;
+    }
+
+    /**
+     * Retire le rôle ROLE_STOCK_<CODE> aux comptes qui le portent (enregistré par l'appelant).
+     */
+    private function retirerRole(string $code): int
+    {
+        $role = StockAcces::roleDeLocalisation($code);
+        if (StockAcces::ROLE_ADMIN === $role) {
+            return 0;
+        }
+
+        /** @var list<User> $candidats */
+        $candidats = $this->entityManager
+            ->createQuery('SELECT u FROM ' . User::class . ' u WHERE u.roles LIKE :role')
+            ->setParameter('role', '%"' . $role . '"%')
+            ->getResult();
+
+        $comptes = 0;
+        foreach ($candidats as $utilisateur) {
+            $roles = $utilisateur->getRoles();
+            if (in_array($role, $roles, true)) {
+                $utilisateur->setRoles(array_values(array_diff($roles, [$role])));
+                ++$comptes;
+            }
+        }
+
+        return $comptes;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Security\Voter;
 use App\Entity\StockLocalisation;
 use App\Entity\StockObjet;
 use App\Entity\StockRangement;
+use App\Repository\StockLocalisationRepository;
 use App\Service\StockAcces;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -16,6 +17,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * Droits du module « Gestion du stock » (voir StockAcces pour la description des rôles).
+ *
+ * Un rôle ROLE_STOCK_<CODE> dont la localisation n'existe pas (ou plus) ne donne aucun droit.
  *
  * STOCK_ADMIN       : ROLE_STOCK_ADMIN (inclus dans ROLE_ADMIN)
  * STOCK_LOGISTIQUE  : administrateur du stock ou responsable d'une localisation
@@ -34,6 +37,7 @@ final class StockVoter extends Voter
 
     public function __construct(
         private readonly Security $security,
+        private readonly StockLocalisationRepository $localisations,
     ) {
     }
 
@@ -57,8 +61,8 @@ final class StockVoter extends Voter
 
         return match ($attribute) {
             self::ADMIN => $admin,
-            self::LOGISTIQUE => $admin || [] !== $codes,
-            self::LIRE, self::EMPRUNTER => $admin || [] !== $codes || $this->security->isGranted('ROLE_SCENARISTE'),
+            self::LOGISTIQUE => $admin || $this->localisations->existeParmi($codes),
+            self::LIRE, self::EMPRUNTER => $admin || $this->security->isGranted('ROLE_SCENARISTE') || $this->localisations->existeParmi($codes),
             self::MODIFIER => $admin || $this->gereLaLocalisation($codes, $subject),
             default => false,
         };

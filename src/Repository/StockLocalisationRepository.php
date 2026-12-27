@@ -90,4 +90,14 @@ class StockLocalisationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Vrai si au moins un de ces codes est celui d'une localisation existante.
+     *
+     * @param list<string> $codes
+     */
+    public function existeParmi(array $codes): bool
+    {
+        return [] !== $codes && $this->count(['code' => $codes]) > 0;
+    }
 }

@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\StockLocalisation;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Rôles du module « Gestion du stock » :
  * - ROLE_STOCK_ADMIN : tous les droits sur la gestion du stock ;
- * - ROLE_STOCK_<CODE> : responsable de la localisation dont le code est <CODE> (ex. ROLE_STOCK_CONT1) ;
+ * - ROLE_STOCK_<CODE> : responsable de la localisation dont le code est <CODE> (ex. ROLE_STOCK_CONT1).
+ *   Son droit de modifier le catalogue est limité à cette localisation ; il traite en revanche les demandes,
+ *   dossiers et retours de tout le stock (choix de l'équipe). Le rôle ne vaut que si la localisation existe ;
  * - ROLE_SCENARISTE : lecture des objets et emprunt (panier), rien d'autre.
  */
 final class StockAcces
@@ -60,13 +63,14 @@ final class StockAcces
                     continue;
                 }
                 $roles[self::roleDeLocalisation($code)] = sprintf(
-                    'Stock — responsable de la localisation %s (%s) : modification des objets et rangements de cette localisation, dossiers d\'emprunt, demandes et emprunts',
+                    'Stock — responsable de la localisation %s (%s). Catalogue (objets, rangements) : modification limitée à cette localisation. Emprunts : traite les demandes, dossiers et retours de TOUT le stock, et voit les coordonnées de tous les emprunteurs',
                     $code,
                     (string) $l->getNom(),
                 );
             }
-        } catch (\Throwable) {
-            // Table absente ou base indisponible : aucune ligne supplémentaire dans la liste des rôles.
+        } catch (TableNotFoundException) {
+            // Module pas encore installé (migrations non jouées). Toute autre panne doit rester visible : une liste
+            // vide ferait perdre leurs rôles de stock aux comptes enregistrés à ce moment-là.
         }
 
         return $roles;
