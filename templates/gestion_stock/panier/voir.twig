@@ -10,7 +10,7 @@
 </tbody></table></div>
 </section>
 {% endif %}
-<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Mes demandes</h2></div>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Historique de mes demandes</h2></div>
 <div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Numéro</th><th>Demandée le</th><th>Retour prévu</th><th>Statut</th><th></th></tr></thead><tbody>
 {% for l in demandes %}{% set d = l.demande %}<tr><td class="lm-cell-main" data-label="Numéro"><a href="{{ path('gestion_stock.panier.demande', {id: d.id}) }}">{{ d.numeroDemande }}</a></td><td data-label="Demandée le">{{ d.dateDemande ? d.dateDemande|date('d/m/Y H:i') : '—' }}</td><td data-label="Retour prévu">{{ d.dateRetourPrevue ? d.dateRetourPrevue|date('d/m/Y') : '—' }}</td><td data-label="Statut">{% include 'gestion_stock/_statut.twig' with {statut: l.statut} %}</td><td class="lm-col-actions"><div class="lm-actions lm-actions--end"><a class="gs-btn lm-btn lm-btn--sm" href="{{ path('gestion_stock.panier.demande', {id: d.id}) }}">Voir</a></div></td></tr>{% else %}<tr><td colspan="5">Aucune demande pour le moment.</td></tr>{% endfor %}
 </tbody></table></div>

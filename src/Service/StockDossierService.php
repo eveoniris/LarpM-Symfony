@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\StockEmprunt;
 use App\Entity\StockEmpruntObjet;
 use App\Entity\StockObjet;
+use App\Entity\StockPanier;
 use App\Twig\StockExtension;
 use App\Entity\User;
 use App\Repository\StockEmpruntRepository;
@@ -413,6 +414,37 @@ final readonly class StockDossierService
                 $emprunt->setResponsableSortieNom($nom);
             }
             $em->flush();
+        });
+    }
+
+    /**
+     * Supprime définitivement un dossier, quel que soit son statut, avec ses lignes, ses retours et la demande
+     * dont il est issu. Le stock physique n'est pas modifié : les quantités non rendues redeviennent disponibles,
+     * les quantités déjà régularisées (vendu, détruit, perdu) restent déduites.
+     */
+    public function supprimer(StockEmprunt $emprunt): void
+    {
+        $this->transaction(static function (EntityManagerInterface $em) use ($emprunt): void {
+            $em->lock($emprunt, LockMode::PESSIMISTIC_WRITE);
+
+            foreach ($emprunt->getStockRetours()->toArray() as $retour) {
+                foreach ($retour->getStockRetourObjets()->toArray() as $ligneRetour) {
+                    $em->remove($ligneRetour);
+                }
+                $em->remove($retour);
+            }
+
+            foreach ($emprunt->getStockEmpruntObjets()->toArray() as $ligne) {
+                // L'objet ne doit garder en mémoire aucune ligne supprimée.
+                $ligne->getObjet()?->getStockEmpruntObjets()->removeElement($ligne);
+                $em->remove($ligne);
+            }
+
+            foreach ($em->getRepository(StockPanier::class)->findBy(['emprunt' => $emprunt]) as $demande) {
+                $em->remove($demande);
+            }
+
+            $em->remove($emprunt);
         });
     }
 }

@@ -115,6 +115,22 @@ class EmpruntController extends GestionStockController
         return $this->afficher('emprunt/fiche.twig', ['emprunt' => $this->charger(StockEmprunt::class, $id)]);
     }
 
+    #[IsGranted('STOCK_ADMIN')]
+    #[Route('/{id<\d+>}/supprimer', name: 'gestion_stock.emprunt.supprimer', methods: ['POST'])]
+    public function supprimer(Request $request, int $id): Response
+    {
+        $emprunt = $this->charger(StockEmprunt::class, $id);
+        $numero = $emprunt->getNumeroDossier();
+
+        if (!$this->isCsrfTokenValid('gs_suppr_dossier' . $id, (string) $request->request->get('_token'))) {
+            $this->addFlash('danger', 'Action refusée (jeton de sécurité invalide). Réessayez.');
+        } elseif ($this->executer(fn () => $this->dossiers->supprimer($emprunt), 'Dossier ' . $numero . ' supprimé.')) {
+            return $this->redirectToRoute('gestion_stock.emprunt.liste', [], 303);
+        }
+
+        return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $id], 303);
+    }
+
     #[Route('/{id<\d+>}/modifier', name: 'gestion_stock.emprunt.modifier', methods: ['GET', 'POST'])]
     public function modifier(Request $request, int $id): Response
     {

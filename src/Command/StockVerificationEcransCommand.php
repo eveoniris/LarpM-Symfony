@@ -8,7 +8,6 @@ use App\Controller\GestionStock\AccueilController;
 use App\Controller\GestionStock\EmpruntController;
 use App\Controller\GestionStock\LocalisationController;
 use App\Controller\GestionStock\MouvementController;
-use App\Controller\GestionStock\DemandeController;
 use App\Controller\GestionStock\DossierDemandeController;
 use App\Controller\GestionStock\ObjetController;
 use App\Controller\GestionStock\PanierController;
@@ -55,7 +54,6 @@ final class StockVerificationEcransCommand extends Command
         private readonly EmpruntController $empruntCtrl,
         private readonly MouvementController $mouvementCtrl,
         private readonly PanierController $panierCtrl,
-        private readonly DemandeController $demandeCtrl,
         private readonly DossierDemandeController $dossierDemandeCtrl,
         private readonly StockPanierService $paniers,
         private readonly StockTagService $tags,
@@ -87,7 +85,6 @@ final class StockVerificationEcransCommand extends Command
             EmpruntController::class => $this->empruntCtrl,
             MouvementController::class => $this->mouvementCtrl,
             PanierController::class => $this->panierCtrl,
-            DemandeController::class => $this->demandeCtrl,
             DossierDemandeController::class => $this->dossierDemandeCtrl,
         ];
         $session = new Session(new MockArraySessionStorage());
@@ -195,7 +192,6 @@ final class StockVerificationEcransCommand extends Command
             ]);
             $demandePages = [
                 ['Demande (vue emprunteur)', PanierController::class, 'demande', [$demande]],
-                ['Mes demandes (historique)', DemandeController::class, 'liste', [$requete]],
                 ['Liste des dossiers (avec demandes)', EmpruntController::class, 'liste', [$requete]],
                 ['Dossier demandé (vue logistique)', DossierDemandeController::class, 'fiche', [$demande]],
             ];

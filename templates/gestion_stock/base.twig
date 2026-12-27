@@ -119,7 +119,6 @@
   ['gestion_stock.tag.liste', 'Étiquettes', ['gestion_stock.tag.']],
   ['gestion_stock.mouvement.liste', 'Mouvements', ['gestion_stock.mouvement.'], 'STOCK_LOGISTIQUE'],
   ['gestion_stock.panier.voir', 'Panier d’emprunt', ['gestion_stock.panier.'], 'STOCK_EMPRUNTER'],
-  ['gestion_stock.demande.liste', 'Demandes', ['gestion_stock.demande.'], 'STOCK_LOGISTIQUE'],
 ] %}{% if item[3] is not defined or is_granted(item[3]) %}{% set gs_actif = false %}{% for p in item[2] %}{% if gs_route starts with p %}{% set gs_actif = true %}{% endif %}{% endfor %}<a class="lm-tab" href="{{ path(item[0]) }}"{% if gs_actif %} aria-current="page"{% endif %}>{{ item[1] }}{% if item[0] == 'gestion_stock.panier.voir' and gs_panier_nombre() > 0 %} <span class="lm-count">{{ gs_panier_nombre() }}</span>{% elseif item[0] == 'gestion_stock.emprunt.liste' and gs_demandes_en_attente() > 0 %} <span class="lm-count">{{ gs_demandes_en_attente() }}</span>{% endif %}</a>{% endif %}
 {% endfor %}
 </nav>
@@ -136,7 +135,6 @@
 <a href="{{ path('gestion_stock.tag.liste') }}">Étiquettes</a>
 {% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.mouvement.liste') }}">Mouvements</a>{% endif %}
 {% if is_granted('STOCK_EMPRUNTER') %}<a href="{{ path('gestion_stock.panier.voir') }}">Panier d’emprunt{% if gs_panier_nombre() > 0 %} ({{ gs_panier_nombre() }}){% endif %}</a>{% endif %}
-{% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.demande.liste') }}">Demandes</a>{% endif %}
 </nav>
 {% for type, messages in app.flashes %}{% for message in messages %}<div class="gs-flash gs-flash-{{ type }}">{{ message }}</div>{% endfor %}{% endfor %}
 {% endif %}

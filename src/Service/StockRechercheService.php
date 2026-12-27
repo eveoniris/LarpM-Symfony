@@ -255,6 +255,7 @@ final readonly class StockRechercheService
     /**
      * Liste unifiée de la logistique : dossiers d'emprunt ET demandes envoyées non encore acceptées
      * (Demandé, Refusé, Annulé). Une demande acceptée n'apparaît qu'une fois, sous forme de dossier.
+     * Les demandes à traiter (« Demandé ») sont toujours en tête, puis les lignes les plus récentes.
      *
      * @return array{lignes: list<array<string, mixed>>, total: int, page: int, pages: int}
      */
@@ -331,7 +332,10 @@ final readonly class StockRechercheService
             }
         }
 
-        usort($lignes, static fn (array $a, array $b): int => strcmp((string) $b['tri'], (string) $a['tri']));
+        usort(
+            $lignes,
+            static fn (array $a, array $b): int => [StockPanier::STATUT_DEMANDE === $b['statut'], (string) $b['tri']] <=> [StockPanier::STATUT_DEMANDE === $a['statut'], (string) $a['tri']],
+        );
         $total = count($lignes);
         $pages = max(1, (int) ceil($total / self::PAR_PAGE));
         $page = min(max(1, $page), $pages);

@@ -323,6 +323,23 @@ final readonly class StockPanierService
         $this->entityManager->flush();
     }
 
+    /**
+     * Supprime définitivement une demande envoyée (Demandé, Refusé, Annulé). Une demande acceptée se supprime
+     * avec son dossier (voir StockDossierService::supprimer).
+     */
+    public function supprimer(StockPanier $panier): void
+    {
+        if (StockPanier::STATUT_EN_COURS === $panier->getStatut()) {
+            throw new \LogicException('Un panier en préparation appartient à son emprunteur : il ne peut pas être supprimé ici.');
+        }
+        if (null !== $panier->getEmprunt()) {
+            throw new \LogicException('Cette demande a été acceptée : supprimez son dossier d’emprunt.');
+        }
+
+        $this->entityManager->remove($panier);
+        $this->entityManager->flush();
+    }
+
     private function prochainNumero(\DateTimeImmutable $date): string
     {
         $prefixe = 'EMP-' . $date->format('Y-m') . '-';

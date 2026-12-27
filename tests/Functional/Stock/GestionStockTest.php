@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Stock;
 
+use App\Entity\StockEmprunt;
+use App\Service\StockDossierService;
+use App\Service\StockLocalisationService;
+use App\Service\StockObjetService;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -48,6 +52,7 @@ final class GestionStockTest extends WebTestCase
     {
         yield 'administrateur du stock, accueil' => ['ROLE_STOCK_ADMIN', '/gestion-stock', true];
         yield 'administrateur du stock, dossiers' => ['ROLE_STOCK_ADMIN', '/gestion-stock/dossiers', true];
+        yield 'responsable de localisation, dossiers' => ['ROLE_STOCK_CONT1', '/gestion-stock/dossiers', true];
         yield 'scénariste, accueil' => ['ROLE_SCENARISTE', '/gestion-stock', true];
         yield 'scénariste, dossiers' => ['ROLE_SCENARISTE', '/gestion-stock/dossiers', false];
         yield 'compte simple, accueil' => ['ROLE_USER', '/gestion-stock', false];
@@ -66,5 +71,98 @@ final class GestionStockTest extends WebTestCase
         } else {
             static::assertResponseRedirects('/access_denied');
         }
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function onglets(): iterable
+    {
+        yield 'administrateur du stock' => ['ROLE_STOCK_ADMIN', true];
+        yield 'responsable de localisation' => ['ROLE_STOCK_CONT1', true];
+        yield 'scénariste' => ['ROLE_SCENARISTE', false];
+    }
+
+    /** L'onglet « Dossiers d'emprunt » est réservé à la logistique ; l'ancien onglet « Demandes » n'existe plus. */
+    #[DataProvider('onglets')]
+    public function testOngletDesDossiers(string $role, bool $visible): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $page = $client->request('GET', '/gestion-stock');
+
+        static::assertResponseIsSuccessful();
+        static::assertSame($visible, $page->filter('a[href="/gestion-stock/dossiers"]')->count() > 0);
+        static::assertCount(0, $page->filter('a[href="/gestion-stock/demandes"]'));
+    }
+
+    /** Seul l'administrateur du stock supprime un dossier : bouton, fenêtre de confirmation, puis suppression. */
+    public function testSuppressionDUnDossier(): void
+    {
+        $client = static::createClient();
+        $conteneur = static::getContainer();
+        $responsable = UserFactory::createOne(['roles' => ['ROLE_STOCK_SUPPR1']]);
+        $administrateur = UserFactory::createOne(['roles' => ['ROLE_STOCK_ADMIN']]);
+        $localisation = $conteneur->get(StockLocalisationService::class)->creer('Suppression', 'SUPPR1');
+        $objet = $conteneur->get(StockObjetService::class)->creer([
+            'numero' => 'LOG-SUPPR1-R1',
+            'nom' => 'Objet à emprunter',
+            'nature' => 'HRP',
+            'localisation' => $localisation,
+            'etat' => 'Bon état',
+            'proprietaire' => 'Test',
+            'nombre' => 5,
+            'unite' => 'U',
+            'empruntable' => true,
+        ]);
+        $emprunt = (new StockEmprunt())
+            ->setDateEmprunt(new \DateTimeImmutable('today'))
+            ->setNumeroDossier('TEST-SUPPR-1')
+            ->setNomEmprunteur('Testeur')
+            ->setTelephone('0600000000')
+            ->setRaisonEmprunt('Test')
+            ->setLieuUtilisation('Ici')
+            ->setMontantCaution('0.00');
+        $id = (int) $conteneur
+            ->get(StockDossierService::class)
+            ->creerDossier($emprunt, $administrateur, [['objet' => $objet, 'quantite' => 2]])
+            ->getId();
+        $fiche = '/gestion-stock/dossiers/' . $id;
+
+        $client->loginUser($responsable);
+        $page = $client->request('GET', $fiche);
+        static::assertResponseIsSuccessful();
+        static::assertCount(0, $page->filter('#gs-suppr-dlg'));
+        $client->request('POST', $fiche . '/supprimer');
+        static::assertResponseRedirects('/access_denied');
+
+        $client->loginUser($administrateur);
+        $page = $client->request('GET', $fiche);
+        static::assertResponseIsSuccessful();
+        $client->submit($page->filter('#gs-suppr-dlg form')->form());
+        static::assertResponseRedirects('/gestion-stock/dossiers');
+        $client->request('GET', $fiche);
+        static::assertResponseStatusCodeSame(404);
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function menu(): iterable
+    {
+        yield 'administrateur' => ['ROLE_ADMIN', true];
+        yield 'administrateur du stock' => ['ROLE_STOCK_ADMIN', true];
+        yield 'responsable de localisation' => ['ROLE_STOCK_CONT1', true];
+        yield 'scénariste' => ['ROLE_SCENARISTE', true];
+        yield 'ancien rôle stock' => ['ROLE_STOCK', false];
+        yield 'compte simple' => ['ROLE_USER', false];
+    }
+
+    /** Le menu du site propose « Gestion de stock » aux seuls comptes qui ont accès au module. */
+    #[DataProvider('menu')]
+    public function testLienDansLeMenuDuSite(string $role, bool $visible): void
+    {
+        $client = static::createClient();
+        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $page = $client->request('GET', '/');
+
+        static::assertResponseIsSuccessful();
+        static::assertSame($visible ? 1 : 0, $page->filter('nav a.nav-link[href="/gestion-stock"]')->count());
     }
 }

@@ -17,6 +17,7 @@ use App\Service\StockLocalisationService;
 use App\Service\StockObjetService;
 use App\Service\StockPanierService;
 use App\Service\StockRangementService;
+use App\Service\StockRechercheService;
 use App\Service\StockResponsableService;
 use App\Service\StockRetourService;
 use App\Service\StockTagService;
@@ -45,6 +46,7 @@ final class StockVerificationGestionCommand extends Command
         private readonly StockDossierService $dossiers,
         private readonly StockRetourService $retours,
         private readonly StockPanierService $panier,
+        private readonly StockRechercheService $recherche,
     ) {
         parent::__construct();
     }
@@ -542,6 +544,19 @@ final class StockVerificationGestionCommand extends Command
         $this->reussir($io, fn () => $this->panier->ajouter($utilisateur, $o2, 1), 'Troisième panier : ajout');
         $demande3 = $this->reussir($io, fn () => $this->panier->demander($utilisateur, $base), 'Troisième demande envoyée');
         if ($demande3 instanceof StockPanier) {
+            // Un dossier plus récent que la demande ne doit pas passer devant elle.
+            if ($emprunt1 instanceof StockEmprunt) {
+                $emprunt1->setDateEmprunt(new \DateTimeImmutable('+1 day'));
+                $this->em->flush();
+            }
+            $statuts = array_column($this->recherche->rechercherDossiers(null, (string) $demande3->getNomEmprunteur(), 1)['lignes'], 'statut');
+            $autres = array_filter($statuts, static fn (mixed $statut): bool => StockPanier::STATUT_DEMANDE !== $statut);
+            $this->verifier(
+                $io,
+                StockPanier::STATUT_DEMANDE === ($statuts[0] ?? null) && [] !== $autres && (int) array_key_first($autres) === (count($statuts) - count($autres)),
+                'Les demandes « Demandé » sont en tête des dossiers d’emprunt',
+                implode(', ', array_map(strval(...), $statuts)),
+            );
             $this->reussir($io, fn () => $this->panier->refuser($demande3, $utilisateur, 'Objet réservé pour un autre événement'), 'Demande refusée avec motif');
             $this->verifier(
                 $io,
@@ -558,5 +573,36 @@ final class StockVerificationGestionCommand extends Command
             $this->verifier($io, StockPanier::STATUT_ANNULE === (string) $this->scalaire($this->em, 'SELECT statut FROM stock_panier WHERE id = ?', [$demande4->getId()]), 'Demande « Annulé » (base)');
         }
         $this->refuser($io, fn () => $this->panier->demander($utilisateur, $base), 'vide', 'Panier vide refusé');
+
+        // --- suppression (administrateur du stock)
+        if ($demande3 instanceof StockPanier) {
+            $id3 = $demande3->getId();
+            $this->reussir($io, fn () => $this->panier->supprimer($demande3), 'Suppression d’une demande refusée');
+            $this->verifier($io, 0 === (int) $this->scalaire($this->em, 'SELECT COUNT(*) FROM stock_panier WHERE id = ?', [$id3]), 'La demande n’existe plus (base)');
+        }
+        if ($emprunt1 instanceof StockEmprunt) {
+            $id1 = $emprunt1->getId();
+            $idDemande1 = $demande1->getId();
+            $this->refuser($io, fn () => $this->panier->supprimer($demande1), 'dossier', 'Demande acceptée : suppression refusée sans son dossier');
+            $ligne = $emprunt1->getStockEmpruntObjets()->first();
+            if (false !== $ligne) {
+                $retours = [['empruntObjet' => $ligne, 'quantite' => 1, 'etatReception' => 'Bon état'], ['empruntObjet' => $ligne, 'quantite' => 1, 'etatReception' => 'Perdu']];
+                $this->reussir($io, fn () => $this->retours->enregistrerRetour($emprunt1, $utilisateur, $retours), 'Retour partiel avant suppression (1 rendu, 1 perdu)');
+            }
+            $avant = (int) $this->scalaire($this->em, 'SELECT nombre FROM stock_objet WHERE id = ?', [$o1->getId()]);
+            $this->reussir($io, fn () => $this->dossiers->supprimer($emprunt1), 'Suppression d’un dossier en cours avec un retour');
+            $this->verifier(
+                $io,
+                0
+                === (int) $this->scalaire(
+                    $this->em,
+                    'SELECT (SELECT COUNT(*) FROM stock_emprunt WHERE id = ?) + (SELECT COUNT(*) FROM stock_emprunt_objet WHERE emprunt_id = ?) + (SELECT COUNT(*) FROM stock_retour WHERE emprunt_id = ?) + (SELECT COUNT(*) FROM stock_panier WHERE id = ?)',
+                    [$id1, $id1, $id1, $idDemande1],
+                ),
+                'Dossier, lignes, retours et demande supprimés (base)',
+            );
+            $this->verifier($io, $avant === (int) $this->scalaire($this->em, 'SELECT nombre FROM stock_objet WHERE id = ?', [$o1->getId()]), 'La suppression ne modifie pas le stock physique (base)');
+            $this->reussir($io, fn () => $this->objets->modifier($o1, ['commentaire' => 'après suppression']), 'L’objet reste modifiable après la suppression du dossier');
+        }
     }
 }
