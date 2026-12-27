@@ -19,7 +19,6 @@ use App\Service\LangueJoueursService;
 use App\Service\OrderBy;
 use App\Service\PagerService;
 use App\Service\PersonnageRessourceService;
-use App\Service\StatistiqueDashboardService;
 use App\Service\StatsService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\ResultSetMapping;
@@ -641,28 +640,6 @@ class StatistiqueController extends AbstractController
     {
         return $this->render('statistique/gameItemWithoutPersonnage.twig', [
             'gameItemWithoutPersonnages' => $this->statsService->getGameItemWithoutPersonnage()->getResult(),
-        ]);
-    }
-
-    #[Route('/statistique', name: 'statistique')]
-    #[Route('/statistique/{gn}', name: 'statistique.gn', requirements: ['gn' => Requirement::DIGITS])]
-    #[IsGranted('ROLE_ADMIN', message: 'You are not allowed to access the admin dashboard.')]
-    public function indexAction(
-        ?Gn $gn,
-        Request $request,
-        StatistiqueDashboardService $dashboard,
-        GnRepository $gnRepository,
-    ): Response {
-        if (!$gn && $request->query->get('gn')) {
-            $gn = $gnRepository->find($request->query->get('gn'));
-        }
-        $gn ??= $gnRepository->findNext();
-
-        return $this->render('statistique/index.twig', [
-            'gn' => $gn,
-            'allGns' => $gnRepository->findAll(),
-            'kpis' => $gn ? $dashboard->getKpis($gn) : null,
-            'repartitions' => $gn ? $dashboard->getRepartitions($gn) : null,
         ]);
     }
 

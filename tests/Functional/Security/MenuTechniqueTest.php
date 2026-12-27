@@ -68,7 +68,7 @@ class MenuTechniqueTest extends WebTestCase
 
         static::assertNotContains('Technique', $this->menus($crawler));
         static::assertContains('Statistiques', $this->menus($crawler));
-        static::assertSame(['Statistiques'], $this->liens($crawler, 'Statistiques'));
+        static::assertSame(['Tableau de bord GN', 'Statistiques'], $this->liens($crawler, 'Statistiques'));
     }
 
     public function testAdminVoitLesLogsApplicatifsEtLInstallation(): void
