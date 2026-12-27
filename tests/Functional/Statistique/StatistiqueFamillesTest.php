@@ -77,7 +77,13 @@ class StatistiqueFamillesTest extends WebTestCase
         $tableau = static::getContainer()->get(Familles::class)->tableaux([$premier, $second])['familles'];
 
         static::assertSame(['Famille', 'Opus 1', 'Opus 2'], $tableau->entetes);
-        static::assertSame([['Armes à distance', 0, 1], ['Guérison', 1, 2]], $tableau->lignes);
+        static::assertSame(
+            [
+                ['Armes à distance', 0, 1],
+                ['Guérison',         1, 2],
+            ],
+            $tableau->lignes,
+        );
     }
 
     public function testPnjMortsEtAidesDeCampNeSontPasComptes(): void
