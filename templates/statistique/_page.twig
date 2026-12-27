@@ -18,7 +18,9 @@
 		<div class="row">
 			{% for cle, tableau in tableaux %}
 				<div class="col-lg-6">
-					{% include 'statistique/_barres.twig' %}
+					{% block tableau %}
+						{% include 'statistique/_barres.twig' %}
+					{% endblock %}
 				</div>
 			{% else %}
 				<p class="text-muted">Aucun indicateur pour l'instant.</p>

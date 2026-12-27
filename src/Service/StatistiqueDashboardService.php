@@ -115,7 +115,7 @@ readonly class StatistiqueDashboardService
             'langues' => ['Territoires des groupes inscrits par langue', 'Langue'],
             'classes' => ['Personnages par classe', 'Classe'],
             'genres' => ['Personnages par genre', 'Genre'],
-            'competencesFamily' => ['Compétences par famille', 'Famille'],
+            'competencesFamily' => ['Personnages par famille de compétences', 'Famille'],
             'competences' => ['Compétences par famille et niveau', 'Compétence'],
             'constructions' => ['Constructions par territoire', 'Territoire'],
         ];
@@ -179,6 +179,22 @@ readonly class StatistiqueDashboardService
             ->getQuery()
             ->getArrayResult();
 
+        // Un personnage compte une fois par famille, quel que soit son nombre de compétences (C4)
+        /** @var list<array{label: string, value: int|string}> $competencesFamily */
+        $competencesFamily = Population::personnages(
+            $this->competenceRepository
+                ->getQueryBuilderFindAllOrderedByLabel()
+                ->select('cf.label AS label', 'COUNT(DISTINCT p.id) AS value')
+                ->leftJoin('c.personnages', 'p')
+                ->innerJoin('p.participants', 'part')
+                ->where('part.gn = :gn')
+                ->groupBy('cf.id', 'cf.label')
+                ->orderBy('cf.label')
+                ->setParameter('gn', $gn),
+        )
+            ->getQuery()
+            ->getArrayResult();
+
         $genres = Population::personnages(
             $em
                 ->createQueryBuilder()
@@ -209,15 +225,8 @@ readonly class StatistiqueDashboardService
             ->getArrayResult();
 
         $parNiveau = [];
-        $parFamille = [];
         foreach ($competences as $row) {
             $parNiveau[] = ['label' => $row['family_label'] . ' - ' . $row['level_label'], 'value' => (int) $row['value']];
-            $parFamille[$row['family_label']] = ($parFamille[$row['family_label']] ?? 0) + (int) $row['value'];
-        }
-
-        $competencesFamily = [];
-        foreach ($parFamille as $label => $value) {
-            $competencesFamily[] = ['label' => (string) $label, 'value' => $value];
         }
 
         return [
@@ -225,7 +234,7 @@ readonly class StatistiqueDashboardService
             'classes' => $this->toSeries($classes),
             'genres' => $this->toSeries($genres),
             'competences' => $parNiveau,
-            'competencesFamily' => $competencesFamily,
+            'competencesFamily' => $this->toSeries($competencesFamily),
             'constructions' => $this->toSeries($constructions),
         ];
     }

@@ -1,0 +1,33 @@
+{# Liste de texte : pas de graphique, le classement est déjà fait par le service. #}
+<div class="card mb-3">
+	<div class="card-header d-flex justify-content-between align-items-center gap-2">
+		<span>{{ tableau.titre }}</span>
+		<a class="btn btn-sm btn-outline-secondary" href="{{ path(route ~ '.export', {cle: cle, gn: gns|map(g => g.id)}) }}">CSV</a>
+	</div>
+	<div class="card-body">
+		{% if tableau.lignes is empty %}
+			<p class="text-muted mb-0">Aucune ligne.</p>
+		{% else %}
+			<div class="table-responsive" style="max-height: 24rem">
+				<table class="table table-sm table-striped mb-0" id="tableau-{{ cle }}">
+					<thead>
+						<tr>
+							{% for entete in tableau.entetes %}
+								<th scope="col">{{ entete }}</th>
+							{% endfor %}
+						</tr>
+					</thead>
+					<tbody>
+						{% for ligne in tableau.lignes %}
+							<tr>
+								{% for valeur in ligne %}
+									<td>{{ valeur }}</td>
+								{% endfor %}
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% endif %}
+	</div>
+</div>
