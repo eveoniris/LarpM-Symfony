@@ -6,10 +6,13 @@ namespace App\Service;
 
 use App\Entity\StockEmprunt;
 use App\Entity\StockLocalisation;
+use App\Entity\StockHistorique;
 use App\Entity\StockMouvement;
 use App\Entity\StockObjet;
+use App\Entity\StockRangement;
 use App\Entity\StockPanier;
 use App\Entity\StockTag;
+use App\Entity\User;
 use App\Repository\StockObjetRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -20,6 +23,16 @@ use Doctrine\ORM\QueryBuilder;
 final readonly class StockRechercheService
 {
     public const PAR_PAGE = 25;
+    public const string TRANSFERT = 'Transfert';
+
+    /** Types de lignes du journal des mouvements. */
+    public const array TYPES_MOUVEMENTS = [self::TRANSFERT, StockHistorique::CREATION, StockHistorique::MODIFICATION];
+
+    /** Transferts, traces des fiches, et création des objets plus anciens que ces traces. */
+    private const string JOURNAL =
+        "SELECT 'Transfert' AS type, m.id AS id, m.date_mouvement AS moment, m.responsable_id AS auteur, m.objet_origine_id AS objet, m.objet_destination_id AS destination FROM stock_mouvement m"
+            . ' UNION ALL SELECT h.action, h.id, h.date, h.utilisateur_id, h.objet_id, h.objet_id FROM stock_historique h'
+            . " UNION ALL SELECT 'Création', NULL, o.creation_date, NULL, o.id, o.id FROM stock_objet o WHERE NOT EXISTS (SELECT 1 FROM stock_historique c WHERE c.objet_id = o.id AND c.action = 'Création')";
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -156,6 +169,52 @@ final readonly class StockRechercheService
     }
 
     /**
+     * Historique d'un objet, du plus récent au plus ancien : création, modifications et transferts.
+     * Les objets créés avant cette trace n'ont que leur date de création, sans auteur.
+     *
+     * @return list<array{date: \DateTimeImmutable, heure: bool, action: string, utilisateur: string, mouvement: StockMouvement|null}>
+     */
+    public function historiqueObjet(StockObjet $objet): array
+    {
+        /** @var list<StockHistorique> $traces */
+        $traces = $this->entityManager
+            ->createQuery('SELECT h FROM ' . StockHistorique::class . ' h WHERE h.objet = :o ORDER BY h.date DESC, h.id DESC')
+            ->setParameter('o', $objet)
+            ->getResult();
+
+        $lignes = [];
+        foreach ($this->mouvementsObjet($objet) as $mouvement) {
+            $lignes[] = [
+                'date' => $mouvement->getDateMouvement(),
+                'heure' => true,
+                'action' => self::TRANSFERT,
+                'utilisateur' => StockPersonneService::nom($mouvement->getResponsable()),
+                'mouvement' => $mouvement,
+            ];
+        }
+
+        $creation = null;
+        foreach ($traces as $trace) {
+            $ligne = ['date' => $trace->getDate(), 'heure' => true, 'action' => $trace->getAction(), 'utilisateur' => StockPersonneService::nom($trace->getUtilisateur()), 'mouvement' => null];
+            if (StockHistorique::CREATION === $trace->getAction()) {
+                $creation = $ligne;
+            } else {
+                $lignes[] = $ligne;
+            }
+        }
+
+        usort($lignes, static fn (array $a, array $b): int => $b['date'] <=> $a['date']);
+
+        $dateCreation = $objet->getCreationDate();
+        if (null === $creation && null !== $dateCreation) {
+            $creation = ['date' => $dateCreation, 'heure' => false, 'action' => StockHistorique::CREATION, 'utilisateur' => '—', 'mouvement' => null];
+        }
+
+        // La création est toujours la première ligne de la vie de l'objet, donc la dernière affichée.
+        return null === $creation ? $lignes : [...$lignes, $creation];
+    }
+
+    /**
      * Mouvements d'un objet (en tant qu'origine ou destination), du plus récent au plus ancien.
      *
      * @return list<StockMouvement>
@@ -169,41 +228,109 @@ final readonly class StockRechercheService
     }
 
     /**
-     * Historique paginé des mouvements. Filtre optionnel : texte contenu dans le numéro ou le nom d'un objet.
+     * Journal paginé de tous les objets : transferts, créations et modifications, du plus récent au plus ancien.
      *
-     * @return array{mouvements: list<StockMouvement>, total: int, page: int, pages: int}
+     * @param array<string, mixed> $filtres q (numéro ou nom d'objet), type, responsable (User), du, au (dates, jours compris)
+     *
+     * @return array{lignes: list<array{date: \DateTimeImmutable, heure: bool, action: string, utilisateur: string, mouvement: StockMouvement|null, objet: StockObjet}>, total: int, page: int, pages: int}
      */
-    public function rechercherMouvements(?string $texte, int $page): array
+    public function rechercherMouvements(array $filtres, int $page): array
     {
-        $qb = $this->entityManager
-            ->createQueryBuilder()
-            ->select('m', 'oo', 'od', 'lo', 'ld')
-            ->from(StockMouvement::class, 'm')
-            ->join('m.objetOrigine', 'oo')
-            ->join('m.objetDestination', 'od')
-            ->join('m.localisationOrigine', 'lo')
-            ->join('m.localisationDestination', 'ld');
-
-        $texte = null === $texte ? '' : mb_strtolower(trim($texte));
+        $conditions = ['1 = 1'];
+        $parametres = [];
+        $texte = trim((string) ($filtres['q'] ?? ''));
         if ('' !== $texte) {
-            $qb->andWhere('LOWER(oo.numero) LIKE :t OR LOWER(oo.nom) LIKE :t OR LOWER(od.numero) LIKE :t OR LOWER(od.nom) LIKE :t')
-                ->setParameter('t', '%' . $texte . '%');
+            $conditions[] = '(o1.numero LIKE :texte OR o1.nom LIKE :texte OR o2.numero LIKE :texte OR o2.nom LIKE :texte)';
+            $parametres['texte'] = '%' . addcslashes($texte, '%_\\') . '%';
+        }
+        if (!empty($filtres['type'])) {
+            $conditions[] = 'j.type = :type';
+            $parametres['type'] = $filtres['type'];
+        }
+        if (($filtres['responsable'] ?? null) instanceof User) {
+            $conditions[] = 'j.auteur = :auteur';
+            $parametres['auteur'] = $filtres['responsable']->getId();
+        }
+        if (($filtres['du'] ?? null) instanceof \DateTimeImmutable) {
+            $conditions[] = 'j.moment >= :du';
+            $parametres['du'] = $filtres['du']->format('Y-m-d');
+        }
+        if (($filtres['au'] ?? null) instanceof \DateTimeImmutable) {
+            $conditions[] = 'j.moment < :apres';
+            $parametres['apres'] = $filtres['au']->modify('+1 day')->format('Y-m-d');
         }
 
-        $total = (int) (clone $qb)->select('COUNT(m.id)')->getQuery()->getSingleScalarResult();
+        $source = ' FROM (' . self::JOURNAL . ') j JOIN stock_objet o1 ON o1.id = j.objet JOIN stock_objet o2 ON o2.id = j.destination WHERE ' . implode(' AND ', $conditions);
+        $connexion = $this->entityManager->getConnection();
+        $total = (int) $connexion->fetchOne('SELECT COUNT(*)' . $source, $parametres);
         $pages = max(1, (int) ceil($total / self::PAR_PAGE));
         $page = min(max(1, $page), $pages);
 
-        /** @var list<StockMouvement> $mouvements */
-        $mouvements = $qb
-            ->orderBy('m.dateMouvement', 'DESC')
-            ->addOrderBy('m.id', 'DESC')
-            ->setFirstResult(($page - 1) * self::PAR_PAGE)
-            ->setMaxResults(self::PAR_PAGE)
-            ->getQuery()
-            ->getResult();
+        // À la même seconde (transfert partiel), la création passe avant le transfert dans le temps.
+        $references = $connexion->fetchAllAssociative(
+            'SELECT j.type, j.id, j.objet' . $source . sprintf(" ORDER BY j.moment DESC, j.type = 'Création', j.id DESC LIMIT %d OFFSET %d", self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
+            $parametres,
+        );
 
-        return ['mouvements' => $mouvements, 'total' => $total, 'page' => $page, 'pages' => $pages];
+        return ['lignes' => $this->lignesJournal($references), 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $references type, id (vide : création sans auteur connu) et objet
+     *
+     * @return list<array{date: \DateTimeImmutable, heure: bool, action: string, utilisateur: string, mouvement: StockMouvement|null, objet: StockObjet}>
+     */
+    private function lignesJournal(array $references): array
+    {
+        // Chargement groupé des objets de la page.
+        $this->objetRepository->findBy(['id' => array_column($references, 'objet')]);
+
+        $lignes = [];
+        foreach ($references as $reference) {
+            $objet = $this->objetRepository->find((int) $reference['objet']);
+            if (null === $objet) {
+                continue;
+            }
+
+            $transfert = self::TRANSFERT === $reference['type'];
+            $mouvement = $transfert ? $this->entityManager->find(StockMouvement::class, (int) $reference['id']) : null;
+            $trace = $transfert || null === $reference['id'] ? null : $this->entityManager->find(StockHistorique::class, (int) $reference['id']);
+            $date = $mouvement?->getDateMouvement() ?? $trace?->getDate();
+            $lignes[] = [
+                'date' => $date ?? $objet->getCreationDate() ?? new \DateTimeImmutable(),
+                'heure' => null !== $date,
+                'action' => (string) $reference['type'],
+                'utilisateur' => StockPersonneService::nom($mouvement?->getResponsable() ?? $trace?->getUtilisateur()),
+                'mouvement' => $mouvement,
+                'objet' => $objet,
+            ];
+        }
+
+        return $lignes;
+    }
+
+    /**
+     * Personnes présentes dans le journal des mouvements, par nom.
+     *
+     * @return list<User>
+     */
+    public function responsablesMouvements(): array
+    {
+        /** @var list<User> $personnes */
+        $personnes = $this->entityManager
+            ->createQuery(
+                'SELECT u, e FROM '
+                . User::class
+                . ' u LEFT JOIN u.etatCivil e WHERE u.id IN (SELECT IDENTITY(m.responsable) FROM '
+                . StockMouvement::class
+                . ' m WHERE m.responsable IS NOT NULL) OR u.id IN (SELECT IDENTITY(h.utilisateur) FROM '
+                . StockHistorique::class
+                . ' h WHERE h.utilisateur IS NOT NULL)',
+            )
+            ->getResult();
+        usort($personnes, static fn (User $a, User $b): int => strcasecmp(StockPersonneService::nom($a), StockPersonneService::nom($b)));
+
+        return $personnes;
     }
 
     /**
@@ -379,7 +506,14 @@ final readonly class StockRechercheService
         }
 
         if (!empty($f['rangement'])) {
-            $qb->andWhere('o.rangement = :rangement')->setParameter('rangement', $f['rangement']);
+            $rangement = $f['rangement'];
+            $qb->setParameter('rangement', $rangement);
+            if ($rangement instanceof StockRangement && $rangement->estHorsRangement()) {
+                // Les objets enregistrés sans rangement sont, eux aussi, hors rangement.
+                $qb->andWhere('o.rangement = :rangement OR (o.rangement IS NULL AND o.localisation = :localisationRangement)')->setParameter('localisationRangement', $rangement->getLocalisation());
+            } else {
+                $qb->andWhere('o.rangement = :rangement');
+            }
         }
 
         if (!empty($f['tag'])) {

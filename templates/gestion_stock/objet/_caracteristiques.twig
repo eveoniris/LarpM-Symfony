@@ -1,0 +1,11 @@
+{# Caractéristiques de l'objet (toutes facultatives). Variable : objet. #}
+<section class="lm-card" id="caracteristiques"><div class="lm-card-head"><h2 class="lm-card-title">Caractéristiques</h2></div>
+<div class="lm-table-wrap"><table class="lm-table"><tbody>
+{% for libelle, valeur in {'Largeur': objet.largeur, 'Longueur': objet.longueur, 'Hauteur': objet.hauteur} %}
+<tr><th scope="row">{{ libelle }}</th><td>{{ valeur is null ? '—' : (valeur + 0)|replace({'.': ','}) ~ ' cm' }}</td></tr>
+{% endfor %}
+<tr><th scope="row">Masse</th><td>{{ objet.masse is null ? '—' : (objet.masse + 0)|replace({'.': ','}) ~ ' kg' }}</td></tr>
+<tr><th scope="row">Couleur</th><td>{{ objet.couleur ?: '—' }}</td></tr>
+<tr><th scope="row">Matière</th><td>{{ objet.tags|filter(t => t.estMatiere)|map(t => t.nom)|join(', ') ?: '—' }}</td></tr>
+</tbody></table></div>
+</section>

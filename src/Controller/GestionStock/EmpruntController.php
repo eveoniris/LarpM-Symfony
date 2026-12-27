@@ -9,6 +9,7 @@ use App\Entity\StockEmpruntObjet;
 use App\Entity\User;
 use App\Service\StockDossierService;
 use App\Twig\StockExtension;
+use App\Service\StockPersonneService;
 use App\Service\StockRechercheService;
 use App\Service\StockRetourService;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -37,6 +38,7 @@ class EmpruntController extends GestionStockController
         private readonly StockDossierService $dossiers,
         private readonly StockRechercheService $recherche,
         private readonly StockRetourService $retours,
+        private readonly StockPersonneService $personnes,
     ) {
     }
 
@@ -210,7 +212,7 @@ class EmpruntController extends GestionStockController
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]),
             'aide' => 'Un responsable de sortie doit être présent le jour du retrait des objets. Si une autre personne gère le retrait à votre place, indiquez son prénom et son nom.',
-            'datalist' => ['id' => 'gs-responsables', 'valeurs' => $this->dossiers->nomsResponsablesPossibles()],
+            'datalist' => ['id' => 'gs-responsables', 'valeurs' => $this->personnes->suggestions()],
         ]);
     }
 

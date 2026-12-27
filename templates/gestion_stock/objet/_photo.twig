@@ -1,12 +1,10 @@
-{# Photo de l'objet : affichage, agrandissement, envoi et suppression. Variables : objet, photo (vrai si le fichier existe). #}
-{% set gs_photo_modif = is_granted('STOCK_MODIFIER', objet) %}
+{# Photo de l'objet : affichage et agrandissement (elle se change avec « Modifier »). Variables : objet, photo (vrai si le fichier existe). #}
 {% set gs_photo_url = photo ? path('gestion_stock.objet.photo', {id: objet.id, v: objet.photo|slice(0, 8)}) : '' %}
-<section class="lm-card" id="photo"><div class="lm-card-head"><h2 class="lm-card-title">Photo</h2>{% if photo and gs_photo_modif %}<div class="lm-actions"><form method="post" class="lm-bare" action="{{ path('gestion_stock.objet.photo.supprimer', {id: objet.id}) }}" onsubmit="return confirm('Supprimer la photo de cet objet ?');"><input type="hidden" name="_token" value="{{ csrf_token('gs_photo' ~ objet.id) }}"><button class="gs-btn lm-btn lm-btn--sm lm-btn--danger" type="submit">Supprimer la photo</button></form></div>{% endif %}</div>
+<section class="lm-card" id="photo"><div class="lm-card-head"><h2 class="lm-card-title">Photo</h2></div>
 <div class="gs-photo">
 {% if photo %}
 <button class="gs-photo-voir" type="button" onclick="document.getElementById('gs-photo-dlg').showModal()" title="Agrandir la photo"><img src="{{ gs_photo_url }}" alt="Photo de {{ objet.nom }}"></button>
 <dialog class="gs-dlg gs-photo-dlg" id="gs-photo-dlg" aria-label="Photo de {{ objet.nom }}" onclick="if (event.target === this) this.close()"><img src="{{ gs_photo_url }}" alt="Photo de {{ objet.nom }}"><div class="lm-actions lm-actions--end"><button class="gs-btn lm-btn" type="button" onclick="this.closest('dialog').close()">Fermer</button></div></dialog>
 {% else %}<p class="lm-help">Aucune photo pour cet objet.</p>{% endif %}
-{% if gs_photo_modif %}<form id="gs-photo-form" method="post" enctype="multipart/form-data" class="lm-bare" action="{{ path('gestion_stock.objet.photo.envoyer', {id: objet.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('gs_photo' ~ objet.id) }}"><label for="gs-photo-fichier">{{ photo ? 'Remplacer la photo' : 'Ajouter une photo' }}</label><input class="lm-field" id="gs-photo-fichier" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><p class="lm-help">JPEG, PNG ou WebP, 10 Mo au maximum.</p><button class="gs-btn lm-btn lm-btn--primary" type="submit">{{ photo ? 'Remplacer' : 'Envoyer la photo' }}</button></form>{% endif %}
 </div>
 </section>

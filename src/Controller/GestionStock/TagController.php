@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Controller\GestionStock;
 
 use App\Entity\StockTag;
+use App\Repository\StockTagRepository;
 use App\Service\StockTagService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -25,6 +27,7 @@ class TagController extends GestionStockController
     public function __construct(
         private readonly StockTagService $tags,
         private readonly EntityManagerInterface $entityManager,
+        private readonly StockTagRepository $depot,
     ) {
     }
 
@@ -37,7 +40,7 @@ class TagController extends GestionStockController
         }
 
         return $this->afficher('tag/liste.twig', [
-            'tags' => $this->entityManager->getRepository(StockTag::class)->findBy([], ['nom' => 'ASC']),
+            'tags' => $this->depot->parFamille(activesSeulement: false),
             'nombres' => $nombres,
         ]);
     }
@@ -51,7 +54,7 @@ class TagController extends GestionStockController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
-            if ($this->executer(fn () => $this->tags->creer((string) $d['nom'], $d['description'], (bool) $d['actif']), 'Étiquette créée.')) {
+            if ($this->executer(fn () => $this->tags->creer((string) $d['nom'], $d['description'], (bool) $d['actif'], $d['nouvelleFamille'] ?? $d['famille']), 'Étiquette créée.')) {
                 return $this->redirectToRoute('gestion_stock.tag.liste', [], 303);
             }
 
@@ -73,12 +76,12 @@ class TagController extends GestionStockController
     public function modifier(Request $request, int $id): Response
     {
         $tag = $this->charger(StockTag::class, $id);
-        $form = $this->formulaire(['nom' => $tag->getNom(), 'description' => $tag->getDescription(), 'actif' => $tag->isActif()]);
+        $form = $this->formulaire(['nom' => $tag->getNom(), 'famille' => $tag->getFamille(), 'description' => $tag->getDescription(), 'actif' => $tag->isActif()]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
-            if ($this->executer(fn () => $this->tags->modifier($tag, (string) $d['nom'], $d['description'], (bool) $d['actif']), 'Étiquette modifiée.')) {
+            if ($this->executer(fn () => $this->tags->modifier($tag, (string) $d['nom'], $d['description'], (bool) $d['actif'], $d['nouvelleFamille'] ?? $d['famille']), 'Étiquette modifiée.')) {
                 return $this->redirectToRoute('gestion_stock.tag.liste', [], 303);
             }
 
@@ -127,8 +130,17 @@ class TagController extends GestionStockController
      */
     private function formulaire(array $donnees): FormInterface
     {
+        $familles = $this->depot->familles();
+
         return $this
             ->createFormBuilder($donnees)
+            ->add('famille', ChoiceType::class, ['required' => false, 'label' => 'Famille', 'placeholder' => '(sans famille)', 'choices' => array_combine($familles, $familles)])
+            ->add('nouvelleFamille', TextType::class, [
+                'required' => false,
+                'label' => 'Ou nouvelle famille',
+                'help' => 'À remplir seulement si la famille n’est pas dans la liste.',
+                'constraints' => [new Assert\Length(max: 50)],
+            ])
             ->add('nom', TextType::class, ['label' => 'Nom', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 50)]])
             ->add('description', TextareaType::class, ['required' => false, 'label' => 'Description'])
             ->add('actif', CheckboxType::class, ['required' => false, 'label' => 'Active'])

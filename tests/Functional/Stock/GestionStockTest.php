@@ -198,15 +198,20 @@ final class GestionStockTest extends WebTestCase
         $client->request('GET', $fiche . '/photo');
         static::assertResponseStatusCodeSame(404);
 
-        $formulaire = $client->request('GET', $fiche)->filter('#gs-photo-form')->form();
-        $formulaire['photo']->upload($texte);
+        $formulaire = $client
+            ->request('GET', $fiche . '/modifier')
+            ->filter('form[name="form"]')
+            ->form();
+        $formulaire['form[photo]']->upload($texte);
         $client->submit($formulaire);
-        $page = $client->followRedirect();
-        static::assertCount(0, $page->filter('.gs-photo-voir'));
-        static::assertStringContainsString('Format non accepté', $page->text());
+        static::assertStringContainsString('Format non accepté', (string) $client->getResponse()->getContent());
+        static::assertCount(0, $client->request('GET', $fiche)->filter('.gs-photo-voir'));
 
-        $formulaire = $page->filter('#gs-photo-form')->form();
-        $formulaire['photo']->upload($image);
+        $formulaire = $client
+            ->request('GET', $fiche . '/modifier')
+            ->filter('form[name="form"]')
+            ->form();
+        $formulaire['form[photo]']->upload($image);
         $client->submit($formulaire);
         $page = $client->followRedirect();
         static::assertCount(1, $page->filter('.gs-photo-voir'));
@@ -217,13 +222,17 @@ final class GestionStockTest extends WebTestCase
         $client->loginUser($scenariste);
         $page = $client->request('GET', $fiche);
         static::assertCount(1, $page->filter('.gs-photo-voir'));
-        static::assertCount(0, $page->filter('#gs-photo-form'));
-        $client->request('POST', $fiche . '/photo');
+        static::assertCount(0, $page->filter('a[href$="/modifier"]'));
+        $client->request('GET', $fiche . '/modifier');
         static::assertResponseRedirects('/access_denied');
 
         $client->loginUser($administrateur);
-        $page = $client->request('GET', $fiche);
-        $client->submit($page->filter('form[action$="/photo/supprimer"]')->form());
+        $formulaire = $client
+            ->request('GET', $fiche . '/modifier')
+            ->filter('form[name="form"]')
+            ->form();
+        $formulaire->setValues(['form' => ['supprimerPhoto' => '1']]);
+        $client->submit($formulaire);
         $client->request('GET', $fiche . '/photo');
         static::assertResponseStatusCodeSame(404);
 

@@ -89,9 +89,10 @@
 .gs .gs-filtres summary{cursor:pointer;list-style:none}
 .gs .gs-filtres summary::-webkit-details-marker{display:none}
 .gs .lm-filter-panel-body{max-width:960px;margin-top:8px;padding:12px;border:1px solid rgba(128,128,128,.4);border-radius:8px;background:rgba(0,0,0,.35)}
-.gs .lm-filter-panel-body form[name]{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;align-items:end;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-.gs .lm-filter-panel-body form[name]>div{margin:0}
-.gs .lm-filter-panel-body form[name]>div:last-child{grid-column:1/-1}
+.gs .lm-filter-panel-body form[name]>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;align-items:end}
+.gs .lm-filter-panel-body form[name]{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.gs .lm-filter-panel-body form[name]>div,.gs .lm-filter-panel-body form[name]>div>div{margin:0}
+.gs .lm-filter-panel-body form[name]>div>div:last-of-type{grid-column:1/-1}
 .gs .lm-filter-panel-body input,.gs .lm-filter-panel-body select{max-width:100%;width:100%}
 .gs .gs-panier-ajout{display:inline-flex;gap:6px;align-items:center;margin:0}
 .gs .gs-panier-ajout input[type=number]{width:4.5rem!important;max-width:4.5rem;padding:2px 6px}
@@ -102,10 +103,21 @@
 .gs .gs-photo{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;padding:12px}
 .gs .gs-photo-voir{padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}
 .gs .gs-photo-voir img{display:block;max-width:100%;max-height:360px;border-radius:8px}
-.gs #gs-photo-form{display:grid;gap:8px;justify-items:start;max-width:100%}
-.gs #gs-photo-form input[type=file]{max-width:100%}
 .gs dialog.gs-photo-dlg{max-width:95vw}
+.gs dialog.gs-facture-dlg{width:min(95vw,1000px);max-width:95vw}
+.gs .gs-facture-dlg iframe{display:block;width:100%;height:72vh;border:0;background:#fff;margin-bottom:12px}
+.gs .gs-facture-image{max-height:72vh;overflow:auto;margin-bottom:12px}
+.gs .gs-facture-image img{display:block;max-width:100%;margin:0 auto}
+.gs .gs-etiquettes{margin:12px 0;min-width:0}
+.gs .gs-familles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 20px}
+.gs .gs-famille h3{font-size:1rem;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid rgba(128,128,128,.4)}
+.gs .gs-etiquette,.gs .gs-etiquette>div{display:flex;gap:6px;align-items:baseline;margin:0 0 4px;padding:0;min-height:0}
+.gs .gs-etiquette label{display:inline;font-weight:400;margin:0;overflow-wrap:anywhere}
+.gs .gs-etiquette input{flex:none;float:none;width:1em;min-width:1em;height:1em;margin:0}
+@media (max-width:800px){.gs .gs-familles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gs h2.gs-section{margin:24px 0 8px;padding-top:12px;border-top:1px solid rgba(128,128,128,.4)}
 .gs dialog.gs-photo-dlg img{display:block;max-width:100%;max-height:80vh;margin:0 auto 12px}
+@media (max-width:700px){.gs table.lm-table--cards td.gs-vide{display:none}}
 @media (max-width:1400px){.gs .gs-opt1{display:none}}
 @media (max-width:1150px){.gs .gs-opt2{display:none}}
 @media (max-width:700px){
@@ -122,7 +134,8 @@
   ['gestion_stock.accueil', 'Accueil', ['gestion_stock.accueil']],
   ['gestion_stock.objet.liste', 'Objets', ['gestion_stock.objet.']],
   ['gestion_stock.emprunt.liste', 'Dossiers d’emprunt', ['gestion_stock.emprunt.'], 'STOCK_LOGISTIQUE'],
-  ['gestion_stock.localisation.liste', 'Localisations', ['gestion_stock.localisation.', 'gestion_stock.rangement.', 'gestion_stock.responsable.'], 'STOCK_LOGISTIQUE'],
+  ['gestion_stock.localisation.liste', 'Localisations', ['gestion_stock.localisation.', 'gestion_stock.responsable.'], 'STOCK_LOGISTIQUE'],
+  ['gestion_stock.rangement.liste', 'Rangements', ['gestion_stock.rangement.'], 'STOCK_LOGISTIQUE'],
   ['gestion_stock.tag.liste', 'Étiquettes', ['gestion_stock.tag.']],
   ['gestion_stock.mouvement.liste', 'Mouvements', ['gestion_stock.mouvement.'], 'STOCK_LOGISTIQUE'],
   ['gestion_stock.panier.voir', 'Panier d’emprunt', ['gestion_stock.panier.'], 'STOCK_EMPRUNTER'],
@@ -138,7 +151,7 @@
 <a href="{{ path('gestion_stock.accueil') }}">Accueil</a>
 <a href="{{ path('gestion_stock.objet.liste') }}">Objets</a>
 {% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.emprunt.liste') }}">Dossiers d’emprunt{% if gs_demandes_en_attente() > 0 %} ({{ gs_demandes_en_attente() }}){% endif %}</a>{% endif %}
-{% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.localisation.liste') }}">Localisations</a>{% endif %}
+{% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.localisation.liste') }}">Localisations</a><a href="{{ path('gestion_stock.rangement.liste') }}">Rangements</a>{% endif %}
 <a href="{{ path('gestion_stock.tag.liste') }}">Étiquettes</a>
 {% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.mouvement.liste') }}">Mouvements</a>{% endif %}
 {% if is_granted('STOCK_EMPRUNTER') %}<a href="{{ path('gestion_stock.panier.voir') }}">Panier d’emprunt{% if gs_panier_nombre() > 0 %} ({{ gs_panier_nombre() }}){% endif %}</a>{% endif %}

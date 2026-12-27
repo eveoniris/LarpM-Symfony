@@ -20,32 +20,65 @@ class StockTagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Liste tous les tags actifs.
+     * Étiquettes rangées par famille (ordre de la nomenclature, puis autres familles, puis sans famille) et par nom.
      *
      * @return list<StockTag>
      */
-    public function findTagsActifs(): array
+    public function parFamille(bool $activesSeulement): array
     {
-        return $this
-            ->createQueryBuilder('t')
-            ->andWhere('t.actif = :actif')
-            ->setParameter('actif', true)
-            ->orderBy('t.nom', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $requete = $this->createQueryBuilder('t')->orderBy('t.nom', 'ASC');
+        if ($activesSeulement) {
+            $requete->andWhere('t.actif = true');
+        }
+
+        /** @var list<StockTag> $tags */
+        $tags = $requete->getQuery()->getResult();
+        $rangs = array_flip(StockTag::FAMILLES);
+        $cle = static fn (StockTag $tag): array => null === $tag->getFamille() ? [PHP_INT_MAX, ''] : [$rangs[$tag->getFamille()] ?? count($rangs), $tag->getFamille()];
+        usort($tags, static fn (StockTag $a, StockTag $b): int => $cle($a) <=> $cle($b));
+
+        return $tags;
     }
 
     /**
-     * Recherche un tag par son nom.
+     * Familles proposées : celles de la nomenclature, puis celles ajoutées depuis.
+     *
+     * @return list<string>
      */
-    public function findOneByNom(string $nom): ?StockTag
+    public function familles(): array
     {
-        return $this
+        /** @var list<string> $utilisees */
+        $utilisees = $this
+            ->createQueryBuilder('t')
+            ->select('DISTINCT t.famille')
+            ->andWhere('t.famille IS NOT NULL')
+            ->orderBy('t.famille', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_unique([...StockTag::FAMILLES, ...$utilisees]));
+    }
+
+    /**
+     * Recherche une étiquette par son nom, dans une famille (null = parmi les étiquettes sans famille).
+     */
+    public function findOneByNom(string $nom, ?string $famille): ?StockTag
+    {
+        $requete = $this
             ->createQueryBuilder('t')
             ->andWhere('LOWER(t.nom) = LOWER(:nom)')
             ->setParameter('nom', trim($nom))
-            ->getQuery()
-            ->getOneOrNullResult();
+            ->setMaxResults(1);
+        if (null === $famille) {
+            $requete->andWhere('t.famille IS NULL');
+        } else {
+            $requete->andWhere('t.famille = :famille')->setParameter('famille', $famille);
+        }
+
+        /** @var StockTag|null $tag */
+        $tag = $requete->getQuery()->getOneOrNullResult();
+
+        return $tag;
     }
 
     /**
@@ -96,13 +129,5 @@ class StockTagRepository extends ServiceEntityRepository
             ->setParameter('tag', $tag)
             ->getQuery()
             ->getResult();
-    }
-
-    /**
-     * Vérifie si un tag portant ce nom existe déjà.
-     */
-    public function existeDeja(string $nom): bool
-    {
-        return $this->findOneByNom($nom) !== null;
     }
 }

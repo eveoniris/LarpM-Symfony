@@ -11,6 +11,7 @@ use App\Controller\GestionStock\MouvementController;
 use App\Controller\GestionStock\DossierDemandeController;
 use App\Controller\GestionStock\ObjetController;
 use App\Controller\GestionStock\PanierController;
+use App\Controller\GestionStock\RangementController;
 use App\Controller\GestionStock\TagController;
 use App\Entity\StockEmprunt;
 use App\Entity\User;
@@ -51,6 +52,7 @@ final class StockVerificationEcransCommand extends Command
         private readonly ObjetController $objetCtrl,
         private readonly TagController $tagCtrl,
         private readonly LocalisationController $locCtrl,
+        private readonly RangementController $rangementCtrl,
         private readonly EmpruntController $empruntCtrl,
         private readonly MouvementController $mouvementCtrl,
         private readonly PanierController $panierCtrl,
@@ -82,6 +84,7 @@ final class StockVerificationEcransCommand extends Command
             ObjetController::class => $this->objetCtrl,
             TagController::class => $this->tagCtrl,
             LocalisationController::class => $this->locCtrl,
+            RangementController::class => $this->rangementCtrl,
             EmpruntController::class => $this->empruntCtrl,
             MouvementController::class => $this->mouvementCtrl,
             PanierController::class => $this->panierCtrl,
@@ -114,8 +117,9 @@ final class StockVerificationEcransCommand extends Command
                 ['Nouvelle localisation', LocalisationController::class, 'nouveau', [$requete]],
                 ['Fiche localisation', LocalisationController::class, 'fiche', [$donnees['loc']]],
                 ['Modifier localisation', LocalisationController::class, 'modifier', [$requete, $donnees['loc']]],
-                ['Nouveau rangement', LocalisationController::class, 'nouveauRangement', [$requete, $donnees['loc']]],
-                ['Modifier rangement', LocalisationController::class, 'modifierRangement', [$requete, $donnees['rg']]],
+                ['Nouveau rangement', RangementController::class, 'nouveau', [$requete, $donnees['loc']]],
+                ['Modifier rangement', RangementController::class, 'modifier', [$requete, $donnees['rg']]],
+                ['Liste des rangements', RangementController::class, 'liste', [$requete]],
                 ['Ajouter un responsable', LocalisationController::class, 'ajouterResponsable', [$requete, $donnees['loc']]],
                 ['Liste des dossiers', EmpruntController::class, 'liste', [$requete]],
                 ['Nouveau dossier', EmpruntController::class, 'nouveau', [$requete]],
@@ -214,7 +218,7 @@ final class StockVerificationEcransCommand extends Command
     {
         $s = strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
         $loc = $this->localisations->creer('Écran ' . $s, 'ze' . $s);
-        $rg = $this->rangements->creer($loc, 'Rangement', 'e1');
+        $rg = $this->rangements->creer($loc, 'e1');
         $tag = $this->tags->creer('ZZ Écran ' . $s);
         $this->responsables->affecter($loc, $utilisateur);
         $objet = $this->objets->creer([

@@ -62,39 +62,49 @@ final readonly class StockPhotoService
         }
 
         $extension = self::TYPES[(string) $fichier->getMimeType()] ?? null;
-        $dimensions = null === $extension ? false : getimagesize($fichier->getPathname());
-        if (null === $extension || false === $dimensions) {
+        if (null === $extension) {
             throw new \InvalidArgumentException('Format non accepté : envoyez une photo JPEG, PNG ou WebP.');
-        }
-        if (($dimensions[0] * $dimensions[1]) > self::PIXELS_MAX) {
-            throw new \InvalidArgumentException('La photo est trop grande (40 millions de pixels au maximum).');
         }
 
         $nom = bin2hex(random_bytes(16)) . '.' . $extension;
-        $chemin = $this->dossier . '/' . $nom;
         $this->filesystem->mkdir($this->dossier);
-
-        try {
-            // Réduction d'abord, rotation ensuite : une seule grande image en mémoire à la fois.
-            $image = (new Imagine())->open($fichier->getPathname());
-            $taille = $image->getSize();
-            $cote = max($taille->getWidth(), $taille->getHeight());
-            if ($cote > self::COTE_MAX) {
-                $image->resize($taille->scale(self::COTE_MAX / $cote));
-            }
-            (new Autorotate())
-                ->apply($image)
-                ->save($chemin, ['jpeg_quality' => 85, 'webp_quality' => 85, 'png_compression_level' => 7]);
-        } catch (\Imagine\Exception\Exception) {
-            $this->filesystem->remove($chemin);
-
-            throw new \InvalidArgumentException('Cette photo est illisible ou abîmée : essayez avec une autre image.');
-        }
+        $this->reecrireImage($fichier->getPathname(), $this->dossier . '/' . $nom, self::COTE_MAX);
 
         $ancienne = $objet->getPhoto();
         $objet->setPhoto($nom);
         $this->entityManager->flush();
         $this->effacerSiInutilisee($ancienne);
+    }
+
+    /**
+     * Redresse, réduit et réécrit une image, sans les données cachées de l'appareil. Sert aussi aux factures photographiées.
+     */
+    public function reecrireImage(string $source, string $destination, int $coteMax): void
+    {
+        $dimensions = getimagesize($source);
+        if (false === $dimensions) {
+            throw new \InvalidArgumentException('Cette image est illisible ou abîmée : essayez avec un autre fichier.');
+        }
+        if (($dimensions[0] * $dimensions[1]) > self::PIXELS_MAX) {
+            throw new \InvalidArgumentException('L’image est trop grande (40 millions de pixels au maximum).');
+        }
+
+        try {
+            // Réduction d'abord, rotation ensuite : une seule grande image en mémoire à la fois.
+            $image = (new Imagine())->open($source);
+            $taille = $image->getSize();
+            $cote = max($taille->getWidth(), $taille->getHeight());
+            if ($cote > $coteMax) {
+                $image->resize($taille->scale($coteMax / $cote));
+            }
+            (new Autorotate())
+                ->apply($image)
+                ->save($destination, ['jpeg_quality' => 85, 'webp_quality' => 85, 'png_compression_level' => 7]);
+        } catch (\Imagine\Exception\Exception) {
+            $this->filesystem->remove($destination);
+
+            throw new \InvalidArgumentException('Cette image est illisible ou abîmée : essayez avec un autre fichier.');
+        }
     }
 
     public function supprimer(StockObjet $objet): void

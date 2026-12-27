@@ -3,8 +3,13 @@
 <div class="lm-page-head"><h1 class="lm-page-title">{{ titre }}</h1></div>
 {% if aide %}{% if gs_beta %}<div class="lm-callout" data-role="info"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#i-info"/></svg>À savoir</p><p>{{ aide }}</p></div>{% else %}<p class="gs-aide">{{ aide }}</p>{% endif %}{% endif %}
 {{ form_start(form) }}
-{{ form_widget(form) }}
+{% if sections is defined and sections %}
+{{ form_errors(form) }}
+{% for champ in form.children %}{% if sections[champ.vars.name] is defined %}<h2 class="gs-section">{{ sections[champ.vars.name] }}</h2>{% endif %}{% if champ.vars.name == 'tags' %}{% include 'gestion_stock/objet/_etiquettes.twig' %}{% else %}{{ form_row(champ) }}{% endif %}{% endfor %}
+{% else %}{{ form_widget(form) }}{% endif %}
 {{ form_end(form) }}
+{% if rangements is defined and rangements %}{% include 'gestion_stock/objet/_rangements.twig' %}{% endif %}
+{% if numeroAuto is defined and numeroAuto %}{% include 'gestion_stock/objet/_numero_auto.twig' %}{% endif %}
 {% if datalist is defined and datalist %}<datalist id="{{ datalist.id }}">{% for v in datalist.valeurs %}<option value="{{ v }}"></option>{% endfor %}</datalist>{% endif %}
 {% if supprimer is defined and supprimer %}
 {% if gs_beta %}

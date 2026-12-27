@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Entity\StockHistorique;
 use App\Entity\StockLocalisation;
 use App\Entity\StockMouvement;
 use App\Entity\StockObjet;
@@ -97,6 +98,7 @@ final readonly class StockTransfertService
                     ->setNature((string) $objet->getNature())
                     ->setDescription($objet->getDescription())
                     ->setPhoto($objet->getPhoto())
+                    ->copierComplements($objet)
                     ->setLocalisation($localisationDestination)
                     ->setRangement($rangementDestination)
                     ->setStatut('En stock')
@@ -115,6 +117,7 @@ final readonly class StockTransfertService
                 $objet->setNombre($nombre - $quantite);
 
                 $em->persist($nouvelle);
+                $em->persist(new StockHistorique($nouvelle, StockHistorique::CREATION, $responsable));
                 $mouvement->setObjetDestination($nouvelle);
             }
 

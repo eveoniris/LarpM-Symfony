@@ -8,7 +8,6 @@ use App\Entity\StockEmprunt;
 use App\Entity\StockEmpruntObjet;
 use App\Entity\StockObjet;
 use App\Entity\StockPanier;
-use App\Twig\StockExtension;
 use App\Entity\User;
 use App\Repository\StockEmpruntRepository;
 use App\Repository\StockObjetRepository;
@@ -33,6 +32,7 @@ final readonly class StockDossierService
         private StockObjetRepository $objetRepository,
         private StockEmpruntRepository $empruntRepository,
         private StockEmpruntService $empruntService,
+        private StockPersonneService $personnes,
     ) {
     }
 
@@ -350,35 +350,6 @@ final readonly class StockDossierService
     }
 
     /**
-     * Utilisateurs proposés comme responsable de sortie, triés par nom affiché.
-     *
-     * @return array<string, User>
-     */
-    public function utilisateursPourResponsable(): array
-    {
-        $liste = [];
-        /** @var list<User> $utilisateurs */
-        $utilisateurs = $this->entityManager->getRepository(User::class)->findAll();
-        foreach ($utilisateurs as $u) {
-            $libelle = StockExtension::libelleUtilisateur($u);
-            $liste[isset($liste[$libelle]) ? $libelle . ' (n° ' . $u->getId() . ')' : $libelle] = $u;
-        }
-        uksort($liste, static fn (string $a, string $b): int => strcasecmp($a, $b));
-
-        return $liste;
-    }
-
-    /**
-     * Noms proposés (autocomplétion) pour le responsable de sortie : les utilisateurs inscrits.
-     *
-     * @return list<string>
-     */
-    public function nomsResponsablesPossibles(): array
-    {
-        return array_map(strval(...), array_keys($this->utilisateursPourResponsable()));
-    }
-
-    /**
      * Enregistre la personne présente (ou qui gère) le retrait des objets le jour de la sortie.
      * Le nom est libre : si prénom et nom correspondent à un utilisateur inscrit, c'est son compte qui est
      * retenu ; sinon le nom saisi est conservé tel quel.
@@ -389,21 +360,12 @@ final readonly class StockDossierService
             throw new \LogicException('Le dossier doit être enregistré avant d’être modifié.');
         }
 
-        $nom = trim((string) preg_replace('/\s+/u', ' ', $saisie));
-        if ('' === $nom) {
+        $nom = $this->personnes->normaliser($saisie);
+        if (null === $nom) {
             throw new \InvalidArgumentException('Indiquez le prénom et le nom du responsable de sortie.');
         }
-        if (mb_strlen($nom) > 150) {
-            throw new \InvalidArgumentException('Le nom du responsable de sortie ne peut pas dépasser 150 caractères.');
-        }
 
-        $trouve = null;
-        foreach ($this->utilisateursPourResponsable() as $libelle => $utilisateur) {
-            if (mb_strtolower((string) $libelle) === mb_strtolower($nom)) {
-                $trouve = $utilisateur;
-                break;
-            }
-        }
+        $trouve = $this->personnes->reconnaitre($nom);
 
         $this->transaction(function (EntityManagerInterface $em) use ($emprunt, $nom, $trouve): void {
             $em->lock($emprunt, LockMode::PESSIMISTIC_WRITE);

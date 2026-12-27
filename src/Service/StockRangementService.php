@@ -21,13 +21,28 @@ final readonly class StockRangementService
 {
     use StockTransactionTrait;
 
+    public const int COMMENTAIRE_MAX = 150;
+
+    /** Lettres attribuées à chaque localisation : [premier code, dernier code]. NA est réservé au « hors rangement ». */
+    public const array PLAGES = [
+        'CONT3' => ['AA', 'FZ'],
+        'LON' => ['LA', 'LZ'],
+        'ORAN1' => ['MA', 'MZ'],
+        'CONT2' => ['NB', 'NZ'],
+        'ORAN2' => ['OA', 'PZ'],
+        'ORAN3' => ['QA', 'QZ'],
+        'ORAN4' => ['SA', 'SZ'],
+        'CONT1' => ['RA', 'RZ'],
+        'PCJ' => ['TA', 'UZ'],
+    ];
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private StockRangementRepository $rangementRepository,
     ) {
     }
 
-    public function creer(StockLocalisation $localisation, string $nom, string $code, ?string $description = null, bool $actif = true): StockRangement
+    public function creer(StockLocalisation $localisation, string $code, ?string $type = null, ?string $couleur = null, ?string $commentaire = null, bool $actif = true): StockRangement
     {
         if (null === $localisation->getId()) {
             throw new \LogicException('La localisation doit être enregistrée avant de recevoir un rangement.');
@@ -37,7 +52,6 @@ final readonly class StockRangementService
             throw new \InvalidArgumentException('Impossible de créer un rangement dans une localisation inactive.');
         }
 
-        $nom = $this->normaliserNom($nom);
         $code = StockLocalisationService::normaliserCode($code);
 
         if (null !== $this->rangementRepository->findOneByCodeEtLocalisation($code, $localisation)) {
@@ -46,9 +60,7 @@ final readonly class StockRangementService
 
         $rangement = new StockRangement();
         $rangement
-            ->setNom($nom)
-            ->setCode($code)
-            ->setDescription($this->nettoyer($description))
+            ->decrire($code, $type, $couleur, $this->normaliserCommentaire($commentaire))
             ->setLocalisation($localisation)
             ->setActif($actif);
 
@@ -59,6 +71,25 @@ final readonly class StockRangementService
     }
 
     /**
+     * Codes des rangements créés avec une localisation : « hors rangement », puis toute sa plage de lettres.
+     *
+     * @return list<string>
+     */
+    public static function codesParDefaut(string $codeLocalisation): array
+    {
+        $codes = [StockRangement::HORS_RANGEMENT];
+        if (isset(self::PLAGES[$codeLocalisation])) {
+            [$code, $dernier] = self::PLAGES[$codeLocalisation];
+            for (; $code !== $dernier; $code = str_increment($code)) {
+                $codes[] = $code;
+            }
+            $codes[] = $dernier;
+        }
+
+        return $codes;
+    }
+
+    /**
      * Modifie un rangement. Si la localisation change, les objets rangés dedans suivent automatiquement
      * (leur localisation est mise à jour) et un mouvement est enregistré pour chacun.
      *
@@ -66,16 +97,21 @@ final readonly class StockRangementService
      */
     public function modifier(
         StockRangement $rangement,
-        string $nom,
         string $code,
-        ?string $description,
+        ?string $type,
+        ?string $couleur,
+        ?string $commentaire,
         bool $actif,
         StockLocalisation $localisation,
         User $responsable,
     ): int {
-        $nom = $this->normaliserNom($nom);
         $code = StockLocalisationService::normaliserCode($code);
+        $commentaire = $this->normaliserCommentaire($commentaire);
         $changeLocalisation = $localisation->getId() !== $rangement->getLocalisation()?->getId();
+
+        if ($rangement->estHorsRangement() && ($changeLocalisation || !$actif || StockRangement::HORS_RANGEMENT !== $code)) {
+            throw new \InvalidArgumentException('Le rangement NA (hors rangement) existe dans chaque localisation : son code, sa localisation et son état ne se modifient pas.');
+        }
 
         $autre = $this->rangementRepository->findOneByCodeEtLocalisation($code, $localisation);
         if (null !== $autre && $autre->getId() !== $rangement->getId()) {
@@ -86,7 +122,7 @@ final readonly class StockRangementService
             throw new \InvalidArgumentException('La nouvelle localisation est inactive.');
         }
 
-        return (int) $this->transaction(function (EntityManagerInterface $em) use ($rangement, $nom, $code, $description, $actif, $localisation, $responsable, $changeLocalisation): int {
+        return (int) $this->transaction(function (EntityManagerInterface $em) use ($rangement, $code, $type, $couleur, $commentaire, $actif, $localisation, $responsable, $changeLocalisation): int {
             $deplaces = 0;
 
             if ($changeLocalisation) {
@@ -133,30 +169,18 @@ final readonly class StockRangementService
                 }
             }
 
-            $rangement->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))->setActif($actif);
+            $rangement->decrire($code, $type, $couleur, $commentaire)->setActif($actif);
 
             return $deplaces;
         });
     }
 
-    private function normaliserNom(string $nom): string
+    private function normaliserCommentaire(?string $texte): ?string
     {
-        $nom = trim($nom);
-
-        if ('' === $nom) {
-            throw new \InvalidArgumentException('Le nom est obligatoire.');
+        $texte = trim((string) $texte);
+        if (mb_strlen($texte) > self::COMMENTAIRE_MAX) {
+            throw new \InvalidArgumentException(sprintf('Le commentaire ne peut pas dépasser %d caractères.', self::COMMENTAIRE_MAX));
         }
-
-        if (mb_strlen($nom) > 100) {
-            throw new \InvalidArgumentException('Le nom ne peut pas dépasser 100 caractères.');
-        }
-
-        return $nom;
-    }
-
-    private function nettoyer(?string $texte): ?string
-    {
-        $texte = null === $texte ? null : trim($texte);
 
         return '' === $texte ? null : $texte;
     }

@@ -6,12 +6,9 @@ namespace App\Controller\GestionStock;
 
 use App\Entity\StockLocalisation;
 use App\Entity\StockLocalisationResponsable;
-use App\Entity\StockRangement;
 use App\Entity\User;
 use App\Service\StockAcces;
 use App\Service\StockLocalisationService;
-use App\Service\StockRangementService;
-use App\Service\StockRechercheService;
 use App\Service\StockResponsableService;
 use App\Twig\StockExtension;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,9 +30,7 @@ class LocalisationController extends GestionStockController
 {
     public function __construct(
         private readonly StockLocalisationService $localisations,
-        private readonly StockRangementService $rangements,
         private readonly StockResponsableService $responsables,
-        private readonly StockRechercheService $recherche,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -85,7 +80,6 @@ class LocalisationController extends GestionStockController
 
         return $this->afficher('localisation/fiche.twig', [
             'localisation' => $localisation,
-            'nombres' => $this->recherche->nombreObjetsParRangement($localisation),
         ]);
     }
 
@@ -159,97 +153,6 @@ class LocalisationController extends GestionStockController
         return $this->redirectToRoute('gestion_stock.localisation.modifier', ['id' => $id], 303);
     }
 
-    #[Route('/{id<\d+>}/rangements/nouveau', name: 'gestion_stock.rangement.nouveau', methods: ['GET', 'POST'])]
-    public function nouveauRangement(Request $request, int $id): Response
-    {
-        $localisation = $this->charger(StockLocalisation::class, $id);
-        $this->denyAccessUnlessGranted('STOCK_MODIFIER', $localisation);
-        $form = $this->formulaireLocalisation(['actif' => true], 'Créer le rangement');
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $d = $form->getData();
-            if ($this->executer(fn () => $this->rangements->creer($localisation, (string) $d['nom'], (string) $d['code'], $d['description'], (bool) $d['actif']), 'Rangement créé.')) {
-                return $this->redirectToRoute('gestion_stock.localisation.fiche', ['id' => $id], 303);
-            }
-
-            if ($reponse = $this->rechargerSiNecessaire($request)) {
-                return $reponse;
-            }
-        }
-
-        return $this->afficher('formulaire.twig', [
-            'titre' => 'Nouveau rangement dans ' . $localisation->getCode(),
-            'form' => $form->createView(),
-            'retour' => $this->generateUrl('gestion_stock.localisation.fiche', ['id' => $id]),
-            'aide' => 'Le code d’un rangement est unique dans sa localisation.',
-        ]);
-    }
-
-    #[Route('/rangements/{id<\d+>}/modifier', name: 'gestion_stock.rangement.modifier', methods: ['GET', 'POST'])]
-    public function modifierRangement(Request $request, int $id): Response
-    {
-        $rangement = $this->charger(StockRangement::class, $id);
-        $this->denyAccessUnlessGranted('STOCK_MODIFIER', $rangement);
-        $localisationActuelle = $rangement->getLocalisation() ?? throw $this->createNotFoundException('Ce rangement n’a pas de localisation.');
-        $idActuel = (int) $localisationActuelle->getId();
-        $nombreObjets = $this->recherche->nombreObjetsParRangement($localisationActuelle)[(int) $rangement->getId()] ?? 0;
-        $avertissement = sprintf('Si vous changez la localisation, les %d objet(s) rangés ici seront déplacés avec le rangement. Un mouvement sera enregistré pour chacun. Confirmer ?', $nombreObjets);
-        $form = $this->formulaireLocalisation(
-            [
-                'nom' => $rangement->getNom(),
-                'code' => $rangement->getCode(),
-                'description' => $rangement->getDescription(),
-                'actif' => $rangement->isActif(),
-                'localisation' => $rangement->getLocalisation(),
-            ],
-            'Enregistrer',
-            true,
-            [
-                'onsubmit' =>
-                    'var l=this.querySelector("select");return !l||l.value==="'
-                        . $idActuel
-                        . '"||confirm('
-                        . json_encode($avertissement, JSON_UNESCAPED_UNICODE | JSON_HEX_QUOT | JSON_HEX_APOS)
-                        . ');',
-            ],
-        );
-        $form->handleRequest($request);
-        $retour = $this->generateUrl('gestion_stock.localisation.fiche', ['id' => $rangement->getLocalisation()->getId()]);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $d = $form->getData();
-            $deplaces = 0;
-            $reussi = $this->executer(function () use ($rangement, $d, &$deplaces): void {
-                if (!$this->isGranted('STOCK_MODIFIER', $d['localisation'])) {
-                    throw new \LogicException('Vous ne pouvez pas déplacer un rangement vers une localisation qui n’est pas sous votre responsabilité.');
-                }
-                $deplaces = $this->rangements->modifier($rangement, (string) $d['nom'], (string) $d['code'], $d['description'], (bool) $d['actif'], $d['localisation'], $this->utilisateur());
-            }, 'Rangement modifié.');
-            if ($reussi) {
-                if ($deplaces > 0) {
-                    $this->addFlash('info', sprintf('%d objet(s) ont suivi le rangement ; un mouvement a été enregistré pour chacun.', $deplaces));
-                }
-
-                return $this->redirectToRoute('gestion_stock.localisation.fiche', ['id' => $rangement->getLocalisation()->getId()], 303);
-            }
-
-            if ($reponse = $this->rechargerSiNecessaire($request)) {
-                return $reponse;
-            }
-        }
-
-        return $this->afficher('formulaire.twig', [
-            'titre' => 'Modifier le rangement ' . $rangement->getCode(),
-            'form' => $form->createView(),
-            'retour' => $retour,
-            'aide' => sprintf(
-                'ATTENTION : ce rangement contient %d objet(s). Si vous changez sa localisation, TOUS ces objets seront déplacés avec lui (un mouvement est enregistré pour chacun).',
-                $nombreObjets,
-            ),
-        ]);
-    }
-
     #[IsGranted('STOCK_ADMIN')]
     #[Route('/{id<\d+>}/responsables/ajouter', name: 'gestion_stock.responsable.ajouter', methods: ['GET', 'POST'])]
     public function ajouterResponsable(Request $request, int $id): Response
@@ -304,26 +207,17 @@ class LocalisationController extends GestionStockController
     }
 
     /**
-     * @param array<string, mixed>  $donnees
-     * @param array<string, string> $attr
+     * @param array<string, mixed> $donnees
      */
-    private function formulaireLocalisation(array $donnees, string $libelleBouton = 'Enregistrer', bool $avecLocalisation = false, array $attr = [], bool $codeFige = false): FormInterface
+    private function formulaireLocalisation(array $donnees, bool $codeFige = false): FormInterface
     {
-        $builder = $this
-            ->createFormBuilder($donnees, ['attr' => $attr])
+        return $this
+            ->createFormBuilder($donnees)
             ->add('nom', TextType::class, ['label' => 'Nom', 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 100)]])
             ->add('code', TextType::class, ['label' => 'Code', 'disabled' => $codeFige, 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 20)]])
             ->add('description', TextareaType::class, ['required' => false, 'label' => 'Description'])
-            ->add('actif', CheckboxType::class, ['required' => false, 'label' => 'Actif']);
-
-        if ($avecLocalisation) {
-            $builder->add('localisation', EntityType::class, [
-                'class' => StockLocalisation::class,
-                'choice_label' => fn (StockLocalisation $l) => $l->getCode() . ' — ' . $l->getNom(),
-                'label' => 'Localisation',
-            ]);
-        }
-
-        return $builder->add('enregistrer', SubmitType::class, ['label' => $libelleBouton])->getForm();
+            ->add('actif', CheckboxType::class, ['required' => false, 'label' => 'Actif'])
+            ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer'])
+            ->getForm();
     }
 }

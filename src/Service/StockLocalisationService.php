@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\StockLocalisation;
 use App\Entity\StockLocalisationResponsable;
+use App\Entity\StockRangement;
 use App\Entity\User;
 use App\Repository\StockLocalisationRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,12 @@ final readonly class StockLocalisationService
         $localisation->setNom($nom)->setCode($code)->setDescription($this->nettoyer($description))->setActif($actif);
 
         $this->entityManager->persist($localisation);
+        foreach (StockRangementService::codesParDefaut($code) as $codeRangement) {
+            $rangement = (new StockRangement())
+                ->decrire($codeRangement)
+                ->setLocalisation($localisation);
+            $this->entityManager->persist($rangement);
+        }
         $this->entityManager->flush();
 
         return $localisation;
@@ -55,6 +62,7 @@ final readonly class StockLocalisationService
 
     /**
      * Supprime une localisation vide : sans objet, sans rangement et sans historique de mouvement.
+     * Les rangements créés automatiquement et jamais décrits ne comptent pas : ils partent avec elle.
      * Ses associations de responsables sont supprimées avec elle, et son rôle est retiré aux comptes qui le portent.
      *
      * @return int nombre de comptes auxquels le rôle a été retiré
@@ -64,7 +72,9 @@ final readonly class StockLocalisationService
         $compter = fn (string $dql): int => (int) $this->entityManager->createQuery($dql)->setParameter('l', $localisation)->getSingleScalarResult();
 
         $objets = $compter('SELECT COUNT(o.id) FROM App\\Entity\\StockObjet o WHERE o.localisation = :l');
-        $rangements = $compter('SELECT COUNT(r.id) FROM App\\Entity\\StockRangement r WHERE r.localisation = :l');
+        $defaut = StockRangementService::codesParDefaut((string) $localisation->getCode());
+        $automatiques = $localisation->getStockRangements()->filter(static fn (StockRangement $r): bool => $r->estVierge() && in_array($r->getCode(), $defaut, true));
+        $rangements = $localisation->getStockRangements()->count() - $automatiques->count();
         $mouvements = $compter('SELECT COUNT(m.id) FROM App\\Entity\\StockMouvement m WHERE m.localisationOrigine = :l OR m.localisationDestination = :l');
 
         $raisons = [];
@@ -90,6 +100,10 @@ final readonly class StockLocalisationService
         // le gestionnaire d'entités ne garde aucune association orpheline en mémoire.
         foreach ($this->entityManager->getRepository(StockLocalisationResponsable::class)->findBy(['localisation' => $localisation]) as $association) {
             $this->entityManager->remove($association);
+        }
+
+        foreach ($automatiques as $rangement) {
+            $this->entityManager->remove($rangement);
         }
 
         $comptes = $this->retirerRole((string) $localisation->getCode());

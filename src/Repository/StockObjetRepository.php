@@ -31,6 +31,31 @@ class StockObjetRepository extends ServiceEntityRepository
     }
 
     /**
+     * Plus grand compteur parmi les numéros d'inventaire formés de ce début suivi uniquement de chiffres (0 si aucun).
+     */
+    public function dernierCompteur(string $debut): int
+    {
+        /** @var list<string> $numeros */
+        $numeros = $this
+            ->createQueryBuilder('o')
+            ->select('o.numero')
+            ->andWhere('o.numero LIKE :debut')
+            ->setParameter('debut', addcslashes($debut, '%_\\') . '%')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        $dernier = 0;
+        foreach ($numeros as $numero) {
+            $fin = substr($numero, strlen($debut));
+            if (ctype_digit($fin)) {
+                $dernier = max($dernier, (int) $fin);
+            }
+        }
+
+        return $dernier;
+    }
+
+    /**
      * Calcule la quantité actuellement empruntée pour un objet.
      * Les restitutions partielles et régularisations sont déduites automatiquement.
      * Lecture SANS verrou : pour l'affichage uniquement.

@@ -20,16 +20,17 @@ final readonly class StockTagService
     ) {
     }
 
-    public function creer(string $nom, ?string $description = null, bool $actif = true): StockTag
+    public function creer(string $nom, ?string $description = null, bool $actif = true, ?string $famille = null): StockTag
     {
         $nom = $this->normaliserNom($nom);
+        $famille = $this->normaliserFamille($famille);
 
-        if (null !== $this->tagRepository->findOneByNom($nom)) {
-            throw new \InvalidArgumentException(sprintf('Le tag « %s » existe déjà.', $nom));
+        if (null !== $this->tagRepository->findOneByNom($nom, $famille)) {
+            throw new \InvalidArgumentException(sprintf('L’étiquette « %s » existe déjà %s.', $nom, null === $famille ? 'sans famille' : 'dans la famille « ' . $famille . ' »'));
         }
 
         $tag = new StockTag();
-        $tag->setNom($nom)->setDescription($this->nettoyer($description))->setActif($actif);
+        $tag->setNom($nom)->setFamille($famille)->setDescription($this->nettoyer($description))->setActif($actif);
 
         $this->entityManager->persist($tag);
         $this->entityManager->flush();
@@ -37,16 +38,17 @@ final readonly class StockTagService
         return $tag;
     }
 
-    public function modifier(StockTag $tag, string $nom, ?string $description, bool $actif): StockTag
+    public function modifier(StockTag $tag, string $nom, ?string $description, bool $actif, ?string $famille): StockTag
     {
         $nom = $this->normaliserNom($nom);
+        $famille = $this->normaliserFamille($famille);
 
-        $autre = $this->tagRepository->findOneByNom($nom);
+        $autre = $this->tagRepository->findOneByNom($nom, $famille);
         if (null !== $autre && $autre->getId() !== $tag->getId()) {
-            throw new \InvalidArgumentException(sprintf('Le tag « %s » existe déjà.', $nom));
+            throw new \InvalidArgumentException(sprintf('L’étiquette « %s » existe déjà %s.', $nom, null === $famille ? 'sans famille' : 'dans la famille « ' . $famille . ' »'));
         }
 
-        $tag->setNom($nom)->setDescription($this->nettoyer($description))->setActif($actif);
+        $tag->setNom($nom)->setFamille($famille)->setDescription($this->nettoyer($description))->setActif($actif);
         $this->entityManager->flush();
 
         return $tag;
@@ -79,14 +81,37 @@ final readonly class StockTagService
         $nom = trim($nom);
 
         if ('' === $nom) {
-            throw new \InvalidArgumentException('Le nom du tag est obligatoire.');
+            throw new \InvalidArgumentException('Le nom de l’étiquette est obligatoire.');
         }
 
         if (mb_strlen($nom) > 50) {
-            throw new \InvalidArgumentException('Le nom du tag ne peut pas dépasser 50 caractères.');
+            throw new \InvalidArgumentException('Le nom de l’étiquette ne peut pas dépasser 50 caractères.');
         }
 
         return $nom;
+    }
+
+    /**
+     * Une famille déjà connue garde son orthographe, quelles que soient les majuscules saisies.
+     */
+    private function normaliserFamille(?string $famille): ?string
+    {
+        $famille = $this->nettoyer($famille);
+        if (null === $famille) {
+            return null;
+        }
+
+        if (mb_strlen($famille) > 50) {
+            throw new \InvalidArgumentException('Le nom de la famille ne peut pas dépasser 50 caractères.');
+        }
+
+        foreach ($this->tagRepository->familles() as $connue) {
+            if (mb_strtolower($connue) === mb_strtolower($famille)) {
+                return $connue;
+            }
+        }
+
+        return $famille;
     }
 
     private function nettoyer(?string $texte): ?string

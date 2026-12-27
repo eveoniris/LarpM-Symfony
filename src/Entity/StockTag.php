@@ -11,9 +11,15 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: StockTagRepository::class)]
-#[ORM\UniqueConstraint(name: 'UNIQ_STOCK_TAG_NOM', columns: ['nom'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_STOCK_TAG_FAMILLE_NOM', columns: ['famille', 'nom'])]
 class StockTag
 {
+    /** Familles de la nomenclature, dans leur ordre d'affichage. D'autres peuvent être créées avec une étiquette. */
+    public const array FAMILLES = ['Armement', 'Outil', 'Costume Grimage', 'Bijoux', 'Matières', 'Décoration', 'Domaine', 'Logistique'];
+
+    /** Cette famille se choisit dans la liste « Matière » des caractéristiques d'un objet, et non parmi les cases à cocher. */
+    public const string MATIERES = 'Matières';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -21,6 +27,10 @@ class StockTag
 
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
+
+    /** Un même nom peut exister dans deux familles (exemple : Eclairage, en Décoration et en Logistique). */
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $famille = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
@@ -52,6 +62,23 @@ class StockTag
     public function setNom(string $nom): static
     {
         $this->nom = $nom;
+
+        return $this;
+    }
+
+    public function getFamille(): ?string
+    {
+        return $this->famille;
+    }
+
+    public function estMatiere(): bool
+    {
+        return self::MATIERES === $this->famille;
+    }
+
+    public function setFamille(?string $famille): static
+    {
+        $this->famille = $famille;
 
         return $this;
     }

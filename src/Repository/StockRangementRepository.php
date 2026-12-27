@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\StockLocalisation;
 use App\Entity\StockRangement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -38,6 +39,24 @@ class StockRangementRepository extends ServiceEntityRepository
     }
 
     /**
+     * Rangements dans l'ordre d'affichage : par localisation, « hors rangement » d'abord, puis par code.
+     */
+    public function pourListe(bool $inactifs = false): QueryBuilder
+    {
+        $requete = $this
+            ->createQueryBuilder('r')
+            ->addSelect('l')
+            ->addSelect('CASE WHEN r.code = :hors THEN 0 ELSE 1 END AS HIDDEN rang')
+            ->join('r.localisation', 'l')
+            ->setParameter('hors', StockRangement::HORS_RANGEMENT)
+            ->orderBy('l.code')
+            ->addOrderBy('rang')
+            ->addOrderBy('r.code');
+
+        return $inactifs ? $requete : $requete->andWhere('r.actif = true');
+    }
+
+    /**
      * Recherche un rangement par son code.
      *
      * ATTENTION : un code de rangement n'est unique qu'à l'intérieur d'une localisation.
@@ -51,7 +70,7 @@ class StockRangementRepository extends ServiceEntityRepository
     }
 
     /**
-     * Liste les rangements d'une localisation.
+     * Tous les rangements d'une localisation, « hors rangement » d'abord, puis par code.
      *
      * @return list<StockRangement>
      */
@@ -59,9 +78,12 @@ class StockRangementRepository extends ServiceEntityRepository
     {
         return $this
             ->createQueryBuilder('r')
+            ->addSelect('CASE WHEN r.code = :hors THEN 0 ELSE 1 END AS HIDDEN rang')
             ->andWhere('r.localisation = :localisation')
             ->setParameter('localisation', $localisation)
-            ->orderBy('r.nom', 'ASC')
+            ->setParameter('hors', StockRangement::HORS_RANGEMENT)
+            ->orderBy('rang')
+            ->addOrderBy('r.code')
             ->getQuery()
             ->getResult();
     }

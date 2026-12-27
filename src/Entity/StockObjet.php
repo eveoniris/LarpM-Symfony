@@ -35,6 +35,35 @@ class StockObjet
         'Perdu',
     ];
 
+    public const array COULEURS = [
+        'Noir',
+        'Blanc',
+        'Gris',
+        'Argenté',
+        'Doré',
+        'Cuivré',
+        'Beige',
+        'Marron',
+        'Bois naturel',
+        'Rouge',
+        'Bordeaux',
+        'Orange',
+        'Jaune',
+        'Vert',
+        'Kaki',
+        'Turquoise',
+        'Bleu',
+        'Violet',
+        'Rose',
+        'Transparent',
+        'Multicolore',
+    ];
+
+    public const array TYPES_ACHAT = [
+        'Achat neuf' => 'Neuf',
+        'Achat d’occasion' => 'Occasion',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -92,6 +121,49 @@ class StockObjet
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private ?\DateTimeImmutable $creationDate = null;
+
+    /** Dimensions en centimètres. */
+    #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 1, nullable: true)]
+    private ?string $largeur = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 1, nullable: true)]
+    private ?string $longueur = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 1, nullable: true)]
+    private ?string $hauteur = null;
+
+    /** Masse en kilogrammes. */
+    #[ORM\Column(type: Types::DECIMAL, precision: 9, scale: 3, nullable: true)]
+    private ?string $masse = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $couleur = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateAchat = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $typeAchat = null;
+
+    /** Durée de la garantie, en mois. */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true)]
+    private ?int $dureeGarantie = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $prixAchat = null;
+
+    /** Responsable de l'achat ou de l'objet, quand son nom correspond à un compte du site. */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $responsableAchat = null;
+
+    /** Sinon, le nom tel qu'il a été saisi. */
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $responsableAchatNom = null;
+
+    /** Nom du fichier de la facture (voir StockFactureService). */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $facture = null;
 
     /**
      * @var Collection<int, StockTag>
@@ -432,11 +504,11 @@ class StockObjet
             'U',
             'Litre',
             'Kg',
-            'Mètre',
+            'Centimètre',
         ];
 
         if (!in_array($unite, $unitesAutorisees, true)) {
-            throw new \InvalidArgumentException('L’unité doit être U, Litre, Kg ou Mètre.');
+            throw new \InvalidArgumentException('L’unité doit être U, Litre, Kg ou Centimètre.');
         }
 
         $this->unite = $unite;
@@ -478,6 +550,245 @@ class StockObjet
         \DateTimeImmutable $creationDate,
     ): static {
         $this->creationDate = $creationDate;
+
+        return $this;
+    }
+
+    private static function nombrePositif(?string $valeur, string $libelle): ?string
+    {
+        if (null !== $valeur && (!is_numeric($valeur) || (float) $valeur < 0)) {
+            throw new \InvalidArgumentException($libelle . ' : indiquez un nombre positif.');
+        }
+
+        return $valeur;
+    }
+
+    public function getLargeur(): ?string
+    {
+        return $this->largeur;
+    }
+
+    public function setLargeur(?string $largeur): static
+    {
+        $this->largeur = self::nombrePositif($largeur, 'Largeur');
+
+        return $this;
+    }
+
+    public function getLongueur(): ?string
+    {
+        return $this->longueur;
+    }
+
+    public function setLongueur(?string $longueur): static
+    {
+        $this->longueur = self::nombrePositif($longueur, 'Longueur');
+
+        return $this;
+    }
+
+    public function getHauteur(): ?string
+    {
+        return $this->hauteur;
+    }
+
+    public function setHauteur(?string $hauteur): static
+    {
+        $this->hauteur = self::nombrePositif($hauteur, 'Hauteur');
+
+        return $this;
+    }
+
+    public function getMasse(): ?string
+    {
+        return $this->masse;
+    }
+
+    public function setMasse(?string $masse): static
+    {
+        $this->masse = self::nombrePositif($masse, 'Masse');
+
+        return $this;
+    }
+
+    public function getCouleur(): ?string
+    {
+        return $this->couleur;
+    }
+
+    public function setCouleur(?string $couleur): static
+    {
+        if (null !== $couleur && !in_array($couleur, self::COULEURS, true)) {
+            throw new \InvalidArgumentException('Choisissez une couleur de la liste.');
+        }
+
+        $this->couleur = $couleur;
+
+        return $this;
+    }
+
+    public function getDateAchat(): ?\DateTimeImmutable
+    {
+        return $this->dateAchat;
+    }
+
+    public function setDateAchat(?\DateTimeImmutable $dateAchat): static
+    {
+        $this->dateAchat = $dateAchat;
+
+        return $this;
+    }
+
+    public function getTypeAchat(): ?string
+    {
+        return $this->typeAchat;
+    }
+
+    public function setTypeAchat(?string $typeAchat): static
+    {
+        if (null !== $typeAchat && !in_array($typeAchat, self::TYPES_ACHAT, true)) {
+            throw new \InvalidArgumentException('L’achat est neuf ou d’occasion.');
+        }
+
+        $this->typeAchat = $typeAchat;
+
+        return $this;
+    }
+
+    public function getDureeGarantie(): ?int
+    {
+        return $this->dureeGarantie;
+    }
+
+    public function setDureeGarantie(?int $dureeGarantie): static
+    {
+        if (null !== $dureeGarantie && ($dureeGarantie < 0 || $dureeGarantie > 1200)) {
+            throw new \InvalidArgumentException('La durée de garantie doit être comprise entre 0 et 1200 mois.');
+        }
+
+        $this->dureeGarantie = $dureeGarantie;
+
+        return $this;
+    }
+
+    /**
+     * Dernier jour de garantie, si la date d'achat et la durée sont connues.
+     */
+    public function getFinGarantie(): ?\DateTimeImmutable
+    {
+        if (null === $this->dateAchat || null === $this->dureeGarantie || 0 === $this->dureeGarantie) {
+            return null;
+        }
+
+        $fin = $this->dateAchat->modify('+' . $this->dureeGarantie . ' months');
+
+        // Acheté un 31 : la garantie finit au dernier jour du mois, pas au début du suivant.
+        return $fin->format('d') === $this->dateAchat->format('d') ? $fin : $fin->modify('last day of previous month');
+    }
+
+    public function getPrixAchat(): ?string
+    {
+        return $this->prixAchat;
+    }
+
+    public function setPrixAchat(?string $prixAchat): static
+    {
+        $this->prixAchat = self::nombrePositif($prixAchat, 'Prix d’achat');
+
+        return $this;
+    }
+
+    public function getResponsableAchat(): ?User
+    {
+        return $this->responsableAchat;
+    }
+
+    public function getResponsableAchatNom(): ?string
+    {
+        return $this->responsableAchatNom;
+    }
+
+    /**
+     * Un compte du site OU un nom libre, jamais les deux.
+     */
+    public function setResponsableAchat(?User $compte, ?string $nomLibre = null): static
+    {
+        $this->responsableAchat = $compte;
+        $this->responsableAchatNom = null === $compte ? $nomLibre : null;
+
+        return $this;
+    }
+
+    public function getFacture(): ?string
+    {
+        return $this->facture;
+    }
+
+    public function setFacture(?string $facture): static
+    {
+        $this->facture = $facture;
+
+        return $this;
+    }
+
+    /**
+     * Contenu de la fiche sous une forme comparable, pour savoir si un enregistrement a changé quelque chose.
+     * La photo et la facture n'y sont pas : leurs fichiers sont enregistrés à part.
+     *
+     * @return array<string, mixed>
+     */
+    public function contenu(): array
+    {
+        $nombre = static fn (?string $valeur): ?float => null === $valeur ? null : (float) $valeur;
+        $tags = $this->tags->map(static fn (StockTag $tag): int => (int) $tag->getId())->getValues();
+        sort($tags);
+
+        return [
+            'numero' => $this->numero,
+            'nom' => $this->nom,
+            'nature' => $this->nature,
+            'description' => $this->description,
+            'sousRangement' => $this->sousRangement,
+            'statut' => $this->statut,
+            'etat' => $this->etat,
+            'commentaire' => $this->commentaire,
+            'proprietaire' => $this->proprietaire,
+            'nombre' => $this->nombre,
+            'unite' => $this->unite,
+            'empruntable' => $this->empruntable,
+            'lastStock' => $this->lastStock?->format('Y-m-d'),
+            'tags' => $tags,
+            'largeur' => $nombre($this->largeur),
+            'longueur' => $nombre($this->longueur),
+            'hauteur' => $nombre($this->hauteur),
+            'masse' => $nombre($this->masse),
+            'couleur' => $this->couleur,
+            'dateAchat' => $this->dateAchat?->format('Y-m-d'),
+            'typeAchat' => $this->typeAchat,
+            'dureeGarantie' => $this->dureeGarantie,
+            'prixAchat' => $nombre($this->prixAchat),
+            'responsableAchat' => $this->responsableAchat?->getId(),
+            'responsableAchatNom' => $this->responsableAchatNom,
+        ];
+    }
+
+    /**
+     * Recopie les caractéristiques et l'achat d'une autre fiche (transfert partiel).
+     */
+    public function copierComplements(self $source): static
+    {
+        $this->largeur = $source->largeur;
+        $this->longueur = $source->longueur;
+        $this->hauteur = $source->hauteur;
+        $this->masse = $source->masse;
+        $this->couleur = $source->couleur;
+        $this->dateAchat = $source->dateAchat;
+        $this->typeAchat = $source->typeAchat;
+        $this->dureeGarantie = $source->dureeGarantie;
+        $this->prixAchat = $source->prixAchat;
+        $this->responsableAchat = $source->responsableAchat;
+        $this->responsableAchatNom = $source->responsableAchatNom;
+        $this->facture = $source->facture;
 
         return $this;
     }

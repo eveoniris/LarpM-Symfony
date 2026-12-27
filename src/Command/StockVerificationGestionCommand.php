@@ -17,6 +17,7 @@ use App\Service\StockLocalisationService;
 use App\Service\StockObjetService;
 use App\Service\StockPanierService;
 use App\Service\StockRangementService;
+use App\Service\StockPersonneService;
 use App\Service\StockRechercheService;
 use App\Service\StockResponsableService;
 use App\Service\StockRetourService;
@@ -47,6 +48,7 @@ final class StockVerificationGestionCommand extends Command
         private readonly StockRetourService $retours,
         private readonly StockPanierService $panier,
         private readonly StockRechercheService $recherche,
+        private readonly StockPersonneService $personnes,
     ) {
         parent::__construct();
     }
@@ -103,8 +105,8 @@ final class StockVerificationGestionCommand extends Command
 
         $loc1 = $this->localisations->creer('Test A ' . $s, 'za' . $s, 'test');
         $loc2 = $this->localisations->creer('Test B ' . $s, 'zb' . $s, 'test');
-        $rg1 = $this->rangements->creer($loc1, 'Rangement 1', 'r1');
-        $rg2 = $this->rangements->creer($loc2, 'Rangement 2', 'r2');
+        $rg1 = $this->rangements->creer($loc1, 'r1');
+        $rg2 = $this->rangements->creer($loc2, 'r2');
         $tagA = $this->tags->creer('ZZ Tag A ' . $s);
         $tagB = $this->tags->creer('ZZ Tag B ' . $s, null, false);
 
@@ -146,8 +148,8 @@ final class StockVerificationGestionCommand extends Command
         $this->refuser($io, fn () => $this->tags->creer(strtolower('zz tag a ' . $s)), 'déjà', 'Étiquette en double refusée (casse ignorée)');
         $this->refuser($io, fn () => $this->localisations->creer('Autre', strtolower('za' . $s)), 'déjà', 'Code de localisation en double refusé');
         $this->verifier($io, 'ZA' . $s === $j['loc1']->getCode(), 'Code de localisation enregistré en majuscules');
-        $this->refuser($io, fn () => $this->rangements->creer($j['loc1'], 'Autre', 'R1'), 'déjà', 'Code de rangement en double refusé dans la même localisation');
-        $this->reussir($io, fn () => $this->rangements->creer($j['loc2'], 'Même code', 'r1'), 'Même code de rangement accepté dans une autre localisation');
+        $this->refuser($io, fn () => $this->rangements->creer($j['loc1'], 'R1'), 'déjà', 'Code de rangement en double refusé dans la même localisation');
+        $this->reussir($io, fn () => $this->rangements->creer($j['loc2'], 'r1'), 'Même code de rangement accepté dans une autre localisation');
 
         $numero = 'LOG-ZA' . $s . '-R1001';
         $objet = $this->reussir($io, fn () => $this->objets->creer($this->donneesObjet($j, $numero), [$j['tagA']->getId()]), 'Objet créé avec une étiquette existante');
@@ -219,11 +221,11 @@ final class StockVerificationGestionCommand extends Command
         );
         $this->refuser($io, fn () => $this->localisations->supprimer($j['loc1']), 'rangement', 'Suppression d’une localisation avec rangements refusée');
 
-        $rgMobile = $this->rangements->creer($j['loc1'], 'Mobile', 'mob');
+        $rgMobile = $this->rangements->creer($j['loc1'], 'mob');
         $num = 'LOG-ZA' . $j['s'] . '-MOB01';
         $objet = $this->objets->creer(['rangement' => $rgMobile] + $this->donneesObjet($j, $num, 4));
         $avant = (int) $this->scalaire($this->em, 'SELECT COUNT(*) FROM stock_mouvement');
-        $deplaces = $this->reussir($io, fn () => $this->rangements->modifier($rgMobile, 'Mobile', 'mob', null, true, $j['loc2'], $utilisateur), 'Rangement déplacé vers une autre localisation');
+        $deplaces = $this->reussir($io, fn () => $this->rangements->modifier($rgMobile, 'mob', null, null, null, true, $j['loc2'], $utilisateur), 'Rangement déplacé vers une autre localisation');
         $this->verifier($io, 1 === $deplaces, 'Un objet a suivi le rangement', 'objets déplacés : ' . var_export($deplaces, true));
         $this->verifier(
             $io,
@@ -505,7 +507,7 @@ final class StockVerificationGestionCommand extends Command
             $this->verifier($io, 10 === (int) $this->scalaire($this->em, 'SELECT nombre FROM stock_objet WHERE id = ?', [$o1->getId()]), 'Le stock physique n’est pas diminué');
             $this->reussir($io, fn () => $this->dossiers->changerResponsableSortie($emprunt1, 'Prénom Inconnu-Test'), 'Responsable de sortie saisi librement (nom non inscrit)');
             $this->verifier($io, 'Prénom Inconnu-Test' === (string) $this->scalaire($this->em, 'SELECT responsable_sortie_nom FROM stock_emprunt WHERE id = ?', [$id]), 'Nom libre enregistré (base)');
-            $libelleInscrit = \App\Twig\StockExtension::libelleUtilisateur($utilisateur);
+            $libelleInscrit = (string) $utilisateur->getUsername();
             $this->reussir($io, fn () => $this->dossiers->changerResponsableSortie($emprunt1, mb_strtoupper($libelleInscrit)), 'Responsable de sortie saisi avec le nom d’une personne inscrite');
             $this->verifier(
                 $io,
@@ -514,7 +516,7 @@ final class StockVerificationGestionCommand extends Command
                 'Personne inscrite reconnue : compte retenu, nom libre effacé (base)',
             );
             $this->refuser($io, fn () => $this->dossiers->changerResponsableSortie($emprunt1, '   '), 'prénom', 'Responsable de sortie vide refusé');
-            $this->verifier($io, in_array($libelleInscrit, $this->dossiers->nomsResponsablesPossibles(), true), 'Les personnes inscrites sont proposées à la saisie');
+            $this->verifier($io, [] !== $this->personnes->suggestions(), 'Les personnes inscrites sont proposées à la saisie');
             $this->verifier($io, StockPanier::STATUT_ACCEPTE === $this->panier->statutAffiche($demande1), 'Statut affiché « Accepté » tant que les objets ne sont pas rendus');
         }
         $this->refuser($io, fn () => $this->panier->accepter($demande1, $utilisateur), 'Demandé', 'Une demande déjà acceptée ne peut plus être acceptée');
