@@ -2,3 +2,11 @@
 
 {% set titre = 'Familles de compétences' %}
 {% set route = 'statistique.familles' %}
+
+{% block tableau %}
+	{% if cle in ['raresPersonnages', 'raresGroupes', 'hautNiveau', 'alertes', 'groupes'] %}
+		{% include 'statistique/familles/_tableau.twig' %}
+	{% else %}
+		{{ parent() }}
+	{% endif %}
+{% endblock %}
