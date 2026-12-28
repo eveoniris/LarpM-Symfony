@@ -184,6 +184,7 @@ final readonly class DemandeDonneesMailer
             'joueur' => $joueur,
             'desactive' => $desactive,
             'urlConnexion' => $this->router->generate('app_login', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'urlPage' => $this->urlPage(),
             'contact' => self::CONTACT,
         ]);
     }

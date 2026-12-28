@@ -17,8 +17,13 @@
 
 {% if desactive %}
     Votre compte est actuellement désactivé : pour le conserver, écrivez à {{ contact }} avant cette date.
+
+    Vous préférez que vos données soient supprimées sans attendre cette date ? Écrivez aussi à {{ contact }} pour le demander.
 {% else %}
     Pour conserver votre compte, il suffit de vous connecter avant cette date : {{ urlConnexion }}
+
+    Vous préférez supprimer vos données sans attendre cette date ? Vous pouvez le faire depuis votre compte : connectez-vous, ouvrez la page « Mes données » ({{ urlPage }}) et choisissez « Effacement total et clôture du compte ».
+    La demande est à confirmer par le lien reçu par e-mail, puis vous disposez de 24 h pour l'annuler avant son exécution. Sans demande confirmée, le fait de vous connecter conserve votre compte.
 {% endif %}
 
     Une question ? Écrivez à {{ contact }}.
@@ -40,10 +45,14 @@
 
     {% if desactive %}
         <p><strong>Votre compte est actuellement désactivé</strong> : pour le conserver, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a> avant cette date.</p>
+        <p>Vous préférez que vos données soient supprimées sans attendre cette date ? Écrivez aussi à <a href="mailto:{{ contact }}">{{ contact }}</a> pour le demander.</p>
     {% else %}
         <p><strong>Pour conserver votre compte, il suffit de vous connecter avant cette date.</strong></p>
 
         {% include 'emails/button.twig' with {'linkHref': urlConnexion, 'linkText': 'Me connecter'} %}
+
+        <p>Vous préférez supprimer vos données sans attendre cette date ? Vous pouvez le faire depuis votre compte : connectez-vous, ouvrez la page <a href="{{ urlPage }}">Mes données</a> et choisissez « Effacement total et clôture du compte ».</p>
+        <p>La demande est à confirmer par le lien reçu par e-mail, puis vous disposez de 24 h pour l'annuler avant son exécution. Sans demande confirmée, le fait de vous connecter conserve votre compte.</p>
     {% endif %}
 
     <hr style="margin-top: 30px;"/>

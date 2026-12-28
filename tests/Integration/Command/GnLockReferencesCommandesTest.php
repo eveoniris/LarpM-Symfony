@@ -71,6 +71,7 @@ final class GnLockReferencesCommandesTest extends KernelTestCase
         $tester->execute([]);
 
         $tester->assertCommandIsSuccessful();
+        static::assertStringContainsString('Terminé pour 1 personnage(s)', $tester->getDisplay());
         $this->em->clear();
         $liens = $this->em->getRepository(PersonnagesReligions::class)->findBy(['personnage' => $personnage->getId()]);
         static::assertCount(1, $liens);

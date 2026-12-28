@@ -182,6 +182,9 @@ final class ComptesInactifsServiceTest extends KernelTestCase
         $mail = $this->mails()[0];
         static::assertStringContainsString('désactivé', (string) $mail->getTextBody());
         static::assertStringContainsString('gestion@eveoniris.com', (string) $mail->getTextBody());
+        static::assertStringContainsString('sans attendre', (string) $mail->getTextBody());
+        static::assertStringNotContainsString('/mes-donnees', (string) $mail->getTextBody(), 'Connexion impossible : pas de renvoi vers la page.');
+        static::assertStringNotContainsString('/mes-donnees', (string) $mail->getHtmlBody());
     }
 
     public function testSimulationNEcritRienNiNEnvoie(): void
@@ -211,6 +214,8 @@ final class ComptesInactifsServiceTest extends KernelTestCase
         static::assertCount(1, $mails);
         static::assertSame($user->getEmail(), $mails[0]->getTo()[0]->getAddress());
         static::assertStringContainsString('/login', (string) $mails[0]->getTextBody());
+        static::assertStringContainsString('/mes-donnees', (string) $mails[0]->getTextBody());
+        static::assertStringContainsString('/mes-donnees', (string) $mails[0]->getHtmlBody());
         static::assertStringContainsString($this->t0->modify('+30 days')->format('d/m/Y'), (string) $mails[0]->getTextBody());
 
         $deuxieme = $this->purger($this->service, $this->t0->modify('+1 day'), true, 60);

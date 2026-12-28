@@ -89,6 +89,25 @@ class GnRepository extends BaseRepository
     }
 
     /**
+     * Le GN qui précède celui-ci par date de début, actif ou non (null sans date ou sans précédent).
+     */
+    public function findPrecedent(Gn $gn): ?Gn
+    {
+        if (null === $gn->getDateDebut()) {
+            return null;
+        }
+
+        return $this
+            ->createQueryBuilder('g')
+            ->where('g.date_debut < :debut')
+            ->setParameter('debut', $gn->getDateDebut())
+            ->orderBy('g.date_debut', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * GN choisi par un filtre ?gn=<id> : 'all' pour aucun filtre, une valeur absente ou invalide donne le
      * prochain GN (à défaut le dernier).
      */

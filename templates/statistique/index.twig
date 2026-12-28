@@ -1,6 +1,8 @@
-{% extends "base.html.twig" %}
+{% extends 'base.html.twig' %}
 
-{% block title %}Statistique{% if gn %} - {{ gn.label }}{% endif %}{% endblock title %}
+{% set route = 'statistique' %}
+
+{% block title %}Statistique{% if gns|length > 0 %} - {{ gns|first.label }}{% endif %}{% endblock title %}
 
 {# Chart.js est servi par l'importmap (assets/vendor) : aucun CDN. #}
 {% block importmap %}{{ importmap(['app', 'stats']) }}{% endblock %}
@@ -9,150 +11,102 @@
 
 	<ol class="breadcrumb">
 		<li><a href="{{ path('homepage') }}">Accueil</a></li>
-		<li class="active">Statistique{% if gn %} - {{ gn.label }}{% endif %}</li>
+		<li class="active">Statistique{% if gns|length > 0 %} - {{ gns|first.label }}{% endif %}</li>
 	</ol>
 
-	{% if allGns|length > 0 %}
-	<div class="card card-body mb-3" data-role="admin">
-		<form action="{{ path('statistique') }}" method="get" class="form-inline">
-			<div class="form-group">
-				<label for="gn-selector"><strong>Sélectionner un GN :</strong></label>
-				<select id="gn-selector" name="gn" class="form-control" onchange="this.form.submit()">
-					{% for allGn in allGns %}
-						<option value="{{ allGn.id }}"{% if gn and gn.id == allGn.id %} selected{% endif %}>
-							{{ allGn.label }}
-						</option>
-					{% endfor %}
-				</select>
-			</div>
-			<noscript><button type="submit" class="btn btn-primary">Afficher</button></noscript>
-		</form>
-	</div>
+	{% include 'statistique/_onglets.twig' %}
+	{% include 'statistique/_selection_gn.twig' %}
+
+	{% if archives|length > 0 %}
+		<div class="alert alert-info">
+			{% for gn in gns %}
+				{% set archive = archives[gn.id] ?? null %}
+				{% if archive %}
+					<div>
+						{{ gn.label }} : chiffres clés et répartitions figés le {{ archive.figeLe|date('d/m/Y à H:i') }}.
+						{% if archive.approximative %}Figés après le GN, ils sont approximatifs.{% endif %}
+					</div>
+				{% endif %}
+			{% endfor %}
+			<div class="small">Les autres onglets restent calculés à la demande.</div>
+		</div>
 	{% endif %}
 
-	{% if not gn %}
-		<div class="alert alert-info">Aucun GN actif : il n'y a pas de statistiques à afficher.</div>
-	{% else %}
-
-	<div class="panel panel-default">
-		<div class="panel-body">
-			<div class="table-responsive">
-			<table class="table">
-				<thead>
-					<tr>
-						<th>Joueurs inscrits</th>
-						<th>Personnages créés</th>
-						<th>État civil rempli</th>
-						<th>Places des groupes PJ</th>
-						<th>Places prises</th>
-						<th>Places libres</th>
-						<th>Sans groupe</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>{{ kpis.joueurs }}</td>
-						<td>{{ kpis.personnages }}</td>
-						<td>{{ kpis.etatCivil }}</td>
-						<td>{{ kpis.placesTotal }}</td>
-						<td>{{ kpis.placesPrises }}</td>
-						<td>{{ kpis.placesLibres }}</td>
-						<td>{{ kpis.sansGroupe }}</td>
-					</tr>
-				</tbody>
-			</table>
-			</div>
-			<p class="text-muted small">
-				Les aides de camp ne sont pas comptées. Les places d'un groupe sont celles du GN ({{ gn.placesParGroupe }} par défaut,
-				+2 par fief) ou la valeur fixée à la main sur le groupe.
-			</p>
-
-			{% if kpis.placesTotal > 0 %}
-			<h4>Personnages créés / places ({{ kpis.personnages }} / {{ kpis.placesTotal }})</h4>
-			<div class="progress">
-				<div class="progress-bar" role="progressbar" aria-valuenow="{{ kpis.tauxPersonnages }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ kpis.tauxPersonnages }}%;">
-					{{ kpis.tauxPersonnages|number_format(1, ',') }} %
-				</div>
-			</div>
-			{% endif %}
-
-			{% if kpis.joueurs > 0 %}
-			<h4>État civil rempli / joueurs inscrits ({{ kpis.etatCivil }} / {{ kpis.joueurs }})</h4>
-			<div class="progress">
-				<div class="progress-bar" role="progressbar" aria-valuenow="{{ kpis.tauxEtatCivil }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ kpis.tauxEtatCivil }}%;">
-					{{ kpis.tauxEtatCivil|number_format(1, ',') }} %
-				</div>
-			</div>
-			{% endif %}
+	{% if gns|length > 0 and is_granted('ROLE_ADMIN') %}
+		<div class="d-flex flex-wrap gap-2 mb-3">
+			{% for gn in gns %}
+				{% set question = archives[gn.id] is defined
+					? 'Remplacer les chiffres figés de ' ~ gn.label ~ ' par les chiffres actuels ? Les anciens seront perdus.'
+					: 'Figer les chiffres actuels de ' ~ gn.label ~ ' ?' %}
+				<form method="post" action="{{ path('statistique.figer', {gn: gn.id}) }}"
+					onsubmit="return confirm('{{ question|e('js') }}');">
+					<input type="hidden" name="_token" value="{{ csrf_token('statistique_figer_' ~ gn.id) }}">
+					<button type="submit" class="btn btn-sm btn-outline-secondary">
+						{{ archives[gn.id] is defined ? 'Figer à nouveau' : 'Figer les chiffres de' }} {{ gn.label }}
+					</button>
+				</form>
+			{% endfor %}
 		</div>
-	</div>
+	{% endif %}
+
+	{% if chiffres %}
+		{% set gn = gns|first %}
+		<div class="card mb-3">
+			<div class="card-header d-flex justify-content-between align-items-center gap-2">
+				<span>{{ chiffres.titre }}</span>
+				<a class="btn btn-sm btn-outline-secondary" href="{{ path('statistique.export', {cle: 'chiffres', gn: gns|map(g => g.id)}) }}">CSV</a>
+			</div>
+			<div class="card-body">
+				<div class="table-responsive">
+					<table class="table">
+						<thead>
+							<tr>
+								{% for entete in chiffres.entetes %}<th>{{ entete }}</th>{% endfor %}
+							</tr>
+						</thead>
+						<tbody>
+							{% for ligne in chiffres.lignes %}
+								<tr>
+									{% for cellule in ligne %}<td>{{ cellule }}</td>{% endfor %}
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				<p class="text-muted small">
+					Les aides de camp ne sont pas comptées, et les PNJ et les morts sont exclus des chiffres sur les personnages.
+					Le nombre de morts est approximatif pour un GN passé : il reflète l'état actuel des personnages.
+					Les places d'un groupe sont celles du GN ({{ gn.placesParGroupe }} par défaut pour {{ gn.label }}, +2 par fief)
+					ou la valeur fixée à la main sur le groupe.
+				</p>
+
+				{% if kpis.placesTotal > 0 %}
+					<h4>{{ gn.label }} : personnages créés / places ({{ kpis.personnages }} / {{ kpis.placesTotal }})</h4>
+					<div class="progress mb-3">
+						<div class="progress-bar" role="progressbar" aria-valuenow="{{ kpis.tauxPersonnages }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ kpis.tauxPersonnages }}%;">
+							{{ kpis.tauxPersonnages|number_format(1, ',') }} %
+						</div>
+					</div>
+				{% endif %}
+
+				{% if kpis.joueurs > 0 %}
+					<h4>{{ gn.label }} : état civil rempli / joueurs inscrits ({{ kpis.etatCivil }} / {{ kpis.joueurs }})</h4>
+					<div class="progress">
+						<div class="progress-bar" role="progressbar" aria-valuenow="{{ kpis.tauxEtatCivil }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ kpis.tauxEtatCivil }}%;">
+							{{ kpis.tauxEtatCivil|number_format(1, ',') }} %
+						</div>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	{% endif %}
 
 	<div class="row">
-		{% set cadres = {
-			'langues': 'Répartition des territoires par langues',
-			'classes': 'Répartition des personnages par classe',
-			'genres': 'Répartition des personnages par genre',
-			'competencesFamily': 'Répartition des compétences par famille',
-			'competences': 'Répartition des compétences par famille et par niveau',
-			'constructions': 'Répartition des constructions par territoires',
-		} %}
-		{% for id, titre in cadres %}
-			<div class="col-sm-4">
-				<div class="panel panel-default">
-					<div class="panel-heading">{{ titre }}</div>
-					<div class="panel-body">
-						<canvas id="chart-{{ id }}"></canvas>
-					</div>
-				</div>
+		{% for cle, tableau in tableaux %}
+			<div class="col-lg-6">
+				{% include 'statistique/_barres.twig' %}
 			</div>
 		{% endfor %}
 	</div>
 
-	{% endif %}
-
-{% endblock %}
-
-{% block javascripts %}
-	{{ parent() }}
-
-	{% if gn %}
-	<script type="module">
-		// Chart est exposé par assets/stats.js (importmap), indépendamment du chargement de 'app'
-		import 'stats';
-
-		const Chart = window.Chart;
-
-		// Palette fixe : couleurs stables d'un affichage à l'autre.
-		const palette = ['#2e86ab', '#e4572e', '#76b041', '#f3a712', '#a23b72', '#17bebb', '#6c757d', '#8d6a9f', '#c1666b', '#4b7f52'];
-
-		const charts = {{ repartitions|json_encode|raw }};
-
-		Object.entries(charts).forEach(([id, rows]) => {
-			const canvas = document.getElementById('chart-' + id);
-			if (!canvas) {
-				return;
-			}
-
-			if (!rows.length) {
-				canvas.replaceWith(Object.assign(document.createElement('p'), {
-					className: 'text-muted mb-0',
-					textContent: 'Aucune donnée pour ce GN.'
-				}));
-				return;
-			}
-
-			new Chart(canvas, {
-				type: 'pie',
-				data: {
-					labels: rows.map((row) => row.label),
-					datasets: [{
-						data: rows.map((row) => row.value),
-						backgroundColor: rows.map((row, index) => palette[index % palette.length])
-					}]
-				},
-				options: {responsive: true, plugins: {legend: {position: 'bottom'}}}
-			});
-		});
-	</script>
-	{% endif %}
 {% endblock %}
