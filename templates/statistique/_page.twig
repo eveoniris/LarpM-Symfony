@@ -16,15 +16,17 @@
 
 	{% if gns|length > 0 %}
 		<div class="row">
-			{% for cle, tableau in tableaux %}
-				<div class="col-lg-6">
-					{% block tableau %}
-						{% include 'statistique/_barres.twig' %}
-					{% endblock %}
-				</div>
-			{% else %}
-				<p class="text-muted">Aucun indicateur pour l'instant.</p>
-			{% endfor %}
+			{% block tableaux %}
+				{% for cle, tableau in tableaux %}
+					<div class="col-lg-6">
+						{% block tableau %}
+							{% include 'statistique/_barres.twig' %}
+						{% endblock %}
+					</div>
+				{% else %}
+					<p class="text-muted">Aucun indicateur pour l'instant.</p>
+				{% endfor %}
+			{% endblock %}
 		</div>
 	{% endif %}
 {% endblock %}
