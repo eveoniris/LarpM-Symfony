@@ -57,6 +57,15 @@ class StatistiqueZonesAccessTest extends WebTestCase
         yield 'export groupes' => ['/statistique/groupes/export/x.csv', self::GESTION, 404];
         yield 'export logistique' => ['/statistique/logistique/export/x.csv', self::LOGISTIQUE, 404];
         yield 'export familles' => ['/statistique/familles/export/x.csv', self::JEU, 404];
+        yield 'export familles familles' => ['/statistique/familles/export/familles.csv', self::JEU, 200];
+        yield 'export familles niveaux' => ['/statistique/familles/export/niveaux.csv', self::JEU, 200];
+        yield 'export familles raresPersonnages' => ['/statistique/familles/export/raresPersonnages.csv', self::JEU, 200];
+        yield 'export familles raresGroupes' => ['/statistique/familles/export/raresGroupes.csv', self::JEU, 200];
+        yield 'export familles hautNiveau' => ['/statistique/familles/export/hautNiveau.csv', self::JEU, 200];
+        yield 'export familles alertes' => ['/statistique/familles/export/alertes.csv', self::JEU, 200];
+        yield 'export familles groupes' => ['/statistique/familles/export/groupes.csv', self::JEU, 200];
+        yield 'export familles classesGenres' => ['/statistique/familles/export/classesGenres.csv', self::JEU, 200];
+        yield 'export familles classesAges' => ['/statistique/familles/export/classesAges.csv', self::JEU, 200];
     }
 
     /**

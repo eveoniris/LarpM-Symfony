@@ -12,11 +12,13 @@ final readonly class Tableau
     /**
      * @param list<string>                 $entetes
      * @param list<list<int|float|string>> $lignes
+     * @param bool                         $ordonne les barres gardent l'ordre des lignes (semaines, étapes)
      */
     public function __construct(
         public string $titre,
         public array $entetes,
         public array $lignes,
+        public bool $ordonne = false,
     ) {
     }
 
@@ -51,13 +53,18 @@ final readonly class Tableau
      */
     public function barres(int $limite = 10): array
     {
-        $lignes = array_values(array_filter($this->lignes, static fn (array $ligne): bool => [] !== array_filter(\array_slice($ligne, 1))));
+        $lignes = $this->lignes;
 
-        $total = static fn (array $ligne): int|float => array_sum(\array_slice($ligne, 1));
-        usort($lignes, static fn (array $a, array $b): int => [$total($b), $a[0]] <=> [$total($a), $b[0]]);
+        $reste = [];
+        // Des lignes ordonnées restent toutes affichées : une semaine à zéro fait partie du rythme.
+        if (!$this->ordonne) {
+            $lignes = array_values(array_filter($lignes, static fn (array $ligne): bool => [] !== array_filter(\array_slice($ligne, 1))));
+            $total = static fn (array $ligne): int|float => array_sum(\array_slice($ligne, 1));
+            usort($lignes, static fn (array $a, array $b): int => [$total($b), $a[0]] <=> [$total($a), $b[0]]);
 
-        $reste = \array_slice($lignes, $limite);
-        $lignes = \array_slice($lignes, 0, $limite);
+            $reste = \array_slice($lignes, $limite);
+            $lignes = \array_slice($lignes, 0, $limite);
+        }
 
         if ([] !== $reste) {
             $autres = ['Autres'];
