@@ -21,6 +21,24 @@ window.MagnaCarta = (function () {
     var actif = false; // vrai sur la page Magna Carta
     var modeEdition = false; // choisi par le cartographe
 
+    /**
+     * Teinte une tuile de map_clean : la mer, les lacs et les fleuves passent du brun au bleu de la Magna Carta LH7.
+     * Coefficients mesurés en comparant map_clean et fond.jpg, qui ont le même dessin. Terres et montagnes restent telles quelles.
+     */
+    function teinterEau(pixels) {
+        for (var i = 0; i < pixels.length; i += 4) {
+            var r = pixels[i], v = pixels[i + 1], b = pixels[i + 2];
+            if (r - b < 42 || r < 110) continue; // papier clair et contours noirs
+            // proche de 1 sur l'eau, de 0 sur les montagnes, plus sombres et moins rouges
+            var eau = 1 / (1 + Math.exp(-(0.57 * (r - v - 38) + 0.1 * (r - 195) + 0.8)));
+            if (r > 195) eau = Math.max(eau, Math.min(1, (r - 195) / 12)); // plis clairs du papier, en mer
+            eau *= Math.min(1, (r - b - 42) / 10);
+            pixels[i] = r + (0.704 * r - 1.5 - r) * eau;
+            pixels[i + 1] = v + (0.668 * v + 43 - v) * eau;
+            pixels[i + 2] = b + (0.67 * b + 80.3 - b) * eau;
+        }
+    }
+
     function echapper(texte) {
         var div = document.createElement('div');
         div.textContent = texte == null ? '' : String(texte);
@@ -426,6 +444,31 @@ window.MagnaCarta = (function () {
         fiefsCharges: function () {
             listerSansTrace();
             if (actif) dessinerFiefs();
+        },
+
+        // remplace L.tileLayer sur la page Magna Carta : mêmes tuiles, avec l'eau en bleu
+        fondBleu: function (url, options) {
+            var fond = L.tileLayer(url, options);
+            fond.createTile = function (coords, done) {
+                var tuile = document.createElement('canvas');
+                var image = new Image();
+                tuile.width = tuile.height = 256;
+                tuile.complete = true; // sans cela, Leaflet retire la tuile dès le début d'un zoom
+                image.onload = function () {
+                    var contexte = tuile.getContext('2d');
+                    contexte.drawImage(image, 0, 0);
+                    var donneesImage = contexte.getImageData(0, 0, 256, 256);
+                    teinterEau(donneesImage.data);
+                    contexte.putImageData(donneesImage, 0, 0);
+                    done(null, tuile);
+                };
+                image.onerror = function (erreur) {
+                    done(erreur, tuile);
+                };
+                image.src = this.getTileUrl(coords);
+                return tuile;
+            };
+            return fond;
         },
 
         // vrai pendant une pose ou une édition : le clic sur un territoire n'ouvre pas sa fiche
