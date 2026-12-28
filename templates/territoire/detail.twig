@@ -173,7 +173,8 @@
                                             Non définie
                                         {% endif %}
                                     </div>
-                                    {% if true or canReadPrivate %}
+                                    {# Mêmes rôles que la fiche culture, qui montre aussi ce texte #}
+                                    {% if isAdmin or canReadPrivate or is_granted('ROLE_SCENARISTE') %}
                                         <div class="list-group-item">
                                             <h6 class="border-bottom border-warning">
                                                 <i class="fa fa-user-secret text-warning" data-toggle="tooltip"
