@@ -10,6 +10,7 @@ use App\Entity\LogAction;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Restriction;
+use App\Entity\StockLocalisation;
 use App\Entity\User;
 use App\Enum\PersonnageRoleType;
 use App\Enum\LogActionType;
@@ -34,6 +35,8 @@ use App\Security\AccesMasqueException;
 use App\Security\Voter\FicheCompteVoter;
 use App\Service\MailService;
 use App\Service\PagerService;
+use App\Service\StockAcces;
+use App\Service\StockResponsableService;
 use App\Service\CreationPersonnageService;
 use Carbon\Carbon;
 use DateTime;
@@ -420,6 +423,7 @@ class UserController extends AbstractController
         #[MapEntity]
         ?User $user,
         UserRepository $repository,
+        StockResponsableService $stockResponsables,
     ): Response {
         $errors = [];
 
@@ -429,6 +433,7 @@ class UserController extends AbstractController
 
         $this->hasAccess($user, [Role::ORGA, Role::ADMIN]);
 
+        $localisationsStock = null;
         if ($request->isMethod('POST')) {
             $user->setEmail((string) $request->request->getString('email'));
             $user->setEmailContact($request->request->getString('email_contact') ?: null);
@@ -456,9 +461,12 @@ class UserController extends AbstractController
                 $log->setDate(new DateTime());
                 $log->setType(LogActionType::ENTITY_UPDATE);
                 $log->setUser($this->getUser());
+                // Sous-droits de ROLE_STOCK_LOCALISATION : sans le rôle, aucune localisation n'est gardée.
+                $localisationsStock = \in_array(StockAcces::ROLE_LOCALISATION, $roles, true) ? array_map(intval(...), array_values($request->request->all('stock_localisations'))) : [];
                 $log->setData([
                     'user_id' => $user->getId(),
                     'roles' => $roles,
+                    'stock_localisations' => $localisationsStock,
                 ]);
                 $this->entityManager->persist($log);
             }
@@ -474,11 +482,14 @@ class UserController extends AbstractController
             if ([] === $errors) {
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
+                if (null !== $localisationsStock) {
+                    $stockResponsables->definirLocalisations($user, $localisationsStock);
+                }
                 $this->addFlash('alert', 'Informations du compte enregistrées.');
             }
         }
 
-        $availableLabels = Role::getLabels() + \App\Service\StockAcces::rolesLocalisations($this->entityManager);
+        $availableLabels = Role::getLabels();
         $reservedRoles = [];
         if (!$this->isGranted(Role::SUPER_ADMIN->value)) {
             // Rôles réservés au super admin : non proposés à la saisie, affichés en lecture seule s'ils sont déjà attribués.
@@ -495,6 +506,8 @@ class UserController extends AbstractController
             'user' => $user,
             'available_roles' => $availableLabels,
             'reserved_roles' => $reservedRoles,
+            'stock_localisations' => $this->entityManager->getRepository(StockLocalisation::class)->findBy([], ['code' => 'ASC']),
+            'stock_localisations_confiees' => StockAcces::localisationsConfiees($user),
         ]);
     }
 

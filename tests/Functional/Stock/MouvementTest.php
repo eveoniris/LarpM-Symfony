@@ -11,6 +11,7 @@ use App\Service\StockObjetService;
 use App\Service\StockTransfertService;
 use App\Tests\Factory\EtatCivilFactory;
 use App\Tests\Factory\UserFactory;
+use App\Tests\Support\CompteStockTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -22,6 +23,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 final class MouvementTest extends WebTestCase
 {
+    use CompteStockTrait;
+
     private KernelBrowser $client;
 
     private User $camille;
@@ -32,7 +35,7 @@ final class MouvementTest extends WebTestCase
         $conteneur = static::getContainer();
         $em = $conteneur->get(EntityManagerInterface::class);
         $this->camille = UserFactory::createOne(['roles' => ['ROLE_STOCK_ADMIN'], 'etatCivil' => EtatCivilFactory::new(['prenom' => 'Camille', 'nom' => 'Durand'])]);
-        $autre = UserFactory::createOne(['roles' => ['ROLE_STOCK_LON'], 'username' => 'autre-compte']);
+        $autre = $this->compteStock('RESPONSABLE:LON', ['username' => 'autre-compte']);
         $localisations = $conteneur->get(StockLocalisationService::class);
         $longere = $localisations->creer('Longère', 'LON');
         $village = $localisations->creer('Village', 'VFO');
@@ -134,7 +137,7 @@ final class MouvementTest extends WebTestCase
         $this->client->request('GET', '/gestion-stock/mouvements');
         static::assertResponseRedirects('/access_denied');
 
-        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK_LON']]));
+        $this->client->loginUser($this->compteStock('RESPONSABLE:LON'));
         static::assertCount(1, $this->client->request('GET', '/gestion-stock')->filter('nav a[href="/gestion-stock/mouvements"]'));
         static::assertCount(4, $this->lignes());
     }

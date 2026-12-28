@@ -14,6 +14,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'UNIQ_STOCK_EMPRUNT_NUMERO_DOSSIER', columns: ['numero_dossier'])]
 class StockEmprunt
 {
+    /** Moyens de paiement de la caution. */
+    public const array MODES_PAIEMENT = ['Espèces', 'Chèque', 'Virement'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -302,13 +305,7 @@ class StockEmprunt
     public function setModePaiementCaution(
         ?string $modePaiementCaution,
     ): static {
-        $modesAutorises = [
-            'Espèces',
-            'Chèque',
-            'Virement',
-        ];
-
-        if ($modePaiementCaution !== null && !in_array($modePaiementCaution, $modesAutorises, true)) {
+        if ($modePaiementCaution !== null && !in_array($modePaiementCaution, self::MODES_PAIEMENT, true)) {
             throw new \InvalidArgumentException('Le mode de paiement de la caution est invalide.');
         }
 

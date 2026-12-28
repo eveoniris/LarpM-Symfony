@@ -25,6 +25,10 @@ class StockRetour
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $responsable = null;
 
+    /** Personne qui a reçu les objets, si elle n'a pas de compte reconnu. */
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $responsableNom = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commentaire = null;
 
@@ -69,6 +73,18 @@ class StockRetour
     public function setResponsable(User $responsable): static
     {
         $this->responsable = $responsable;
+
+        return $this;
+    }
+
+    public function getResponsableNom(): ?string
+    {
+        return $this->responsableNom;
+    }
+
+    public function setResponsableNom(?string $responsableNom): static
+    {
+        $this->responsableNom = $responsableNom;
 
         return $this;
     }

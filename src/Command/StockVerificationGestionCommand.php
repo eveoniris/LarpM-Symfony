@@ -473,7 +473,7 @@ final class StockVerificationGestionCommand extends Command
 
         // --- la logistique accepte la demande 1
         $this->refuser($io, fn () => $this->panier->refuser($demande1, $utilisateur, ''), 'motif', 'Refus sans motif refusé');
-        $emprunt1 = $this->reussir($io, fn () => $this->panier->accepter($demande1, $utilisateur), 'Demande acceptée : dossier créé');
+        $emprunt1 = $this->reussir($io, fn () => $this->panier->accepter($demande1, $utilisateur, '0'), 'Demande acceptée : dossier créé');
         if ($emprunt1 instanceof StockEmprunt) {
             $id = $emprunt1->getId();
             $this->verifier($io, $num1 === (string) $this->scalaire($this->em, 'SELECT numero_dossier FROM stock_emprunt WHERE id = ?', [$id]), 'Le dossier porte le numéro de la demande (base)');
@@ -519,10 +519,10 @@ final class StockVerificationGestionCommand extends Command
             $this->verifier($io, [] !== $this->personnes->suggestions(), 'Les personnes inscrites sont proposées à la saisie');
             $this->verifier($io, StockPanier::STATUT_ACCEPTE === $this->panier->statutAffiche($demande1), 'Statut affiché « Accepté » tant que les objets ne sont pas rendus');
         }
-        $this->refuser($io, fn () => $this->panier->accepter($demande1, $utilisateur), 'Demandé', 'Une demande déjà acceptée ne peut plus être acceptée');
+        $this->refuser($io, fn () => $this->panier->accepter($demande1, $utilisateur, '0'), 'Demandé', 'Une demande déjà acceptée ne peut plus être acceptée');
 
         // --- demande 2 acceptée : raison et lieu par objet reportés sur les lignes du dossier
-        $emprunt2 = $this->reussir($io, fn () => $this->panier->accepter($demande2, $utilisateur), 'Seconde demande acceptée');
+        $emprunt2 = $this->reussir($io, fn () => $this->panier->accepter($demande2, $utilisateur, '0'), 'Seconde demande acceptée');
         if ($emprunt2 instanceof StockEmprunt) {
             $id2 = $emprunt2->getId();
             $this->verifier(
@@ -566,7 +566,7 @@ final class StockVerificationGestionCommand extends Command
                 && 0 === (int) $this->scalaire($this->em, 'SELECT COUNT(*) FROM stock_emprunt WHERE numero_dossier = ?', [(string) $demande3->getNumeroDemande()]),
                 'Demande « Refusé », aucun dossier créé (base)',
             );
-            $this->refuser($io, fn () => $this->panier->accepter($demande3, $utilisateur), 'Demandé', 'Une demande refusée ne peut pas être acceptée');
+            $this->refuser($io, fn () => $this->panier->accepter($demande3, $utilisateur, '0'), 'Demandé', 'Une demande refusée ne peut pas être acceptée');
         }
         $this->reussir($io, fn () => $this->panier->ajouter($utilisateur, $o2, 1), 'Quatrième panier : ajout');
         $demande4 = $this->reussir($io, fn () => $this->panier->demander($utilisateur, $base), 'Quatrième demande envoyée');

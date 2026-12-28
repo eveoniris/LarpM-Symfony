@@ -9,6 +9,7 @@ use App\Service\StockDossierService;
 use App\Service\StockLocalisationService;
 use App\Service\StockObjetService;
 use App\Tests\Factory\UserFactory;
+use App\Tests\Support\CompteStockTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -22,6 +23,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('functional')]
 final class GestionStockTest extends WebTestCase
 {
+    use CompteStockTrait;
+
     /** @return iterable<string, array{string, array<string, string>}> */
     public static function commandes(): iterable
     {
@@ -52,7 +55,7 @@ final class GestionStockTest extends WebTestCase
     {
         yield 'administrateur du stock, accueil' => ['ROLE_STOCK_ADMIN', '/gestion-stock', true];
         yield 'administrateur du stock, dossiers' => ['ROLE_STOCK_ADMIN', '/gestion-stock/dossiers', true];
-        yield 'responsable de localisation, dossiers' => ['ROLE_STOCK_CONT1', '/gestion-stock/dossiers', true];
+        yield 'responsable de localisation, dossiers' => ['RESPONSABLE:CONT1', '/gestion-stock/dossiers', true];
         yield 'scénariste, accueil' => ['ROLE_SCENARISTE', '/gestion-stock', true];
         yield 'scénariste, dossiers' => ['ROLE_SCENARISTE', '/gestion-stock/dossiers', false];
         yield 'compte simple, accueil' => ['ROLE_USER', '/gestion-stock', false];
@@ -64,7 +67,7 @@ final class GestionStockTest extends WebTestCase
     {
         $client = static::createClient();
         static::getContainer()->get(StockLocalisationService::class)->creer('Localisation de test', 'CONT1');
-        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $client->loginUser($this->compteStock($role));
         $client->request('GET', $url);
 
         if ($autorise) {
@@ -78,7 +81,7 @@ final class GestionStockTest extends WebTestCase
     public static function onglets(): iterable
     {
         yield 'administrateur du stock' => ['ROLE_STOCK_ADMIN', true];
-        yield 'responsable de localisation' => ['ROLE_STOCK_CONT1', true];
+        yield 'responsable de localisation' => ['RESPONSABLE:CONT1', true];
         yield 'scénariste' => ['ROLE_SCENARISTE', false];
     }
 
@@ -88,7 +91,7 @@ final class GestionStockTest extends WebTestCase
     {
         $client = static::createClient();
         static::getContainer()->get(StockLocalisationService::class)->creer('Localisation de test', 'CONT1');
-        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $client->loginUser($this->compteStock($role));
         $page = $client->request('GET', '/gestion-stock');
 
         static::assertResponseIsSuccessful();
@@ -103,7 +106,7 @@ final class GestionStockTest extends WebTestCase
         $conteneur = static::getContainer();
         $administrateur = UserFactory::createOne(['roles' => ['ROLE_STOCK_ADMIN']]);
         $localisation = $conteneur->get(StockLocalisationService::class)->creer('Suppression', 'SUPPR1');
-        $responsable = UserFactory::createOne(['roles' => ['ROLE_STOCK_SUPPR1']]);
+        $responsable = $this->compteStock('RESPONSABLE:SUPPR1');
         $objet = $conteneur->get(StockObjetService::class)->creer([
             'numero' => 'LOG-SUPPR1-R1',
             'nom' => 'Objet à emprunter',
@@ -150,7 +153,7 @@ final class GestionStockTest extends WebTestCase
     {
         yield 'administrateur' => ['ROLE_ADMIN', true];
         yield 'administrateur du stock' => ['ROLE_STOCK_ADMIN', true];
-        yield 'responsable de localisation' => ['ROLE_STOCK_CONT1', true];
+        yield 'responsable de localisation' => ['RESPONSABLE:CONT1', true];
         yield 'scénariste' => ['ROLE_SCENARISTE', true];
         yield 'ancien rôle stock' => ['ROLE_STOCK', false];
         yield 'compte simple' => ['ROLE_USER', false];
@@ -162,7 +165,7 @@ final class GestionStockTest extends WebTestCase
     {
         $client = static::createClient();
         static::getContainer()->get(StockLocalisationService::class)->creer('Localisation de test', 'CONT1');
-        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $client->loginUser($this->compteStock($role));
         $page = $client->request('GET', '/');
 
         static::assertResponseIsSuccessful();
@@ -206,6 +209,7 @@ final class GestionStockTest extends WebTestCase
         $client->submit($formulaire);
         static::assertStringContainsString('Format non accepté', (string) $client->getResponse()->getContent());
         static::assertCount(0, $client->request('GET', $fiche)->filter('.gs-photo-voir'));
+        static::assertCount(0, $client->request('GET', '/gestion-stock/objets')->filter('.gs-montrer'));
 
         $formulaire = $client
             ->request('GET', $fiche . '/modifier')
@@ -223,6 +227,10 @@ final class GestionStockTest extends WebTestCase
         $page = $client->request('GET', $fiche);
         static::assertCount(1, $page->filter('.gs-photo-voir'));
         static::assertCount(0, $page->filter('a[href$="/modifier"]'));
+        $lien = $client->request('GET', '/gestion-stock/objets')->filter('.gs-montrer');
+        static::assertSame('Montrer l’image', $lien->text());
+        $client->request('GET', (string) $lien->attr('href'));
+        static::assertResponseHeaderSame('Content-Type', 'image/png');
         $client->request('GET', $fiche . '/modifier');
         static::assertResponseRedirects('/access_denied');
 

@@ -7,18 +7,17 @@ namespace App\Security\Voter;
 use App\Entity\StockLocalisation;
 use App\Entity\StockObjet;
 use App\Entity\StockRangement;
-use App\Repository\StockLocalisationRepository;
+use App\Entity\User;
 use App\Service\StockAcces;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * Droits du module « Gestion du stock » (voir StockAcces pour la description des rôles).
  *
- * Un rôle ROLE_STOCK_<CODE> dont la localisation n'existe pas (ou plus) ne donne aucun droit.
+ * ROLE_STOCK_LOCALISATION sans localisation confiée ne donne aucun droit.
  *
  * STOCK_ADMIN       : ROLE_STOCK_ADMIN (inclus dans ROLE_ADMIN)
  * STOCK_LOGISTIQUE  : administrateur du stock ou responsable d'une localisation
@@ -37,7 +36,6 @@ final class StockVoter extends Voter
 
     public function __construct(
         private readonly Security $security,
-        private readonly StockLocalisationRepository $localisations,
     ) {
     }
 
@@ -52,26 +50,27 @@ final class StockVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
-        if (!$token->getUser() instanceof UserInterface) {
+        $utilisateur = $token->getUser();
+        if (!$utilisateur instanceof User) {
             return false;
         }
 
         $admin = $this->security->isGranted(StockAcces::ROLE_ADMIN);
-        $codes = StockAcces::codesGeres($token->getRoleNames());
+        $localisations = $this->security->isGranted(StockAcces::ROLE_LOCALISATION) ? StockAcces::localisationsConfiees($utilisateur) : [];
 
         return match ($attribute) {
             self::ADMIN => $admin,
-            self::LOGISTIQUE => $admin || $this->localisations->existeParmi($codes),
-            self::LIRE, self::EMPRUNTER => $admin || $this->security->isGranted('ROLE_SCENARISTE') || $this->localisations->existeParmi($codes),
-            self::MODIFIER => $admin || $this->gereLaLocalisation($codes, $subject),
+            self::LOGISTIQUE => $admin || [] !== $localisations,
+            self::LIRE, self::EMPRUNTER => $admin || $this->security->isGranted('ROLE_SCENARISTE') || [] !== $localisations,
+            self::MODIFIER => $admin || $this->gereLaLocalisation($localisations, $subject),
             default => false,
         };
     }
 
     /**
-     * @param list<string> $codes
+     * @param list<StockLocalisation> $localisations
      */
-    private function gereLaLocalisation(array $codes, mixed $sujet): bool
+    private function gereLaLocalisation(array $localisations, mixed $sujet): bool
     {
         $localisation = match (true) {
             $sujet instanceof StockLocalisation => $sujet,
@@ -79,6 +78,6 @@ final class StockVoter extends Voter
             default => null,
         };
 
-        return null !== $localisation && \in_array(strtoupper((string) $localisation->getCode()), $codes, true);
+        return null !== $localisation && array_any($localisations, static fn (StockLocalisation $confiee): bool => $confiee->getId() === $localisation->getId());
     }
 }

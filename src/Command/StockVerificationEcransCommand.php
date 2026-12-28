@@ -20,6 +20,7 @@ use App\Service\StockLocalisationService;
 use App\Service\StockObjetService;
 use App\Service\StockPanierService;
 use App\Service\StockRangementService;
+use App\Service\StockAcces;
 use App\Service\StockResponsableService;
 use App\Service\StockTagService;
 use App\Service\StockTransfertService;
@@ -139,12 +140,16 @@ final class StockVerificationEcransCommand extends Command
             $codeLoc = (string) $donnees['loc']->getCode();
             $objetLoc = $donnees['objet'];
             $autreLoc = $this->localisations->creer('Droits ' . $codeLoc, 'zg' . strtolower(substr($codeLoc, -4)));
+            $utilisateurResponsable = StockAcces::localisationsConfiees($utilisateur);
+            if (!in_array($donnees['loc'], $utilisateurResponsable, true)) {
+                $this->responsables->affecter($donnees['loc'], $utilisateur);
+            }
             $accord = static fn (bool $droit): string => $droit ? 'accordée' : 'refusée';
             $cas = [
                 ['Administrateur du stock', ['ROLE_STOCK_ADMIN'], ['STOCK_ADMIN' => true, 'STOCK_LOGISTIQUE' => true, 'STOCK_LIRE' => true, 'STOCK_EMPRUNTER' => true], true, true],
                 [
                     'Responsable de la localisation',
-                    [\App\Service\StockAcces::roleDeLocalisation($codeLoc)],
+                    [StockAcces::ROLE_LOCALISATION],
                     ['STOCK_ADMIN' => false, 'STOCK_LOGISTIQUE' => true, 'STOCK_LIRE' => true, 'STOCK_EMPRUNTER' => true],
                     true,
                     false,
@@ -162,7 +167,7 @@ final class StockVerificationEcransCommand extends Command
             }
 
             // Affichage des écrans de lecture avec les droits réduits (les gabarits ne doivent pas planter).
-            foreach ([['Responsable de localisation', [\App\Service\StockAcces::roleDeLocalisation($codeLoc)]], ['Scénariste', ['ROLE_SCENARISTE']]] as [$nomRole, $rolesTest]) {
+            foreach ([['Responsable de localisation', [StockAcces::ROLE_LOCALISATION]], ['Scénariste', ['ROLE_SCENARISTE']]] as [$nomRole, $rolesTest]) {
                 $jetons->setToken(new UsernamePasswordToken($utilisateur, 'main', $rolesTest));
                 $lectures = [
                     ['Accueil', AccueilController::class, 'accueil', []],

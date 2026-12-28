@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\StockEmprunt;
 use App\Entity\StockEmpruntObjet;
+use App\Entity\StockHistorique;
 use App\Entity\StockObjet;
 use App\Entity\StockRetour;
 use App\Entity\StockRetourObjet;
@@ -16,24 +17,40 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class StockRetourService
 {
+    use StockTransactionTrait;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private StockObjetRepository $stockObjetRepository,
+        private StockPersonneService $personnes,
+        private StockDossierService $dossiers,
     ) {
     }
 
     /**
      * Enregistre un retour, éventuellement partiel, et met à jour les stocks.
      *
-     * @param list<array<string, mixed>> $lignes (empruntObjet, quantite, etatReception, commentaire facultatif)
+     * Le « commentaire » facultatif d'une ligne s'ajoute à celui de la fiche de l'objet, précédé de la date du retour.
+     * L'état de la fiche ne change que si tout le stock de l'objet revient dans un même état : sinon il décrirait mal
+     * les autres unités, et le détail reste dans le dossier.
+     *
+     * @param User                       $responsable      personne connectée, qui enregistre le retour
+     * @param list<array<string, mixed>> $lignes           (empruntObjet, quantite, etatReception, commentaire)
+     * @param string|null                $nomResponsable   personne qui a reçu les objets, si ce n'est pas la personne connectée
+     * @param array<string, mixed>       $caution          modePaiementCaution, montantRetenu (seules les clés présentes changent) ; le montant de la caution ne change pas au retour
      */
     public function enregistrerRetour(
         StockEmprunt $emprunt,
         User $responsable,
         array $lignes,
         ?string $commentaire = null,
+        ?string $nomResponsable = null,
+        array $caution = [],
     ): StockRetour {
-        return $this->entityManager->wrapInTransaction(function (EntityManagerInterface $entityManager) use ($emprunt, $responsable, $lignes, $commentaire): StockRetour {
+        $nomLibre = $this->personnes->normaliser($nomResponsable);
+        $compte = null === $nomLibre ? $responsable : $this->personnes->reconnaitre($nomLibre);
+
+        return $this->transaction(function (EntityManagerInterface $entityManager) use ($emprunt, $responsable, $lignes, $commentaire, $nomLibre, $compte, $caution): StockRetour {
             // Verrouille le dossier et actualise ses données.
             $entityManager->lock($emprunt, LockMode::PESSIMISTIC_WRITE);
             $entityManager->refresh($emprunt);
@@ -102,7 +119,7 @@ final readonly class StockRetourService
                     'empruntObjet' => $empruntObjet,
                     'quantite' => $quantite,
                     'etatReception' => $etat,
-                    'commentaire' => $commentaireLigne,
+                    'commentaire' => null === $commentaireLigne || '' === trim($commentaireLigne) ? null : trim($commentaireLigne),
                 ];
             }
 
@@ -194,17 +211,25 @@ final readonly class StockRetourService
                     throw new \LogicException('Cette opération rendrait le stock physique inférieur aux quantités encore empruntées dans les autres dossiers.');
                 }
             }
+            $this->dossiers->appliquerCaution($emprunt, array_intersect_key($caution, ['modePaiementCaution' => true, 'montantRetenu' => true]));
+
             $dateRetour = new \DateTimeImmutable('today');
+            $avant = array_map(static fn (StockObjet $objet): array => $objet->contenu(), $objetsParId);
 
             $retour = new StockRetour();
             $retour->setDateRetour($dateRetour);
-            $retour->setResponsable($responsable);
+            $retour->setResponsable($compte ?? $responsable);
+            $retour->setResponsableNom(null === $compte ? $nomLibre : null);
             $retour->setCommentaire($commentaire);
 
             // Synchronise les deux côtés de la relation.
             $emprunt->addStockRetour($retour);
 
             $entityManager->persist($retour);
+
+            foreach ($this->etatsDesFiches($lignesValidees) as $idObjet => $etat) {
+                $objetsParId[$idObjet]->setEtat($etat);
+            }
 
             foreach ($lignesValidees as $ligne) {
                 /** @var StockEmpruntObjet $empruntObjet */
@@ -230,8 +255,16 @@ final readonly class StockRetourService
                     $objet->retirerQuantiteRegularisee($quantite);
                 }
 
+                $this->commenterFiche($empruntObjet->getObjet(), $dateRetour, $ligne['commentaire']);
+
                 $retour->addStockRetourObjet($ligneRetour);
                 $entityManager->persist($ligneRetour);
+            }
+
+            foreach ($objetsParId as $idObjet => $objet) {
+                if ($avant[$idObjet] !== $objet->contenu()) {
+                    $entityManager->persist(new StockHistorique($objet, StockHistorique::MODIFICATION, $responsable));
+                }
             }
 
             // Un litige reste un litige, même si toutes les quantités
@@ -246,5 +279,44 @@ final readonly class StockRetourService
 
             return $retour;
         });
+    }
+
+    /**
+     * Objets dont tout le stock revient dans un même état. À appeler avant de retirer les unités vendues, détruites ou perdues.
+     *
+     * @param list<array{empruntObjet: StockEmpruntObjet, quantite: int, etatReception: string, commentaire: string|null}> $lignes
+     *
+     * @return array<int, string> id de l'objet => état
+     */
+    private function etatsDesFiches(array $lignes): array
+    {
+        $quantites = [];
+        $stocks = [];
+        foreach ($lignes as $ligne) {
+            $objet = $ligne['empruntObjet']->getObjet();
+            $id = (int) $objet?->getId();
+            $stocks[$id] = $objet?->getNombre();
+            $quantites[$id][$ligne['etatReception']] = ($quantites[$id][$ligne['etatReception']] ?? 0) + $ligne['quantite'];
+        }
+
+        $etats = [];
+        foreach ($quantites as $id => $parEtat) {
+            if (1 === count($parEtat) && current($parEtat) === $stocks[$id]) {
+                $etats[$id] = (string) key($parEtat);
+            }
+        }
+
+        return $etats;
+    }
+
+    /**
+     * Les commentaires déjà présents sur la fiche sont gardés : le nouveau s'ajoute à la ligne, après sa date.
+     */
+    private function commenterFiche(?StockObjet $objet, \DateTimeImmutable $date, ?string $commentaire): void
+    {
+        if (null !== $commentaire) {
+            $ancien = trim((string) $objet?->getCommentaire());
+            $objet?->setCommentaire(('' === $ancien ? '' : $ancien . "\n") . $date->format('d/m/Y') . ' : ' . $commentaire);
+        }
     }
 }

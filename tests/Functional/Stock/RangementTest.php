@@ -9,6 +9,7 @@ use App\Repository\StockRangementRepository;
 use App\Service\StockLocalisationService;
 use App\Service\StockRangementService;
 use App\Tests\Factory\UserFactory;
+use App\Tests\Support\CompteStockTrait;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -19,6 +20,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 final class RangementTest extends WebTestCase
 {
+    use CompteStockTrait;
+
     private KernelBrowser $client;
 
     private StockLocalisation $longere;
@@ -35,7 +38,7 @@ final class RangementTest extends WebTestCase
 
     private function connecter(string $role): void
     {
-        $this->client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $this->client->loginUser($this->compteStock($role));
     }
 
     private function idRangement(string $code, StockLocalisation $localisation): int
@@ -63,7 +66,7 @@ final class RangementTest extends WebTestCase
     public function testDecrireUnRangement(): void
     {
         $id = $this->idRangement('LA', $this->longere);
-        $this->connecter('ROLE_STOCK_LON');
+        $this->connecter('RESPONSABLE:LON');
         $formulaire = $this->client
             ->request('GET', '/gestion-stock/rangements/' . $id . '/modifier')
             ->filter('form[name="form"]')
@@ -93,7 +96,7 @@ final class RangementTest extends WebTestCase
     {
         $sien = $this->idRangement('LA', $this->longere);
         $autre = static::getContainer()->get(StockRangementService::class)->creer($this->village, 'V1')->getId();
-        $this->connecter('ROLE_STOCK_LON');
+        $this->connecter('RESPONSABLE:LON');
 
         // Sa localisation s'ouvre directement ; les autres se consultent sans bouton.
         static::assertCount(27, $this->client->request('GET', '/gestion-stock/rangements')->filter('#rangements a[href$="/modifier"]'));
@@ -119,7 +122,7 @@ final class RangementTest extends WebTestCase
         $this->client->request('GET', '/gestion-stock/rangements');
         static::assertResponseRedirects('/access_denied');
 
-        $this->connecter('ROLE_STOCK_LON');
+        $this->connecter('RESPONSABLE:LON');
         static::assertCount(1, $this->client->request('GET', '/gestion-stock')->filter('a[href="/gestion-stock/rangements"]'));
     }
 }

@@ -32,7 +32,6 @@ class EmpruntController extends GestionStockController
 {
     private const EMPLACEMENTS = 8;
     private const ETATS_RETOUR = ['Bon état', 'Abîmé réparable', 'Vendu', 'Détruit', 'Perdu'];
-    private const MODES = ['Espèces' => 'Espèces', 'Chèque' => 'Chèque', 'Virement' => 'Virement'];
 
     public function __construct(
         private readonly StockDossierService $dossiers,
@@ -265,49 +264,82 @@ class EmpruntController extends GestionStockController
             }
         }
 
-        $builder = $this->createFormBuilder();
+        $builder = $this->createFormBuilder([
+            'responsable' => StockExtension::libelleUtilisateur($this->utilisateur()),
+            'modePaiementCaution' => $emprunt->getModePaiementCaution(),
+            'montantRetenu' => $emprunt->getMontantRetenu(),
+        ]);
         foreach ($lignes as $ligneId => $ligne) {
-            foreach (self::ETATS_RETOUR as $i => $etat) {
-                $builder->add('q_' . $ligneId . '_' . $i, IntegerType::class, ['required' => false, 'label' => $etat, 'attr' => ['min' => 0], 'constraints' => [new Assert\PositiveOrZero()]]);
+            // Une seule unité à rendre : une liste suffit. Sinon, une quantité par état.
+            if (1 === $ligne->getQuantiteRestante()) {
+                $builder->add('etat_' . $ligneId, ChoiceType::class, [
+                    'required' => false,
+                    'label' => 'État au retour',
+                    'placeholder' => '(pas encore rendu)',
+                    'choices' => array_combine(self::ETATS_RETOUR, self::ETATS_RETOUR),
+                ]);
+            } else {
+                foreach (self::ETATS_RETOUR as $i => $etat) {
+                    $builder->add('q_' . $ligneId . '_' . $i, IntegerType::class, [
+                        'required' => false,
+                        'label' => $etat,
+                        'attr' => ['min' => 0, 'max' => $ligne->getQuantiteRestante()],
+                        'constraints' => [new Assert\PositiveOrZero()],
+                    ]);
+                }
             }
+            $builder->add('commentaire_' . $ligneId, TextareaType::class, [
+                'required' => false,
+                'label' => 'Commentaire sur l’objet',
+                'attr' => ['rows' => 2],
+                'help' => 'Ajouté à la fiche de l’objet, avec la date du retour.',
+            ]);
+        }
+
+        $builder->add('responsable', TextType::class, [
+            'label' => 'Responsable du retour (prénom et nom)',
+            'attr' => ['list' => 'gs-responsables', 'autocomplete' => 'off', 'maxlength' => 150],
+            'constraints' => [new Assert\NotBlank(message: 'Indiquez le prénom et le nom du responsable du retour.'), new Assert\Length(max: 150)],
+            'help' => 'Vous par défaut. Si une autre personne reçoit les objets, tapez son prénom et son nom.',
+        ]);
+        // Le montant de la caution est fixé avant la sortie des objets : ici, il est seulement affiché.
+        $caution = (float) $emprunt->getMontantCaution();
+        if ($caution > 0) {
+            $builder
+                ->add('modePaiementCaution', ChoiceType::class, [
+                    'placeholder' => '(à choisir)',
+                    'choices' => array_combine(StockEmprunt::MODES_PAIEMENT, StockEmprunt::MODES_PAIEMENT),
+                    'label' => 'Moyen de paiement',
+                    'constraints' => [new Assert\NotBlank(message: 'Indiquez le moyen de paiement de la caution.')],
+                ])
+                ->add('montantRetenu', NumberType::class, [
+                    'required' => false,
+                    'input' => 'string',
+                    'scale' => 2,
+                    'html5' => true,
+                    'label' => 'Retenue sur la caution (€)',
+                    'attr' => ['min' => 0, 'max' => $caution, 'step' => '0.01'],
+                    'constraints' => [new Assert\Range(notInRangeMessage: 'La retenue doit être comprise entre 0 et {{ max }} €.', min: 0, max: $caution)],
+                    'help' => 'Total retenu pour ce dossier. 0 si toute la caution est rendue. Laissez vide si ce n’est pas encore décidé.',
+                ]);
         }
 
         $form = $builder
-            ->add('commentaire', TextareaType::class, ['required' => false, 'label' => 'Commentaire du retour'])
+            ->add('commentaire', TextareaType::class, ['required' => false, 'label' => 'Commentaire général du retour', 'attr' => ['rows' => 2]])
             ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer le retour'])
             ->getForm();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $d = $form->getData();
-            $reussi = $this->executer(function () use ($emprunt, $d, $lignes): void {
-                $saisies = [];
-                foreach ($lignes as $ligneId => $ligne) {
-                    $total = 0;
-                    foreach (self::ETATS_RETOUR as $i => $etat) {
-                        $quantite = (int) ($d['q_' . $ligneId . '_' . $i] ?? 0);
-                        if ($quantite > 0) {
-                            $saisies[] = ['empruntObjet' => $ligne, 'quantite' => $quantite, 'etatReception' => $etat];
-                            $total += $quantite;
-                        }
-                    }
-
-                    if ($total > $ligne->getQuantiteRestante()) {
-                        throw new \InvalidArgumentException(sprintf(
-                            'Objet « %s » : %d unité(s) saisies pour %d restante(s).',
-                            $ligne->getObjet()?->getNumero(),
-                            $total,
-                            $ligne->getQuantiteRestante(),
-                        ));
-                    }
-                }
-
-                if ([] === $saisies) {
-                    throw new \InvalidArgumentException('Indiquez au moins une quantité retournée.');
-                }
-
-                $this->retours->enregistrerRetour($emprunt, $this->utilisateur(), $saisies, $this->texte($d['commentaire']));
-            }, 'Retour enregistré.');
+            $reussi = $this->executer(fn () => $this->retours->enregistrerRetour(
+                $emprunt,
+                $this->utilisateur(),
+                $this->lignesDuRetour($lignes, $d),
+                $this->texte($d['commentaire']),
+                $d['responsable'],
+                $caution > 0 ? ['modePaiementCaution' => $d['modePaiementCaution'], 'montantRetenu' => $d['montantRetenu']] : [],
+            ), 'Retour enregistré.');
             if ($reussi) {
                 return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $id], 303);
             }
@@ -317,7 +349,52 @@ class EmpruntController extends GestionStockController
             }
         }
 
-        return $this->afficher('emprunt/retour.twig', ['emprunt' => $emprunt, 'lignes' => $lignes, 'etats' => self::ETATS_RETOUR, 'form' => $form->createView()]);
+        return $this->afficher('emprunt/retour.twig', [
+            'emprunt' => $emprunt,
+            'lignes' => $lignes,
+            'etats' => self::ETATS_RETOUR,
+            'form' => $form->createView(),
+            'personnes' => $this->personnes->suggestions(),
+        ]);
+    }
+
+    /**
+     * @param array<int, StockEmpruntObjet> $lignes  lignes du dossier encore à rendre
+     * @param array<string, mixed>          $donnees formulaire de retour
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function lignesDuRetour(array $lignes, array $donnees): array
+    {
+        $saisies = [];
+        foreach ($lignes as $ligneId => $ligne) {
+            $objet = $ligne->getObjet();
+            $commentaire = $this->texte($donnees['commentaire_' . $ligneId] ?? null);
+            $etatUnique = $donnees['etat_' . $ligneId] ?? null;
+            $total = 0;
+            foreach (self::ETATS_RETOUR as $i => $etat) {
+                $quantite = $etatUnique === $etat ? 1 : (int) ($donnees['q_' . $ligneId . '_' . $i] ?? 0);
+                if ($quantite <= 0) {
+                    continue;
+                }
+                // Le commentaire vaut pour l'objet : il n'est transmis qu'une fois.
+                $saisies[] = ['empruntObjet' => $ligne, 'quantite' => $quantite, 'etatReception' => $etat, 'commentaire' => 0 === $total ? $commentaire : null];
+                $total += $quantite;
+            }
+
+            if (0 === $total && null !== $commentaire) {
+                throw new \InvalidArgumentException(sprintf('Objet « %s » : indiquez son état au retour pour enregistrer le commentaire.', $objet?->getNumero()));
+            }
+            if ($total > $ligne->getQuantiteRestante()) {
+                throw new \InvalidArgumentException(sprintf('Objet « %s » : %d unité(s) saisies pour %d restante(s).', $objet?->getNumero(), $total, $ligne->getQuantiteRestante()));
+            }
+        }
+
+        if ([] === $saisies) {
+            throw new \InvalidArgumentException('Indiquez l’état d’au moins un objet rendu.');
+        }
+
+        return $saisies;
     }
 
     private function champsDossier(FormBuilderInterface $builder): void
@@ -331,7 +408,12 @@ class EmpruntController extends GestionStockController
             ->add('lieuUtilisation', TextType::class, ['label' => 'Lieu d’utilisation', 'constraints' => [new Assert\NotBlank()]])
             ->add('dateRetourPrevue', DateType::class, ['widget' => 'single_text', 'input' => 'datetime_immutable', 'required' => false, 'label' => 'Date de retour prévue'])
             ->add('montantCaution', NumberType::class, ['input' => 'string', 'scale' => 2, 'label' => 'Montant de la caution (€)'])
-            ->add('modePaiementCaution', ChoiceType::class, ['choices' => self::MODES, 'required' => false, 'placeholder' => '(aucun)', 'label' => 'Mode de paiement de la caution'])
+            ->add('modePaiementCaution', ChoiceType::class, [
+                'choices' => array_combine(StockEmprunt::MODES_PAIEMENT, StockEmprunt::MODES_PAIEMENT),
+                'required' => false,
+                'placeholder' => '(aucun)',
+                'label' => 'Mode de paiement de la caution',
+            ])
             ->add('commentaire', TextareaType::class, ['required' => false, 'label' => 'Commentaire']);
     }
 

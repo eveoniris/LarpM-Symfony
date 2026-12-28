@@ -16,9 +16,12 @@
 </section>
 {% if logistique and statut_dem == 'Demandé' %}
 <dialog class="gs-dlg" id="gs-accept-dlg" aria-labelledby="gs-accept-titre">
-<h2 id="gs-accept-titre">Responsable de sortie</h2>
+<h2 id="gs-accept-titre">Accepter la demande</h2>
 <p><b>Obligatoire : Un responsable de sortie doit être présent le jour du retrait. Si vous validez ce dossier vous vous engagez à être présent ou bien gérer le retrait avec une autre personne. Si c’est le deuxième cas, ajoutez son prénom et son nom en cliquant sur « Modifier le responsable de sortie ».</b></p>
-<form method="post" class="lm-bare" action="{{ path('gestion_stock.emprunt.demande.accepter', {id: panier.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('gs_demande' ~ panier.id) }}"><div class="lm-actions lm-actions--end"><button class="gs-btn lm-btn" type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="gs-btn lm-btn lm-btn--primary" type="submit">Je m’engage : accepter et créer le dossier</button></div></form>
+<form method="post" class="lm-bare" action="{{ path('gestion_stock.emprunt.demande.accepter', {id: panier.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('gs_demande' ~ panier.id) }}">
+<p><label for="gs-caution">Montant de la caution (€), obligatoire</label><input class="lm-field" id="gs-caution" name="caution" type="number" min="0" max="99999999" step="0.01" inputmode="decimal" required aria-describedby="gs-caution-aide" oninput="document.getElementById('gs-mode').required = Number(this.value) > 0"><small class="lm-help" id="gs-caution-aide">Indiquez 0 s’il n’y a pas de caution.</small></p>
+<p><label for="gs-mode">Moyen de paiement (obligatoire s’il y a une caution)</label><select class="lm-field" id="gs-mode" name="mode"><option value="">(aucun)</option>{% for m in modes %}<option>{{ m }}</option>{% endfor %}</select></p>
+<div class="lm-actions lm-actions--end"><button class="gs-btn lm-btn" type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="gs-btn lm-btn lm-btn--primary" type="submit">Je m’engage : accepter et créer le dossier</button></div></form>
 </dialog>
 <dialog class="gs-dlg" id="gs-refus-dlg" aria-labelledby="gs-refus-titre">
 <h2 id="gs-refus-titre">Refuser la demande</h2>

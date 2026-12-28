@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\GestionStock;
 
+use App\Entity\StockEmprunt;
 use App\Entity\StockPanier;
 use App\Service\StockPanierService;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Fiche d'un dossier demandé (onglet « Dossiers d'emprunt », logistique) : liste complète des objets,
- * boutons Accepter / Refuser (motif obligatoire). Accepter crée le dossier d'emprunt.
+ * boutons Accepter (caution obligatoire) / Refuser (motif obligatoire). Accepter crée le dossier d'emprunt.
  * La suppression est réservée à l'administrateur du stock.
  */
 #[IsGranted('STOCK_LOGISTIQUE')]
@@ -41,7 +42,7 @@ class DossierDemandeController extends GestionStockController
             }
         }
 
-        return $this->afficher('panier/demande.twig', ['panier' => $panier, 'logistique' => true, 'disponibles' => $disponibles]);
+        return $this->afficher('panier/demande.twig', ['panier' => $panier, 'logistique' => true, 'modes' => StockEmprunt::MODES_PAIEMENT, 'disponibles' => $disponibles]);
     }
 
     #[Route('/{id<\d+>}/accepter', name: 'gestion_stock.emprunt.demande.accepter', methods: ['POST'])]
@@ -55,8 +56,10 @@ class DossierDemandeController extends GestionStockController
         }
 
         $emprunt = null;
-        $reussi = $this->executer(function () use ($panier, &$emprunt): void {
-            $emprunt = $this->panierService->accepter($panier, $this->utilisateur());
+        $caution = (string) $request->request->get('caution');
+        $mode = (string) $request->request->get('mode');
+        $reussi = $this->executer(function () use ($panier, $caution, $mode, &$emprunt): void {
+            $emprunt = $this->panierService->accepter($panier, $this->utilisateur(), $caution, $mode);
         }, 'Demande acceptée : le dossier d’emprunt a été créé.');
         if ($reussi && null !== $emprunt) {
             return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $emprunt->getId()], 303);

@@ -25,6 +25,9 @@ final readonly class StockDossierService
 {
     use StockTransactionTrait;
 
+    /** Plus grand montant que la base peut enregistrer. */
+    private const float MONTANT_MAX = 99_999_999.99;
+
     public const STATUTS_MODIFIABLES = ['En cours', 'En retard', 'Litige', 'Clôturé'];
 
     public function __construct(
@@ -222,24 +225,35 @@ final readonly class StockDossierService
                 $emprunt->setCommentaire($this->nettoyer($donnees['commentaire']));
             }
 
-            if (array_key_exists('modePaiementCaution', $donnees)) {
-                $emprunt->setModePaiementCaution($this->nettoyer($donnees['modePaiementCaution']));
-            }
-
-            if (array_key_exists('montantCaution', $donnees) || array_key_exists('montantRetenu', $donnees)) {
-                $caution = array_key_exists('montantCaution', $donnees) ? $donnees['montantCaution'] : $emprunt->getMontantCaution();
-                $retenu = array_key_exists('montantRetenu', $donnees) ? $donnees['montantRetenu'] : $emprunt->getMontantRetenu();
-
-                // Le montant retenu est retiré puis remis pour que les deux montants se contrôlent dans le bon ordre.
-                $emprunt->setMontantRetenu(null);
-                $emprunt->setMontantCaution($this->montant($caution) ?? '0.00');
-                $emprunt->setMontantRetenu($this->montant($retenu));
-            }
+            $this->appliquerCaution($emprunt, $donnees);
 
             if (array_key_exists('statutDossier', $donnees)) {
                 $this->changerStatut($emprunt, (string) $donnees['statutDossier']);
             }
         });
+    }
+
+    /**
+     * Caution d'un dossier : modePaiementCaution, montantCaution et montantRetenu (seules les clés présentes changent).
+     * À appeler dans une transaction.
+     *
+     * @param array<string, mixed> $donnees
+     */
+    public function appliquerCaution(StockEmprunt $emprunt, array $donnees): void
+    {
+        if (array_key_exists('modePaiementCaution', $donnees)) {
+            $emprunt->setModePaiementCaution($this->nettoyer($donnees['modePaiementCaution']));
+        }
+
+        if (array_key_exists('montantCaution', $donnees) || array_key_exists('montantRetenu', $donnees)) {
+            $caution = array_key_exists('montantCaution', $donnees) ? $donnees['montantCaution'] : $emprunt->getMontantCaution();
+            $retenu = array_key_exists('montantRetenu', $donnees) ? $donnees['montantRetenu'] : $emprunt->getMontantRetenu();
+
+            // Le montant retenu est retiré puis remis pour que les deux montants se contrôlent dans le bon ordre.
+            $emprunt->setMontantRetenu(null);
+            $emprunt->setMontantCaution($this->montant($caution) ?? '0.00');
+            $emprunt->setMontantRetenu($this->montant($retenu));
+        }
     }
 
     private function changerStatut(StockEmprunt $emprunt, string $statut): void
@@ -323,7 +337,10 @@ final readonly class StockDossierService
         }
     }
 
-    private function montant(mixed $valeur): ?string
+    /**
+     * Montant saisi (virgule ou point), au format enregistré en base. Null si rien n'est saisi.
+     */
+    public function montant(mixed $valeur): ?string
     {
         if (null === $valeur || '' === $valeur) {
             return null;
@@ -333,6 +350,10 @@ final readonly class StockDossierService
 
         if (!is_numeric($valeur)) {
             throw new \InvalidArgumentException('Les montants doivent être des nombres.');
+        }
+
+        if ((float) $valeur > self::MONTANT_MAX) {
+            throw new \InvalidArgumentException('Ce montant est trop grand.');
         }
 
         return number_format((float) $valeur, 2, '.', '');

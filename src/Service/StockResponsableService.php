@@ -11,7 +11,7 @@ use App\Repository\StockLocalisationResponsableRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Responsables des localisations. Une association existante n'est jamais supprimée :
+ * Responsables des localisations : les « sous-droits » de ROLE_STOCK_LOCALISATION. Une association existante n'est jamais supprimée :
  * elle est désactivée puis réactivée, pour conserver l'historique.
  */
 final readonly class StockResponsableService
@@ -45,13 +45,34 @@ final readonly class StockResponsableService
         }
 
         $association = new StockLocalisationResponsable();
-        $association->setResponsable($responsable)->setActif(true);
+        $association->setActif(true);
+        $responsable->addStockLocalisationResponsable($association);
         $localisation->addStockLocalisationResponsable($association);
 
         $this->entityManager->persist($association);
         $this->entityManager->flush();
 
         return $association;
+    }
+
+    /**
+     * Confie exactement ces localisations au compte : les autres lui sont retirées.
+     *
+     * @param list<int> $ids
+     */
+    public function definirLocalisations(User $responsable, array $ids): void
+    {
+        $actuelles = array_map(static fn (StockLocalisation $l): int => (int) $l->getId(), StockAcces::localisationsConfiees($responsable));
+        foreach ($responsable->getStockLocalisationResponsables() as $association) {
+            if ($association->isActif() && !in_array($association->getLocalisation()?->getId(), $ids, true)) {
+                $association->setActif(false);
+            }
+        }
+        $this->entityManager->flush();
+
+        foreach ($this->entityManager->getRepository(StockLocalisation::class)->findBy(['id' => array_diff($ids, $actuelles)]) as $localisation) {
+            $this->affecter($localisation, $responsable);
+        }
     }
 
     /**

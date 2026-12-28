@@ -24,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\SearchType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -63,7 +64,7 @@ class ObjetController extends GestionStockController
     {
         $form = $this
             ->createFormBuilder(null, ['method' => 'GET', 'csrf_protection' => false, 'allow_extra_fields' => true])
-            ->add('q', TextType::class, ['required' => false, 'label' => 'Recherche (numéro, nom, description)'])
+            ->add('q', SearchType::class, ['required' => false, 'label' => 'Recherche'])
             ->add('localisation', EntityType::class, [
                 'class' => StockLocalisation::class,
                 'choice_label' => fn (StockLocalisation $l) => $l->getCode() . ' — ' . $l->getNom(),
@@ -84,7 +85,6 @@ class ObjetController extends GestionStockController
             ->add('nature', ChoiceType::class, ['choices' => self::NATURES, 'required' => false, 'placeholder' => 'Toutes', 'label' => 'Nature'])
             ->add('etat', ChoiceType::class, ['choices' => self::ETATS, 'required' => false, 'placeholder' => 'Tous', 'label' => 'État'])
             ->add('statut', ChoiceType::class, ['choices' => self::STATUTS, 'required' => false, 'placeholder' => 'Tous', 'label' => 'Statut'])
-            ->add('proprietaire', TextType::class, ['required' => false, 'label' => 'Propriétaire'])
             ->add('filtrer', SubmitType::class, ['label' => 'Filtrer'])
             ->getForm();
         $form->handleRequest($request);
@@ -93,8 +93,21 @@ class ObjetController extends GestionStockController
         $resultat = $this->recherche->rechercherObjets($filtres, $this->numeroPage($request));
         $query = $request->query->all();
         unset($query['page']);
+        $photos = [];
+        foreach ($resultat['lignes'] as ['objet' => $objet]) {
+            if (null !== $this->photos->chemin($objet)) {
+                $photos[] = $objet->getId();
+            }
+        }
 
-        return $this->afficher('objet/liste.twig', ['form' => $form->createView(), 'resultat' => $resultat, 'query' => $query, 'route' => 'gestion_stock.objet.liste', 'routeParams' => []]);
+        return $this->afficher('objet/liste.twig', [
+            'photos' => $photos,
+            'form' => $form->createView(),
+            'resultat' => $resultat,
+            'query' => $query,
+            'route' => 'gestion_stock.objet.liste',
+            'routeParams' => [],
+        ]);
     }
 
     #[IsGranted('STOCK_LOGISTIQUE')]

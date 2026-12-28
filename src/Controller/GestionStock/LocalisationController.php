@@ -111,13 +111,13 @@ class LocalisationController extends GestionStockController
             'titre' => 'Modifier la localisation ' . $localisation->getCode(),
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.localisation.fiche', ['id' => $id]),
-            'aide' => 'Le code ne se modifie pas : le rôle des responsables (' . StockAcces::roleDeLocalisation((string) $localisation->getCode()) . ') en dépend.',
+            'aide' => 'Le code ne se modifie pas : les numéros d’inventaire en dépendent.',
             'supprimer' => [
                 'action' => $this->generateUrl('gestion_stock.localisation.supprimer', ['id' => $id]),
                 'jeton' => 'gs_suppr_loc' . $id,
                 'libelle' => 'Supprimer cette localisation',
                 'confirmation' => 'Supprimer définitivement la localisation « ' . $localisation->getCode() . ' » ?',
-                'aide' => 'La suppression n’est possible que pour une localisation vide : sans objet, sans rangement et sans historique de mouvement. Sinon, décochez « Actif ». Le rôle de cette localisation sera retiré aux comptes qui le portent.',
+                'aide' => 'La suppression n’est possible que pour une localisation vide : sans objet, sans rangement et sans historique de mouvement. Sinon, décochez « Actif ». Ses responsables perdront leurs droits sur elle.',
             ],
         ]);
     }
@@ -144,7 +144,7 @@ class LocalisationController extends GestionStockController
         );
         if ($reussi) {
             if ($comptes > 0) {
-                $this->addFlash('info', sprintf('Le rôle de cette localisation a été retiré à %d compte(s).', $comptes));
+                $this->addFlash('info', sprintf('%d compte(s) n’en sont plus responsables.', $comptes));
             }
 
             return $this->redirectToRoute('gestion_stock.localisation.liste', [], 303);
@@ -181,9 +181,9 @@ class LocalisationController extends GestionStockController
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.localisation.fiche', ['id' => $id]),
             'aide' =>
-                'Cette liste est indicative : elle ne donne aucun droit. Pour les droits, attribuez au compte le rôle '
-                    . StockAcces::roleDeLocalisation((string) $localisation->getCode())
-                    . ' (page de l’utilisateur). Une localisation peut avoir plusieurs responsables.',
+                'Un responsable peut modifier les objets et les rangements de cette localisation, à condition que son compte ait aussi le rôle '
+                    . StockAcces::ROLE_LOCALISATION
+                    . ' (page de l’utilisateur, administrateurs du site). Une localisation peut avoir plusieurs responsables.',
         ]);
     }
 

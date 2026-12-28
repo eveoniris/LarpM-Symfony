@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Panier d'emprunt de l'utilisateur connecté.
- * Les rôles autorisés à emprunter seront précisés plus tard (aujourd'hui : ROLE_STOCK, comme le reste du module).
+ * Emprunter : administrateur du stock, responsable d'une localisation ou scénariste (STOCK_EMPRUNTER).
  */
 #[IsGranted('STOCK_EMPRUNTER')]
 #[Route('/gestion-stock/panier')]

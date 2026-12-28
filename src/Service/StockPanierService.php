@@ -238,12 +238,23 @@ final readonly class StockPanierService
     /**
      * La logistique accepte la demande : le dossier d'emprunt est créé (statut « En cours »),
      * avec le même numéro que la demande. La personne qui accepte devient responsable de la sortie.
+     * Le montant de la caution est obligatoire (0 s'il n'y en a pas) ; le moyen de paiement l'est dès qu'il y a une caution.
      *
      * Le dossier et le passage à « Accepté » forment une seule transaction : l'un n'existe jamais sans l'autre.
      */
-    public function accepter(StockPanier $panier, User $logistique): StockEmprunt
+    public function accepter(StockPanier $panier, User $logistique, mixed $montantCaution, ?string $modePaiement = null): StockEmprunt
     {
-        return $this->transaction(function () use ($panier, $logistique): StockEmprunt {
+        $caution = $this->dossiers->montant($montantCaution);
+        if (null === $caution) {
+            throw new \InvalidArgumentException('Indiquez le montant de la caution (0 s’il n’y a pas de caution).');
+        }
+        $sansCaution = 0.0 === (float) $caution;
+        $mode = $sansCaution ? null : $this->texte($modePaiement);
+        if (!$sansCaution && null === $mode) {
+            throw new \InvalidArgumentException('Indiquez le moyen de paiement de la caution.');
+        }
+
+        return $this->transaction(function () use ($panier, $logistique, $caution, $mode): StockEmprunt {
             $this->verrouillerDemande($panier, 'Seule une demande au statut « Demandé » peut être acceptée.');
 
             $retour = $panier->getDateRetourPrevue();
@@ -271,7 +282,8 @@ final readonly class StockPanierService
                 ->setLieuUtilisation($memes ? (string) $panier->getLieuUtilisation() : self::TEXTE_VARIABLE)
                 ->setMemesRaisonEtLieu($memes)
                 ->setDateRetourPrevue($retour)
-                ->setMontantCaution('0.00')
+                ->setMontantCaution($caution)
+                ->setModePaiementCaution($mode)
                 ->setCommentaire($panier->getCommentaire());
 
             $emprunt = $this->dossiers->creerDossier($emprunt, $logistique, $lignes);

@@ -15,25 +15,27 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'UNIQ_STOCK_OBJET_NUMERO', columns: ['numero'])]
 class StockObjet
 {
-    private const NATURES_AUTORISEES = [
+    public const array NATURES_AUTORISEES = [
         'HRP',
         'RP',
         'ODJ',
     ];
 
-    private const STATUTS_AUTORISES = [
+    public const array STATUTS_AUTORISES = [
         'En stock',
         'Emprunté',
         'Hors stock',
     ];
 
-    private const ETATS_AUTORISES = [
+    public const array ETATS_AUTORISES = [
         'Bon état',
         'Abîmé réparable',
         'Vendu',
         'Détruit',
         'Perdu',
     ];
+
+    public const array UNITES_AUTORISEES = ['U', 'Litre', 'Kg', 'Centimètre'];
 
     public const array COULEURS = [
         'Noir',
@@ -500,14 +502,7 @@ class StockObjet
 
     public function setUnite(string $unite): static
     {
-        $unitesAutorisees = [
-            'U',
-            'Litre',
-            'Kg',
-            'Centimètre',
-        ];
-
-        if (!in_array($unite, $unitesAutorisees, true)) {
+        if (!in_array($unite, self::UNITES_AUTORISEES, true)) {
             throw new \InvalidArgumentException('L’unité doit être U, Litre, Kg ou Centimètre.');
         }
 

@@ -15,6 +15,7 @@ use App\Service\StockTagService;
 use App\Service\StockTransfertService;
 use App\Tests\Factory\EtatCivilFactory;
 use App\Tests\Factory\UserFactory;
+use App\Tests\Support\CompteStockTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -29,6 +30,8 @@ use Symfony\Component\DomCrawler\Form;
 #[Group('functional')]
 final class FicheObjetTest extends WebTestCase
 {
+    use CompteStockTrait;
+
     private const string PDF = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
     private const string PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
@@ -280,7 +283,7 @@ final class FicheObjetTest extends WebTestCase
 
         // Responsable d'une autre localisation : il voit, sans pouvoir changer.
         static::getContainer()->get(StockLocalisationService::class)->creer('Autre', 'AUTRE');
-        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_STOCK_AUTRE']]));
+        $this->client->loginUser($this->compteStock('RESPONSABLE:AUTRE'));
         $page = $this->client->request('GET', $this->fiche());
         static::assertCount(1, $page->filter('#achat'));
         static::assertCount(0, $page->filter('a[href$="/modifier"]'));
@@ -290,10 +293,10 @@ final class FicheObjetTest extends WebTestCase
 
     /** Même un administrateur ne change rien depuis la fiche : il passe par « Modifier ». */
     #[TestWith(['ROLE_STOCK_ADMIN'])]
-    #[TestWith(['ROLE_STOCK_ACHAT1'])]
+    #[TestWith(['RESPONSABLE:ACHAT1'])]
     public function testLaFicheEstEnLectureSeule(string $role): void
     {
-        $this->client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+        $this->client->loginUser($this->compteStock($role));
         $page = $this->client->request('GET', $this->fiche());
         static::assertCount(0, $page->filter('#photo form, #achat form, #caracteristiques form, .gs input[type="file"]'));
         static::assertCount(1, $page->filter('a[href$="/modifier"]'));
@@ -460,7 +463,7 @@ final class FicheObjetTest extends WebTestCase
     {
         $jour = (new \DateTimeImmutable())->format('d/m/Y');
         $createur = UserFactory::createOne(['roles' => ['ROLE_STOCK_ADMIN'], 'username' => 'pseudo-createur']);
-        $modificateur = UserFactory::createOne(['roles' => ['ROLE_STOCK_ACHAT1'], 'etatCivil' => EtatCivilFactory::new(['prenom' => 'Camille', 'nom' => 'Durand'])]);
+        $modificateur = $this->compteStock('RESPONSABLE:ACHAT1', ['etatCivil' => EtatCivilFactory::new(['prenom' => 'Camille', 'nom' => 'Durand'])]);
 
         $this->client->loginUser($createur);
         $this->nouveau(['famille' => 'OBJ', 'localisation' => (string) $this->objet->getLocalisation()?->getId()]);
