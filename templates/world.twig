@@ -106,7 +106,7 @@
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/turf/turf-3.0.11.min.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=3"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=4"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1"></script>
 
 
@@ -293,7 +293,7 @@
                 // Création du tileLayer de base
                 createWorkingTileLayer: function () {
 
-                    this.workingTileLayer = L.tileLayer(this.mapCleanUrl, {
+                    this.workingTileLayer = {{ magnaCarta ? 'MagnaCarta.fondBleu' : 'L.tileLayer' }}(this.mapCleanUrl, {
                         minZoom: this.mapMinZoom,
                         maxZoom: this.mapMaxZoom,
                         bounds: this.mapBounds,
@@ -309,7 +309,7 @@
 
                 createMinimapLayer: function () {
 
-                    this.minimapLayer = L.tileLayer(this.mapCleanUrl, {
+                    this.minimapLayer = {{ magnaCarta ? 'MagnaCarta.fondBleu' : 'L.tileLayer' }}(this.mapCleanUrl, {
                         minZoom: this.mapMinZoom,
                         maxZoom: this.mapMaxZoom,
                         bounds: this.mapBounds,
@@ -1163,7 +1163,8 @@
                     // Options disponibles dans le controlLayer
                     var baseMaps = {
                         "Vide": this.workingTileLayer,
-                        "Base": this.baseTileLayer
+                        {% if not magnaCarta %}"Base": this.baseTileLayer{% endif %}
+
                     };
 
                     // Options disponibles dans le controlLayer
@@ -1211,8 +1212,8 @@
             cartographie.createMapBounds();
             cartographie.createWorkingTileLayer();
             cartographie.createMinimapLayer();
-            cartographie.createBaseTileLayer();
-            {% if magnaCarta %}cartographie.map.removeLayer(cartographie.baseTileLayer);{% endif %}
+            {% if not magnaCarta %}cartographie.createBaseTileLayer();{% endif %}
+
 
 
             cartographie.fitMap();

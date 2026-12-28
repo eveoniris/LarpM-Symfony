@@ -1,6 +1,6 @@
 # Carte du monde et Magna Carta
 
-Deux cartes distinctes, sur le même fond et les mêmes tracés :
+Deux cartes distinctes, sur les mêmes tracés :
 
 - `/world`, la carte du monde : territoires et calcul d'itinéraire, ouverte à tous ;
 - `/magna-carta` : ressources, bâtiments et symboles de l'opus, réservée aux admins et aux cartographes.
@@ -17,6 +17,13 @@ Deux cartes distinctes, sur le même fond et les mêmes tracés :
 
 Le bouton « Éditer » active le mode édition : tracés sur la carte du monde, symboles sur la Magna Carta. Il est
 toujours inactif à l'ouverture de la page.
+
+## Fonds de carte
+
+- `/world` garde le fond beige et brun : `map` (« Base ») et `map_clean` (« Vide »).
+- `/magna-carta` reprend les tuiles de `map_clean` avec la mer, les lacs et les fleuves en bleu, comme sur la Magna Carta
+  imprimée. La teinte est calculée dans le navigateur (`teinterEau` dans `magna-carta.js`) : aucune tuile à générer, et
+  un nouveau `map_clean` est repris tel quel s'il garde les mêmes couleurs.
 
 ## D'où viennent les icônes
 
