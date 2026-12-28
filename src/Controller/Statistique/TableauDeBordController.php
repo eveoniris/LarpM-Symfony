@@ -9,6 +9,7 @@ use App\Enum\ZoneStatistique;
 use App\Security\Voter\StatistiqueVoter;
 use App\Service\Statistique\SelectionGn;
 use App\Service\StatistiqueDashboardService;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -36,12 +37,27 @@ class TableauDeBordController extends AbstractStatistiqueController
         return $this->render('statistique/index.twig', [
             'gns' => $gns,
             'choixGns' => $selection->choix(),
+            'archives' => $dashboard->getArchives($gns),
             'kpis' => $gestion ? $dashboard->getKpis($gns[0]) : null,
             'chiffres' => $gestion ? $dashboard->tableauChiffres($gns) : null,
             'tableaux' => [] !== $gns && $this->isGranted(ZoneStatistique::JEU->value)
                 ? $dashboard->tableauxRepartitions($gns)
                 : [],
         ]);
+    }
+
+    #[Route('/statistique/{gn}/figer', name: 'statistique.figer', requirements: ['gn' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function figerAction(Gn $gn, Request $request, StatistiqueDashboardService $dashboard): RedirectResponse
+    {
+        if (!$this->isCsrfTokenValid('statistique_figer_' . $gn->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        $dashboard->figer($gn);
+        $this->addFlash('success', \sprintf('Les chiffres de %s sont figés.', $gn->getLabel()));
+
+        return $this->redirectToRoute('statistique.gn', ['gn' => $gn->getId()]);
     }
 
     #[Route('/statistique/export/{cle}.csv', name: 'statistique.export', requirements: ['cle' => '[a-zA-Z]+'], methods: ['GET'])]

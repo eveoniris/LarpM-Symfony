@@ -17,6 +17,38 @@
 	{% include 'statistique/_onglets.twig' %}
 	{% include 'statistique/_selection_gn.twig' %}
 
+	{% if archives|length > 0 %}
+		<div class="alert alert-info">
+			{% for gn in gns %}
+				{% set archive = archives[gn.id] ?? null %}
+				{% if archive %}
+					<div>
+						{{ gn.label }} : chiffres clés et répartitions figés le {{ archive.figeLe|date('d/m/Y à H:i') }}.
+						{% if archive.approximative %}Figés après le GN, ils sont approximatifs.{% endif %}
+					</div>
+				{% endif %}
+			{% endfor %}
+			<div class="small">Les autres onglets restent calculés à la demande.</div>
+		</div>
+	{% endif %}
+
+	{% if gns|length > 0 and is_granted('ROLE_ADMIN') %}
+		<div class="d-flex flex-wrap gap-2 mb-3">
+			{% for gn in gns %}
+				{% set question = archives[gn.id] is defined
+					? 'Remplacer les chiffres figés de ' ~ gn.label ~ ' par les chiffres actuels ? Les anciens seront perdus.'
+					: 'Figer les chiffres actuels de ' ~ gn.label ~ ' ?' %}
+				<form method="post" action="{{ path('statistique.figer', {gn: gn.id}) }}"
+					onsubmit="return confirm('{{ question|e('js') }}');">
+					<input type="hidden" name="_token" value="{{ csrf_token('statistique_figer_' ~ gn.id) }}">
+					<button type="submit" class="btn btn-sm btn-outline-secondary">
+						{{ archives[gn.id] is defined ? 'Figer à nouveau' : 'Figer les chiffres de' }} {{ gn.label }}
+					</button>
+				</form>
+			{% endfor %}
+		</div>
+	{% endif %}
+
 	{% if chiffres %}
 		{% set gn = gns|first %}
 		<div class="card mb-3">

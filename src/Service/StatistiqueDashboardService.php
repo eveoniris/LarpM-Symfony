@@ -9,10 +9,12 @@ use App\Entity\Gn;
 use App\Entity\GroupeGn;
 use App\Entity\Langue;
 use App\Entity\Participant;
+use App\Entity\StatistiqueArchive;
 use App\Enum\CompetenceFamilyType;
 use App\Repository\ClasseRepository;
 use App\Repository\CompetenceRepository;
 use App\Repository\GroupeGnRepository;
+use App\Repository\StatistiqueArchiveRepository;
 use App\Service\Statistique\Population;
 use App\Service\Statistique\Tableau;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,6 +24,7 @@ use Doctrine\ORM\QueryBuilder;
  * Chiffres du tableau de bord /statistique, calculés à partir des participants des GN.
  *
  * La population comptée suit la règle commune Statistique\Population.
+ * Quand un GN est archivé, ses chiffres clés et ses répartitions sont lus dans l'archive sans être recalculés.
  */
 readonly class StatistiqueDashboardService
 {
@@ -30,7 +33,55 @@ readonly class StatistiqueDashboardService
         private ClasseRepository $classeRepository,
         private CompetenceRepository $competenceRepository,
         private GroupeGnRepository $groupeGnRepository,
+        private StatistiqueArchiveRepository $archiveRepository,
     ) {
+    }
+
+    /**
+     * Fige les chiffres actuels du GN, en remplaçant l'archive précédente.
+     */
+    public function figer(Gn $gn): StatistiqueArchive
+    {
+        $archive = $this->archiveRepository->findOneByGn($gn) ?? new StatistiqueArchive($gn);
+        $archive->figer(['kpis' => $this->calculerKpis($gn), 'repartitions' => $this->calculerRepartitions($gn)]);
+
+        $this->entityManager->persist($archive);
+        $this->entityManager->flush();
+
+        return $archive;
+    }
+
+    /**
+     * @param list<Gn> $gns
+     *
+     * @return array<int, StatistiqueArchive> indexées par identifiant de GN
+     */
+    public function getArchives(array $gns): array
+    {
+        $archives = [];
+        foreach ($gns as $gn) {
+            $archive = $this->archiveRepository->findOneByGn($gn);
+            if (null !== $archive) {
+                $archives[(int) $gn->getId()] = $archive;
+            }
+        }
+
+        return $archives;
+    }
+
+    /**
+     * Chiffres clés du GN : ceux de l'archive s'il y en a une, sinon calculés à la demande.
+     *
+     * @return array{
+     *     participants: int, joueurs: int, personnages: int, etatCivil: int, sansGroupe: int,
+     *     placesTotal: int, placesPrises: int, placesLibres: int,
+     *     tauxPersonnages: float, tauxEtatCivil: float, tauxPlaces: float,
+     *     pnj: int, morts: int, pjEtPnj: int
+     * }
+     */
+    public function getKpis(Gn $gn): array
+    {
+        return $this->archiveRepository->findOneByGn($gn)?->getDonnees()['kpis'] ?? $this->calculerKpis($gn);
     }
 
     /**
@@ -41,7 +92,7 @@ readonly class StatistiqueDashboardService
      *     pnj: int, morts: int, pjEtPnj: int
      * }
      */
-    public function getKpis(Gn $gn): array
+    private function calculerKpis(Gn $gn): array
     {
         $participants = $this->countParticipants($gn, 'COUNT(part.id)');
         $joueurs = $this->countParticipants($gn, 'COUNT(DISTINCT part.user)');
@@ -93,11 +144,13 @@ readonly class StatistiqueDashboardService
             'morts' => 'Personnages morts',
             'pjEtPnj' => 'Personnages ayant été PJ et PNJ',
         ];
+        /** @var list<array<string, int|float>> $kpis une archive peut ne pas avoir toutes les clés */
         $kpis = array_map($this->getKpis(...), $gns);
 
         $lignes = [];
         foreach ($indicateurs as $cle => $libelle) {
-            $lignes[] = [$libelle, ...array_column($kpis, $cle)];
+            // Une archive antérieure à l'ajout d'un indicateur ne le contient pas
+            $lignes[] = [$libelle, ...array_map(static fn (array $chiffres): int|float|string => $chiffres[$cle] ?? '-', $kpis)];
         }
 
         return new Tableau('Chiffres clés', ['Indicateur', ...$this->libelles($gns)], $lignes);
@@ -120,12 +173,14 @@ readonly class StatistiqueDashboardService
             'competences' => ['Compétences par famille et niveau', 'Compétence'],
             'constructions' => ['Constructions par territoire', 'Territoire'],
         ];
+        /** @var list<array<string, list<array{label: string, value: int}>>> $repartitions idem */
         $repartitions = array_map($this->getRepartitions(...), $gns);
         $colonnes = $this->libelles($gns);
 
         $tableaux = [];
         foreach ($titres as $cle => [$titre, $premiereColonne]) {
-            $tableaux[$cle] = Tableau::comparaison($titre, $premiereColonne, $colonnes, array_column($repartitions, $cle));
+            $series = array_map(static fn (array $repartition): array => $repartition[$cle] ?? [], $repartitions);
+            $tableaux[$cle] = Tableau::comparaison($titre, $premiereColonne, $colonnes, $series);
         }
 
         return $tableaux;
@@ -137,6 +192,14 @@ readonly class StatistiqueDashboardService
      * @return array{langues: list<array{label: string, value: int}>, classes: list<array{label: string, value: int}>, genres: list<array{label: string, value: int}>, competences: list<array{label: string, value: int}>, competencesFamily: list<array{label: string, value: int}>, constructions: list<array{label: string, value: int}>}
      */
     public function getRepartitions(Gn $gn): array
+    {
+        return $this->archiveRepository->findOneByGn($gn)?->getDonnees()['repartitions'] ?? $this->calculerRepartitions($gn);
+    }
+
+    /**
+     * @return array{langues: list<array{label: string, value: int}>, classes: list<array{label: string, value: int}>, genres: list<array{label: string, value: int}>, competences: list<array{label: string, value: int}>, competencesFamily: list<array{label: string, value: int}>, constructions: list<array{label: string, value: int}>}
+     */
+    private function calculerRepartitions(Gn $gn): array
     {
         $em = $this->entityManager;
 
@@ -351,13 +414,24 @@ readonly class StatistiqueDashboardService
     }
 
     /**
+     * En-têtes de colonnes : un GN archivé est signalé, à l'écran comme dans les exports.
+     *
      * @param list<Gn> $gns
      *
      * @return list<string>
      */
     private function libelles(array $gns): array
     {
-        return array_map(static fn (Gn $gn): string => (string) $gn->getLabel(), $gns);
+        $archives = $this->getArchives($gns);
+
+        return array_map(static function (Gn $gn) use ($archives): string {
+            $archive = $archives[(int) $gn->getId()] ?? null;
+            if (null === $archive) {
+                return (string) $gn->getLabel();
+            }
+
+            return \sprintf('%s (figé le %s%s)', $gn->getLabel(), $archive->getFigeLe()->format('d/m/Y'), $archive->isApproximative() ? ', approximatif' : '');
+        }, $gns);
     }
 
     private function pourcentage(int $valeur, int $total): float
