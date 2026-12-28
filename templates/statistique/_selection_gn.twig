@@ -1,0 +1,21 @@
+{% if choixGns|length > 0 %}
+	{% set selection = gns|map(g => g.id) %}
+	<div class="card card-body mb-3">
+		<form action="{{ path(route) }}" method="get">
+			<label for="gn-selector" class="form-label"><strong>GN affichés</strong></label>
+			<select id="gn-selector" name="gn[]" class="form-control" multiple size="6">
+				{% for choix in choixGns %}
+					<option value="{{ choix.id }}"{% if choix.id in selection %} selected{% endif %}>{{ choix.label }}</option>
+				{% endfor %}
+			</select>
+			<p class="text-muted small mb-2">
+				Jusqu'à 4 GN pour comparer (Ctrl ou Cmd pour en choisir plusieurs). Sans choix, le dernier GN actif et le précédent.
+			</p>
+			<button type="submit" class="btn btn-primary">Afficher</button>
+		</form>
+	</div>
+{% endif %}
+
+{% if gns|length == 0 %}
+	<div class="alert alert-info">Aucun GN actif : il n'y a pas de statistiques à afficher.</div>
+{% endif %}
