@@ -9,6 +9,7 @@ use App\Entity\Construction;
 use App\Entity\Rarete;
 use App\Entity\Ressource;
 use App\Entity\Territoire;
+use App\Entity\ZoneMaritime;
 use App\Enum\CarteSymboleType;
 use App\Enum\IconeConstruction;
 use App\Tests\Factory\GnFactory;
@@ -31,6 +32,8 @@ class MagnaCartaTest extends WebTestCase
 
     private const string POINT = '{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[10,-20]}}';
     private const string FLECHE = '{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[10,-20],[12,-22]]}}';
+
+    private const string ZONE = '{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[10,-20],[12,-20],[12,-22],[10,-20]]]}}';
 
     private KernelBrowser $client;
 
@@ -70,7 +73,7 @@ class MagnaCartaTest extends WebTestCase
     {
         $this->connecter($role);
 
-        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles'] as $page) {
+        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles', '/world/magna-carta/zones'] as $page) {
             $this->client->request('GET', $page);
             static::assertSame($autorise, $this->client->getResponse()->isSuccessful(), $page);
         }
@@ -205,6 +208,68 @@ class MagnaCartaTest extends WebTestCase
             $this->client->request('POST', '/world/magna-carta/symboles' . $suite, ['type' => 'exploration', 'geojson' => self::POINT, '_token' => $jeton]);
             static::assertFalse($this->client->getResponse()->isSuccessful());
         }
+    }
+
+    private function creerZone(string $nom): int
+    {
+        $zone = new ZoneMaritime($nom, self::ZONE);
+        $this->em()->persist($zone);
+        $this->em()->flush();
+
+        return (int) $zone->getId();
+    }
+
+    public function testUnCartographeRenommeEtRetraceUneZoneMaritime(): void
+    {
+        $id = $this->creerZone('Mer de test');
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+        $adresse = '/world/magna-carta/zones/' . $id;
+
+        // Renommer garde le tracé, retracer garde le nom
+        $this->client->request('POST', $adresse, ['nom' => ' Baie de test ', '_token' => $jeton]);
+        static::assertSame(['id' => $id, 'nom' => 'Baie de test', 'geojson' => self::ZONE], $this->reponse());
+        $trace = str_replace('[12,-22]', replace: '[13,-23]', subject: self::ZONE);
+        $this->client->request('POST', $adresse, ['geojson' => $trace, '_token' => $jeton]);
+        static::assertSame(['id' => $id, 'nom' => 'Baie de test', 'geojson' => $trace], $this->reponse());
+
+        $this->client->request('GET', '/world/magna-carta/zones');
+        static::assertContains(['id' => $id, 'nom' => 'Baie de test', 'geojson' => $trace], $this->reponse());
+    }
+
+    public function testModificationsDeZoneInvalidesRefusees(): void
+    {
+        $id = $this->creerZone('Mer de test');
+        $this->creerZone('Autre mer de test');
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+
+        $demandes = [
+            [403, ['nom' => 'Sans jeton']],
+            [400, ['nom' => ' ', '_token' => $jeton]],
+            [400, ['nom' => str_repeat('a', times: 101), '_token' => $jeton]],
+            [400, ['nom' => 'Autre mer de test', '_token' => $jeton]],
+            [400, ['geojson' => self::POINT, '_token' => $jeton]],
+        ];
+        foreach ($demandes as [$statut, $champs]) {
+            $this->client->request('POST', '/world/magna-carta/zones/' . $id, $champs);
+            static::assertResponseStatusCodeSame($statut);
+        }
+
+        $this->em()->clear();
+        static::assertSame('Mer de test', $this->em()->find(ZoneMaritime::class, $id)?->getNom());
+    }
+
+    public function testUnAdminNeModifiePasUneZone(): void
+    {
+        $id = $this->creerZone('Mer de test');
+        $this->connecter('ROLE_ADMIN');
+
+        $this->client->request('POST', '/world/magna-carta/zones/' . $id, ['nom' => 'Pirate', '_token' => $this->jetonCarte($this->client)]);
+
+        static::assertFalse($this->client->getResponse()->isSuccessful());
+        $this->em()->clear();
+        static::assertSame('Mer de test', $this->em()->find(ZoneMaritime::class, $id)?->getNom());
     }
 
     public function testLesScriptsDeLaCarteRespectentLaCsp(): void

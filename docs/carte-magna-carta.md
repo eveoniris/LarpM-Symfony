@@ -25,6 +25,14 @@ toujours inactif à l'ouverture de la page.
   imprimée. La teinte est calculée dans le navigateur (`teinterEau` dans `magna-carta.js`) : aucune tuile à générer, et
   un nouveau `map_clean` est repris tel quel s'il garde les mêmes couleurs.
 
+## Zones maritimes
+
+Les 24 zones de la LH7 et leur nom sont dans la table `zone_maritime`, visibles sur `/magna-carta` seulement. Leurs limites
+sont relevées sur les pointillés de l'image imprimée, le bord de mer sur les tracés des territoires. En mode édition, cliquer
+une zone permet de la renommer ou de modifier son tracé. Une limite commune se modifie dans les deux zones voisines.
+
+Les fleuves nommés de la LH7 ne sont pas encore des zones.
+
 ## D'où viennent les icônes
 
 - Ressource du fief : champ `importations` du territoire. C'est la ressource « à l'export » des règles, malgré le nom du
@@ -33,7 +41,8 @@ toujours inactif à l'ouverture de la page.
 - Raids, conquêtes, soutiens, navires, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les quatre
   premiers dépendent de l'opus, les deux autres sont permanents.
 
-Chaque tracé remplacé et chaque symbole modifié est conservé dans le journal (`carte_trace`, `carte_symbole`).
+Chaque tracé remplacé et chaque symbole modifié est conservé dans le journal (`carte_trace`, `carte_symbole`). Les
+zones maritimes aussi (`zone_maritime`).
 
 ## Remplacer les images
 
