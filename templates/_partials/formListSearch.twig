@@ -14,7 +14,10 @@
             {% if choice.value is defined and choice.value == _typeValue and _typeValue != '' %}{% set _typeLabel = choice.label|trans %}{% endif %}
         {% endfor %}
     {% endif %}
-    {% set _active = (_term != '' ? 1 : 0) + (_typeLabel != '' ? 1 : 0) %}
+    {# extraFilters (option) : [{name, label, value, choices: {valeur: libellé}}], envoyés avec la recherche. #}
+    {% set _extra = extraFilters is defined ? extraFilters : [] %}
+    {% set _extraActive = _extra|filter(f => f.value != '') %}
+    {% set _active = (_term != '' ? 1 : 0) + (_typeLabel != '' ? 1 : 0) + _extraActive|length %}
     {% set _showButtons = display is defined ? display : not (isAdmin is defined and not isAdmin) %}
     {% set _buttons = buttons is defined ? buttons : [] %}
     {% if print is defined and print %}
@@ -23,13 +26,28 @@
     <div class="lm-list-filters search" data-turbo="false" role="search">
         {{ form_start(form, {"action": actionPath, 'attr': {'class': 'lm-filters'}}) }}
         <div class="lm-search">{{ form_widget(form.value, {'attr': {'class': 'lm-field', 'placeholder': 'Rechercher', 'aria-label': 'Rechercher'}}) }}</div>
-        <button type="submit" class="lm-btn lm-btn--primary"><i class="fa fa-search" aria-hidden="true"></i> Rechercher</button>
-        {% if _hasType %}
-            <details class="lm-filter-panel"{% if _typeLabel != '' %} open{% endif %}>
+        <button type="submit" class="lm-btn{{ searchSecondary|default(false) ? '' : ' lm-btn--primary' }}"><i class="fa fa-search" aria-hidden="true"></i> Rechercher</button>
+        {% if _hasType or _extra|length > 0 %}
+            <details class="lm-filter-panel"{% if _typeLabel != '' or _extraActive|length > 0 %} open{% endif %}>
                 <summary class="lm-btn lm-btn--sm"><i class="fa fa-sliders" aria-hidden="true"></i> Filtres ({{ _active }})</summary>
                 <div class="lm-filter-panel-body">
-                    {{ form_label(form.type, null, {'label_attr': {'class': 'lm-label'}}) }}
-                    {{ form_widget(form.type, {'attr': {'class': 'lm-field'}}) }}
+                    {% if _hasType %}
+                        <div class="lm-filter-field">
+                            {{ form_label(form.type, null, {'label_attr': {'class': 'lm-label'}}) }}
+                            {{ form_widget(form.type, {'attr': {'class': 'lm-field'}}) }}
+                        </div>
+                    {% endif %}
+                    {% for filter in _extra %}
+                        <div class="lm-filter-field">
+                            <label class="lm-label" for="{{ filter.name }}">{{ filter.label }}</label>
+                            <select class="form-select lm-field" id="{{ filter.name }}" name="{{ filter.name }}" onchange="this.form.submit()">
+                                <option value="">Tous</option>
+                                {% for value, label in filter.choices %}
+                                    <option value="{{ value }}"{% if filter.value == value %} selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endfor %}
                 </div>
             </details>
         {% endif %}
@@ -46,6 +64,7 @@
                     <ul class="lm-chips" aria-label="Filtres actifs" style="list-style:none;margin:0;padding:0">
                         {% if _term != '' %}<li class="lm-chip">Recherche : {{ _term }}</li>{% endif %}
                         {% if _typeLabel != '' %}<li class="lm-chip">Dans : {{ _typeLabel }}</li>{% endif %}
+                        {% for filter in _extraActive %}<li class="lm-chip">{{ filter.label }} : {{ filter.choices[filter.value]|default(filter.value) }}</li>{% endfor %}
                     </ul>
                     <a class="lm-btn lm-btn--text" href="{{ actionPath }}">Réinitialiser</a>
                 {% endif %}
