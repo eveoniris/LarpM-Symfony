@@ -161,6 +161,18 @@ final readonly class DemandeDonneesMailer
         ]);
     }
 
+    /** L'administration lance l'effacement faute de réponse : la personne doit pouvoir l'annuler. */
+    public function envoyerLancementSansReponse(User $user, DemandeDonnees $demande, DateTimeImmutable $executableApres): void
+    {
+        $this->envoyer($user->getEmail(), $user->isUiBeta(), 'user/email/rgpd_lancement_sans_reponse.twig', [
+            'reference' => $demande->getReference(),
+            'type' => $demande->getType(),
+            'executableApres' => $executableApres,
+            'urlPage' => $this->urlPage(),
+            'contact' => self::CONTACT,
+        ]);
+    }
+
     /** Refus de la demande par la gestion : le motif est rédigé par l'administrateur, jamais dans le sujet. */
     public function envoyerRefus(User $user, DemandeDonnees $demande): void
     {

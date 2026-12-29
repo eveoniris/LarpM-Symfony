@@ -35,6 +35,9 @@ class DemandeDonnees
     /** Délai de rétractation retenu après confirmation. */
     public const string DELAI_RETRACTATION = 'PT24H';
 
+    /** Délai laissé à la personne pour confirmer : c'est aussi la validité du lien envoyé par mail. */
+    public const string DELAI_CONFIRMATION = 'PT48H';
+
     /** Sans réponse de la personne sous ce délai, un bloc suspendu est anonymisé. */
     public const string DELAI_RELANCE = 'P7D';
 
@@ -211,6 +214,53 @@ class DemandeDonnees
         $this->statut = DemandeDonneesStatut::CONFIRMEE;
 
         return $this;
+    }
+
+    /** Mémorise le dernier mail de confirmation parti, d'où court le délai de réponse. */
+    public function noterEnvoiConfirmation(?DateTimeImmutable $now = null): static
+    {
+        $this->perimetre['confirmation_envoyee_le'] = ($now ?? new DateTimeImmutable())->format(\DateTimeInterface::ATOM);
+
+        return $this;
+    }
+
+    /** Fin du délai de réponse au dernier mail de confirmation (null si aucun envoi n'est enregistré : rien à lancer). */
+    public function getFinDelaiConfirmation(): ?DateTimeImmutable
+    {
+        $envoi = $this->perimetre['confirmation_envoyee_le'] ?? null;
+
+        return is_string($envoi) ? (new DateTimeImmutable($envoi))->add(new DateInterval(self::DELAI_CONFIRMATION)) : null;
+    }
+
+    /** Effacement demandé, resté sans réponse au-delà du délai : l'administration peut le lancer. */
+    public function peutEtreValideeSansReponse(?DateTimeImmutable $now = null): bool
+    {
+        return (
+            DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION === $this->statut
+            && in_array($this->type, [DemandeDonneesType::EFFACEMENT_PARTIEL, DemandeDonneesType::EFFACEMENT_TOTAL], true)
+            && $this->user instanceof User
+            && null !== ($fin = $this->getFinDelaiConfirmation())
+            && ($now ?? new DateTimeImmutable()) > $fin
+        );
+    }
+
+    /** L'administration lance l'effacement faute de réponse : le délai de rétractation court à partir de là. */
+    public function validerSansReponse(?DateTimeImmutable $now = null): static
+    {
+        $now ??= new DateTimeImmutable();
+        if (!$this->peutEtreValideeSansReponse($now)) {
+            throw new \LogicException(sprintf('La demande %s ne peut pas être lancée sans réponse de la personne.', $this->getReference()));
+        }
+        $this->confirmeeLe = $now;
+        $this->statut = DemandeDonneesStatut::CONFIRMEE;
+        $this->perimetre['sans_reponse'] = true;
+
+        return $this;
+    }
+
+    public function estValideeSansReponse(): bool
+    {
+        return true === ($this->perimetre['sans_reponse'] ?? false);
     }
 
     /** Date à partir de laquelle l'exécution est possible (fin du délai de rétractation). */

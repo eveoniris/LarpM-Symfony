@@ -24,7 +24,7 @@
                 <dt class="col-sm-4">Demandée le</dt>
                 <dd class="col-sm-8">{{ demande.demandeeLe|date('d/m/Y H:i') }}</dd>
                 <dt class="col-sm-4">Confirmée le</dt>
-                <dd class="col-sm-8">{{ demande.confirmeeLe ? demande.confirmeeLe|date('d/m/Y H:i') : '-' }}</dd>
+                <dd class="col-sm-8">{{ demande.confirmeeLe ? demande.confirmeeLe|date('d/m/Y H:i') : '-' }}{% if demande.estValideeSansReponse %} (lancée par l'administration, sans réponse de la personne){% endif %}</dd>
                 <dt class="col-sm-4">Échéance légale</dt>
                 <dd class="col-sm-8">{{ demande.echeanceLe|date('d/m/Y') }}{% if enRetard %} <span class="badge text-bg-danger">En retard</span>{% endif %}</dd>
                 <dt class="col-sm-4">Exécutée le</dt>
@@ -86,6 +86,12 @@
                     </div>
                 {% endif %}
                 <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% if peutValiderSansReponse %}
+                        <form method="post" action="{{ path('admin.donnees.sans_reponse', {'demande': demande.id}) }}" onsubmit="return confirm('La personne n\'a pas répondu. Lancer l\'effacement ? Elle sera prévenue et pourra annuler pendant 24 h, puis la suppression sera irréversible.');">
+                            <input type="hidden" name="_token" value="{{ csrf }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Lancer l'effacement sans réponse</button>
+                        </form>
+                    {% endif %}
                     {% if peutRenvoyer %}
                         <form method="post" action="{{ path('admin.donnees.renvoyer', {'demande': demande.id}) }}"
                               onsubmit="return confirm('Renvoyer le mail de confirmation de {{ demande.reference }} à la personne ?');">
