@@ -206,4 +206,20 @@ class MagnaCartaTest extends WebTestCase
             static::assertFalse($this->client->getResponse()->isSuccessful());
         }
     }
+
+    public function testLesScriptsDeLaCarteRespectentLaCsp(): void
+    {
+        $this->connecter('ROLE_ADMIN');
+
+        $crawler = $this->client->request('GET', '/magna-carta');
+
+        static::assertResponseIsSuccessful();
+        $scripts = $crawler->filter('script[src*="/worldmap/"]')->extract(['src']);
+        static::assertNotEmpty($scripts);
+        foreach ($scripts as $script) {
+            $chemin = \dirname(__DIR__, levels: 3) . '/public' . parse_url($script, \PHP_URL_PATH);
+            // Sans 'unsafe-eval' dans la CSP, un script qui génère du code à la volée ne se charge pas
+            static::assertDoesNotMatchRegularExpression('/\bnew Function\b|(?<![\w.])eval\(/', (string) file_get_contents($chemin), $script);
+        }
+    }
 }
