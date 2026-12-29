@@ -35,6 +35,7 @@ use App\Repository\GroupeAllieRepository;
 use App\Repository\GroupeEnemyRepository;
 use App\Repository\GroupeRepository;
 use App\Repository\IngredientRepository;
+use App\Repository\NavireOpusRepository;
 use App\Repository\ParticipantRepository;
 use App\Repository\RessourceRepository;
 use App\Repository\TerritoireRepository;
@@ -1499,6 +1500,7 @@ class GroupeController extends AbstractController
         #[MapEntity]
         ?Groupe $groupe,
         SyntheseEnveloppesJoueurs $synthese,
+        NavireOpusRepository $navireOpusRepository,
         #[MapEntity]
         ?Gn $gn = null,
         #[MapEntity]
@@ -1547,6 +1549,12 @@ class GroupeController extends AbstractController
             'sessionMembres' => $sessionMembres,
             'voitEnveloppe' => $voitEnveloppe,
         ];
+
+        // Même session que l'onglet : celle de l'adresse, à défaut celle du GN demandé
+        $sessionNavires = $groupeGn ?? (null === $gn ? null : $groupe->getGroupeGn($gn));
+        if ('domaine' === $tab && null !== $sessionNavires?->getGn()) {
+            $templateVars['navires'] = $navireOpusRepository->findPourOpus($sessionNavires->getGn(), $groupe);
+        }
 
         if ('enveloppe' === $tab) {
             $templateVars = [...$templateVars, ...$this->variablesEnveloppe($groupe, $synthese)];

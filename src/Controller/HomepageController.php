@@ -213,17 +213,17 @@ class HomepageController extends AbstractController
     }
 
     /**
-     * Magna Carta : une carte distincte de celle du monde, réservée aux admins et aux cartographes.
+     * Magna Carta : une carte distincte de celle du monde, réservée aux admins, aux cartographes et aux scénaristes.
      */
     #[Route('/magna-carta', name: 'magna_carta')]
-    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE, Role::SCENARISTE))]
     public function magnaCartaAction(GnRepository $gnRepository): Response
     {
         return $this->render('world.twig', [
             'magnaCarta' => true,
             'gns' => $gnRepository->findBy([], ['date_debut' => 'DESC']),
             'gnCourant' => $gnRepository->findNext(),
-            'symboleTypes' => CarteSymboleType::cases(),
+            'symboleTypes' => array_filter(CarteSymboleType::cases(), static fn (CarteSymboleType $type): bool => $type->estPosable()),
         ]);
     }
 }

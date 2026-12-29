@@ -1,6 +1,6 @@
 {% extends "layout_fs.twig" %}
 
-{# Deux cartes distinctes : /world (carte du monde, pour tous) et /magna-carta (magnaCarta = true, admins et cartographes) #}
+{# Deux cartes distinctes : /world (carte du monde, pour tous) et /magna-carta (magnaCarta = true, admins, cartographes et scénaristes) #}
 {% block title %}{{ magnaCarta ? 'Magna Carta' : 'Carte du monde' }}{% endblock title %}
 
 {% block style %}
@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet.draw/leaflet.draw.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet/Control.MiniMap.min.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet-fullscreen/Control.FullScreen.css"/>
-    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=3"/>
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=4"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/carte.css?v=1"/>
 
 {% endblock %}
@@ -24,10 +24,10 @@
         <h1>{{ magnaCarta ? 'Magna Carta' : 'Carte du monde' }}</h1>
         {% if magnaCarta %}
             <a class="lm-btn" href="{{ path('world') }}">Monde</a>
-        {% elseif is_granted('ROLE_ADMIN') or is_granted('ROLE_CARTOGRAPHE') %}
+        {% elseif is_granted('ROLE_ADMIN') or is_granted('ROLE_CARTOGRAPHE') or is_granted('ROLE_SCENARISTE') %}
             <a class="lm-btn" href="{{ path('magna_carta') }}">Magna Carta</a>
         {% endif %}
-        {% if is_granted('ROLE_CARTOGRAPHE') %}
+        {% if is_granted('ROLE_CARTOGRAPHE') or (magnaCarta and is_granted('ROLE_SCENARISTE')) %}
             <button type="button" class="lm-btn" id="mode-edition" aria-pressed="false">Éditer</button>
         {% endif %}
     </header>
@@ -35,10 +35,11 @@
          data-images="{{ app.request.basepath }}/img/magna-carta/"
          data-magna="{{ magnaCarta ? 1 : 0 }}"
          {% if is_granted('ROLE_CARTOGRAPHE') %}data-jeton="{{ csrf_token('carte_edition') }}"{% endif %}
+         {% if magnaCarta and is_granted('ROLE_SCENARISTE') %}data-jeton-navires="{{ csrf_token('navire_edition') }}"{% endif %}
          data-opus="{{ gnCourant.id ?? '' }}"></div>
     {% if magnaCarta %}
         <template id="carte-panneau">
-            <button type="button" class="mc-titre" aria-expanded="false">Opus et symboles</button>
+            <button type="button" class="mc-titre" aria-expanded="false">Opus, navires et symboles</button>
             <div class="mc-corps" hidden>
                 <label for="mc-opus">Opus</label>
                 <select id="mc-opus">
@@ -46,6 +47,17 @@
                         <option value="{{ gn.id }}"{{ gnCourant and gn.id == gnCourant.id ? ' selected' }}>{{ gn.label }}</option>
                     {% endfor %}
                 </select>
+                <p class="mc-navires-total" role="status"></p>
+                {% if is_granted('ROLE_SCENARISTE') %}
+                    <div class="mc-edition mc-navires">
+                        <strong>Navires</strong>
+                        <ul class="mc-navires-liste"></ul>
+                        <label for="mc-navire-groupe">Numéro du groupe</label>
+                        <input type="number" id="mc-navire-groupe" min="1" step="1">
+                        <button type="button" data-action="navire-ajouter">Ajouter un navire</button>
+                        <button type="button" data-action="navire-preparer">Reprendre les navires de l’opus précédent</button>
+                    </div>
+                {% endif %}
                 {% if is_granted('ROLE_CARTOGRAPHE') %}
                     <div class="mc-edition">
                         <label for="mc-libelle">Nom sur le symbole (groupe...)</label>
@@ -61,7 +73,7 @@
                     </div>
                 {% endif %}
             </div>
-            {% if is_granted('ROLE_CARTOGRAPHE') %}
+            {% if is_granted('ROLE_CARTOGRAPHE') or is_granted('ROLE_SCENARISTE') %}
                 <p class="mc-aide" role="status"></p>
                 <div class="mc-actions" hidden>
                     <button type="button" data-action="terminer">Terminer</button>
@@ -105,7 +117,7 @@
     <script src="{{ app.request.basepath }}/worldmap/leaflet/leaflet.spin.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=6"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=7"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1"></script>
 
 

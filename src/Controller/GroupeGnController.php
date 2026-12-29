@@ -17,6 +17,7 @@ use App\Form\GroupeGn\GroupeGnResponsableType;
 use App\Form\GroupeGn\GroupeGnType;
 use App\Repository\GroupeGnDemandeRepository;
 use App\Repository\GroupeGnRepository;
+use App\Repository\NavireOpusRepository;
 use App\Repository\ParticipantRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\MailService;
@@ -283,14 +284,22 @@ class GroupeGnController extends AbstractController
      * Liste des sessions de jeu pour un groupe.
      */
     #[Route('/groupeGn/{groupe}/list/', name: 'groupeGn.list')]
-    public function listAction(Groupe $groupe, GroupeGnDemandeRepository $groupeGnDemandeRepository): Response
+    public function listAction(Groupe $groupe, GroupeGnDemandeRepository $groupeGnDemandeRepository, NavireOpusRepository $navireOpusRepository): Response
     {
         $canManage = $this->canManageGroupe($groupe, throw: true);
+
+        $navires = [];
+        foreach ($groupe->getGroupeGns() as $session) {
+            if (null !== $session->getGn()) {
+                $navires[(int) $session->getId()] = $navireOpusRepository->findPourOpus($session->getGn(), $groupe);
+            }
+        }
 
         return $this->render('groupeGn/list.twig', [
             'groupe' => $groupe,
             'canManage' => $canManage,
             'candidatures' => $groupeGnDemandeRepository->findCandidaturesByGroupe($groupe),
+            'navires' => $navires,
         ]);
     }
 

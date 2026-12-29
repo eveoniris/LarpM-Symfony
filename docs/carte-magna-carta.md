@@ -3,19 +3,21 @@
 Deux cartes distinctes, sur les mêmes tracés :
 
 - `/world`, la carte du monde : territoires et calcul d'itinéraire, ouverte à tous ;
-- `/magna-carta` : ressources, bâtiments et symboles de l'opus, réservée aux admins et aux cartographes.
+- `/magna-carta` : ressources, bâtiments et symboles de l'opus, réservée aux admins, aux scénaristes et aux cartographes.
 
 ## Droits
 
 | Qui | Quoi |
 |-----|------|
 | Tout le monde, même sans compte | carte du monde, distance et temps de trajet |
-| `ROLE_ADMIN` | lecture de la Magna Carta |
-| `ROLE_CARTOGRAPHE` et super admin | lecture de la Magna Carta et mode édition des deux cartes |
+| `ROLE_SCENARISTE` (donc `ROLE_ADMIN`) | lecture de la Magna Carta, ajout et placement des navires |
+| `ROLE_CARTOGRAPHE` et super admin | lecture de la Magna Carta et mode édition des deux cartes (tracés, zones, fleuves, symboles) |
+| Navigateur du groupe | voir ses navires et leur donner un alias, dans l'onglet Domaine de sa session de jeu |
 
-`ROLE_ADMIN` n'hérite pas de `ROLE_CARTOGRAPHE` : il faut attribuer le rôle.
+`ROLE_ADMIN` n'hérite pas de `ROLE_CARTOGRAPHE` : il faut attribuer le rôle. Un cartographe qui n'est pas scénariste voit
+les navires sans pouvoir les déplacer.
 
-Le bouton « Éditer » active le mode édition : tracés sur la carte du monde, symboles sur la Magna Carta. Il est
+Le bouton « Éditer » active le mode édition : tracés sur la carte du monde, symboles et navires sur la Magna Carta. Il est
 toujours inactif à l'ouverture de la page.
 
 ## Fonds de carte
@@ -31,18 +33,44 @@ Les 24 zones de la LH7 et leur nom sont dans la table `zone_maritime`, visibles 
 sont relevées sur les pointillés de l'image imprimée, le bord de mer sur les tracés des territoires. En mode édition, cliquer
 une zone permet de la renommer ou de modifier son tracé. Une limite commune se modifie dans les deux zones voisines.
 
-Les fleuves nommés de la LH7 ne sont pas encore des zones.
+## Fleuves
+
+Les 15 fleuves de la LH7 sont dans la table `fleuve`. Ce sont de simples tracés avec un nom, pas des zones : ils ne changent ni
+les territoires ni les itinéraires. En mode édition, un cartographe peut renommer un fleuve ou modifier son tracé.
+
+## Navires
+
+- Chaque navire a un numéro permanent dans son groupe, jamais réutilisé même après une suppression, et un alias facultatif.
+- La carte affiche `GROUPE-INDEX` : le numéro du groupe, puis le rang du navire de 1 à N. Ce rang est recalculé à chaque
+  opus. Le vrai numéro, l'alias et l'historique sont dans la fiche du navire.
+- L'alias est donné par le navigateur de la session, à défaut par le suzerain, à défaut par le responsable du groupe.
+- Un nouveau navire part du port d'un fief du groupe. Sans port, il est « à placer ».
+- Le scénariste le déplace en mode édition. Le lieu est déduit du point : fleuve et fief le plus proche, ou zone maritime.
+- Le bouton de reprise copie dans l'opus actif les navires à flot de l'opus précédent, à la même position. Un navire repris
+  est figé dans l'opus précédent. Les navires coulés ou détruits restent dans l'historique et ne sont pas repris.
+
+La commande suivante crée les navires d'un opus à partir de `groupe_gn.bateaux` et `bateaux_localisation`, qui restent en
+place. Elle simule par défaut, `--apply` écrit. La relancer ne crée pas de doublon.
+
+```
+php bin/console app:navires:reprise --gn=ID [--apply]
+```
+
+Les positions reconnues dans le texte sont « à valider » par un scénariste, les autres navires sont « à placer ».
 
 ## D'où viennent les icônes
 
 - Ressource du fief : champ `importations` du territoire. C'est la ressource « à l'export » des règles, malgré le nom du
   champ. `exportations` contient toute la production.
 - Roue des bâtiments : constructions du fief, selon l'icône choisie dans la fiche de la construction, plus les merveilles actives.
-- Raids, conquêtes, soutiens, navires, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les quatre
+- Raids, conquêtes, soutiens, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les trois
   premiers dépendent de l'opus, les deux autres sont permanents.
 
+L'ancien symbole « Navire », simple libellé posé à la main, n'est plus proposé. Ceux déjà posés restent affichés et un
+cartographe peut les retirer.
+
 Chaque tracé remplacé et chaque symbole modifié est conservé dans le journal (`carte_trace`, `carte_symbole`). Les
-zones maritimes aussi (`zone_maritime`).
+zones maritimes, les fleuves et les navires aussi (`zone_maritime`, `fleuve`, `navire`).
 
 ## Remplacer les images
 

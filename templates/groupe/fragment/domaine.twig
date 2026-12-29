@@ -280,6 +280,8 @@
                 {% include '_partials/cardNotif.twig' with {'type' : 'info', 'content' : "Le groupe de dispose d'aucun fief ce qui le limite dans les actions possibles du jeu de domaine"} %}
                 {{ commonHtml }}
             {% endif %}
+
+            {% include 'groupe/fragment/navires.twig' with {'navires': navires|default([])} %}
         </div>
     </div>
 {% endif %}
