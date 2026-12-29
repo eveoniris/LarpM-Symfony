@@ -6,12 +6,14 @@ namespace App\Controller;
 
 use App\Entity\CarteSymbole;
 use App\Entity\Gn;
+use App\Entity\ZoneMaritime;
 use App\Enum\CarteSymboleType;
 use App\Enum\IconeConstruction;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Repository\CarteSymboleRepository;
 use App\Repository\TerritoireRepository;
+use App\Repository\ZoneMaritimeRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\CarteGeometrieService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -138,6 +140,57 @@ class CarteController extends AbstractController
         $this->entityManager->flush();
 
         return new JsonResponse(['id' => null]);
+    }
+
+    #[Route('/zones', name: 'zones', methods: ['GET'])]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
+    public function zonesAction(ZoneMaritimeRepository $zoneMaritimeRepository): JsonResponse
+    {
+        return new JsonResponse(array_map($this->decrireZone(...), $zoneMaritimeRepository->findBy([], ['nom' => 'ASC'])));
+    }
+
+    /**
+     * Renomme ou retrace une zone maritime.
+     */
+    #[Route('/zones/{zone}', name: 'zones.update', requirements: ['zone' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted('ROLE_CARTOGRAPHE')]
+    public function updateZoneAction(
+        Request $request,
+        CarteGeometrieService $carteGeometrieService,
+        ZoneMaritimeRepository $zoneMaritimeRepository,
+        #[MapEntity]
+        ZoneMaritime $zone,
+    ): JsonResponse {
+        if (!$this->estJetonValide($request)) {
+            return $this->refuser('Session expirée, rechargez la page', Response::HTTP_FORBIDDEN);
+        }
+
+        $nom = trim($request->request->getString('nom', $zone->getNom()));
+        if ('' === $nom || mb_strlen($nom) > ZoneMaritime::NOM_LONGUEUR_MAX) {
+            return $this->refuser('Nom invalide');
+        }
+
+        $homonyme = $zoneMaritimeRepository->findOneBy(['nom' => $nom]);
+        if (null !== $homonyme && $homonyme !== $zone) {
+            return $this->refuser('Une autre zone porte déjà ce nom');
+        }
+
+        $geojson = $request->request->getString('geojson', $zone->getGeojson());
+        if (!$carteGeometrieService->estValide($geojson, ['Polygon'])) {
+            return $this->refuser('Tracé invalide');
+        }
+
+        $this->log($this->decrireZone($zone), LogActionType::ZONE_MARITIME);
+        $zone->setNom($nom)->setGeojson($geojson);
+        $this->entityManager->flush();
+
+        return new JsonResponse($this->decrireZone($zone));
+    }
+
+    /** @return array{id: ?int, nom: string, geojson: string} */
+    private function decrireZone(ZoneMaritime $zone): array
+    {
+        return ['id' => $zone->getId(), 'nom' => $zone->getNom(), 'geojson' => $zone->getGeojson()];
     }
 
     private function estJetonValide(Request $request): bool

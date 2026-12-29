@@ -175,7 +175,11 @@ des fichiers PHP) puis D3-D5 puis E. A et B sont indépendants de toute décisio
 | B1 à B4 | TODO, sauf corrections du calcul de temps |
 | C1 | en attente des fichiers sources |
 | C2, C3 | TODO |
-| D1 modèle | FAIT (`construction.icone`, `carte_symbole`), sans zones maritimes ni contrôle d'adjacence |
+| D1 modèle | FAIT (`construction.icone`, `carte_symbole`, `zone_maritime`), sans fleuves ni contrôle d'adjacence |
+| Zones maritimes | FAIT : 24 zones LH7 déduites de l'image et des tracés, nom et tracé modifiables |
+| Navires | TODO : un symbole par navire, numéroté `<id du groupe>-<n>` (1 à N), depuis `groupe_gn.bateaux` et `bateaux_localisation` |
+| Territoire sans groupe | TODO : marqué prenable par conquête et/ou explorable (« E »), informations complétées par un scénariste |
+| Modification de la carte de base | EN ATTENTE : conséquences de jeu ou de scénario, règles à préciser |
 | D2 calques | FAIT, sans badge instable ni propriétaire |
 | D3 pose des symboles | FAIT, sans compteur d'explorations |
 | D4 export grand format | TODO |

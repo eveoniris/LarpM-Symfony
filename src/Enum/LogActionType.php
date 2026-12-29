@@ -116,4 +116,7 @@ enum LogActionType: string
 
     /** Symbole de la Magna Carta posé, modifié ou supprimé (data : action, symbole, type, libellé, gn, geojson). */
     case CARTE_SYMBOLE = 'carte_symbole';
+
+    /** Zone maritime de la Magna Carta renommée ou retracée (data : état avant modification). */
+    case ZONE_MARITIME = 'zone_maritime';
 }
