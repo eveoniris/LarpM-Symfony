@@ -75,11 +75,55 @@ window.MagnaCarta = (function () {
 
     // --- Fiefs : ressource exportée et roue des constructions ---
 
+    // portions [début, fin] de l'horizontale y situées dans le tracé, trous exclus
+    function traversees(anneaux, y) {
+        var xs = [];
+        anneaux.forEach(function (anneau) {
+            for (var i = 1; i < anneau.length; i++) {
+                var a = anneau[i - 1], b = anneau[i];
+                if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]));
+            }
+        });
+        xs.sort(function (a, b) {
+            return a - b;
+        });
+        var portions = [];
+        for (var i = 1; i < xs.length; i += 2) portions.push([xs[i - 1], xs[i]]);
+        return portions;
+    }
+
+    // moyenne des sommets ou, si elle tombe hors du fief, milieu de son passage le plus large
     function centre(layer) {
-        var feature = {type: 'Feature', properties: {}, geometry: layer.toGeoJSON().geometry};
-        var point = turf.centroid(feature);
-        if (!turf.inside(point, feature)) point = turf.pointOnSurface(feature);
-        return L.latLng(point.geometry.coordinates[1], point.geometry.coordinates[0]);
+        var geometrie = layer.toGeoJSON().geometry;
+        var anneaux = geometrie.type === 'MultiPolygon' ? [].concat.apply([], geometrie.coordinates) : geometrie.coordinates;
+        var x = 0, y = 0, total = 0, yMin = Infinity, yMax = -Infinity;
+        anneaux.forEach(function (anneau) {
+            // le dernier sommet répète le premier
+            anneau.slice(0, -1).forEach(function (sommet) {
+                x += sommet[0];
+                y += sommet[1];
+                total++;
+                yMin = Math.min(yMin, sommet[1]);
+                yMax = Math.max(yMax, sommet[1]);
+            });
+        });
+        x /= total;
+        y /= total;
+        var dedans = traversees(anneaux, y).some(function (portion) {
+            return x >= portion[0] && x <= portion[1];
+        });
+        if (dedans) return L.latLng(y, x);
+
+        var largeur = 0, point = layer.getBounds().getCenter();
+        for (var i = 0; i < 40; i++) {
+            var hauteur = yMin + (i + 0.5) * (yMax - yMin) / 40;
+            traversees(anneaux, hauteur).forEach(function (portion) {
+                if (portion[1] - portion[0] <= largeur) return;
+                largeur = portion[1] - portion[0];
+                point = L.latLng(hauteur, (portion[0] + portion[1]) / 2);
+            });
+        }
+        return point;
     }
 
     function dessinerFiefs() {
