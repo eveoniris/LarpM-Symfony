@@ -1,0 +1,33 @@
+{% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
+{% set beta = app.user is null or app.user.uiBeta %}
+{% set isScenariste = is_granted('ROLE_SCENARISTE') %}
+
+<div class="{{ beta ? 'lm-card' : 'card' }}">
+	<div class="{{ beta ? 'lm-card-head' : 'card-header' }}">
+		<h4 class="{{ beta ? 'lm-card-title' : 'h6 mb-0' }}"><i class="fa fa-book" aria-hidden="true"></i> Background</h4>
+	</div>
+	<ul class="list-group list-group-flush">
+		{% for background in backgrounds %}
+			<li class="list-group-item">
+				<h5 class="h6">{{ background.titre }} <span class="text-body-secondary">{{ background.gn ? background.gn.label }}</span></h5>
+				{{ background.text|default('')|markdown_to_html }}
+				{% if isScenariste %}
+					<p class="text-body-secondary small">Visibilité : {{ background.visibility.label }}</p>
+					<div class="{{ beta ? 'lm-actions' : 'd-flex flex-wrap gap-2' }}">
+						<a class="{{ ui.btn('default', beta, true) }}" href="{{ path('groupeSecondaire.background.update', {'groupeSecondaire': groupeSecondaire.id, 'background': background.id}) }}">Modifier</a>
+						<a class="{{ ui.btn('danger', beta, true) }}" href="{{ path('groupeSecondaire.background.delete', {'groupeSecondaire': groupeSecondaire.id, 'background': background.id}) }}">Supprimer</a>
+					</div>
+				{% endif %}
+			</li>
+		{% else %}
+			<li class="list-group-item text-body-secondary">Aucun background</li>
+		{% endfor %}
+	</ul>
+	{% if isScenariste %}
+		<div class="{{ beta ? 'lm-card-body' : 'card-body' }}">
+			<div class="{{ beta ? 'lm-actions' : 'd-flex flex-wrap gap-2' }}">
+				<a class="{{ ui.btn('default', beta, true) }}" href="{{ path('groupeSecondaire.background.add', {'groupeSecondaire': groupeSecondaire.id}) }}">Ajouter un background</a>
+			</div>
+		</div>
+	{% endif %}
+</div>

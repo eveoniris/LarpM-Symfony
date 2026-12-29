@@ -9,6 +9,8 @@ use App\Entity\Message;
 use App\Entity\Personnage;
 use App\Entity\Postulant;
 use App\Entity\SecondaryGroup;
+use App\Entity\SecondaryGroupBackground;
+use App\Entity\User;
 use App\Enum\Role;
 use App\Form\GroupeSecondaire\GroupeSecondaireMaterielType;
 use App\Form\GroupeSecondaire\GroupeSecondaireNewMembreType;
@@ -321,8 +323,12 @@ class GroupeSecondaireController extends AbstractController
 
     #[Route('/groupeSecondaire/{groupeSecondaire}/detail', name: 'groupeSecondaire.detail', defaults: ['tab' => self::DETAIL_TAB_DEFAULT])]
     #[Route('/groupeTransverse/{groupeSecondaire}/detail', name: 'groupeTransverse.detail', defaults: ['tab' => self::DETAIL_TAB_DEFAULT])]
-    #[Route('/groupeSecondaire/{groupeSecondaire}/detail/{tab}', name: 'groupeSecondaire.detail.tab', requirements: ['tab' => 'presentation|membres|postulants|scenarisation|emails'])]
-    #[Route('/groupeTransverse/{groupeSecondaire}/detail/{tab}', name: 'groupeTransverse.detail.tab', requirements: ['tab' => 'presentation|membres|postulants|scenarisation|emails'])]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/detail/{tab}', name: 'groupeSecondaire.detail.tab', requirements: [
+        'tab' => 'presentation|membres|postulants|scenarisation|emails|backgrounds|documents',
+    ])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/detail/{tab}', name: 'groupeTransverse.detail.tab', requirements: [
+        'tab' => 'presentation|membres|postulants|scenarisation|emails|backgrounds|documents',
+    ])]
     public function detailAction(
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
@@ -400,6 +406,12 @@ class GroupeSecondaireController extends AbstractController
                     ? $repository->findInscriptions($gn, array_map(static fn (Postulant $postulant): int => (int) $postulant->getPersonnage()->getId(), $postulants))
                     : [];
                 break;
+            case 'backgrounds':
+                $context['backgrounds'] = $this->getBackgroundsVisibles($groupeSecondaire, $repository);
+                break;
+            case 'documents':
+                $context['documents'] = $groupeSecondaire->getDocuments();
+                break;
             case 'scenarisation':
                 $context['intrigues'] = $repository->findIntrigues($groupeSecondaire);
                 break;
@@ -440,13 +452,39 @@ class GroupeSecondaireController extends AbstractController
     }
 
     /**
+     * Backgrounds du groupe que l'utilisateur courant peut lire, selon leur niveau de visibilité.
+     *
+     * @return list<SecondaryGroupBackground>
+     */
+    private function getBackgroundsVisibles(SecondaryGroup $groupeSecondaire, SecondaryGroupRepository $repository): array
+    {
+        $personnage = $this->getPersonnage();
+        $isResponsable = null !== $personnage && $personnage->getId() === $groupeSecondaire->getResponsable()?->getId();
+        $isMembre = null !== $personnage && ($isResponsable || $repository->hasMembre($groupeSecondaire, $personnage));
+        $isScenariste = $this->isGranted(Role::SCENARISTE->value);
+        $user = $this->getUser();
+
+        return array_values(
+            $groupeSecondaire
+                ->getBackgrounds()
+                ->filter(static fn (SecondaryGroupBackground $background): bool => $background->isVisibleFor($isScenariste, $isMembre, $isResponsable, $user instanceof User ? $user : null))
+                ->toArray(),
+        );
+    }
+
+    /**
      * Onglets accessibles à l'utilisateur courant (clé => libellé).
      *
      * @return array<string, string>
      */
     private function getDetailTabs(): array
     {
-        $tabs = ['presentation' => 'Présentation', 'membres' => 'Membres'];
+        $tabs = ['presentation' => 'Présentation', 'membres' => 'Membres', 'backgrounds' => 'Background'];
+
+        // Documents internes : réservés aux membres, à la scénarisation et aux administrateurs.
+        if ($this->can(self::IS_MEMBRE) || $this->can(self::IS_ADMIN) || $this->isGranted(Role::SCENARISTE->value)) {
+            $tabs['documents'] = 'Documents';
+        }
 
         if ($this->can(self::CAN_MANAGE) || $this->can(self::CAN_READ_SECRET)) {
             $tabs['postulants'] = 'Postulants';
@@ -994,6 +1032,10 @@ class GroupeSecondaireController extends AbstractController
                 $entityManager->flush();
                 $this->addFlash('success', 'Le groupe transverse a été mis à jour.');
             } elseif ($form->get('delete') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('delete')->isClicked()) {
+                \assert($groupeSecondaire instanceof SecondaryGroup);
+                foreach ($groupeSecondaire->getBackgrounds() as $background) {
+                    $entityManager->remove($background);
+                }
                 $entityManager->remove($groupeSecondaire);
                 $entityManager->flush();
                 $this->addFlash('success', 'Le groupe transverse a été supprimé.');

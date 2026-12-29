@@ -87,11 +87,58 @@ abstract class BaseSecondaryGroup
     #[Column(name: 'discord_ignore', options: ['default' => false])]
     private bool $discordIgnore = false;
 
+    /** @var Collection<int, SecondaryGroupBackground> */
+    #[OneToMany(mappedBy: 'secondaryGroup', targetEntity: SecondaryGroupBackground::class)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    protected Collection $backgrounds;
+
+    /** @var Collection<int, Document> */
+    #[ORM\ManyToMany(targetEntity: Document::class, inversedBy: 'secondaryGroups')]
+    #[ORM\JoinTable(name: 'secondary_group_has_document')]
+    #[ORM\JoinColumn(name: 'secondary_group_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'document_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\OrderBy(['code' => 'ASC'])]
+    protected Collection $documents;
+
     public function __construct()
     {
         $this->intrigueHasGroupeSecondaires = new ArrayCollection();
         $this->membres = new ArrayCollection();
         $this->postulants = new ArrayCollection();
+        $this->backgrounds = new ArrayCollection();
+        $this->documents = new ArrayCollection();
+    }
+
+    /**
+     * @return Collection<int, SecondaryGroupBackground>
+     */
+    public function getBackgrounds(): Collection
+    {
+        return $this->backgrounds;
+    }
+
+    /**
+     * @return Collection<int, Document>
+     */
+    public function getDocuments(): Collection
+    {
+        return $this->documents;
+    }
+
+    public function addDocument(Document $document): static
+    {
+        if (!$this->documents->contains($document)) {
+            $this->documents->add($document);
+        }
+
+        return $this;
+    }
+
+    public function removeDocument(Document $document): static
+    {
+        $this->documents->removeElement($document);
+
+        return $this;
     }
 
     /**

@@ -77,6 +77,10 @@ abstract class BaseDocument
     #[ORM\ManyToMany(targetEntity: Groupe::class, mappedBy: 'documents')]
     protected Collection $groupes;
 
+    /** @var Collection<int, SecondaryGroup> */
+    #[ORM\ManyToMany(targetEntity: SecondaryGroup::class, mappedBy: 'documents')]
+    protected Collection $secondaryGroups;
+
     /** @var Collection<int, Lieu> */
     #[ORM\ManyToMany(targetEntity: Lieu::class, mappedBy: 'documents')]
     protected Collection $lieus;
@@ -94,6 +98,7 @@ abstract class BaseDocument
     {
         $this->langues = new ArrayCollection();
         $this->groupes = new ArrayCollection();
+        $this->secondaryGroups = new ArrayCollection();
         $this->lieus = new ArrayCollection();
         $this->personnages = new ArrayCollection();
     }
