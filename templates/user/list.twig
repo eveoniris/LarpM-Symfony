@@ -8,6 +8,54 @@
         {'name' : 'Liste des utilisateurs' }
     ]} %}
 
+    {% if app.user is null or app.user.uiBeta %}
+    {# Panneau de liste (interface bêta) : titre et action dans l'en-tête, filtres dans le corps. #}
+    {% set _canFilterRole = is_granted('ROLE_ADMIN') or is_granted('ROLE_GESTION') %}
+    {# conserve tri et limite au changement de filtre ; la page et la recherche sont renvoyées par le formulaire #}
+    {% set _keep = {} %}
+    {% for name, value in app.request.query.all %}
+        {% if value is not iterable and name not in ['page', 'search', 'q', 'searchType', 't'] and (name != 'role_filter' or not _canFilterRole) %}
+            {% set _keep = _keep|merge({(name): value}) %}
+        {% endif %}
+    {% endfor %}
+    {% set _roleChoices = {} %}
+    {% for role in roles %}
+        {% set _roleChoices = _roleChoices|merge({(role.value): role.value}) %}
+    {% endfor %}
+    <section class="lm-card lm-list-panel" data-role="admin" aria-labelledby="user-list-title">
+        <div class="lm-card-head">
+            <div class="lm-list-panel-heading">
+                <h2 class="lm-card-title" id="user-list-title"><i class="fa fa-key lm-ico" aria-hidden="true"></i> Liste des utilisateurs</h2>
+                <span class="lm-list-panel-count">{{ paginator.count }} compte{{ paginator.count > 1 ? 's' }}</span>
+            </div>
+            <a class="lm-btn lm-btn--primary" title="Ajouter un utilisateur" href="{{ path('user.new') }}"><i class="fa fa-plus" aria-hidden="true"></i> Ajouter</a>
+        </div>
+        <div class="lm-card-body">
+            {% include '_partials/formListSearch.twig' with {
+                'actionPath': path('user.list'),
+                'hiddenParams': _keep,
+                'searchSecondary': true,
+                'extraFilters': _canFilterRole ? [{'name': 'role_filter', 'label': 'Rôle', 'value': role_filter, 'choices': _roleChoices}] : []
+            } %}
+        </div>
+    </section>
+
+    {% if is_granted('ROLE_ADMIN') %}
+    <details class="lm-card lm-list-panel" data-role="admin">
+        <summary class="lm-card-head">
+            <span class="lm-card-title"><i class="fa fa-key lm-ico" aria-hidden="true"></i> Exports CSV emails par rôle</span>
+            <i class="fa fa-chevron-down lm-list-panel-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="lm-card-body lm-list-panel-actions">
+            {% for role in roles %}
+                {% if role.value != 'ROLE_USER' %}
+                    <a class="lm-btn lm-btn--sm" href="{{ path('user.emails.role', {'role': role.value}) }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ role.value|replace({'ROLE_': ''}) }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </details>
+    {% endif %}
+    {% else %}
     <div class="card card-body mb-3" data-role="admin">
 
         <div class="header">
@@ -78,6 +126,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
     {% endif %}
 
     {% include '_partials/pagination.html.twig' %}
