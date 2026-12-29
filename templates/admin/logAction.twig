@@ -10,34 +10,57 @@
         ]
     } %}
 
-    <div class="card card-body mb-3" data-role="admin">
+    {% if app.user is null or app.user.uiBeta %}
+        {# En bêta, le type d'action est un filtre du formulaire de recherche : pas de hiddenParams, sinon le paramètre serait en double. #}
+        {% set typeChoices = {} %}
+        {% for type in typesAction %}
+            {% set typeChoices = typeChoices|merge({(type): type}) %}
+        {% endfor %}
+        <section class="lm-card lm-list-panel" data-role="admin" aria-labelledby="log-action-title">
+            <div class="lm-card-head">
+                <div class="lm-list-panel-heading">
+                    <h2 class="lm-card-title" id="log-action-title"><i class="fa fa-key lm-ico" aria-hidden="true"></i> Liste des actions sur le larpmanager</h2>
+                    <span class="lm-list-panel-count">{{ paginator.count }} action{{ paginator.count > 1 ? 's' }}</span>
+                </div>
+            </div>
+            <div class="lm-card-body">
+                {% include '_partials/formListSearch.twig' with
+                    {
+                        'actionPath' : path('admin.action.logs'),
+                        'extraFilters' : [{'name': 'typeAction', 'label': "Type d'action", 'value': typeAction, 'choices': typeChoices}]
+                    } %}
+            </div>
+        </section>
+    {% else %}
+        <div class="card card-body mb-3" data-role="admin">
 
-        <div class="header">
-            <h5>Liste des actions sur le larpmanager</h5>
+            <div class="header">
+                <h5>Liste des actions sur le larpmanager</h5>
+            </div>
+
+            {# Le filtre par type d'action est un second formulaire GET : il reporte la recherche en cours, et inversement via hiddenParams. #}
+            {% include '_partials/formListSearch.twig' with
+                {
+                    'actionPath' : path('admin.action.logs'),
+                    'hiddenParams' : typeAction != '' ? {'typeAction': typeAction} : {}
+                } %}
+
+            <form method="get" action="{{ path('admin.action.logs') }}" class="d-flex justify-content-center align-items-center gap-2 mt-2" data-turbo="false">
+                {% if pagerService.searchValue %}
+                    <input type="hidden" name="q" value="{{ pagerService.searchValue }}">
+                    <input type="hidden" name="t" value="{{ pagerService.searchType }}">
+                {% endif %}
+                <label for="typeAction" class="mb-0">Type d'action</label>
+                <select id="typeAction" name="typeAction" class="form-select w-auto" onchange="this.form.submit()">
+                    <option value="">Tous les types</option>
+                    {% for type in typesAction %}
+                        <option value="{{ type }}"{% if type == typeAction %} selected{% endif %}>{{ type }}</option>
+                    {% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-secondary">Filtrer</button></noscript>
+            </form>
         </div>
-
-        {# Le filtre par type d'action est un second formulaire GET : il reporte la recherche en cours, et inversement via hiddenParams. #}
-        {% include '_partials/formListSearch.twig' with
-            {
-                'actionPath' : path('admin.action.logs'),
-                'hiddenParams' : typeAction != '' ? {'typeAction': typeAction} : {}
-            } %}
-
-        <form method="get" action="{{ path('admin.action.logs') }}" class="d-flex justify-content-center align-items-center gap-2 mt-2" data-turbo="false">
-            {% if pagerService.searchValue %}
-                <input type="hidden" name="q" value="{{ pagerService.searchValue }}">
-                <input type="hidden" name="t" value="{{ pagerService.searchType }}">
-            {% endif %}
-            <label for="typeAction" class="mb-0">Type d'action</label>
-            <select id="typeAction" name="typeAction" class="form-select w-auto" onchange="this.form.submit()">
-                <option value="">Tous les types</option>
-                {% for type in typesAction %}
-                    <option value="{{ type }}"{% if type == typeAction %} selected{% endif %}>{{ type }}</option>
-                {% endfor %}
-            </select>
-            <noscript><button type="submit" class="btn btn-secondary">Filtrer</button></noscript>
-        </form>
-    </div>
+    {% endif %}
 
     {% include '_partials/pagination.html.twig' %}
 
