@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Territoire;
 
 use App\Entity\CarteSymbole;
 use App\Entity\Construction;
+use App\Entity\Fleuve;
 use App\Entity\Rarete;
 use App\Entity\Ressource;
 use App\Entity\Territoire;
@@ -62,7 +63,7 @@ class MagnaCartaTest extends WebTestCase
     public static function rolesLecture(): iterable
     {
         yield 'joueur' => ['ROLE_USER', false];
-        yield 'scénariste' => ['ROLE_SCENARISTE', false];
+        yield 'scénariste' => ['ROLE_SCENARISTE', true];
         yield 'orga' => ['ROLE_ORGA', false];
         yield 'admin' => ['ROLE_ADMIN', true];
         yield 'cartographe' => ['ROLE_CARTOGRAPHE', true];
@@ -73,7 +74,7 @@ class MagnaCartaTest extends WebTestCase
     {
         $this->connecter($role);
 
-        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles', '/world/magna-carta/zones'] as $page) {
+        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles', '/world/magna-carta/zones', '/world/magna-carta/fleuves'] as $page) {
             $this->client->request('GET', $page);
             static::assertSame($autorise, $this->client->getResponse()->isSuccessful(), $page);
         }
@@ -84,14 +85,40 @@ class MagnaCartaTest extends WebTestCase
         static::assertSame('0', $crawler->filter('#map')->attr('data-magna'));
     }
 
-    public function testLeModeEditionEstProposeAuSeulCartographe(): void
+    public function testLeModeEditionSuitLesDroits(): void
     {
-        foreach (['ROLE_ADMIN' => 0, 'ROLE_CARTOGRAPHE' => 1] as $role => $nombre) {
+        // Le cartographe édite les deux cartes, le scénariste (et l'admin, qui en hérite) les seuls navires de la Magna Carta
+        foreach (['ROLE_SCENARISTE' => [0, 1], 'ROLE_ADMIN' => [0, 1], 'ROLE_CARTOGRAPHE' => [1, 1]] as $role => [$monde, $magna]) {
             $this->connecter($role);
-            foreach (['/world', '/magna-carta'] as $page) {
-                static::assertCount($nombre, $this->client->request('GET', $page)->filter('#mode-edition'), $role . ' ' . $page);
-            }
+            static::assertCount($monde, $this->client->request('GET', '/world')->filter('#mode-edition'), $role);
+            $page = $this->client->request('GET', '/magna-carta');
+            static::assertCount($magna, $page->filter('#mode-edition'), $role);
+            static::assertSame('ROLE_CARTOGRAPHE' === $role, null !== $page->filter('#map')->attr('data-jeton'), $role);
+            static::assertSame('ROLE_CARTOGRAPHE' !== $role, null !== $page->filter('#map')->attr('data-jeton-navires'), $role);
         }
+    }
+
+    public function testSeulUnCartographeModifieUnFleuve(): void
+    {
+        $fleuve = new Fleuve('Fleuve de test', self::FLECHE);
+        $this->em()->persist($fleuve);
+        $this->em()->persist(new Fleuve('Autre fleuve de test', self::FLECHE));
+        $this->em()->flush();
+        $adresse = '/world/magna-carta/fleuves/' . $fleuve->getId();
+
+        $this->connecter('ROLE_SCENARISTE');
+        $this->client->request('POST', $adresse, ['nom' => 'Pirate', '_token' => $this->jetonCarte($this->client)]);
+        static::assertFalse($this->client->getResponse()->isSuccessful());
+
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+        foreach ([['nom' => ' '], ['nom' => 'Autre fleuve de test'], ['geojson' => self::ZONE]] as $champs) {
+            $this->client->request('POST', $adresse, [...$champs, '_token' => $jeton]);
+            static::assertResponseStatusCodeSame(400);
+        }
+        $trace = str_replace('[12,-22]', replace: '[13,-23]', subject: self::FLECHE);
+        $this->client->request('POST', $adresse, ['nom' => 'Styx', 'geojson' => $trace, '_token' => $jeton]);
+        static::assertSame(['id' => $fleuve->getId(), 'nom' => 'Styx', 'geojson' => $trace], $this->reponse());
     }
 
     public function testCarteDuMondeEtItineraireOuvertsSansCompte(): void

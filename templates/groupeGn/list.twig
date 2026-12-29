@@ -107,6 +107,8 @@
 					</div>
 				</div>
 
+				{% include 'groupe/fragment/navires.twig' with {'session': groupeGn, 'navires': navires[groupeGn.id]|default([]), 'retour': 'liste'} %}
+
 				<hr/>
 
 				<h6>Participants ({{ groupeGn.participants|length }})</h6>

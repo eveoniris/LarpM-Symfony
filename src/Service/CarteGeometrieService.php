@@ -38,6 +38,73 @@ class CarteGeometrieService
         };
     }
 
+    /**
+     * Distance entre un point et un tracé, en unités de carte. 0 à l'intérieur d'un polygone.
+     *
+     * Les deux GeoJSON doivent avoir été validés par estValide.
+     */
+    public function distance(string $point, string $trace): float
+    {
+        /** @var array{geometry: array{coordinates: array{float, float}}} $feature */
+        $feature = json_decode($point, associative: true, flags: \JSON_THROW_ON_ERROR);
+        [$x, $y] = $feature['geometry']['coordinates'];
+        /** @var array{geometry: array{type: string, coordinates: array<array-key, mixed>}} $feature */
+        $feature = json_decode($trace, associative: true, flags: \JSON_THROW_ON_ERROR);
+        $coordonnees = $feature['geometry']['coordinates'];
+
+        $polygones = match ($feature['geometry']['type']) {
+            'LineString' => [[$coordonnees]],
+            'Polygon' => [$coordonnees],
+            'MultiPolygon' => $coordonnees,
+            default => [],
+        };
+        $distance = \INF;
+        /** @var list<list<array{float, float}>> $lignes */
+        foreach ($polygones as $lignes) {
+            if ('LineString' !== $feature['geometry']['type'] && $this->estDedans($x, $y, $lignes)) {
+                return 0.0;
+            }
+            foreach ($lignes as $ligne) {
+                $distance = min($distance, $this->distanceLigne($x, $y, $ligne));
+            }
+        }
+
+        return $distance;
+    }
+
+    /** @param list<list<array{float, float}>> $anneaux contour puis trous */
+    private function estDedans(float $x, float $y, array $anneaux): bool
+    {
+        $dedans = false;
+        foreach ($anneaux as $anneau) {
+            for ($i = 1, $nombre = \count($anneau); $i < $nombre; ++$i) {
+                [$xa, $ya] = $anneau[$i - 1];
+                [$xb, $yb] = $anneau[$i];
+                if ($ya > $y !== $yb > $y && $x < ($xa + ((($xb - $xa) * ($y - $ya)) / ($yb - $ya)))) {
+                    $dedans = !$dedans;
+                }
+            }
+        }
+
+        return $dedans;
+    }
+
+    /** @param list<array{float, float}> $ligne */
+    private function distanceLigne(float $x, float $y, array $ligne): float
+    {
+        $distance = \INF;
+        for ($i = 1, $nombre = \count($ligne); $i < $nombre; ++$i) {
+            [$xa, $ya] = $ligne[$i - 1];
+            $dx = $ligne[$i][0] - $xa;
+            $dy = $ligne[$i][1] - $ya;
+            $longueur = $dx ** 2 + $dy ** 2;
+            $t = $longueur > 0 ? max(0.0, min(1.0, ((($x - $xa) * $dx) + (($y - $ya) * $dy)) / $longueur)) : 0.0;
+            $distance = min($distance, hypot($x - $xa - ($t * $dx), $y - $ya - ($t * $dy)));
+        }
+
+        return $distance;
+    }
+
     private function estPolygone(mixed $anneaux): bool
     {
         return \is_array($anneaux) && [] !== $anneaux && array_all($anneaux, fn (mixed $anneau): bool => $this->estLigne($anneau, 4) && array_first($anneau) === array_last($anneau));
