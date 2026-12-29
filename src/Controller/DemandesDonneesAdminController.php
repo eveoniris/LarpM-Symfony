@@ -20,6 +20,7 @@ use App\Service\Rgpd\DemandeDonneesService;
 use App\Service\Rgpd\LienConfirmationService;
 use App\Service\Rgpd\ResultatTraitement;
 use App\Service\Rgpd\TraitementDemandesService;
+use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -145,6 +146,7 @@ final class DemandesDonneesAdminController extends AbstractController
             'rapport' => $demande->getRapport(),
             'enRetard' => !$demande->getStatut()->estTerminee() && $demande->getEcheanceLe() < $now,
             'peutRelancer' => $this->peutRelancer($demande),
+            'peutValiderSansReponse' => $demande->peutEtreValideeSansReponse($now),
             'peutTraiter' => in_array($demande->getStatut(), [DemandeDonneesStatut::CONFIRMEE, DemandeDonneesStatut::SUSPENDUE], true),
             'peutRenvoyer' => DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION === $demande->getStatut() && $demande->getUser() instanceof User,
             'situation' => $this->situation($demande, $exports, $now),
@@ -220,6 +222,40 @@ final class DemandesDonneesAdminController extends AbstractController
         return $this->versDetail($demande);
     }
 
+    /**
+     * Lance un effacement resté sans réponse au-delà du délai. Rien n'est effacé ici : la demande passe en
+     * « confirmée » et suit le circuit habituel (rétractation de 24 h, export, héritier, participation).
+     */
+    #[Route('/admin/donnees-personnelles/{demande}/lancer-sans-reponse', name: 'admin.donnees.sans_reponse', requirements: ['demande' => Requirement::DIGITS], methods: ['POST'])]
+    public function lancerSansReponseAction(#[MapEntity] DemandeDonnees $demande, Request $request): RedirectResponse
+    {
+        $this->verifierCsrf($demande, $request);
+
+        $now = new DateTimeImmutable();
+        $personne = $demande->getUser();
+        if (!$personne instanceof User || !$demande->peutEtreValideeSansReponse($now)) {
+            $this->addFlash('error', sprintf('La demande %s ne peut pas être lancée : seul un effacement resté sans réponse au-delà de 48 h le peut.', $demande->getReference()));
+
+            return $this->versDetail($demande);
+        }
+
+        // La personne est prévenue d'abord : sans ce mail, elle ne pourrait pas annuler à temps.
+        try {
+            $this->mailer->envoyerLancementSansReponse($personne, $demande, $now->add(new DateInterval(DemandeDonnees::DELAI_RETRACTATION)));
+        } catch (\Throwable) {
+            $this->addFlash('error', sprintf('Le mail d\'information de %s n\'a pas pu être envoyé : l\'effacement n\'est pas lancé, réessayez plus tard.', $demande->getReference()));
+
+            return $this->versDetail($demande);
+        }
+
+        $demande->validerSansReponse($now);
+        $this->entityManager->flush();
+        $this->journaliser($demande, 'lancement_sans_reponse');
+        $this->addFlash('success', sprintf('Effacement %s lancé faute de réponse : la personne est prévenue et peut annuler pendant 24 h.', $demande->getReference()));
+
+        return $this->versDetail($demande);
+    }
+
     /** Renvoie le lien de confirmation à la personne : l'administration ne confirme jamais à sa place. */
     #[Route('/admin/donnees-personnelles/{demande}/renvoyer-confirmation', name: 'admin.donnees.renvoyer', requirements: ['demande' => Requirement::DIGITS], methods: ['POST'])]
     public function renvoyerConfirmationAction(#[MapEntity] DemandeDonnees $demande, Request $request): RedirectResponse
@@ -270,8 +306,13 @@ final class DemandesDonneesAdminController extends AbstractController
         $blocage = $demande->getPerimetre()['blocage'] ?? null;
 
         return match (true) {
+            DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION === $statut && $demande->peutEtreValideeSansReponse($now) => [
+                'texte' => 'Sans réponse au mail de confirmation depuis la date indiquée. Vous pouvez renvoyer le lien, ou lancer l\'effacement : il sera exécutable 24 h plus tard et la personne pourra encore l\'annuler.',
+                'qui' => 'Administration ou personne concernée',
+                'date' => $demande->getFinDelaiConfirmation(),
+            ],
             DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION === $statut => [
-                'texte' => 'La personne n\'a pas encore confirmé sa demande avec le lien reçu par e-mail (valable 48 h, connexion avec son compte obligatoire). Rien ne peut être exécuté avant, et l\'administration ne peut pas confirmer à sa place. Si le lien a expiré ou n\'est pas arrivé, renvoyez-le ; la personne peut aussi le faire depuis « Mes données ».',
+                'texte' => 'La personne n\'a pas encore confirmé sa demande avec le lien reçu par e-mail (valable 48 h, connexion avec son compte obligatoire). Rien ne peut être exécuté avant, et l\'administration ne peut pas confirmer à sa place. Si le lien a expiré ou n\'est pas arrivé, renvoyez-le ; la personne peut aussi le faire depuis « Mes données ». Seule exception : un effacement resté sans réponse, que l\'administration pourra lancer 48 h après le dernier envoi du mail : si ce délai est dépassé et qu\'aucun bouton de lancement n\'apparaît, aucun envoi n\'est enregistré, renvoyez d\'abord le mail.',
                 'qui' => 'La personne concernée',
                 'date' => $demande->getDemandeeLe(),
             ],
@@ -301,7 +342,9 @@ final class DemandesDonneesAdminController extends AbstractController
                 'date' => $demande->getConfirmeeLe(),
             ],
             !$demande->peutEtreExecutee($now) => [
-                'texte' => 'Confirmée : délai de rétractation de 24 h en cours, la personne peut encore annuler. Exécution possible à partir de la date indiquée.',
+                'texte' =>
+                    ($demande->estValideeSansReponse() ? 'Lancée par l\'administration faute de réponse' : 'Confirmée')
+                        . ' : délai de rétractation de 24 h en cours, la personne peut encore annuler. Exécution possible à partir de la date indiquée.',
                 'qui' => 'Traitement quotidien',
                 'date' => $demande->getExecutableApres(),
             ],

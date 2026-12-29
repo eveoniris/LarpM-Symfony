@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\DemandeDonneesStatut;
 use DateInterval;
 use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -16,17 +17,19 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * Lien signé de confirmation d'une demande de données, envoyé à la personne concernée.
  *
  * Seule la personne confirme sa demande : le lien part toujours à l'adresse de connexion du compte, y compris
- * quand l'administration demande un renvoi, et il exige d'être connecté avec ce compte.
+ * quand l'administration demande un renvoi, et il exige d'être connecté avec ce compte. Sans réponse au-delà de
+ * sa validité, l'administration peut lancer un effacement (DemandeDonnees::validerSansReponse).
  */
 final readonly class LienConfirmationService
 {
     /** Validité du lien de confirmation envoyé par mail. */
-    public const string VALIDITE = 'PT48H';
+    public const string VALIDITE = DemandeDonnees::DELAI_CONFIRMATION;
 
     public function __construct(
         private UriSigner $uriSigner,
         private UrlGeneratorInterface $router,
         private DemandeDonneesMailer $mailer,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -45,9 +48,12 @@ final readonly class LienConfirmationService
             throw new \LogicException(sprintf('La demande %s n\'attend pas de confirmation.', $demande->getReference()));
         }
 
-        $expire = ($now ?? new DateTimeImmutable())->add(new DateInterval(self::VALIDITE));
+        $now ??= new DateTimeImmutable();
+        $expire = $now->add(new DateInterval(self::VALIDITE));
         $url = $this->uriSigner->sign($this->router->generate('mes_donnees.confirmer', ['id' => $demande->getId()], UrlGeneratorInterface::ABSOLUTE_URL), $expire);
         $this->mailer->envoyerConfirmation($user, $demande, $url, $expire);
+        $demande->noterEnvoiConfirmation($now);
+        $this->entityManager->flush();
 
         return $expire;
     }

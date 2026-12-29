@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Entity;
 
 use App\Entity\DemandeDonnees;
+use App\Entity\User;
 use App\Enum\DemandeDonneesStatut;
 use App\Enum\DemandeDonneesType;
 use DateTimeImmutable;
@@ -98,5 +99,34 @@ final class DemandeDonneesTest extends TestCase
         self::assertFalse(DemandeDonneesType::EXPORT->efface());
         self::assertTrue(DemandeDonneesStatut::ANNULEE->estTerminee());
         self::assertFalse(DemandeDonneesStatut::SUSPENDUE->estTerminee());
+    }
+
+    public function testSansReponseSeulementApresLeDelaiDuDernierEnvoi(): void
+    {
+        $demande = new DemandeDonnees(DemandeDonneesType::EFFACEMENT_TOTAL, str_repeat('a', 64), new User(), new DateTimeImmutable('2026-12-15 10:00:00'));
+
+        // Aucun envoi enregistré : rien à lancer, même longtemps après la demande.
+        static::assertFalse($demande->peutEtreValideeSansReponse(new DateTimeImmutable('2026-12-30 10:00:00')));
+
+        $demande->noterEnvoiConfirmation(new DateTimeImmutable('2026-12-20 10:00:00'));
+
+        static::assertFalse($demande->peutEtreValideeSansReponse(new DateTimeImmutable('2026-12-21 10:00:00')));
+        static::assertFalse($demande->peutEtreValideeSansReponse(new DateTimeImmutable('2026-12-22 10:00:00')));
+        static::assertTrue($demande->peutEtreValideeSansReponse(new DateTimeImmutable('2026-12-22 10:00:01')));
+    }
+
+    public function testSansReponseRefuseeSansCompteOuHorsEffacement(): void
+    {
+        $now = new DateTimeImmutable('2026-12-30 10:00:00');
+
+        static::assertFalse($this->demande()->peutEtreValideeSansReponse($now));
+        foreach ([DemandeDonneesType::EXPORT, DemandeDonneesType::DESACTIVATION, DemandeDonneesType::INACTIVITE] as $type) {
+            $demande = new DemandeDonnees($type, str_repeat('a', 64), new User(), new DateTimeImmutable('2026-12-15 10:00:00'));
+            $demande->noterEnvoiConfirmation(new DateTimeImmutable('2026-12-15 10:00:00'));
+            static::assertFalse($demande->peutEtreValideeSansReponse($now));
+        }
+
+        $this->expectException(LogicException::class);
+        $this->demande()->validerSansReponse($now);
     }
 }

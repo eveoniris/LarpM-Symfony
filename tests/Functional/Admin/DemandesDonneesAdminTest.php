@@ -341,4 +341,109 @@ class DemandesDonneesAdminTest extends WebTestCase
         static::assertResponseStatusCodeSame(403);
         static::assertSame(DemandeDonneesStatut::CONFIRMEE, $this->recharger($demande)->getStatut());
     }
+
+    /** Demande dont le dernier mail de confirmation est resté sans réponse au-delà du délai. */
+    private function sansReponse(DemandeDonneesType $type = DemandeDonneesType::EFFACEMENT_PARTIEL): DemandeDonnees
+    {
+        $demande = $this->demande($type);
+        $demande->noterEnvoiConfirmation(new DateTimeImmutable('-3 days'));
+        $this->em()->flush();
+
+        return $demande;
+    }
+
+    private function lancerSansReponse(DemandeDonnees $demande, ?string $jeton = null): void
+    {
+        $this->client->request('POST', '/admin/donnees-personnelles/' . $demande->getId() . '/lancer-sans-reponse', ['_token' => $jeton ?? $this->jetonCsrf($demande)]);
+    }
+
+    public function testLancerSansReponsePrevientEtLaisseLaRetractation(): void
+    {
+        $demande = $this->sansReponse(DemandeDonneesType::EFFACEMENT_TOTAL);
+        $email = self::nonNull($demande->getUser())->getEmail();
+        $this->connecter();
+
+        $this->lancerSansReponse($demande);
+
+        static::assertResponseRedirects('/admin/donnees-personnelles/' . $demande->getId());
+        $demande = $this->recharger($demande);
+        static::assertSame(DemandeDonneesStatut::CONFIRMEE, $demande->getStatut());
+        static::assertTrue($demande->estValideeSansReponse());
+        static::assertFalse($demande->peutEtreExecutee(new DateTimeImmutable('+23 hours')));
+        static::assertTrue($demande->peutEtreExecutee(new DateTimeImmutable('+25 hours')));
+
+        $mail = $this->getMailerMessage(0);
+        static::assertInstanceOf(\Symfony\Component\Mime\Email::class, $mail);
+        static::assertSame($email, $mail->getTo()[0]->getAddress());
+        static::assertStringContainsString('Mes données', (string) $mail->getTextBody());
+        $logs = $this->em()->getRepository(LogAction::class)->findBy(['type' => LogActionType::DEMANDE_DONNEES->value]);
+        static::assertCount(1, $logs);
+    }
+
+    public function testLancerSansReponseRefuseApresUnRenvoiRecent(): void
+    {
+        $demande = $this->demande();
+        $demande->noterEnvoiConfirmation(new DateTimeImmutable('-1 hour'));
+        $this->em()->flush();
+        $this->connecter();
+
+        $this->lancerSansReponse($demande);
+
+        static::assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->recharger($demande)->getStatut());
+        static::assertEmailCount(0);
+    }
+
+    public function testLancerSansReponseRefuseUnExport(): void
+    {
+        $demande = $this->sansReponse(DemandeDonneesType::EXPORT);
+        $this->connecter();
+
+        $this->lancerSansReponse($demande);
+
+        static::assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->recharger($demande)->getStatut());
+        static::assertEmailCount(0);
+    }
+
+    public function testLancerSansReponseRefuseSansEnvoiEnregistre(): void
+    {
+        $demande = $this->demande();
+        $this->connecter();
+
+        $this->lancerSansReponse($demande);
+
+        static::assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->recharger($demande)->getStatut());
+        static::assertEmailCount(0);
+    }
+
+    public function testLancerSansReponseCsrfInvalideRejete(): void
+    {
+        $demande = $this->sansReponse();
+        $this->connecter();
+
+        $this->lancerSansReponse($demande, $this->jetonInvalide());
+
+        static::assertResponseStatusCodeSame(403);
+        static::assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->recharger($demande)->getStatut());
+    }
+
+    public function testBoutonSansReponseAffiche(): void
+    {
+        $demande = $this->sansReponse();
+        $this->connecter();
+
+        $this->client->request('GET', '/admin/donnees-personnelles/' . $demande->getId());
+
+        static::assertSelectorExists('form[action$="/lancer-sans-reponse"]');
+    }
+
+    public function testNonAdminNePeutPasLancerSansReponse(): void
+    {
+        $demande = $this->demande();
+        $this->client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_SCENARISTE']]));
+
+        $this->lancerSansReponse($demande, $this->jetonInvalide());
+
+        static::assertResponseRedirects('/access_denied');
+        static::assertSame(DemandeDonneesStatut::EN_ATTENTE_CONFIRMATION, $this->recharger($demande)->getStatut());
+    }
 }

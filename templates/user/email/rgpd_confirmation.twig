@@ -17,8 +17,13 @@
 {% if efface %}
     Après confirmation, vous disposez de 24 heures pour changer d'avis : l'effacement n'est exécuté qu'à l'issue de ce délai, et vous pouvez annuler la demande depuis la page « Mes données ».
 {% endif %}
-    Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera fait.
+{% if efface %}
+    Sans réponse de votre part au-delà de ce délai, l'administration peut lancer elle-même l'effacement : vous en serez prévenu par mail.
 
+    Si vous n'êtes pas à l'origine de cette demande, ne l'ignorez pas : annulez-la depuis la page « Mes données » et changez votre mot de passe.
+{% else %}
+    Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera fait.
+{% endif %}
     Une question : {{ contact }}
 
 {%- endautoescape -%}{%- endblock -%}
@@ -42,7 +47,13 @@
 
     <hr style="margin-top: 30px;"/>
     <p style="font-size: 13px;">
-        Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera fait.
+        {% if efface %}
+            Sans réponse de votre part au-delà de ce délai, l'administration peut lancer elle-même l'effacement : vous en serez prévenu par mail.
+            <br/>
+            Si vous n'êtes pas à l'origine de cette demande, ne l'ignorez pas : annulez-la depuis la page « Mes données » et changez votre mot de passe.
+        {% else %}
+            Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera fait.
+        {% endif %}
         <br/>
         Une question : <a href="mailto:{{ contact }}">{{ contact }}</a>
     </p>
