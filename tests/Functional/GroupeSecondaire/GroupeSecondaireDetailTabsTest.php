@@ -30,7 +30,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
 {
     use NonNull;
 
-    private const TABS = ['presentation', 'membres', 'postulants', 'scenarisation', 'emails'];
+    private const TABS = ['presentation', 'membres', 'backgrounds', 'documents', 'postulants', 'scenarisation', 'emails'];
 
     private KernelBrowser $client;
     private EntityManagerInterface $em;
