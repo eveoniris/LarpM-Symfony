@@ -10,17 +10,31 @@
         ]
     } %}
 
-    <div class="card card-body mb-3" data-role="admin">
+    {% if app.user is null or app.user.uiBeta %}
+        <section class="lm-card lm-list-panel" data-role="admin" aria-labelledby="xp-gain-title">
+            <div class="lm-card-head">
+                <div class="lm-list-panel-heading">
+                    <h2 class="lm-card-title" id="xp-gain-title"><i class="fa fa-key lm-ico" aria-hidden="true"></i> Liste des gains de points XP</h2>
+                    <span class="lm-list-panel-count">{{ paginator.count }} gain{{ paginator.count > 1 ? 's' }}</span>
+                </div>
+            </div>
+            <div class="lm-card-body">
+                {% include '_partials/formListSearch.twig' with {'actionPath' : path('xp.gain')} %}
+            </div>
+        </section>
+    {% else %}
+        <div class="card card-body mb-3" data-role="admin">
 
-        <div class="header">
-            <h5>Liste des gains de points XP</h5>
+            <div class="header">
+                <h5>Liste des gains de points XP</h5>
+            </div>
+
+            {% include '_partials/formListSearch.twig' with
+                {
+                    'actionPath' : path('xp.gain')
+                } %}
         </div>
-
-        {% include '_partials/formListSearch.twig' with
-            {
-                'actionPath' : path('xp.gain')
-            } %}
-    </div>
+    {% endif %}
 
     {% include '_partials/pagination.html.twig' %}
 
