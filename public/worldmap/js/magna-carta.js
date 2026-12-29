@@ -13,7 +13,8 @@ window.MagnaCarta = (function () {
 
     var carto, map, images, jeton, opus;
     var donnees = {};
-    var calqueFiefs, calqueSymboles;
+    var calqueFiefs, calqueSymboles, calqueZones;
+    var zones = [];
     var panneau = null;
     var pose = null;
     var edition = null;
@@ -174,6 +175,111 @@ window.MagnaCarta = (function () {
         }).join('');
     }
 
+    // --- Zones maritimes ---
+
+    // milieu de l'endroit le plus dégagé de la zone, pour y écrire son nom
+    function positionNom(anneaux) {
+        var transposes = anneaux.map(function (anneau) {
+            return anneau.map(function (sommet) {
+                return [sommet[1], sommet[0]];
+            });
+        });
+        var ys = transposes[0].map(function (sommet) {
+            return sommet[0];
+        });
+        var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+        var meilleur = 0, position = null;
+        for (var i = 0; i < 60; i++) {
+            var y = yMin + (i + 0.5) * (yMax - yMin) / 60;
+            traversees(anneaux, y).forEach(function (largeur) {
+                var x = (largeur[0] + largeur[1]) / 2;
+                traversees(transposes, x).forEach(function (hauteur) {
+                    if (y < hauteur[0] || y > hauteur[1]) return;
+                    // le texte est plus large que haut
+                    var place = Math.min((largeur[1] - largeur[0]) / 6, y - hauteur[0], hauteur[1] - y);
+                    if (place <= meilleur) return;
+                    meilleur = place;
+                    position = L.latLng(y, x);
+                });
+            });
+        }
+        return position;
+    }
+
+    // côtés communs à deux zones : ce sont les limites en mer, le reste suit la côte ou le bord de la carte
+    function limitesEnMer() {
+        var vus = {}, limites = [];
+        zones.forEach(function (zone) {
+            JSON.parse(zone.geojson).geometry.coordinates.forEach(function (anneau) {
+                for (var i = 1; i < anneau.length; i++) {
+                    var cle = [anneau[i - 1].join(), anneau[i].join()].sort().join(' ');
+                    if (vus[cle]) limites.push(L.GeoJSON.coordsToLatLngs([anneau[i - 1], anneau[i]]));
+                    vus[cle] = true;
+                }
+            });
+        });
+        return limites;
+    }
+
+    function dessinerZones() {
+        calqueZones.clearLayers();
+        zones.forEach(function (zone) {
+            var geometrie = JSON.parse(zone.geojson).geometry;
+            var layer = L.polygon(L.GeoJSON.coordsToLatLngs(geometrie.coordinates, 1), {
+                pane: 'magna-zones', color: '#fff', weight: 1, opacity: 0.35, fillOpacity: 0
+            });
+            layer.feature = {type: 'Feature', properties: {name: zone.nom}};
+            layer.on('click', function (evenement) {
+                if (!modeEdition || pose || edition) return;
+                L.popup().setLatLng(evenement.latlng).setContent(fenetreZone(zone, layer)).openOn(map);
+            });
+            layer.addTo(calqueZones);
+
+            var position = positionNom(geometrie.coordinates);
+            if (position) L.marker(position, {
+                interactive: false,
+                keyboard: false,
+                zIndexOffset: -1000,
+                icon: L.divIcon({className: 'mc-zone', iconSize: [0, 0], html: '<div class="mc-boite"><span>' + echapper(zone.nom) + '</span></div>'})
+            }).addTo(calqueZones);
+        });
+        L.polyline(limitesEnMer(), {
+            pane: 'magna-zones', color: '#fff', weight: 2, opacity: 0.95, dashArray: '6,5', lineCap: 'butt', interactive: false
+        }).addTo(calqueZones);
+    }
+
+    function enregistrerZone(zone, champs) {
+        return requete('world/magna-carta/zones/' + zone.id, champs).then(function (nouvelle) {
+            zone.nom = nouvelle.nom;
+            zone.geojson = nouvelle.geojson;
+        });
+    }
+
+    function fenetreZone(zone, layer) {
+        var div = document.createElement('div');
+        div.innerHTML = '<label>Nom de la zone <input type="text" maxlength="100"></label> '
+            + '<button type="button" data-action="renommer">Enregistrer</button> '
+            + '<button type="button" data-action="tracer">Modifier le tracé</button>';
+        var champ = div.querySelector('input');
+        champ.value = zone.nom;
+        div.querySelector('[data-action=renommer]').onclick = function () {
+            enregistrerZone(zone, {nom: champ.value}).then(function () {
+                map.closePopup();
+                dessinerZones();
+            }).catch(signaler);
+        };
+        div.querySelector('[data-action=tracer]').onclick = function () {
+            map.closePopup();
+            commencerEdition(layer, function (geojson) {
+                enregistrerZone(zone, {geojson: geojson}).then(function () {
+                    fermerEdition();
+                    dessinerZones();
+                }).catch(signaler);
+            });
+        };
+        return div;
+    }
+
     // --- Symboles ---
 
     function dessinerSymbole(symbole) {
@@ -328,10 +434,11 @@ window.MagnaCarta = (function () {
         })[0];
     }
 
-    function commencerEdition(layer) {
+    // enregistrer(geojson) : pour un tracé qui n'est pas celui d'un territoire
+    function commencerEdition(layer, enregistrer) {
         annulerEdition();
         arreterPose();
-        edition = {layer: layer, groupe: groupeDe(layer), origine: layer.toGeoJSON().geometry};
+        edition = {layer: layer, groupe: groupeDe(layer), enregistrer: enregistrer, origine: layer.toGeoJSON().geometry};
         layer.editing.enable();
         afficherActionsEdition();
     }
@@ -369,6 +476,10 @@ window.MagnaCarta = (function () {
 
     function enregistrerEdition() {
         var geom = {type: 'Feature', properties: {}, geometry: edition.layer.toGeoJSON().geometry};
+        if (edition.enregistrer) {
+            edition.enregistrer(JSON.stringify(geom));
+            return;
+        }
         carto.enregistrerGeom(edition.layer.feature.properties.id, JSON.stringify(geom), null, edition.groupe, fermerEdition);
     }
 
@@ -468,8 +579,12 @@ window.MagnaCarta = (function () {
             map.createPane('magna-fond').style.zIndex = 250;
             carto.layersControl.addOverlay(L.imageOverlay(images + 'fond.jpg', LIMITES_FOND, {pane: 'magna-fond'}), 'Image imprimée (LH7)');
 
+            // sous les tracés des territoires
+            map.createPane('magna-zones').style.zIndex = 350;
+            calqueZones = L.layerGroup().addTo(map);
             calqueFiefs = L.layerGroup().addTo(map);
             calqueSymboles = L.layerGroup().addTo(map);
+            carto.layersControl.addOverlay(calqueZones, 'Zones maritimes');
             carto.layersControl.addOverlay(calqueFiefs, 'Ressources et bâtiments');
             carto.layersControl.addOverlay(calqueSymboles, 'Symboles');
 
@@ -480,6 +595,10 @@ window.MagnaCarta = (function () {
             requete('world/magna-carta/territoires').then(function (territoires) {
                 donnees = territoires;
                 dessinerFiefs();
+            }).catch(signaler);
+            requete('world/magna-carta/zones').then(function (liste) {
+                zones = liste;
+                dessinerZones();
             }).catch(signaler);
             chargerSymboles();
         },
