@@ -56,10 +56,14 @@ Variables : postulant, et le contexte de la page.
         {# Décisions : alignées à droite, dans la même colonne que les actions des membres #}
         {% if canManage %}
             <div class="{{ beta ? 'lm-member-actions' : 'd-flex gap-2 align-items-center ms-auto' }}">
-                <a class="{{ ui.btn('primary', beta, true) }}"
-                   href="{{ path('groupeSecondaire.postulant.accept', {'groupeSecondaire': groupeSecondaire.id, 'postulant': postulant.id}) }}">Accepter</a>
-                <a class="{{ ui.btn('danger', beta, true) }}"
-                   href="{{ path('groupeSecondaire.postulant.remove', {'groupeSecondaire': groupeSecondaire.id, 'postulant': postulant.id}) }}">Rejeter</a>
+                <form method="post" action="{{ path('groupeSecondaire.postulant.accept', {'groupeSecondaire': groupeSecondaire.id, 'postulant': postulant.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('postulant_accept_' ~ postulant.id) }}">
+                    <button type="submit" class="{{ ui.btn('primary', beta, true) }}">Accepter</button>
+                </form>
+                <form method="post" action="{{ path('groupeSecondaire.postulant.remove', {'groupeSecondaire': groupeSecondaire.id, 'postulant': postulant.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('postulant_remove_' ~ postulant.id) }}">
+                    <button type="submit" class="{{ ui.btn('danger', beta, true) }}">Rejeter</button>
+                </form>
                 <div class="dropdown">
                     <button class="{{ ui.more_button(beta) }}" type="button" data-bs-toggle="dropdown" aria-expanded="false"
                             aria-label="Répondre, mettre en attente"><i class="fa fa-ellipsis" aria-hidden="true"></i></button>

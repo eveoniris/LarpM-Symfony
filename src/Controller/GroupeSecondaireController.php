@@ -45,15 +45,21 @@ class GroupeSecondaireController extends AbstractController
         $this->mailer = $mailer;
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeSecondaire.postulant.accept', requirements: ['postulant' => Requirement::DIGITS])]
-    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeTransverse.postulant.accept', requirements: ['postulant' => Requirement::DIGITS])]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeSecondaire.postulant.accept', requirements: ['postulant' => Requirement::DIGITS], methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeTransverse.postulant.accept', requirements: ['postulant' => Requirement::DIGITS], methods: ['POST'])]
     public function acceptPostulantAction(
+        Request $request,
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
         #[MapEntity]
         Postulant $postulant,
     ): Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
+
+        if (!$this->isCsrfTokenValid('postulant_accept_' . $postulant->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
 
         $personnage = $postulant->getPersonnage();
 
@@ -82,7 +88,7 @@ class GroupeSecondaireController extends AbstractController
             $this->addFlash('success', 'la candidature a été accepté.');
         }
 
-        return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()]);
+        return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
     protected function canManageGroup(?SecondaryGroup $secondaryGroup = null): void
@@ -796,6 +802,7 @@ class GroupeSecondaireController extends AbstractController
         Postulant $postulant,
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
 
         if (!($destinataire = $postulant->getPersonnage()->getUser())) {
             $this->addFlash('error', "le personnage n'est pas lié à un utilisateur joignable.");
@@ -849,6 +856,7 @@ class GroupeSecondaireController extends AbstractController
         Postulant $postulant,
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
 
         $form = $this->createFormBuilder($postulant)->add('envoyer', SubmitType::class, [
             'label' => 'Laisser en attente',
@@ -904,15 +912,21 @@ class GroupeSecondaireController extends AbstractController
         );
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeSecondaire.postulant.remove')]
-    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeTransverse.postulant.remove')]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeSecondaire.postulant.remove', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeTransverse.postulant.remove', methods: ['POST'])]
     public function removePostulantAction(
+        Request $request,
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
         #[MapEntity]
         Postulant $postulant,
     ): Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
+
+        if (!$this->isCsrfTokenValid('postulant_remove_' . $postulant->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
 
         $this->entityManager->remove($postulant);
         $this->entityManager->flush();
@@ -966,6 +980,13 @@ class GroupeSecondaireController extends AbstractController
         $this->addFlash('info', $message);
 
         return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
+    }
+
+    private function assertPostulantDuGroupe(SecondaryGroup $groupeSecondaire, Postulant $postulant): void
+    {
+        if ($postulant->getSecondaryGroup()?->getId() !== $groupeSecondaire->getId()) {
+            throw $this->createNotFoundException('Cette candidature ne concerne pas ce groupe.');
+        }
     }
 
     private function assertMembreDuGroupe(SecondaryGroup $groupeSecondaire, Membre $membre): void
