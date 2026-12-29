@@ -331,10 +331,10 @@ class GroupeSecondaireController extends AbstractController
     #[Route('/groupeSecondaire/{groupeSecondaire}/detail', name: 'groupeSecondaire.detail', defaults: ['tab' => self::DETAIL_TAB_DEFAULT])]
     #[Route('/groupeTransverse/{groupeSecondaire}/detail', name: 'groupeTransverse.detail', defaults: ['tab' => self::DETAIL_TAB_DEFAULT])]
     #[Route('/groupeSecondaire/{groupeSecondaire}/detail/{tab}', name: 'groupeSecondaire.detail.tab', requirements: [
-        'tab' => 'presentation|membres|postulants|scenarisation|emails|backgrounds|documents',
+        'tab' => 'presentation|membres|suivi|postulants|scenarisation|emails|backgrounds|documents',
     ])]
     #[Route('/groupeTransverse/{groupeSecondaire}/detail/{tab}', name: 'groupeTransverse.detail.tab', requirements: [
-        'tab' => 'presentation|membres|postulants|scenarisation|emails|backgrounds|documents',
+        'tab' => 'presentation|membres|suivi|postulants|scenarisation|emails|backgrounds|documents',
     ])]
     public function detailAction(
         #[MapEntity]
@@ -343,7 +343,7 @@ class GroupeSecondaireController extends AbstractController
         string $tab = self::DETAIL_TAB_DEFAULT,
     ): Response {
         // Les onglets qui listent les membres les chargent d'un coup (personnage et joueur), avant le calcul des accès.
-        if (\in_array($tab, ['membres', 'emails'], true)) {
+        if (\in_array($tab, ['membres', 'suivi', 'emails'], true)) {
             $repository->findWithMembres($groupeSecondaire->getId(), 'membres' === $tab && $groupeSecondaire->isReligion());
         }
 
@@ -374,11 +374,12 @@ class GroupeSecondaireController extends AbstractController
 
         $membresRows = [];
         $inscriptions = [];
-        $membresLoaded = 'membres' === $tab || 'emails' === $tab;
+        $membresLoaded = \in_array($tab, ['membres', 'suivi', 'emails'], true);
         if ($membresLoaded) {
             $membresRows = $canSeeMembres ? $this->buildMembresRows($groupeSecondaire) : [];
             $personnageIds = array_map(static fn (array $row): int => (int) $row['personnage']->getId(), $membresRows);
-            $inscriptions = $gn ? $repository->findInscriptions($gn, $personnageIds) : [];
+            // Le suivi par GN calcule ses propres participations.
+            $inscriptions = $gn && 'suivi' !== $tab ? $repository->findInscriptions($gn, $personnageIds) : [];
         }
 
         if ($canSeeMembres) {
@@ -405,6 +406,10 @@ class GroupeSecondaireController extends AbstractController
                 $participationsGn = $repository->findParticipationsGn(array_map(static fn (array $row): int => (int) $row['personnage']->getId(), $membresRows));
                 $context['participationsGn'] = $participationsGn['participations'];
                 $context['gnsFiltre'] = $participationsGn['gns'];
+                break;
+            case 'suivi':
+                $context['membresRows'] = $membresRows;
+                $context['suiviGns'] = $this->buildSuiviParGn($membresRows, $repository);
                 break;
             case 'postulants':
                 $postulants = $repository->findPostulants($groupeSecondaire, $groupeSecondaire->isReligion());
@@ -486,7 +491,7 @@ class GroupeSecondaireController extends AbstractController
      */
     private function getDetailTabs(): array
     {
-        $tabs = ['presentation' => 'Présentation', 'membres' => 'Membres', 'backgrounds' => 'Background'];
+        $tabs = ['presentation' => 'Présentation', 'membres' => 'Membres', 'suivi' => 'Suivi par GN', 'backgrounds' => 'Background'];
 
         // Documents internes : réservés aux membres, à la scénarisation et aux administrateurs.
         if ($this->can(self::IS_MEMBRE) || $this->can(self::IS_ADMIN) || $this->isGranted(Role::SCENARISTE->value)) {
@@ -533,6 +538,37 @@ class GroupeSecondaireController extends AbstractController
         }
 
         return $rows;
+    }
+
+    /**
+     * Pour chaque GN auquel au moins un membre actuel a participé : les membres présents et les absents.
+     * Calculé d'après les billets ; les anciens membres n'apparaissent pas.
+     *
+     * @param list<array{personnage: Personnage, membre: ?Membre, isChef: bool}> $membresRows
+     *
+     * @return list<array{id: int, label: string, presents: list<Personnage>, absents: list<Personnage>}>
+     */
+    private function buildSuiviParGn(array $membresRows, SecondaryGroupRepository $repository): array
+    {
+        $personnages = array_column($membresRows, 'personnage');
+        ['participations' => $participations, 'gns' => $gns] = $repository->findParticipationsGn(array_map(static fn (Personnage $personnage): int => (int) $personnage->getId(), $personnages));
+
+        $suivi = [];
+        foreach ($gns as $gnId => $label) {
+            $presents = [];
+            $absents = [];
+            foreach ($personnages as $personnage) {
+                if (\in_array($gnId, $participations[(int) $personnage->getId()] ?? [], true)) {
+                    $presents[] = $personnage;
+                } else {
+                    $absents[] = $personnage;
+                }
+            }
+
+            $suivi[] = ['id' => $gnId, 'label' => $label, 'presents' => $presents, 'absents' => $absents];
+        }
+
+        return $suivi;
     }
 
     /**

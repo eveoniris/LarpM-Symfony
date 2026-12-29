@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Tests\Functional\GroupeSecondaire;
 
 use App\Tests\Support\NonNull;
+use App\Entity\Billet;
+use App\Entity\Gn;
 use App\Entity\Membre;
+use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Postulant;
 use App\Entity\SecondaryGroup;
 use App\Entity\SecondaryGroupType;
 use App\Entity\User;
+use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use DateTime;
@@ -30,7 +34,7 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
 {
     use NonNull;
 
-    private const TABS = ['presentation', 'membres', 'backgrounds', 'documents', 'postulants', 'scenarisation', 'emails'];
+    private const TABS = ['presentation', 'membres', 'suivi', 'backgrounds', 'documents', 'postulants', 'scenarisation', 'emails'];
 
     private KernelBrowser $client;
     private EntityManagerInterface $em;
@@ -181,6 +185,53 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
         static::assertSelectorExists('.gs-avatar');
     }
 
+    public function testFollowUpTabSplitsMembersByTicket(): void
+    {
+        $group = $this->createGroup(members: 2);
+        $chef = self::nonNull($group->getResponsable());
+        [$inscrit, $sansBillet] = $this->simpleMembers($group);
+        $gnId = $this->createGnWithParticipants('Opus suivi', withTicket: [$chef, $inscrit], withoutTicket: [$sansBillet]);
+
+        $admin = UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_GROUPE_TRANSVERSE']]);
+        $this->client->loginUser($admin);
+        $crawler = $this->client->request('GET', $this->url($group, 'suivi'));
+        static::assertResponseIsSuccessful();
+
+        $card = $crawler->filter(\sprintf('[data-suivi-gn="%d"]', $gnId));
+        static::assertCount(1, $card);
+        $presents = $card->filter('[data-suivi="presents"]')->text();
+        $absents = $card->filter('[data-suivi="absents"]')->text();
+        static::assertStringContainsString((string) $chef->getNom(), $presents);
+        static::assertStringContainsString((string) $inscrit->getNom(), $presents);
+        static::assertStringNotContainsString((string) $sansBillet->getNom(), $presents);
+        static::assertStringContainsString((string) $sansBillet->getNom(), $absents);
+    }
+
+    public function testFollowUpTabOfAnonymousGroupShowsNothingToMembers(): void
+    {
+        $group = $this->createGroup(members: 2, private: true);
+        [$member] = $this->simpleMembers($group);
+        $this->createGnWithParticipants('Opus suivi', withTicket: [$member]);
+
+        $this->client->loginUser(self::nonNull($member->getUser()));
+        $crawler = $this->client->request('GET', $this->url($group, 'suivi'));
+        static::assertResponseIsSuccessful();
+        static::assertStringContainsString('Vous ne pouvez distinguer les membres', (string) $this->client->getResponse()->getContent());
+        static::assertCount(0, $crawler->filter('[data-suivi-gn], [data-suivi]'));
+    }
+
+    public function testFollowUpTabWithoutAnyTicketIsEmpty(): void
+    {
+        $group = $this->createGroup(members: 2);
+        [$member] = $this->simpleMembers($group);
+        $this->createGnWithParticipants('Opus suivi', withoutTicket: [$member]);
+
+        $this->client->loginUser($this->userOfResponsable($group));
+        $this->client->request('GET', $this->url($group, 'suivi'));
+        static::assertResponseIsSuccessful();
+        static::assertSelectorNotExists('[data-suivi-gn]');
+    }
+
     public function testBetaInterfaceRendersEveryTab(): void
     {
         $group = $this->createGroup(members: 2, postulants: 1);
@@ -295,6 +346,62 @@ class GroupeSecondaireDetailTabsTest extends WebTestCase
         }
 
         throw new \LogicException('Aucun membre simple.');
+    }
+
+    /**
+     * @return list<Personnage>
+     */
+    private function simpleMembers(SecondaryGroup $group): array
+    {
+        $chefId = self::nonNull($group->getResponsable())->getId();
+        $personnages = [];
+        foreach ($group->getMembres() as $membre) {
+            $personnage = self::nonNull($membre->getPersonnage());
+            if ($personnage->getId() !== $chefId) {
+                $personnages[] = $personnage;
+            }
+        }
+
+        return $personnages;
+    }
+
+    /**
+     * @param list<Personnage> $withTicket
+     * @param list<Personnage> $withoutTicket
+     */
+    private function createGnWithParticipants(string $label, array $withTicket = [], array $withoutTicket = []): int
+    {
+        $gn = GnFactory::createOne(['label' => $label]);
+        $gn = self::nonNull($this->em->getRepository(Gn::class)->find($gn->getId()));
+
+        $billet = new Billet();
+        $billet->setLabel('Inscription');
+        $billet->setGn($gn);
+        $billet->setUser(self::nonNull($withTicket[0] ?? $withoutTicket[0])->getUser());
+        $billet->setCreationDate(new DateTime());
+        $billet->setUpdateDate(new DateTime());
+        $billet->setFedegn(false);
+        $this->em->persist($billet);
+
+        foreach ([...$withTicket, ...$withoutTicket] as $personnage) {
+            $participant = new Participant();
+            $participant->setGn($gn);
+            $participant->setUser(self::nonNull($personnage->getUser()));
+            $participant->setPersonnage($personnage);
+            $participant->setSubscriptionDate(new DateTime());
+            if (\in_array($personnage, $withTicket, true)) {
+                $participant->setBillet($billet);
+                $participant->setBilletDate(new DateTime());
+            }
+
+            $this->em->persist($participant);
+        }
+
+        $this->em->flush();
+        $gnId = (int) $gn->getId();
+        $this->em->clear();
+
+        return $gnId;
     }
 
     private function createGroup(int $members = 0, int $postulants = 0, bool $secret = false, bool $private = false): SecondaryGroup
