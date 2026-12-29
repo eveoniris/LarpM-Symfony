@@ -269,6 +269,7 @@ class GroupeSecondaireController extends AbstractController
         Membre $membre,
     ): Response {
         $this->loadAccess($groupeSecondaire);
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
 
         $personnage = $this->getPersonnage();
         if (!$personnage) {
@@ -883,6 +884,7 @@ class GroupeSecondaireController extends AbstractController
         Membre $membre,
     ): Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
 
         return $this->genericDelete(
             $membre,
@@ -920,38 +922,57 @@ class GroupeSecondaireController extends AbstractController
         return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOff/{membre}', name: 'groupeSecondaire.secret.off')]
-    #[Route('/groupeTransverse/{groupeSecondaire}/secretOff/{membre}', name: 'groupeTransverse.secret.off')]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOff/{membre}', name: 'groupeSecondaire.secret.off', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/secretOff/{membre}', name: 'groupeTransverse.secret.off', methods: ['POST'])]
     public function secretOffAction(
+        Request $request,
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
         #[MapEntity]
         Membre $membre,
     ): Response {
-        $this->canManageGroup($groupeSecondaire);
+        return $this->changerAccesSecret($request, $groupeSecondaire, $membre, false, 'Le membre a été rétrogradé');
+    }
 
-        $membre->setSecret(false);
-        $this->entityManager->persist($membre);
+    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOn/{membre}', name: 'groupeSecondaire.secret.on', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/secretOn/{membre}', name: 'groupeTransverse.secret.on', methods: ['POST'])]
+    public function secretOnAction(
+        Request $request,
+        #[MapEntity]
+        SecondaryGroup $groupeSecondaire,
+        #[MapEntity]
+        Membre $membre,
+    ): Response {
+        return $this->changerAccesSecret($request, $groupeSecondaire, $membre, true, 'Le membre a été promu');
+    }
+
+    private function changerAccesSecret(
+        Request $request,
+        SecondaryGroup $groupeSecondaire,
+        Membre $membre,
+        bool $secret,
+        string $message,
+    ): Response {
+        $this->canManageGroup($groupeSecondaire);
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
+
+        if (!$this->isCsrfTokenValid('membre_secret_' . $membre->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $membre->setSecret($secret);
         $this->entityManager->flush();
 
-        $this->addFlash('info', 'Le membre a été rétrogradé');
+        $this->addFlash('info', $message);
 
         return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOn/{membre}', name: 'groupeSecondaire.secret.on')]
-    #[Route('/groupeTransverse/{groupeSecondaire}/secretOn/{membre}', name: 'groupeTransverse.secret.on')]
-    public function secretOnAction(#[MapEntity] SecondaryGroup $groupeSecondaire, #[MapEntity] Membre $membre): Response
+    private function assertMembreDuGroupe(SecondaryGroup $groupeSecondaire, Membre $membre): void
     {
-        $this->canManageGroup($groupeSecondaire);
-
-        $membre->setSecret(true);
-        $this->entityManager->persist($membre);
-        $this->entityManager->flush();
-
-        $this->addFlash('info', 'Le membre a été promu');
-
-        return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
+        if ($membre->getSecondaryGroup()->getId() !== $groupeSecondaire->getId()) {
+            throw $this->createNotFoundException('Ce membre ne fait pas partie du groupe.');
+        }
     }
 
     /** Accorde ou retire à un membre la vue sur les éléments privés du groupe (identité du responsable). */
@@ -966,9 +987,7 @@ class GroupeSecondaireController extends AbstractController
     ): Response {
         $this->canManageGroup($groupeSecondaire);
 
-        if ($membre->getSecondaryGroup()->getId() !== $groupeSecondaire->getId()) {
-            throw $this->createNotFoundException('Ce membre ne fait pas partie du groupe.');
-        }
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
 
         if (!$this->isCsrfTokenValid('membre_private_' . $membre->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');

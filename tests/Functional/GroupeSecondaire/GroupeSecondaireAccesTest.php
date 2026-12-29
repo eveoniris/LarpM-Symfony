@@ -13,6 +13,7 @@ use App\Tests\Factory\EspeceFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -202,6 +203,110 @@ class GroupeSecondaireAccesTest extends WebTestCase
         ]);
 
         static::assertResponseStatusCodeSame(404);
+    }
+
+    #[DataProvider('actionsSurUnMembre')]
+    public function testUnMembreDUnAutreGroupeEstIntrouvable(string $methode, string $action): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        [, $autre] = $this->groupeAvecResponsable();
+        $membre = $this->ajouterMembre($autre, $this->joueurAvecPersonnage(), private: false);
+        $membreId = $membre->getId();
+
+        $this->client->loginUser($responsable);
+        $this->client->request($methode, sprintf('/groupeTransverse/%d/' . $action, $groupe->getId(), $membreId));
+
+        static::assertResponseStatusCodeSame(404);
+        $this->em->clear();
+        $relu = $this->em->find(Membre::class, $membreId);
+        static::assertNotNull($relu);
+        static::assertFalse($relu->getSecret());
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function actionsSurUnMembre(): iterable
+    {
+        yield 'contact' => ['GET', 'contact/membre/%d'];
+        yield 'retrait, confirmation' => ['GET', 'membre/%d/remove'];
+        yield 'retrait, DELETE' => ['DELETE', 'membre/%d/remove'];
+        yield 'secret on' => ['POST', 'secretOn/%d'];
+        yield 'secret off' => ['POST', 'secretOff/%d'];
+    }
+
+    public function testLeResponsablePromeutPuisRetrograde(): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $membre = $this->ajouterMembre($groupe, $this->joueurAvecPersonnage(), private: false);
+        $membreId = $membre->getId();
+        $base = '/groupeTransverse/' . $groupe->getId();
+
+        $this->client->loginUser($responsable);
+
+        foreach (['secretOn' => true, 'secretOff' => false] as $action => $attendu) {
+            $crawler = $this->client->request('GET', $base . '/detail/membres');
+            $formulaire = $crawler
+                ->filter('form[action$="/' . $action . '/' . $membreId . '"]')
+                ->first()
+                ->form();
+            $this->client->submit($formulaire);
+
+            static::assertResponseStatusCodeSame(303);
+            $this->em->clear();
+            static::assertSame($attendu, (bool) $this->em->find(Membre::class, $membreId)?->getSecret());
+        }
+    }
+
+    #[DataProvider('actionsSecret')]
+    public function testLAccesSecretExigeUnJeton(string $action, bool $initial): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $membre = $this->ajouterMembre($groupe, $this->joueurAvecPersonnage(), private: false);
+        $membre->setSecret($initial);
+        $this->em->flush();
+        $membreId = $membre->getId();
+
+        $this->client->loginUser($responsable);
+        $this->client->request('POST', '/groupeTransverse/' . $groupe->getId() . '/' . $action . '/' . $membreId);
+
+        static::assertResponseRedirects('/access_denied');
+        $this->em->clear();
+        static::assertSame($initial, (bool) $this->em->find(Membre::class, $membreId)?->getSecret());
+    }
+
+    #[DataProvider('actionsSecret')]
+    public function testLAccesSecretNeChangePasParUnSimpleLien(string $action, bool $initial): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $membre = $this->ajouterMembre($groupe, $this->joueurAvecPersonnage(), private: false);
+        $this->client->loginUser($responsable);
+
+        foreach (['groupeSecondaire', 'groupeTransverse'] as $prefixe) {
+            $this->client->request('GET', '/' . $prefixe . '/' . $groupe->getId() . '/' . $action . '/' . $membre->getId());
+
+            static::assertResponseStatusCodeSame(405);
+        }
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function actionsSecret(): iterable
+    {
+        yield 'secret on' => ['secretOn', false];
+        yield 'secret off' => ['secretOff', true];
+    }
+
+    public function testLeResponsableRetireUnMembreApresConfirmation(): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $membre = $this->ajouterMembre($groupe, $this->joueurAvecPersonnage(), private: false);
+        $membreId = $membre->getId();
+
+        $this->client->loginUser($responsable);
+        $this->client->request('GET', '/groupeTransverse/' . $groupe->getId() . '/membre/' . $membreId . '/remove');
+        $this->client->submitForm('Supprimer');
+
+        static::assertResponseStatusCodeSame(303);
+        $this->em->clear();
+        static::assertNull($this->em->find(Membre::class, $membreId));
     }
 
     /** @return array{User, SecondaryGroup} */
