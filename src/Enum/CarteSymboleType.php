@@ -26,6 +26,15 @@ enum CarteSymboleType: string
         };
     }
 
+    /**
+     * Faux pour un symbole qu'on ne pose plus. Les navires sont enregistrés un par un (entité Navire) ; les anciens
+     * symboles « navire » restent affichés et peuvent être retirés à la main.
+     */
+    public function estPosable(): bool
+    {
+        return self::NAVIRE !== $this;
+    }
+
     /** Géométrie GeoJSON attendue. */
     public function getGeometrie(): string
     {

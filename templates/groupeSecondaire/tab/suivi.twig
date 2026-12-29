@@ -1,0 +1,53 @@
+{% set beta = app.user is null or app.user.uiBeta %}
+
+{% if not canSeeMembres %}
+    {% include '_partials/cardNotif.twig' with {'type' : 'warning', 'content' : "Vous ne pouvez distinguer les membres"} %}
+{% else %}
+    <p class="{{ beta ? 'lm-meta' : 'small text-body-secondary' }}">
+        D'après les billets des membres actuels. Les anciens membres n'apparaissent pas.
+    </p>
+
+    {% for suivi in suiviGns %}
+        {# Pour le GN actif, un billet vaut inscription et non encore participation. #}
+        {% set actif = gn and suivi.id == gn.id %}
+        <div class="{{ beta ? 'lm-card' : 'card' }} mb-3" data-suivi-gn="{{ suivi.id }}">
+            <div class="{{ beta ? 'lm-card-head' : 'card-header d-flex justify-content-between align-items-center' }}">
+                <h4 class="{{ beta ? 'lm-card-title' : 'h6 mb-0' }}">{{ suivi.label }}</h4>
+                <span class="{{ beta ? 'lm-meta' : 'small text-body-secondary' }}">{{ suivi.presents|length }} / {{ membresRows|length }}</span>
+            </div>
+
+            <ul class="list-group list-group-flush">
+                {% for liste in [
+                    {'key': 'presents', 'titre': actif ? 'Inscrits' : 'Participants', 'personnages': suivi.presents},
+                    {'key': 'absents', 'titre': actif ? 'Sans billet' : 'Absents', 'personnages': suivi.absents},
+                ] %}
+                    <li class="list-group-item" data-suivi="{{ liste.key }}">
+                        <div class="small fw-semibold {{ liste.key == 'presents' ? 'text-success' : 'text-warning' }}">
+                            {{ liste.titre }} ({{ liste.personnages|length }})
+                        </div>
+                        <div class="d-flex flex-wrap column-gap-3 row-gap-1">
+                            {% for personnage in liste.personnages %}
+                                <span>
+                                    {% if personnage.vivant == 0 %}
+                                        <i class="fa-solid fa-skull" title="Mort" data-bs-toggle="tooltip" data-bs-placement="bottom"></i>
+                                    {% endif %}
+                                    {% if isAdmin %}
+                                        <a class="link-gamemaster" href="{{ path('personnage.detail', {'personnage': personnage.id}) }}">
+                                            <i class="fa fa-feather" title="Lien scénariste" data-bs-toggle="tooltip" data-bs-placement="top"></i>
+                                            {{ personnage.publicName }}</a>
+                                    {% else %}
+                                        {{ personnage.publicName }}
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-body-secondary">Personne</span>
+                            {% endfor %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        {% include '_partials/noResult.twig' %}
+    {% endfor %}
+{% endif %}

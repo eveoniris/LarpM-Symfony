@@ -6,12 +6,14 @@ namespace App\Tests\Functional\GroupeSecondaire;
 
 use App\Entity\Membre;
 use App\Entity\Personnage;
+use App\Entity\Postulant;
 use App\Entity\SecondaryGroup;
 use App\Entity\SecondaryGroupType;
 use App\Entity\User;
 use App\Tests\Factory\EspeceFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -341,6 +343,136 @@ class GroupeSecondaireAccesTest extends WebTestCase
         $this->em->flush();
 
         return [$responsable, $groupe];
+    }
+
+    #[DataProvider('actionsSurUneCandidature')]
+    public function testUneCandidatureDUnAutreGroupeEstIntrouvable(string $methode, string $action): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        [, $autreGroupe] = $this->groupeAnonyme();
+        $candidature = $this->ajouterPostulant($autreGroupe, $this->joueurAvecPersonnage());
+        $candidatureId = $candidature->getId();
+        $membres = $this->em->getRepository(Membre::class)->count([]);
+        $this->client->loginUser($responsable);
+
+        foreach (['groupeSecondaire', 'groupeTransverse'] as $prefixe) {
+            $this->client->request($methode, '/' . $prefixe . '/' . $groupe->getId() . '/postulant/' . $candidatureId . '/' . $action);
+
+            static::assertResponseStatusCodeSame(404);
+        }
+
+        $this->em->clear();
+        $relue = $this->em->find(Postulant::class, $candidatureId);
+        static::assertInstanceOf(Postulant::class, $relue);
+        static::assertFalse((bool) $relue->getWaiting());
+        static::assertSame($membres, $this->em->getRepository(Membre::class)->count([]));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function actionsSurUneCandidature(): iterable
+    {
+        yield 'accept' => ['POST', 'accept'];
+        yield 'remove' => ['POST', 'remove'];
+        yield 'response' => ['GET', 'response'];
+        yield 'wait' => ['GET', 'wait'];
+    }
+
+    #[DataProvider('decisionsSurUneCandidature')]
+    public function testUneDecisionSurUneCandidatureExigeUnJeton(string $action): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $candidatureId = $this->ajouterPostulant($groupe, $this->joueurAvecPersonnage())->getId();
+        $membres = $this->em->getRepository(Membre::class)->count([]);
+        $this->client->loginUser($responsable);
+
+        $this->client->request('POST', '/groupeTransverse/' . $groupe->getId() . '/postulant/' . $candidatureId . '/' . $action);
+
+        static::assertResponseRedirects('/access_denied');
+        $this->em->clear();
+        static::assertNotNull($this->em->find(Postulant::class, $candidatureId));
+        static::assertSame($membres, $this->em->getRepository(Membre::class)->count([]));
+    }
+
+    #[DataProvider('decisionsSurUneCandidature')]
+    public function testUneDecisionSurUneCandidatureNePassePasParUnSimpleLien(string $action): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $candidatureId = $this->ajouterPostulant($groupe, $this->joueurAvecPersonnage())->getId();
+        $this->client->loginUser($responsable);
+
+        foreach (['groupeSecondaire', 'groupeTransverse'] as $prefixe) {
+            $this->client->request('GET', '/' . $prefixe . '/' . $groupe->getId() . '/postulant/' . $candidatureId . '/' . $action);
+
+            static::assertResponseStatusCodeSame(405);
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function decisionsSurUneCandidature(): iterable
+    {
+        yield 'accept' => ['accept'];
+        yield 'remove' => ['remove'];
+    }
+
+    #[DataProvider('decisionsSurUneCandidature')]
+    public function testLeResponsableDecideDUneCandidature(string $action): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $candidature = $this->ajouterPostulant($groupe, $this->joueurAvecPersonnage());
+        $candidatureId = $candidature->getId();
+        $personnageId = $candidature->getPersonnage()->getId();
+        $groupeId = $groupe->getId();
+        $this->client->loginUser($responsable);
+
+        $crawler = $this->client->request('GET', '/groupeTransverse/' . $groupeId . '/detail/postulants');
+        $this->client->submit($crawler->filter('form[action$="/postulant/' . $candidatureId . '/' . $action . '"]')->form());
+
+        static::assertResponseStatusCodeSame(303);
+        $this->em->clear();
+        static::assertNull($this->em->find(Postulant::class, $candidatureId));
+        $membre = $this->em
+            ->getRepository(Membre::class)
+            ->findOneBy([
+                'personnage' => $personnageId,
+                'secondaryGroup' => $groupeId,
+            ]);
+        static::assertSame('accept' === $action, null !== $membre);
+    }
+
+    public function testLeResponsableRepondOuMetEnAttente(): void
+    {
+        [$responsable, $groupe] = $this->groupeAvecResponsable();
+        $candidatureId = $this->ajouterPostulant($groupe, $this->joueurAvecPersonnage())->getId();
+        $url = '/groupeTransverse/' . $groupe->getId() . '/postulant/' . $candidatureId;
+        $this->client->loginUser($responsable);
+
+        $this->client->request('GET', $url . '/response');
+        static::assertResponseIsSuccessful();
+
+        $crawler = $this->client->request('GET', $url . '/wait');
+        $this->client->submit($crawler->selectButton('Laisser en attente')->form());
+
+        static::assertResponseStatusCodeSame(303);
+        $this->em->clear();
+        static::assertTrue($this->em->find(Postulant::class, $candidatureId)?->getWaiting());
+    }
+
+    private function ajouterPostulant(SecondaryGroup $groupe, User $joueur): Postulant
+    {
+        $personnage = $joueur->getPersonnages()->first();
+        static::assertInstanceOf(Personnage::class, $personnage);
+
+        $postulant = new Postulant();
+        $postulant->setPersonnage($personnage);
+        $postulant->setSecondaryGroup($groupe);
+        $postulant->setExplanation('Candidature de test');
+        $postulant->setDate(new DateTime());
+        $postulant->setWaiting(false);
+        $groupe->addPostulant($postulant);
+        $this->em->persist($postulant);
+        $this->em->flush();
+
+        return $postulant;
     }
 
     private function joueurAvecPersonnage(): User

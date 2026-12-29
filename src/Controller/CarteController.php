@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\CarteSymbole;
+use App\Entity\Fleuve;
 use App\Entity\Gn;
 use App\Entity\ZoneMaritime;
 use App\Enum\CarteSymboleType;
@@ -12,6 +13,7 @@ use App\Enum\IconeConstruction;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Repository\CarteSymboleRepository;
+use App\Repository\FleuveRepository;
 use App\Repository\TerritoireRepository;
 use App\Repository\ZoneMaritimeRepository;
 use App\Security\MultiRolesExpression;
@@ -28,7 +30,8 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 /**
  * Données de la Magna Carta dynamique (page /magna-carta).
  *
- * Lecture réservée aux admins et aux cartographes, écriture au cartographe et au super admin (ROLE_ADMIN n'hérite pas de ROLE_CARTOGRAPHE).
+ * Lecture réservée aux admins, aux cartographes et aux scénaristes, écriture au cartographe et au super admin (ROLE_ADMIN n'hérite pas
+ * de ROLE_CARTOGRAPHE). Les navires ont leur propre contrôleur : NavireController.
  */
 #[Route('/world/magna-carta', name: 'world.magna.')]
 class CarteController extends AbstractController
@@ -40,7 +43,7 @@ class CarteController extends AbstractController
      * Ressource d'export et constructions de chaque territoire.
      */
     #[Route('/territoires', name: 'territoires', methods: ['GET'])]
-    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE, Role::SCENARISTE))]
     public function territoiresAction(TerritoireRepository $territoireRepository): JsonResponse
     {
         $slugger = new AsciiSlugger('fr');
@@ -66,7 +69,7 @@ class CarteController extends AbstractController
     }
 
     #[Route('/symboles', name: 'symboles', methods: ['GET'])]
-    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE, Role::SCENARISTE))]
     public function symbolesAction(Request $request, CarteSymboleRepository $carteSymboleRepository): JsonResponse
     {
         return new JsonResponse(array_map($this->decrireSymbole(...), $carteSymboleRepository->findPourOpus($this->getOpus($request->query->getInt('gn')))));
@@ -81,7 +84,7 @@ class CarteController extends AbstractController
         }
 
         $type = CarteSymboleType::tryFrom($request->request->getString('type'));
-        if (null === $type) {
+        if (null === $type || !$type->estPosable()) {
             return $this->refuser('Symbole inconnu');
         }
 
@@ -143,7 +146,7 @@ class CarteController extends AbstractController
     }
 
     #[Route('/zones', name: 'zones', methods: ['GET'])]
-    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE))]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE, Role::SCENARISTE))]
     public function zonesAction(ZoneMaritimeRepository $zoneMaritimeRepository): JsonResponse
     {
         return new JsonResponse(array_map($this->decrireZone(...), $zoneMaritimeRepository->findBy([], ['nom' => 'ASC'])));
@@ -187,8 +190,48 @@ class CarteController extends AbstractController
         return new JsonResponse($this->decrireZone($zone));
     }
 
+    #[Route('/fleuves', name: 'fleuves', methods: ['GET'])]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE, Role::SCENARISTE))]
+    public function fleuvesAction(FleuveRepository $fleuveRepository): JsonResponse
+    {
+        return new JsonResponse(array_map($this->decrireZone(...), $fleuveRepository->findBy([], ['nom' => 'ASC'])));
+    }
+
+    /**
+     * Renomme ou retrace un fleuve.
+     */
+    #[Route('/fleuves/{fleuve}', name: 'fleuves.update', requirements: ['fleuve' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted('ROLE_CARTOGRAPHE')]
+    public function updateFleuveAction(Request $request, CarteGeometrieService $carteGeometrieService, FleuveRepository $fleuveRepository, #[MapEntity] Fleuve $fleuve): JsonResponse
+    {
+        if (!$this->estJetonValide($request)) {
+            return $this->refuser('Session expirée, rechargez la page', Response::HTTP_FORBIDDEN);
+        }
+
+        $nom = trim($request->request->getString('nom', $fleuve->getNom()));
+        if ('' === $nom || mb_strlen($nom) > Fleuve::NOM_LONGUEUR_MAX) {
+            return $this->refuser('Nom invalide');
+        }
+
+        $homonyme = $fleuveRepository->findOneBy(['nom' => $nom]);
+        if (null !== $homonyme && $homonyme !== $fleuve) {
+            return $this->refuser('Un autre fleuve porte déjà ce nom');
+        }
+
+        $geojson = $request->request->getString('geojson', $fleuve->getGeojson());
+        if (!$carteGeometrieService->estValide($geojson, ['LineString'])) {
+            return $this->refuser('Tracé invalide');
+        }
+
+        $this->log($this->decrireZone($fleuve), LogActionType::FLEUVE);
+        $fleuve->setNom($nom)->setGeojson($geojson);
+        $this->entityManager->flush();
+
+        return new JsonResponse($this->decrireZone($fleuve));
+    }
+
     /** @return array{id: ?int, nom: string, geojson: string} */
-    private function decrireZone(ZoneMaritime $zone): array
+    private function decrireZone(Fleuve|ZoneMaritime $zone): array
     {
         return ['id' => $zone->getId(), 'nom' => $zone->getNom(), 'geojson' => $zone->getGeojson()];
     }

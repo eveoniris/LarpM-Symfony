@@ -154,6 +154,15 @@ class GroupeGn extends BaseGroupeGn
     }
 
     /**
+     * Joueur qui décide pour les navires du groupe : le navigateur, à défaut le suzerain, à défaut le responsable
+     * administratif de la session puis du groupe.
+     */
+    public function getDecideurNavires(): ?User
+    {
+        return $this->getNavigateur()?->getUser() ?? $this->getSuzerain()?->getUser() ?? $this->getParticipant()?->getUser() ?? $this->getGroupe()->getUserRelatedByResponsableId();
+    }
+
+    /**
      * Les six titres de la session, par clé du retour de groupe (strict : un titre vide n'est pas remplacé par celui du suzerain).
      *
      * @return array<string, Personnage|null>
