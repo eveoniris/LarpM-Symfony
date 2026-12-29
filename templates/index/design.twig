@@ -63,6 +63,7 @@
   <symbol id="i-castle" viewBox="0 0 24 24"><path d="M4 21V9l2 2V7h3v4h2V7h3v4h2V7h3v14zM10 21v-4h4v4"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3.3 7.5 12 12.5l8.7-5M12 22V12"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
   <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
   <symbol id="i-mask" viewBox="0 0 24 24"><path d="M2 8c0-1 1-2 2-2h16c1 0 2 1 2 2v3a10 10 0 0 1-20 0zM8 11h.01M16 11h.01M9 16c1.5 1 4.5 1 6 0"/></symbol>
@@ -90,14 +91,14 @@
 <div class="doc">
 
 <header class="doc-head">
-  <div class="doc-kicker">Guide de style · v0.34 · Bootstrap 5.3</div>
+  <div class="doc-kicker">Guide de style · v0.35 · Bootstrap 5.3</div>
   <h1>Template de design LarpManager</h1>
   <p class="doc-lead">Référence unique pour les couleurs, les rôles d'information, les composants et les gabarits de page. Chaque bloc ci-dessous est utilisable tel quel avec <code>lm-design.css</code> et se transpose en widgets Flutter ou React Native à partir des mêmes tokens.</p>
   
   
 </header>
 
-<nav class="doc-toc" id="sommaire" aria-label="Sommaire"><h2 class="doc-toc-title">Sommaire</h2><ol><li><a href="#sec-1">1. Décisions de cette version</a></li><li><a href="#sec-2">2. Couleurs et rôles</a></li><li><a href="#sec-2b">2b. Lisibilité sur la photo de fond</a></li><li><a href="#sec-3">3. Boutons et actions</a></li><li><a href="#sec-4">4. Cartes, indicateurs, fiches</a></li><li><a href="#sec-4b">4b. Compétences : affinité et coût en XP</a></li><li><a href="#sec-4c">4c. Participants : états et chaîne de personnages</a></li><li><a href="#sec-4d">4d. Jeu de domaine : conseil et indicateurs</a></li><li><a href="#sec-4e">4e. Chronologie des opus et des inter-jeux</a></li><li><a href="#sec-4f">4f. Groupes transverses</a></li><li><a href="#sec-5">5. Listes, tableaux, filtres</a></li><li><a href="#sec-5b">5b. Actions de ligne, pagination et listes longues</a></li><li><a href="#sec-6">6. Formulaires</a></li><li><a href="#sec-7">7. Gabarits de page</a></li><li><a href="#sec-8">8. Zones du site</a></li><li><a href="#sec-9">9. Correspondances avec l'existant</a></li><li><a href="#sec-10">10. Chantiers de migration vers la bêta</a></li><li><a href="#sec-11">11. Historique des versions</a></li></ol></nav>
+<nav class="doc-toc" id="sommaire" aria-label="Sommaire"><h2 class="doc-toc-title">Sommaire</h2><ol><li><a href="#sec-1">1. Décisions de cette version</a></li><li><a href="#sec-2">2. Couleurs et rôles</a></li><li><a href="#sec-2b">2b. Lisibilité sur la photo de fond</a></li><li><a href="#sec-3">3. Boutons et actions</a></li><li><a href="#sec-4">4. Cartes, indicateurs, fiches</a></li><li><a href="#sec-4b">4b. Compétences : affinité et coût en XP</a></li><li><a href="#sec-4c">4c. Participants : états et chaîne de personnages</a></li><li><a href="#sec-4d">4d. Jeu de domaine : conseil et indicateurs</a></li><li><a href="#sec-4e">4e. Chronologie des opus et des inter-jeux</a></li><li><a href="#sec-4f">4f. Groupes transverses</a></li><li><a href="#sec-5">5. Listes, tableaux, filtres</a></li><li><a href="#sec-5b">5b. Actions de ligne, pagination et listes longues</a></li><li><a href="#sec-5c">5c. Panneau de liste</a></li><li><a href="#sec-6">6. Formulaires</a></li><li><a href="#sec-7">7. Gabarits de page</a></li><li><a href="#sec-8">8. Zones du site</a></li><li><a href="#sec-9">9. Correspondances avec l'existant</a></li><li><a href="#sec-10">10. Chantiers de migration vers la bêta</a></li><li><a href="#sec-11">11. Historique des versions</a></li></ol></nav>
 
 <!-- ===================== 1. DÉCISIONS ===================== -->
 <section class="doc-sec">
@@ -114,6 +115,7 @@
       <tr><td><b>PNJ</b></td><td>Retour de recette (QA) : le PNJ en gris se confond avec les états neutres.</td><td>Vert olive, à distance du vert de succès, de l'or et du bleu d'organisation.</td></tr>
       <tr><td><b>Offerte et méconnue</b></td><td>Retour de recette (QA) : le cuivre de l'offerte est trop proche de l'ambre de la méconnue.</td><td>Offerte en bleu ciel (cyan d'information). Méconnue : point d'interrogation ambre au lieu du smiley.</td></tr>
       <tr><td><b>Effet de l'âge</b></td><td>Retour de recette (QA) : l'ambre est trop proche de l'or du secret.</td><td>C'est une règle de jeu : information (cyan) avec un sablier. L'ambre reste pour « à compléter » et « anomalie ».</td></tr>
+      <tr><td><b>Panneaux admin avec recherche</b></td><td>Titre peu lisible sur un dégradé non conforme, bloc d'export à bordure rouge qui colore tout le fond une fois ouvert.</td><td>Un composant unique, <code>lm-list-panel</code> (§5c) : carte standard de rôle admin, en-tête seul teinté, corps neutre.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -705,6 +707,7 @@
     <li>Un liseré gauche de ligne indique l'état à traiter. Le statut est toujours un badge avec texte.</li>
     <li>Une recherche toujours visible ; les autres filtres dans un panneau « Filtres (n) » ; puces des filtres actifs.</li>
     <li><b>Filtre par GN</b> : liste déroulante (<code>lm-field</code>) « Tous les GN » dans le panneau Filtres ; il retient les personnages ayant participé au GN (participant avec billet). Puce « GN : … » une fois actif.</li>
+    <li>Sur une page admin avec titre, recherche et filtres vivent dans un panneau de liste (§5c) : « Ajouter » passe alors dans l'en-tête.</li>
   </ul>
 </section>
 
@@ -773,6 +776,64 @@
     <li><b>Liste pleine page</b> (résultats filtrés, plusieurs milliers de lignes) : pagination serveur comme ci-dessus.</li>
     <li><b>Ligne de membre</b> : avatar, nom, informations et actions en colonnes alignées ; elle demande une largeur d'au moins 40 rem (pleine largeur de page), en dessous elle passe en trois colonnes (sous 768 px).</li>
     <li>Photo en miniature : lien vers la photo en grand ; une fenêtre modale est préférable à un nouvel onglet.</li>
+  </ul>
+</section>
+<!-- ===================== 5c. PANNEAU DE LISTE ===================== -->
+<section class="doc-sec">
+  <h2 id="sec-5c">5c. Panneau de liste</h2>
+  <p class="doc-note">En tête d'une page admin qui cherche et filtre une liste : titre, compteur, action principale, recherche, filtres et puces dans une seule carte <code>lm-list-panel</code>.</p>
+  <div class="lm-stack" style="margin-top:.5rem">
+    <section class="lm-card lm-list-panel" data-role="admin" aria-labelledby="d-panel-title">
+      <div class="lm-card-head">
+        <div class="lm-list-panel-heading">
+          <h4 class="lm-card-title" id="d-panel-title"><svg class="lm-ico"><use href="#i-key"/></svg>Utilisateurs</h4>
+          <span class="lm-list-panel-count">1 284 comptes</span>
+        </div>
+        <button class="lm-btn lm-btn--primary" type="button"><svg class="lm-ico"><use href="#i-plus"/></svg>Ajouter</button>
+      </div>
+      <div class="lm-card-body">
+        <div class="lm-list-filters" role="search">
+          <div class="lm-filters">
+            <div class="lm-search"><input class="lm-field" type="search" id="d-panel-search" aria-label="Rechercher un compte" value="durand"></div>
+            <button class="lm-btn" type="button">Rechercher</button>
+            <details class="lm-filter-panel">
+              <summary class="lm-btn lm-btn--sm">Filtres (1)</summary>
+              <div class="lm-filter-panel-body">
+                <div class="lm-filter-field"><label class="lm-label" for="d-panel-role">Rôle</label><select class="lm-field" id="d-panel-role"><option>Tous les rôles</option><option selected>Scénariste</option><option>Cartographe</option></select></div>
+              </div>
+            </details>
+          </div>
+          <div class="lm-actions">
+            <ul class="lm-chips" style="list-style:none;margin:0;padding:0"><li class="lm-chip">Recherche : durand</li><li class="lm-chip">Rôle : Scénariste</li></ul>
+            <button class="lm-btn lm-btn--text" type="button">Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h3>Bloc secondaire repliable</h3>
+    <details class="lm-card lm-list-panel" data-role="admin">
+      <summary class="lm-card-head"><span class="lm-card-title"><svg class="lm-ico"><use href="#i-download"/></svg>Exports CSV emails par rôle (replié)</span><svg class="lm-ico lm-list-panel-chevron"><use href="#i-chevron"/></svg></summary>
+      <div class="lm-card-body lm-list-panel-actions">
+        <button class="lm-btn lm-btn--sm" type="button"><svg class="lm-ico"><use href="#i-mail"/></svg>Scénaristes</button>
+      </div>
+    </details>
+    <details class="lm-card lm-list-panel" data-role="admin" open>
+      <summary class="lm-card-head"><span class="lm-card-title"><svg class="lm-ico"><use href="#i-download"/></svg>Exports CSV emails par rôle (ouvert)</span><svg class="lm-ico lm-list-panel-chevron"><use href="#i-chevron"/></svg></summary>
+      <div class="lm-card-body lm-list-panel-actions">
+        <button class="lm-btn lm-btn--sm" type="button"><svg class="lm-ico"><use href="#i-mail"/></svg>Administrateurs</button>
+        <button class="lm-btn lm-btn--sm" type="button"><svg class="lm-ico"><use href="#i-mail"/></svg>Scénaristes</button>
+        <button class="lm-btn lm-btn--sm" type="button"><svg class="lm-ico"><use href="#i-mail"/></svg>Cartographes</button>
+      </div>
+    </details>
+  </div>
+  <ul class="doc-rules" style="margin-top:1rem">
+    <li><b>Rôle</b> porté par le filet et l'en-tête (<code>data-role="admin"</code>) ; le corps reste neutre. Pas de <code>border-danger</code> ni de fond coloré sur tout le bloc.</li>
+    <li><b>En-tête</b> : titre (<code>h2</code> sur la page, relié par <code>aria-labelledby</code>), compteur, puis l'action principale.</li>
+    <li><b>Une seule action primaire</b> : « Ajouter » dans l'en-tête, donc <code>searchSecondary: true</code> et pas de <code>canAdd</code>.</li>
+    <li><b>Recherche et filtres</b> : <code>_partials/formListSearch.twig</code> avec <code>actionPath</code>, <code>extraFilters</code> (<code>name</code>, <code>label</code>, <code>value</code>, <code>choices</code>), <code>hiddenParams</code> pour conserver les paramètres d'URL et <code>searchSecondary</code>.</li>
+    <li><b>Export et outils secondaires</b> : un second panneau en <code>&lt;details&gt;</code>, replié par défaut, avec chevron et boutons <code>lm-btn--sm</code> dans <code>lm-list-panel-actions</code>.</li>
+    <li>Page de référence : <code>/user/list</code> (interface bêta).</li>
   </ul>
 </section>
 <!-- ===================== 6. FORMULAIRES ===================== -->
@@ -934,6 +995,7 @@
       <tr><td><code>table-striped table-bordered</code></td><td><code>lm-table</code> (+ <code>lm-table--cards</code>)</td></tr>
       <tr><td><code>btn-secondary</code> partout, <code>btn-primary</code> bleu</td><td><code>lm-btn</code>, <code>lm-btn--primary</code> cuivre, <code>lm-btn--danger</code></td></tr>
       <tr><td><code>.item-bleu</code>, <code>.item-orange</code></td><td><code>lm-objet[data-objet]</code></td></tr>
+      <tr><td><code>.card.card-body[data-role] &gt; .header</code> avec recherche</td><td><code>lm-card lm-list-panel</code> (§5c)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -965,6 +1027,7 @@
       <tr><td><b>Mode sombre ou clair</b></td><td>Mémorisé par compte dans <code>user.ui_theme</code> (jetons <code>beta</code> et <code>light</code>), bouton du menu</td><td>Gabarit, script, route</td><td><span class="lm-badge" data-role="ok"><svg class="lm-ico"><use href="#i-ok"/></svg>Fait</span></td></tr>
       <tr><td><b>Mobile (375 px)</b></td><td>Contrôle de débordement horizontal : territoires, groupes transverses (tous les onglets), compétences, classes, GN, fiche personnage, formulaires (utilisateur, personnage, GN, territoire) ; corrections des barres de boutons, des blasons et du trombinoscope</td><td>Habillage</td><td><span class="lm-badge" data-role="ok"><svg class="lm-ico"><use href="#i-ok"/></svg>Fait</span> contrôle automatique sous Chromium (émulation 375 px), à confirmer sur appareil réel</td></tr>
       <tr><td><b>Audit de style</b></td><td>Test <code>tests/playwright/style-audit.spec.ts</code> : échoue si du texte est posé directement sur la photo de fond ; premier balayage sur 110 pages, 10 pages corrigées</td><td>Test Playwright</td><td><span class="lm-badge" data-role="ok"><svg class="lm-ico"><use href="#i-ok"/></svg>Fait</span> à relancer après chaque ajout de page</td></tr>
+      <tr><td><b>Panneaux admin avec recherche</b></td><td>Pilote <code>/user/list</code> migré (§5c) ; les autres pages à en-tête et recherche restent à faire.</td><td>Moyen</td><td><span class="lm-badge" data-role="warn"><svg class="lm-ico"><use href="#i-clock"/></svg>En cours</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -972,10 +1035,11 @@
 <!-- ===================== 11. HISTORIQUE ===================== -->
 <section class="doc-sec">
   <h2 id="sec-11">11. Historique des versions</h2>
-  <p class="doc-note">Le numéro de version du guide (<code>v0.N</code>) est incrémenté à chaque mise à jour de la page ; le numéro de publication de la copie en ligne peut différer. Version actuelle : <b>v0.34</b>.</p>
+  <p class="doc-note">Le numéro de version du guide (<code>v0.N</code>) est incrémenté à chaque mise à jour de la page ; le numéro de publication de la copie en ligne peut différer. Version actuelle : <b>v0.35</b>.</p>
   <div class="lm-table-wrap"><table class="lm-table">
     <thead><tr><th>Version</th><th>Contenu</th></tr></thead>
     <tbody>
+      <tr><td>v0.35</td><td>Panneau de liste (§5c) pour les pages admin avec recherche et filtres : <code>lm-list-panel</code>, bloc secondaire repliable, correspondance et chantier de migration.</td></tr>
       <tr><td>v0.34</td><td>Menus déroulants (§8) : titres de section <code>lm-menu-section</code> (petites capitales, filet, alignés sur les liens) à la place de <code>.dropdown-header</code>, appliqués au menu Technique dans les deux interfaces.</td></tr>
       <tr><td>v0.33</td><td>Chronologie des jeux (§4e) : pastille d'échéance du menu (<code>lm-chrono</code>, jaune à 14 jours, rouge à 3 jours), bandeau d'échéance (<code>lm-echeance</code>), frise verticale (<code>lm-timeline--vertical</code>) avec date en jeu, verrouillage et étapes selon leur visibilité (public, secret, technique).</td></tr>
       <tr><td>v0.32</td><td>Filtre « participation à un GN » : liste déroulante « Tous les GN » dans le panneau Filtres (<code>/personnage/list</code>, filtre serveur, puce « GN : … ») et à côté de la recherche locale « Afficher plus » (membres d'un groupe secondaire, filtre côté client via <code>data-gn</code>).</td></tr>
