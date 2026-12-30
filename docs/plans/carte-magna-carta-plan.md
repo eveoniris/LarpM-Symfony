@@ -183,6 +183,6 @@ des fichiers PHP) puis D3-D5 puis E. A et B sont indépendants de toute décisio
 | Modification de la carte de base | EN ATTENTE : conséquences de jeu ou de scénario, règles à préciser |
 | D2 calques | FAIT, sans badge instable ni propriétaire |
 | D3 pose des symboles | FAIT, sans compteur d'explorations |
-| D4 export grand format | TODO |
+| D4 export grand format | FAIT : `/magna-carta/export`, SVG imprimé en PDF par le navigateur, A0 à A3 |
 | D5 lien depuis la règle 102 | TODO |
 | E1 à E5 | TODO, dépend de G3c et de la timeline GN |

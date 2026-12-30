@@ -24,24 +24,6 @@ window.MagnaCarta = (function () {
     var actif = false; // vrai sur la page Magna Carta
     var modeEdition = false; // choisi par le cartographe
 
-    /**
-     * Teinte une tuile de map_clean : la mer, les lacs et les fleuves passent du brun au bleu de la Magna Carta LH7.
-     * Coefficients mesurés en comparant map_clean et fond.jpg, qui ont le même dessin. Terres et montagnes restent telles quelles.
-     */
-    function teinterEau(pixels) {
-        for (var i = 0; i < pixels.length; i += 4) {
-            var r = pixels[i], v = pixels[i + 1], b = pixels[i + 2];
-            if (r - b < 42 || r < 110) continue; // papier clair et contours noirs
-            // proche de 1 sur l'eau, de 0 sur les montagnes, plus sombres et moins rouges
-            var eau = 1 / (1 + Math.exp(-(0.57 * (r - v - 38) + 0.1 * (r - 195) + 0.8)));
-            if (r > 195) eau = Math.max(eau, Math.min(1, (r - 195) / 12)); // plis clairs du papier, en mer
-            eau *= Math.min(1, (r - b - 42) / 10);
-            pixels[i] = r + (0.704 * r - 1.5 - r) * eau;
-            pixels[i + 1] = v + (0.668 * v + 43 - v) * eau;
-            pixels[i + 2] = b + (0.67 * b + 80.3 - b) * eau;
-        }
-    }
-
     function echapper(texte) {
         var div = document.createElement('div');
         div.textContent = texte == null ? '' : String(texte);
@@ -79,55 +61,12 @@ window.MagnaCarta = (function () {
 
     // --- Fiefs : ressource exportée et roue des constructions ---
 
-    // portions [début, fin] de l'horizontale y situées dans le tracé, trous exclus
-    function traversees(anneaux, y) {
-        var xs = [];
-        anneaux.forEach(function (anneau) {
-            for (var i = 1; i < anneau.length; i++) {
-                var a = anneau[i - 1], b = anneau[i];
-                if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]));
-            }
-        });
-        xs.sort(function (a, b) {
-            return a - b;
-        });
-        var portions = [];
-        for (var i = 1; i < xs.length; i += 2) portions.push([xs[i - 1], xs[i]]);
-        return portions;
+    function latLng(point) {
+        return L.latLng(point[1], point[0]);
     }
 
-    // moyenne des sommets ou, si elle tombe hors du fief, milieu de son passage le plus large
     function centre(layer) {
-        var geometrie = layer.toGeoJSON().geometry;
-        var anneaux = geometrie.type === 'MultiPolygon' ? [].concat.apply([], geometrie.coordinates) : geometrie.coordinates;
-        var x = 0, y = 0, total = 0, yMin = Infinity, yMax = -Infinity;
-        anneaux.forEach(function (anneau) {
-            // le dernier sommet répète le premier
-            anneau.slice(0, -1).forEach(function (sommet) {
-                x += sommet[0];
-                y += sommet[1];
-                total++;
-                yMin = Math.min(yMin, sommet[1]);
-                yMax = Math.max(yMax, sommet[1]);
-            });
-        });
-        x /= total;
-        y /= total;
-        var dedans = traversees(anneaux, y).some(function (portion) {
-            return x >= portion[0] && x <= portion[1];
-        });
-        if (dedans) return L.latLng(y, x);
-
-        var largeur = 0, point = layer.getBounds().getCenter();
-        for (var i = 0; i < 40; i++) {
-            var hauteur = yMin + (i + 0.5) * (yMax - yMin) / 40;
-            traversees(anneaux, hauteur).forEach(function (portion) {
-                if (portion[1] - portion[0] <= largeur) return;
-                largeur = portion[1] - portion[0];
-                point = L.latLng(hauteur, (portion[0] + portion[1]) / 2);
-            });
-        }
-        return point;
+        return latLng(CarteGeometrie.centre(layer.toGeoJSON().geometry));
     }
 
     function dessinerFiefs() {
@@ -139,14 +78,7 @@ window.MagnaCarta = (function () {
             var html = (fief.ressources || []).map(function (ressource) {
                 return ressource.image ? '<img class="mc-ressource" src="' + images + ressource.image + '" alt="">' : '';
             }).join('');
-            var constructions = fief.constructions || [];
-            // une forteresse suppose des murailles et occupe le même quartier : elle seule est dessinée
-            var forteresse = constructions.some(function (construction) {
-                return construction.icone === 'forteresse';
-            });
-            var roue = constructions.filter(function (construction) {
-                return construction.roue && !(forteresse && construction.icone === 'muraille');
-            });
+            var roue = CarteGeometrie.roue(fief.constructions || []);
             if (roue.length) {
                 html += '<div class="mc-roue">' + roue.map(function (construction) {
                     return '<img src="' + images + construction.image + '" alt="">';
@@ -180,48 +112,10 @@ window.MagnaCarta = (function () {
 
     // --- Zones maritimes ---
 
-    // milieu de l'endroit le plus dégagé de la zone, pour y écrire son nom
+    // où écrire le nom d'une zone
     function positionNom(anneaux) {
-        var transposes = anneaux.map(function (anneau) {
-            return anneau.map(function (sommet) {
-                return [sommet[1], sommet[0]];
-            });
-        });
-        var ys = transposes[0].map(function (sommet) {
-            return sommet[0];
-        });
-        var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
-        var meilleur = 0, position = null;
-        for (var i = 0; i < 60; i++) {
-            var y = yMin + (i + 0.5) * (yMax - yMin) / 60;
-            traversees(anneaux, y).forEach(function (largeur) {
-                var x = (largeur[0] + largeur[1]) / 2;
-                traversees(transposes, x).forEach(function (hauteur) {
-                    if (y < hauteur[0] || y > hauteur[1]) return;
-                    // le texte est plus large que haut
-                    var place = Math.min((largeur[1] - largeur[0]) / 6, y - hauteur[0], hauteur[1] - y);
-                    if (place <= meilleur) return;
-                    meilleur = place;
-                    position = L.latLng(y, x);
-                });
-            });
-        }
-        return position;
-    }
-
-    // côtés communs à deux zones : ce sont les limites en mer, le reste suit la côte ou le bord de la carte
-    function limitesEnMer() {
-        var vus = {}, limites = [];
-        zones.forEach(function (zone) {
-            JSON.parse(zone.geojson).geometry.coordinates.forEach(function (anneau) {
-                for (var i = 1; i < anneau.length; i++) {
-                    var cle = [anneau[i - 1].join(), anneau[i].join()].sort().join(' ');
-                    if (vus[cle]) limites.push(L.GeoJSON.coordsToLatLngs([anneau[i - 1], anneau[i]]));
-                    vus[cle] = true;
-                }
-            });
-        });
-        return limites;
+        var place = CarteGeometrie.placeNom(anneaux);
+        return place && latLng(place.point);
     }
 
     function dessinerZones() {
@@ -246,7 +140,9 @@ window.MagnaCarta = (function () {
                 icon: L.divIcon({className: 'mc-zone', iconSize: [0, 0], html: '<div class="mc-boite"><span>' + echapper(zone.nom) + '</span></div>'})
             }).addTo(calqueZones);
         });
-        L.polyline(limitesEnMer(), {
+        L.polyline(CarteGeometrie.limitesEnMer(zones).map(function (limite) {
+            return limite.map(latLng);
+        }), {
             pane: 'magna-zones', color: '#fff', weight: 2, opacity: 0.95, dashArray: '6,5', lineCap: 'butt', interactive: false
         }).addTo(calqueZones);
     }
@@ -418,11 +314,7 @@ window.MagnaCarta = (function () {
 
     // point du fleuve le plus proche du fief, ou son milieu
     function pointFleuve(fleuve, proche) {
-        var points = L.GeoJSON.coordsToLatLngs(JSON.parse(fleuve.geojson).geometry.coordinates);
-        if (!proche) return points[Math.floor(points.length / 2)];
-        return points.reduce(function (meilleur, point) {
-            return Math.hypot(point.lat - proche.lat, point.lng - proche.lng) < Math.hypot(meilleur.lat - proche.lat, meilleur.lng - proche.lng) ? point : meilleur;
-        });
+        return latLng(CarteGeometrie.pointFleuve(JSON.parse(fleuve.geojson).geometry.coordinates, proche && [proche.lng, proche.lat]));
     }
 
     // lieu connu sans point précis : zone, fleuve ou port
@@ -786,6 +678,7 @@ window.MagnaCarta = (function () {
         panneau.querySelector('#mc-opus').onchange = function () {
             arreterPose();
             opus = this.value;
+            preparerExport();
             map.closePopup();
             chargerSymboles();
             chargerNavires();
@@ -805,6 +698,12 @@ window.MagnaCarta = (function () {
             panneau.querySelector('[data-action=terminer]').onclick = terminerPose;
             panneau.querySelector('[data-action=annuler]').onclick = arreterPose;
         }
+    }
+
+    // l'export porte sur l'opus affiché
+    function preparerExport() {
+        var lien = document.getElementById('export-magna');
+        lien.search = opus ? 'gn=' + encodeURIComponent(opus) : '';
     }
 
     function ouvrirPanneau(ouvert) {
@@ -926,7 +825,7 @@ window.MagnaCarta = (function () {
                     var contexte = tuile.getContext('2d');
                     contexte.drawImage(image, 0, 0);
                     var donneesImage = contexte.getImageData(0, 0, 256, 256);
-                    teinterEau(donneesImage.data);
+                    CarteGeometrie.teinterEau(donneesImage.data);
                     contexte.putImageData(donneesImage, 0, 0);
                     done(null, tuile);
                 };
