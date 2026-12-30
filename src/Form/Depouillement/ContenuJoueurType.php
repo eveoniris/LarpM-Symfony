@@ -29,7 +29,6 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Count;
-use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Range;
 
 /**
@@ -200,9 +199,8 @@ class ContenuJoueurType extends AbstractType
     }
 
     /**
-     * Une ligne par langue déjà enregistrée dans le dossier : le texte précise une source particulière (bonus de jeu de rôle,
-     * récompense de quête, maître...), vide veut dire apprentissage ordinaire en jeu. Une langue qu'on vient d'ajouter à la liste
-     * reçoit sa ligne après l'enregistrement.
+     * Une ligne par langue déjà enregistrée dans le dossier : sa source (liste de LangueSourceType, ou « Autre » précisé), vide
+     * veut dire apprentissage ordinaire en jeu. Une langue qu'on vient d'ajouter à la liste reçoit sa ligne après l'enregistrement.
      */
     private function ajouterSourcesLangues(FormBuilderInterface $builder): void
     {
@@ -213,14 +211,10 @@ class ContenuJoueurType extends AbstractType
 
         $sources = $builder->get('sourcesLangues');
         foreach ($contenu->langues as $langue) {
-            $sources->add((string) $langue->getId(), TextType::class, [
+            $sources->add((string) $langue->getId(), SourceLangueType::class, [
                 'label' => 'Source de la langue ' . $langue->getLabel(),
                 'required' => false,
-                'empty_data' => '',
                 'property_path' => '[' . (int) $langue->getId() . ']',
-                'help' => 'Vide : apprise en jeu. Sinon précisez (par exemple « récompense de quête »).',
-                'constraints' => [new Length(max: 45)],
-                'attr' => ['maxlength' => 45],
             ]);
         }
     }

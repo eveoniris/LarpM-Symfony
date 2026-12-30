@@ -1,7 +1,7 @@
-{# Conditions d'apprentissage des langues et connaissances déclarées, à contrôler par le staff avant validation.
+{# Conditions d'apprentissage des langues, connaissances et technologies déclarées, à contrôler par le staff avant validation.
    Variables : contenuJoueur, depouillement #}
 {% if contenuJoueur is defined and is_granted('DEPOUILLEMENT_VALIDER', depouillement)
-	and (contenuJoueur.langues|length > 0 or contenuJoueur.connaissances|length > 0) %}
+	and (contenuJoueur.langues|length > 0 or contenuJoueur.connaissances|length > 0 or contenuJoueur.technologies|length > 0) %}
 	<div class="card border-info lm-carte-verre mb-3">
 		<div class="card-header">Conditions d'apprentissage à vérifier</div>
 		<div class="card-body">
@@ -18,6 +18,14 @@
 				<p class="mb-1"><strong>Connaissance : {{ connaissance.label }}</strong></p>
 				{% if connaissance.transmission|default('')|trim %}
 					<div class="small">{{ connaissance.transmission|markdown_to_html }}</div>
+				{% else %}
+					<p class="small text-muted">Aucune condition renseignée.</p>
+				{% endif %}
+			{% endfor %}
+			{% for technologie in contenuJoueur.technologies %}
+				<p class="mb-1"><strong>Technologie : {{ technologie.label }}</strong></p>
+				{% if technologie.conditionApprentissage|default('')|trim %}
+					<p class="small">{{ technologie.conditionApprentissage|nl2br }}</p>
 				{% else %}
 					<p class="small text-muted">Aucune condition renseignée.</p>
 				{% endif %}

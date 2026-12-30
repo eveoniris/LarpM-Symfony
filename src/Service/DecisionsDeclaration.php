@@ -114,6 +114,9 @@ final class DecisionsDeclaration
             unset($entree['libelle'], $entree['valeur']);
         }
 
+        // La remarque appartient à la décision : une nouvelle décision ne garde pas l'ancienne.
+        unset($entree['remarque']);
+
         $decisions[$champ][$element] = [...$entree, ...$complement];
 
         return $decisions;
