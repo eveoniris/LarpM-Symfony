@@ -99,10 +99,10 @@
                             {% set sortAnomalie = personnage.getSortAnomalieMessage() %}
                             {% set priereAnomalie = personnage.getPrieresAnomalieMessage() %}
                             {% if languesAnomalie != "" or potionAnomalie != "" or sortAnomalie != "" or priereAnomalie != "" %}
-                                <div style="margin:auto;" class="pastille-orange"
-                                     title='{{ languesAnomalie }} {{ potionAnomalie }} {{ sortAnomalie }} {{ priereAnomalie }}'>
+                                <div style="margin:auto;" class="pastille-orange" aria-hidden="true">
                                     &nbsp;
                                 </div>
+                                <small class="d-block text-body-secondary">{{ languesAnomalie }} {{ potionAnomalie }} {{ sortAnomalie }} {{ priereAnomalie }}</small>
                             {% endif %}
                         {% else %}
                             Colonne non valide
