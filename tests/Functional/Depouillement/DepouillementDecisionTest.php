@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Depouillement;
 
 use App\Entity\Connaissance;
+use App\Entity\CompetenceFamily;
 use App\Entity\Depouillement;
 use App\Entity\Domaine;
 use App\Entity\Gn;
 use App\Entity\Langue;
+use App\Entity\Personnage;
 use App\Entity\Sort;
+use App\Entity\Technologie;
 use App\Entity\User;
 use App\Enum\DepouillementType;
+use App\Enum\DepouillementStatut;
 use App\Service\DecisionsDeclaration;
 use App\Service\DepouillementContenuService;
 use App\Service\DepouillementDeclarationService;
@@ -105,7 +109,7 @@ class DepouillementDecisionTest extends WebTestCase
     }
 
     // @mago-expect lint:excessive-parameter-list
-    private function decider(KernelBrowser $client, Gn $gn, Depouillement $dossier, string $champ, string $element, string $decision): void
+    private function decider(KernelBrowser $client, Gn $gn, Depouillement $dossier, string $champ, string $element, string $decision, string $remarque = ''): void
     {
         $adresse = '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/declaration';
         $crawler = $client->request('GET', $adresse);
@@ -115,6 +119,7 @@ class DepouillementDecisionTest extends WebTestCase
             'champ' => $champ,
             'element' => $element,
             'decision' => $decision,
+            'remarque' => $remarque,
         ]);
     }
 
@@ -151,6 +156,90 @@ class DepouillementDecisionTest extends WebTestCase
         $remis = $this->recharger($dossier);
         static::assertSame([$sort->getId()], $this->idsDesSorts($remis));
         static::assertSame('en_attente', DecisionsDeclaration::lire(DecisionsDeclaration::depuis($remis->getDonnees()), 'sorts', (int) $sort->getId())['etat']);
+    }
+
+    public function testLaRemarqueSurvitAUnNouvelEnregistrementEtTombeQuandOnRemetEnAttente(): void
+    {
+        $client = static::createClient();
+        [$gn, $user, $dossier] = $this->dossierDeJoueur();
+        $sort = $this->sort();
+        $this->declarer($client, $gn, $user, $dossier, $sort);
+
+        $client->loginUser($this->staff());
+        $this->decider($client, $gn, $dossier, 'sorts', (string) $sort->getId(), 'refuser', 'Aucun maître présent');
+        $client->request('GET', '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/declaration');
+        static::assertSelectorTextContains('body', 'Aucun maître présent');
+
+        // Le scénariste complète l'étape : la décision et sa remarque restent.
+        $crawler = $client->getCrawler();
+        $client->submit($crawler->selectButton('Enregistrer mon retour')->form());
+        $entree = DecisionsDeclaration::entree(DecisionsDeclaration::depuis($this->recharger($dossier)->getDonnees()), 'sorts', (string) $sort->getId());
+        static::assertSame('refuse', $entree['etat'] ?? null);
+        static::assertSame('Aucun maître présent', $entree['remarque'] ?? null);
+
+        $this->decider($client, $gn, $dossier, 'sorts', (string) $sort->getId(), 'remettre');
+        $entree = DecisionsDeclaration::entree(DecisionsDeclaration::depuis($this->recharger($dossier)->getDonnees()), 'sorts', (string) $sort->getId());
+        static::assertSame('en_attente', $entree['etat'] ?? null);
+        static::assertArrayNotHasKey('remarque', $entree);
+    }
+
+    public function testLeScenaristeDecideEncoreUneFoisLeDossierEnvoyePuisValide(): void
+    {
+        $client = static::createClient();
+        [$gn, $user, $dossier] = $this->dossierDeJoueur();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $connaissance = (new Connaissance())
+            ->setLabel('Herboristerie rare')
+            ->setSecret(false);
+        $famille = (new CompetenceFamily())
+            ->setLabel('Artisanat')
+            ->setDescription('');
+        $technologie = new Technologie();
+        $technologie->setLabel('Acier trempé');
+        $technologie->setDescription('');
+        $technologie->setSecret(false);
+        $technologie->setCompetenceFamily($famille);
+        $em->persist($connaissance);
+        $em->persist($famille);
+        $em->persist($technologie);
+        $em->flush();
+        $base = '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId();
+
+        // Le joueur déclare puis envoie son dossier.
+        $client->loginUser($user);
+        $crawler = $client->request('GET', $base . '/etape/declaration');
+        $form = $crawler->selectButton('Enregistrer ce que j\'ai appris')->form();
+        $form->setValues([
+            'contenu_joueur[connaissances]' => [(string) $connaissance->getId()],
+            'contenu_joueur[technologies]' => [(string) $technologie->getId()],
+        ]);
+        $client->submit($form);
+        $crawler = $client->request('GET', $base . '/etape/recapitulatif');
+        $client->submit($crawler->filter('form[action$="/terminer"]')->form());
+        static::assertSame(DepouillementStatut::A_VALIDER, $this->recharger($dossier)->getStatut());
+
+        // Le joueur ne décide pas pour lui-même.
+        $client->request('GET', $base . '/etape/declaration');
+        static::assertSelectorNotExists('form[action$="/decision"]');
+
+        // Le scénariste accepte la connaissance, refuse la technologie, puis valide.
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_USER', 'ROLE_BETA_TEST', 'ROLE_SCENARISTE']]));
+        $this->decider($client, $gn, $dossier, 'connaissances', (string) $connaissance->getId(), 'confirmer');
+        static::assertResponseRedirects();
+        $this->decider($client, $gn, $dossier, 'technologies', (string) $technologie->getId(), 'refuser', 'Aucun atelier présent');
+        $crawler = $client->request('GET', $base . '/etape/recapitulatif');
+        $client->submit($crawler->filter('form[action$="/valider"]')->form());
+
+        $valide = $this->recharger($dossier);
+        static::assertSame(DepouillementStatut::VALIDE, $valide->getStatut());
+        $personnage = static::getContainer()
+            ->get(EntityManagerInterface::class)
+            ->find(Personnage::class, (int) $valide->getNumero());
+        static::assertNotNull($personnage);
+        static::assertCount(1, $personnage->getConnaissances());
+        static::assertCount(0, $personnage->getTechnologies());
+        $client->request('GET', $base . '/etape/recapitulatif');
+        static::assertSelectorTextContains('body', 'Aucun atelier présent');
     }
 
     public function testSeulLeStaffVoitLesConditionsDApprentissage(): void
@@ -246,7 +335,7 @@ class DepouillementDecisionTest extends WebTestCase
         static::assertSame('en_attente', DecisionsDeclaration::lire(DecisionsDeclaration::depuis($this->recharger($dossier)->getDonnees()), 'sorts', (int) $sort->getId())['etat']);
     }
 
-    public function testUneDecisionInconnueOuUnDossierEnvoyeNeChangeRien(): void
+    public function testUneDecisionInconnueOuSurUnDossierValideNeChangeRien(): void
     {
         $client = static::createClient();
         [$gn, $user, $dossier] = $this->dossierDeJoueur();
@@ -257,11 +346,14 @@ class DepouillementDecisionTest extends WebTestCase
         $this->decider($client, $gn, $dossier, 'sorts', (string) $sort->getId(), 'detruire');
         static::assertSame('en_attente', DecisionsDeclaration::lire(DecisionsDeclaration::depuis($this->recharger($dossier)->getDonnees()), 'sorts', (int) $sort->getId())['etat']);
 
-        // Un dossier envoyé n'est plus modifiable : on prépare le jeton avant l'envoi.
+        // Un dossier validé ne se décide plus : on prépare le jeton avant la validation.
         $crawler = $client->request('GET', '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/declaration');
         $jeton = $crawler->filter('form[action$="/decision"] input[name="_token"]')->first()->attr('value');
         $envoye = $this->recharger($dossier);
         static::getContainer()->get(DepouillementService::class)->terminerSaisie($envoye, UserFactory::createOne());
+        $crawler = $client->request('GET', '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/recapitulatif');
+        $client->submit($crawler->filter('form[action$="/valider"]')->form());
+        static::assertSame(DepouillementStatut::VALIDE, $this->recharger($dossier)->getStatut());
         $client->request('POST', '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/decision', [
             '_token' => $jeton,
             'champ' => 'sorts',

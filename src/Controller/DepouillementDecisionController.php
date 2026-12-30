@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Depouillement;
 use App\Entity\Gn;
 use App\Enum\DepouillementEtape;
+use App\Enum\DepouillementStatut;
 use App\Exception\ContenuInvalideException;
 use App\Service\DepouillementDecisionService;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,10 @@ final class DepouillementDecisionController extends AbstractDepouillementControl
     public function decisionAction(Request $request, Gn $gn, Depouillement $depouillement, DepouillementDecisionService $decisionService): Response
     {
         $this->verifierContenu($gn, $depouillement);
+        // En validation, seul celui qui valide décide encore.
+        if (DepouillementStatut::A_VALIDER === $depouillement->getStatut() && !$this->enValidation($depouillement)) {
+            throw $this->createAccessDeniedException();
+        }
         $retour = $this->redirectToRoute('depouillement.etape', $this->parametres($depouillement, DepouillementEtape::DECLARATION), 303);
 
         if (!$this->jetonValide($request, 'depouillement_decision_' . $depouillement->getId())) {
@@ -34,7 +39,14 @@ final class DepouillementDecisionController extends AbstractDepouillementControl
         }
 
         try {
-            $decisionService->decider($depouillement, $request->request->getString('champ'), $request->request->getString('element'), $request->request->getString('decision'), $this->utilisateur());
+            $decisionService->decider(
+                $depouillement,
+                $request->request->getString('champ'),
+                $request->request->getString('element'),
+                $request->request->getString('decision'),
+                $this->utilisateur(),
+                $request->request->getString('remarque'),
+            );
         } catch (ContenuInvalideException $exception) {
             $this->addFlash('error', $exception->getMessage());
 

@@ -108,13 +108,27 @@ class DepouillementDeclarationListesTest extends WebTestCase
         $url = '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/declaration';
 
         $crawler = $client->request('GET', $url);
-        static::assertSelectorNotExists('input[name^="contenu_joueur[sourcesLangues]"]');
+        static::assertSelectorNotExists('select[name^="contenu_joueur[sourcesLangues]"]');
         $client->submit($crawler->selectButton('Enregistrer ce que j\'ai appris')->form(['contenu_joueur[langues]' => [(string) $idLangue]]));
         static::assertResponseRedirects();
 
+        $champ = 'contenu_joueur[sourcesLangues][' . $idLangue . ']';
         $crawler = $client->request('GET', $url);
-        static::assertSelectorExists('input[name="contenu_joueur[sourcesLangues][' . $idLangue . ']"]');
-        $client->submit($crawler->selectButton('Enregistrer ce que j\'ai appris')->form(['contenu_joueur[sourcesLangues][' . $idLangue . ']' => 'Récompense de quête']));
+        static::assertSelectorExists('select[name="' . $champ . '[type]"]');
+
+        // « Autre » sans précision est refusé : le formulaire renvoie à l'étape avec un message, rien n'est enregistré.
+        $client->submit($crawler->selectButton('Enregistrer ce que j\'ai appris')->form([$champ . '[type]' => 'autre']));
+        static::assertResponseRedirects();
+        $client->followRedirect();
+        static::assertSelectorTextContains('body', 'Choisissez « Autre » et précisez la source');
+
+        $crawler = $client->request('GET', $url);
+        $client->submit($crawler
+            ->selectButton('Enregistrer ce que j\'ai appris')
+            ->form([
+                'contenu_joueur[sourcesLangues][' . $idLangue . '][type]' => 'autre',
+                'contenu_joueur[sourcesLangues][' . $idLangue . '][precision]' => 'Récompense de quête',
+            ]));
         static::assertResponseRedirects();
 
         $em = static::getContainer()->get(EntityManagerInterface::class);

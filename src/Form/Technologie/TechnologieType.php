@@ -22,33 +22,42 @@ class TechnologieType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('label', TextType::class, [
-            'required' => true,
-            'label' => 'Nom',
-        ])->add('description', TextareaType::class, [
-            'required' => false,
-            'label' => 'Description succinte',
-        ])->add('competenceFamily', EntityType::class, [
-            'class' => CompetenceFamily::class,
-            'required' => true,
-            'label' => 'Compétence Expert requise',
-            'choice_label' => 'label',
-        ])->add('secret', ChoiceType::class, [
-            'required' => true,
-            'choices' => [
-                false,
-                true,
-            ],
-            'choice_label' => static fn ($value) => match ($value) {
-                false => 'Visible',
-                true => 'Secret',
-                default => (string) $value,
-            },
-            'label' => 'Technologie secrète ?',
-        ])->add('file', FileType::class, [
-            'label' => 'Téléversez un document',
-            'required' => true,
-        ]);
+        $builder
+            ->add('label', TextType::class, [
+                'required' => true,
+                'label' => 'Nom',
+            ])
+            ->add('description', TextareaType::class, [
+                'required' => false,
+                'label' => 'Description succinte',
+            ])
+            ->add('conditionApprentissage', TextareaType::class, [
+                'required' => false,
+                'label' => 'Condition d\'apprentissage',
+            ])
+            ->add('competenceFamily', EntityType::class, [
+                'class' => CompetenceFamily::class,
+                'required' => true,
+                'label' => 'Compétence Expert requise',
+                'choice_label' => 'label',
+            ])
+            ->add('secret', ChoiceType::class, [
+                'required' => true,
+                'choices' => [
+                    false,
+                    true,
+                ],
+                'choice_label' => static fn ($value) => match ($value) {
+                    false => 'Visible',
+                    true => 'Secret',
+                    default => (string) $value,
+                },
+                'label' => 'Technologie secrète ?',
+            ])
+            ->add('file', FileType::class, [
+                'label' => 'Téléversez un document',
+                'required' => true,
+            ]);
     }
 
     /**

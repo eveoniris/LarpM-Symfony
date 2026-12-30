@@ -8,6 +8,7 @@ use App\Entity\Depouillement;
 use App\Entity\Gn;
 use App\Entity\User;
 use App\Enum\DepouillementEtape;
+use App\Enum\DepouillementStatut;
 use App\Security\Voter\DepouillementVoter;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
@@ -59,6 +60,14 @@ abstract class AbstractDepouillementController extends AbstractController
     protected function saisissable(Depouillement $depouillement): bool
     {
         return $depouillement->getStatut()->isEditable() && $this->isGranted(DepouillementVoter::SAISIR, $depouillement);
+    }
+
+    /**
+     * Le dossier attend sa validation et l'utilisateur est celui qui valide : il peut encore décider des lignes déclarées.
+     */
+    protected function enValidation(Depouillement $depouillement): bool
+    {
+        return DepouillementStatut::A_VALIDER === $depouillement->getStatut() && $this->isGranted(DepouillementVoter::VALIDER, $depouillement);
     }
 
     protected function utilisateur(): User
