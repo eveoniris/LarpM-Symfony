@@ -5,7 +5,7 @@
 	<div class="card border-info lm-carte-verre mb-3">
 		<div class="card-header">Conditions d'apprentissage à vérifier</div>
 		<div class="card-body">
-			<p class="small text-muted">Si les conditions ne sont pas réunies, refusez l'élément ou renvoyez le dépouillement avec un motif.</p>
+			<p class="small text-muted">Si les conditions ne sont pas réunies : avant l'envoi, refusez l'élément à l'étape Déclaration ; après l'envoi, renvoyez le dépouillement avec un motif depuis le récapitulatif.</p>
 			{% for langue in contenuJoueur.langues %}
 				<p class="mb-1"><strong>Langue : {{ langue.label }}</strong></p>
 				{% if langue.conditionApprentissage|default('')|trim %}

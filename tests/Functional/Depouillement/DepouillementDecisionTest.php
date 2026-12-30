@@ -189,6 +189,12 @@ class DepouillementDecisionTest extends WebTestCase
             static::assertSelectorTextContains('body', 'Avoir vécu une saison parmi les nomades');
             static::assertSelectorTextContains('body', 'Trois soirées auprès d\'un maître herboriste');
         }
+
+        // Le scénariste relit après l'envoi : les conditions et le renvoi restent disponibles.
+        static::getContainer()->get(DepouillementService::class)->terminerSaisie($this->recharger($dossier), UserFactory::createOne());
+        $client->request('GET', $adresse . 'recapitulatif');
+        static::assertSelectorTextContains('body', 'Trois soirées auprès d\'un maître herboriste');
+        static::assertSelectorExists('form[action$="/renvoyer"]');
     }
 
     public function testConfirmerUnTexteDuJoueur(): void
