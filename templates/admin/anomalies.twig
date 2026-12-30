@@ -90,8 +90,8 @@
                         <a href="{{ path('personnage.detail', {'personnage': personnage.id}) }}">{{ personnage.id }} · {{ personnage.nom }}</a>
                     </td>
                     <td class="align-middle">{{ personnage.user ? personnage.user.name : '-' }}</td>
-                    <td class="text-center align-middle text-nowrap" title="{{ anomalie.code.correction }}">{{ anomalie.code.value }}</td>
-                    <td class="align-middle">{{ anomalie.code.label }}</td>
+                    <td class="text-center align-middle text-nowrap">{{ anomalie.code.value }}</td>
+                    <td class="align-middle">{{ anomalie.code.label }}<small class="d-block text-body-secondary">{{ anomalie.code.correction }}</small></td>
                     <td class="align-middle">{{ anomalie.detail }}</td>
                     <td class="text-center align-middle">{{ anomalie.attendu ?? '-' }}</td>
                     <td class="text-center align-middle">{{ anomalie.reel ?? '-' }}</td>
