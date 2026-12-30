@@ -254,6 +254,23 @@
 					<dd class="col-sm-8">{{ depouillement.remarques ? depouillement.remarques|nl2br : '-' }}</dd>
 				</dl>
 
+				{% if not declarant and lignesDeclaration is defined %}
+					{% set decisionsRecap = lignesDeclaration|filter(l => l.champ in ['connaissances', 'technologies'] or l.remarque) %}
+					{% if decisionsRecap|length > 0 %}
+						<h6>Décisions du scénariste</h6>
+						<ul class="mb-3">
+							{% for ligne in decisionsRecap %}
+								<li>{{ ligne.libelleChamp }} : {{ ligne.valeur }} -
+									{% if ligne.etat == 'en_attente' %}<span class="lm-anomalie">à décider (ne sera pas appliqué)</span>
+									{% elseif ligne.etat == 'refuse' %}refusé
+									{% else %}accepté{% endif %}
+									{% if ligne.remarque %}<div class="small text-muted">{{ ligne.remarque|nl2br }}</div>{% endif %}
+								</li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+				{% endif %}
+
 				<h6>Résumé à relire</h6>
 				{% set etiquettesAnomalies = depouillement.etiquettes|filter(e => e.anomalies|length > 0)|length %}
 				<ul class="mb-3">
@@ -283,7 +300,7 @@
 						{% endif %}
 						{% set enAttente = suiviDeclaration is defined ? suiviDeclaration|map(s => s.en_attente)|reduce((a, b) => a + b, 0) : 0 %}
 						{% if enAttente > 0 and not declarant %}
-							<li class="lm-anomalie"><i class="fa fa-triangle-exclamation"></i> {{ enAttente }} ligne(s) déclarée(s) par le joueur attendent une décision (<a href="{{ path('depouillement.etape', {'gn': gn.id, 'depouillement': depouillement.id, 'etape': 'declaration'}) }}">étape Déclaration</a>).</li>
+							<li class="lm-anomalie"><i class="fa fa-triangle-exclamation"></i> {{ enAttente }} ligne(s) déclarée(s) par le joueur attendent une décision ; sans elle, les connaissances et technologies déclarées ne sont pas appliquées (<a href="{{ path('depouillement.etape', {'gn': gn.id, 'depouillement': depouillement.id, 'etape': 'declaration'}) }}">étape Déclaration</a>).</li>
 						{% endif %}
 						{% if not declarant %}<li>Surplus à reverser au groupe (trouvé moins consommé par les actions) : {% for libelle, quantite in surplusLibelles %}{{ libelle }} : {{ quantite }}{% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}</li>{% endif %}
 					{% endif %}

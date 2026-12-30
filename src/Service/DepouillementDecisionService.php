@@ -14,6 +14,7 @@ use App\Entity\Priere;
 use App\Entity\Sort;
 use App\Entity\Technologie;
 use App\Entity\User;
+use App\Enum\DepouillementStatut;
 use App\Enum\DepouillementType;
 use App\Exception\ContenuInvalideException;
 use DateTimeImmutable;
@@ -36,6 +37,8 @@ readonly class DepouillementDecisionService
     public const string REFUSER = 'refuser';
 
     public const string REMETTRE = 'remettre';
+
+    public const int REMARQUE_MAX = 500;
 
     /** Champs en liste d'identifiants (dans `contenu_joueur`) et leur entité. */
     public const array LISTES = [
@@ -90,11 +93,16 @@ readonly class DepouillementDecisionService
     }
 
     /**
-     * @throws ContenuInvalideException si le dossier n'est pas modifiable, ou si le champ, l'élément ou la décision est inconnu
+     * Se décide pendant la saisie, puis pendant la validation (le dossier envoyé par le joueur y arrive directement).
+     * Le droit de l'utilisateur est contrôlé par l'appelant.
+     *
+     * @throws ContenuInvalideException si le dossier n'est ni modifiable ni à valider, ou si le champ, l'élément ou la décision est inconnu
      */
-    public function decider(Depouillement $depouillement, string $champ, string $element, string $decision, User $utilisateur): void
+    // @mago-expect lint:excessive-parameter-list
+    public function decider(Depouillement $depouillement, string $champ, string $element, string $decision, User $utilisateur, string $remarque = ''): void
     {
-        if (DepouillementType::JOUEUR !== $depouillement->getType() || !$depouillement->getStatut()->isEditable()) {
+        $statut = $depouillement->getStatut();
+        if (DepouillementType::JOUEUR !== $depouillement->getType() || !$statut->isEditable() && DepouillementStatut::A_VALIDER !== $statut) {
             throw new ContenuInvalideException(Depouillement::MESSAGE_NON_MODIFIABLE);
         }
 
@@ -108,9 +116,12 @@ readonly class DepouillementDecisionService
         $decisions = DecisionsDeclaration::depuis($donnees);
         $auteur = new AuteurDeclaration(false, (int) $utilisateur->getId(), new DateTimeImmutable());
 
+        $remarque = mb_substr(trim($remarque), 0, self::REMARQUE_MAX);
+        $complement = '' === $remarque ? [] : ['remarque' => $remarque];
+
         [$donnees, $decisions] = match ($decision) {
-            self::CONFIRMER => [$donnees, DecisionsDeclaration::decider($decisions, $champ, $element, DecisionsDeclaration::ETAT_CONFIRME, $auteur)],
-            self::REFUSER => $this->refuser($donnees, $decisions, $champ, $element, $auteur),
+            self::CONFIRMER => [$donnees, DecisionsDeclaration::decider($decisions, $champ, $element, DecisionsDeclaration::ETAT_CONFIRME, $auteur, $complement)],
+            self::REFUSER => $this->refuser($donnees, $decisions, $champ, $element, $auteur, $complement),
             self::REMETTRE => $this->remettre($donnees, $decisions, $champ, $element, $auteur),
             default => throw new ContenuInvalideException('Décision inconnue.'),
         };
@@ -130,7 +141,7 @@ readonly class DepouillementDecisionService
     /**
      * Les lignes déclarées (avec leur provenance et leur état) pour l'écran du staff.
      *
-     * @return list<array{champ: string, libelleChamp: string, element: string, valeur: string, source: string, etat: string}>
+     * @return list<array{champ: string, libelleChamp: string, element: string, valeur: string, source: string, etat: string, remarque: string}>
      */
     public function lignes(Depouillement $depouillement): array
     {
@@ -147,6 +158,7 @@ readonly class DepouillementDecisionService
                     'valeur' => $this->valeurAffichee($donnees, $decisions, $champ, (string) $element),
                     'source' => $etat['source'],
                     'etat' => $etat['etat'],
+                    'remarque' => (string) (DecisionsDeclaration::entree($decisions, $champ, (string) $element)['remarque'] ?? ''),
                 ];
             }
         }
@@ -157,10 +169,12 @@ readonly class DepouillementDecisionService
     /**
      * @param array<array-key, mixed>                            $donnees
      * @param array<string, array<string, array<string, mixed>>> $decisions
+     * @param array<string, mixed>                               $complement
      *
      * @return array{0: array<array-key, mixed>, 1: array<string, array<string, array<string, mixed>>>}
      */
-    private function refuser(array $donnees, array $decisions, string $champ, string $element, AuteurDeclaration $auteur): array
+    // @mago-expect lint:excessive-parameter-list
+    private function refuser(array $donnees, array $decisions, string $champ, string $element, AuteurDeclaration $auteur, array $complement): array
     {
         if (isset(self::LISTES[$champ])) {
             $contenu = self::partie($donnees, 'contenu_joueur');
@@ -173,7 +187,7 @@ readonly class DepouillementDecisionService
             $donnees['contenu_joueur'] = $contenu;
             $libelle = $this->libelle(self::classe($champ), (int) $element) ?? '#' . $element;
 
-            return [$donnees, DecisionsDeclaration::decider($decisions, $champ, $element, DecisionsDeclaration::ETAT_REFUSE, $auteur, ['libelle' => $libelle])];
+            return [$donnees, DecisionsDeclaration::decider($decisions, $champ, $element, DecisionsDeclaration::ETAT_REFUSE, $auteur, ['libelle' => $libelle, ...$complement])];
         }
 
         $partie = self::partie($donnees, self::SIMPLES[$champ]);
@@ -181,7 +195,7 @@ readonly class DepouillementDecisionService
         $partie[$champ] = \is_bool($valeur) ? false : null;
         $donnees[self::SIMPLES[$champ]] = $partie;
 
-        return [$donnees, DecisionsDeclaration::decider($decisions, $champ, $element, DecisionsDeclaration::ETAT_REFUSE, $auteur, ['valeur' => $valeur])];
+        return [$donnees, DecisionsDeclaration::decider($decisions, $champ, $element, DecisionsDeclaration::ETAT_REFUSE, $auteur, ['valeur' => $valeur, ...$complement])];
     }
 
     /**
