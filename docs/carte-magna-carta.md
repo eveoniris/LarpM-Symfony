@@ -43,6 +43,9 @@ les territoires ni les itinéraires. En mode édition, un cartographe peut renom
 - Chaque navire a un numéro permanent dans son groupe, jamais réutilisé même après une suppression, et un alias facultatif.
 - La carte affiche `GROUPE-INDEX` : le numéro du groupe, puis le rang du navire de 1 à N. Ce rang est recalculé à chaque
   opus. Le vrai numéro, l'alias et l'historique sont dans la fiche du navire.
+- À partir de 3 navires à flot qui se chevauchent dans un même lieu, une seule icône les remplace, avec leur nombre. Le
+  regroupement est recalculé à chaque zoom. Au zoom maximal, tous les navires sont séparés. Cliquer l'icône liste les navires.
+  Pour déplacer un navire regroupé, ouvrir sa fiche depuis cette liste ou zoomer.
 - L'alias est donné par le navigateur de la session, à défaut par le suzerain, à défaut par le responsable du groupe.
 - Un nouveau navire part du port d'un fief du groupe. Sans port, il est « à placer ».
 - Le scénariste le déplace en mode édition. Le lieu est déduit du point : fleuve et fief le plus proche, ou zone maritime.
