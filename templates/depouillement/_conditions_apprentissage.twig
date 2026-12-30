@@ -1,0 +1,27 @@
+{# Conditions d'apprentissage des langues et connaissances déclarées, à contrôler par le staff avant validation.
+   Variables : contenuJoueur, depouillement #}
+{% if contenuJoueur is defined and is_granted('DEPOUILLEMENT_VALIDER', depouillement)
+	and (contenuJoueur.langues|length > 0 or contenuJoueur.connaissances|length > 0) %}
+	<div class="card border-info lm-carte-verre mb-3">
+		<div class="card-header">Conditions d'apprentissage à vérifier</div>
+		<div class="card-body">
+			<p class="small text-muted">Si les conditions ne sont pas réunies, refusez l'élément ou renvoyez le dépouillement avec un motif.</p>
+			{% for langue in contenuJoueur.langues %}
+				<p class="mb-1"><strong>Langue : {{ langue.label }}</strong></p>
+				{% if langue.conditionApprentissage|default('')|trim %}
+					<p class="small">{{ langue.conditionApprentissage|nl2br }}</p>
+				{% else %}
+					<p class="small text-muted">Aucune condition renseignée.</p>
+				{% endif %}
+			{% endfor %}
+			{% for connaissance in contenuJoueur.connaissances %}
+				<p class="mb-1"><strong>Connaissance : {{ connaissance.label }}</strong></p>
+				{% if connaissance.transmission|default('')|trim %}
+					<div class="small">{{ connaissance.transmission|markdown_to_html }}</div>
+				{% else %}
+					<p class="small text-muted">Aucune condition renseignée.</p>
+				{% endif %}
+			{% endfor %}
+		</div>
+	</div>
+{% endif %}
