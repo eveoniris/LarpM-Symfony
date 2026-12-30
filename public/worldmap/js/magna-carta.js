@@ -13,7 +13,11 @@ window.MagnaCarta = (function () {
 
     var carto, map, images, jeton, jetonNavires, opus;
     var donnees = {};
-    var calqueFiefs, calqueSymboles, calqueZones, calqueFleuves, calqueNavires;
+    // Navires, en tailles d'icône : écart entre deux voisins, distance de la première rangée à son ancrage
+    var LARGEUR_NAVIRE = 1.7, PREMIERE_RANGEE = 1.6;
+    // Nombre de navires proches à partir duquel une seule icône les remplace
+    var PAQUET_MINIMUM = 3;
+    var calqueFiefs, calqueSymboles, calqueZones, calqueFleuves, calqueNavires, fiche;
     var zones = [];
     var fleuves = [];
     var navires = [];
@@ -329,47 +333,161 @@ window.MagnaCarta = (function () {
         return !!(navire.geojson || navire.zone || navire.fleuve || navire.territoire);
     }
 
+    // Un paquet ne mélange jamais deux lieux
+    function cleLieu(navire) {
+        if (navire.zone) return 'zone ' + navire.zone;
+        return navire.fleuve ? 'fleuve ' + navire.fleuve : navire.lieu;
+    }
+
+    /**
+     * Rassemble les navires à flot d'un même lieu qui se chevauchent à ce zoom, en commençant par celui qui a le plus de
+     * voisins. Au zoom maximal, tous sont séparés.
+     */
+    function regrouperNavires(reperes) {
+        if (map.getZoom() >= map.getMaxZoom()) return [];
+        var paquets = [], seuil = LARGEUR_NAVIRE * (TAILLES[map.getZoom()] || 20);
+        var restants = reperes.filter(function (repere) {
+            return repere.navire.etat === 'a_flot';
+        });
+        function prochainPaquet() {
+            return restants.reduce(function (meilleur, centre) {
+                var proches = restants.filter(function (repere) {
+                    return cleLieu(repere.navire) === cleLieu(centre.navire) && repere.pixel.distanceTo(centre.pixel) < seuil;
+                });
+                return proches.length > meilleur.length ? proches : meilleur;
+            }, []);
+        }
+        for (var paquet = prochainPaquet(); paquet.length >= PAQUET_MINIMUM; paquet = prochainPaquet()) {
+            paquets.push(paquet);
+            restants = restants.filter(function (repere) {
+                return paquet.indexOf(repere) < 0;
+            });
+        }
+        return paquets;
+    }
+
     function dessinerNavires() {
         calqueNavires.clearLayers();
-        var voisins = {};
+        var taille = TAILLES[map.getZoom()] || 20, voisins = {}, reperes = [];
         navires.forEach(function (navire) {
-            var position, dx = 0, dy = 0;
-            navire.layer = null;
-            if (navire.geojson) {
-                position = L.GeoJSON.coordsToLatLng(JSON.parse(navire.geojson).geometry.coordinates);
-            } else {
-                position = ancrage(navire);
-                if (!position) return;
-                // les navires d'un même lieu se rangent par quatre, sous le nom de la zone ou les icônes du fief
-                var cle = position.lat + ' ' + position.lng;
-                var rang = voisins[cle] = (voisins[cle] || 0) + 1;
-                dx = ((rang - 1) % 4 - 1.5) * 1.7;
-                dy = 1.6 + Math.floor((rang - 1) / 4) * 1.9;
+            var place = !!navire.geojson;
+            var position = place ? L.GeoJSON.coordsToLatLng(JSON.parse(navire.geojson).geometry.coordinates) : ancrage(navire);
+            navire.position = position;
+            if (!position) return;
+            // sans point précis, le navire se range sous le nom de la zone ou les icônes du fief
+            reperes.push({
+                navire: navire,
+                position: position,
+                cle: place ? null : position.lat + ' ' + position.lng,
+                pixel: map.project(position).add([0, place ? 0 : PREMIERE_RANGEE * taille])
+            });
+        });
+
+        regrouperNavires(reperes).forEach(function (paquet) {
+            paquet.forEach(function (repere) {
+                repere.groupe = true;
+                // le paquet occupe la première rangée
+                if (repere.cle) voisins[repere.cle] = 4;
+            });
+            dessinerPaquet(paquet);
+        });
+        reperes.forEach(function (repere) {
+            if (repere.groupe) return;
+            var dx = 0, dy = 0;
+            if (repere.cle) {
+                var rang = voisins[repere.cle] = (voisins[repere.cle] || 0) + 1;
+                dx = ((rang - 1) % 4 - 1.5) * LARGEUR_NAVIRE;
+                dy = PREMIERE_RANGEE + Math.floor((rang - 1) / 4) * 1.9;
             }
-            var classes = 'mc-symbole mc-symbole-navire' + (navire.etat === 'a_flot' ? '' : ' mc-perdu') + (navire.confirme ? '' : ' mc-propose');
-            var layer = navire.layer = L.marker(position, {
-                draggable: modeEdition && !!jetonNavires && !navire.fige,
-                icon: L.divIcon({
-                    className: classes,
-                    iconSize: [0, 0],
-                    html: '<div class="mc-boite" style="left: calc(var(--t) * ' + dx.toFixed(2) + '); top: calc(var(--t) * ' + dy.toFixed(2) + ')">'
-                        + '<img src="' + images + 'batiments/navire.png" alt=""><span>' + echapper(navire.numero) + '</span></div>'
-                })
-            });
-            layer.bindPopup(function () {
-                return fenetreNavire(navire);
-            // Laisse la place du panneau : au-dessus de la fiche sur mobile, à droite sinon
-            }, window.matchMedia('(max-width: 640px)').matches
-                ? {autoPanPaddingTopLeft: [5, 170], autoPanPaddingBottomRight: [5, 5]}
-                : {autoPanPaddingTopLeft: [50, 5], autoPanPaddingBottomRight: [310, 5]});
-            layer.on('dragend', function () {
-                var taille = TAILLES[map.getZoom()] || 20;
-                var pixel = map.latLngToContainerPoint(layer.getLatLng()).add([dx * taille, dy * taille]);
-                placerNavire(navire, map.containerPointToLatLng(pixel));
-            });
-            layer.addTo(calqueNavires);
+            dessinerNavire(repere.navire, repere.position, dx, dy);
         });
         listerNavires();
+    }
+
+    function dessinerNavire(navire, position, dx, dy) {
+        var layer = L.marker(position, {
+            draggable: modeEdition && !!jetonNavires && !navire.fige,
+            icon: L.divIcon({
+                className: 'mc-symbole mc-symbole-navire' + (navire.etat === 'a_flot' ? '' : ' mc-perdu') + (navire.confirme ? '' : ' mc-propose'),
+                iconSize: [0, 0],
+                html: '<div class="mc-boite" style="left: calc(var(--t) * ' + dx.toFixed(2) + '); top: calc(var(--t) * ' + dy.toFixed(2) + ')">'
+                    + '<img src="' + images + 'batiments/navire.png" alt=""><span>' + echapper(navire.numero) + '</span></div>'
+            })
+        });
+        function pointAffiche() {
+            var taille = TAILLES[map.getZoom()] || 20;
+            return map.containerPointToLatLng(map.latLngToContainerPoint(layer.getLatLng()).add([dx * taille, dy * taille]));
+        }
+        layer.on('click', function () {
+            ouvrirFiche(fenetreNavire(navire), pointAffiche());
+        });
+        layer.on('dragend', function () {
+            placerNavire(navire, pointAffiche());
+        });
+        layer.addTo(calqueNavires);
+    }
+
+    function dessinerPaquet(reperes) {
+        var total = reperes.reduce(function (somme, repere) {
+            return somme.add(repere.pixel);
+        }, L.point(0, 0));
+        var membres = reperes.map(function (repere) {
+            return repere.navire;
+        });
+        var numeroGroupe = membres[0].numero.split('-')[0];
+        var memeGroupe = membres.every(function (navire) {
+            return navire.numero.split('-')[0] === numeroGroupe;
+        });
+        var aValider = membres.some(function (navire) {
+            return !navire.confirme;
+        });
+        var layer = L.marker(map.unproject(total.divideBy(reperes.length)), {
+            zIndexOffset: 1000, // devant les icônes des fiefs
+            title: membres.length + ' navires' + (aValider ? ', dont à valider' : ''),
+            icon: L.divIcon({
+                className: 'mc-symbole mc-symbole-navire mc-paquet' + (aValider ? ' mc-propose' : ''),
+                iconSize: [0, 0],
+                html: '<div class="mc-boite"><img src="' + images + 'batiments/navire.png" alt=""><em>' + membres.length + '</em>'
+                    + (memeGroupe ? '<span>' + echapper(numeroGroupe + ' (' + membres.length + ')') + '</span>' : '') + '</div>'
+            })
+        });
+        layer.on('click', function () {
+            ouvrirFiche(fenetrePaquet(membres, layer.getLatLng()), layer.getLatLng());
+        });
+        layer.addTo(calqueNavires);
+    }
+
+    function fenetrePaquet(membres, point) {
+        var div = document.createElement('div'), liste = document.createElement('ul');
+        div.className = 'mc-fiche-navire';
+        div.innerHTML = '<strong>' + membres.length + ' navires</strong>';
+        liste.className = 'mc-paquet-liste';
+        membres.forEach(function (navire) {
+            var ligne = document.createElement('li'), bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.textContent = navire.numero + ' : ' + navire.groupe + ', ' + ETATS[navire.etat].toLowerCase() + (navire.confirme ? '' : ', à valider');
+            bouton.onclick = function () {
+                ouvrirFiche(fenetreNavire(navire), point);
+            };
+            ligne.appendChild(bouton);
+            liste.appendChild(ligne);
+        });
+        div.appendChild(liste);
+        return div;
+    }
+
+    // Fiche indépendante des marqueurs : elle reste ouverte quand un changement de zoom les redessine
+    function ouvrirFiche(contenu, point) {
+        // Laisse la place du panneau : au-dessus de la fiche sur mobile, à droite sinon
+        fiche = L.popup(window.matchMedia('(max-width: 640px)').matches
+            ? {autoPanPaddingTopLeft: [5, 170], autoPanPaddingBottomRight: [5, 5]}
+            : {autoPanPaddingTopLeft: [50, 5], autoPanPaddingBottomRight: [310, 5]})
+            .setLatLng(point).setContent(contenu).openOn(map);
+    }
+
+    function fermerFiche() {
+        if (fiche) map.closePopup(fiche);
+        fiche = null;
     }
 
     function listerNavires() {
@@ -393,9 +511,9 @@ window.MagnaCarta = (function () {
             bouton.type = 'button';
             bouton.textContent = navire.numero + (estPlace(navire) ? ', à valider : ' + navire.lieu : ', à placer' + (navire.texte ? ' : ' + navire.texte : ''));
             bouton.onclick = function () {
-                if (estPlace(navire) && navire.layer) {
-                    map.panTo(navire.layer.getLatLng());
-                    navire.layer.openPopup();
+                if (estPlace(navire) && navire.position) {
+                    map.panTo(navire.position);
+                    ouvrirFiche(fenetreNavire(navire), navire.position);
                 } else {
                     poserNavire(navire, bouton);
                 }
@@ -448,7 +566,7 @@ window.MagnaCarta = (function () {
                 return '<li>' + echapper(etape.opus + ' : ' + etape.numero + ', ' + etape.lieu + ', ' + etape.etat.toLowerCase()) + '</li>';
             }).join('') + '</ul>';
             // La fiche a grandi : la garder entière à l'écran
-            if (navire.layer && navire.layer.isPopupOpen()) navire.layer.getPopup()._adjustPan();
+            if (fiche && fiche.getContent() === div && map.hasLayer(fiche)) fiche._adjustPan();
         }).catch(function () {
             div.querySelector('.mc-histoire').textContent = 'Historique indisponible.';
         });
@@ -503,6 +621,7 @@ window.MagnaCarta = (function () {
         return requete('world/magna-carta/navires?gn=' + encodeURIComponent(opus || 0)).then(function (liste) {
             if (demande !== opus) return;
             navires = liste;
+            fermerFiche();
             dessinerNavires();
         }).catch(signaler);
     }
@@ -785,6 +904,8 @@ window.MagnaCarta = (function () {
 
             map.on('click', clicCarte);
             map.on('zoomend', ajusterTaille);
+            map.on('zoomend', dessinerNavires);
+            calqueNavires.on('remove', fermerFiche);
             ajusterTaille();
 
             requete('world/magna-carta/territoires').then(function (territoires) {

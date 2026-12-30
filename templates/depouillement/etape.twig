@@ -225,6 +225,7 @@
 				{% include 'depouillement/_actions_joueur.twig' %}
 			{% elseif etape.value == 'declaration' %}
 				{% include 'depouillement/_declaration_joueur.twig' %}
+				{% include 'depouillement/_conditions_apprentissage.twig' %}
 			{% elseif etape.value == 'retour-groupe' %}
 				{% include 'depouillement/_retour_groupe.twig' %}
 			{% elseif etape.value == 'conceptions' %}
@@ -299,6 +300,7 @@
 						</li>
 					{% endif %}
 				</ul>
+				{% include 'depouillement/_conditions_apprentissage.twig' %}
 				{% if anomaliesContenu is defined and anomaliesContenu|length > 0 %}
 					<div class="alert alert-warning small">
 						<strong>À vérifier :</strong>
