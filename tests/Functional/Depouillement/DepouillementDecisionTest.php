@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Depouillement;
 
+use App\Entity\Connaissance;
 use App\Entity\Depouillement;
 use App\Entity\Domaine;
 use App\Entity\Gn;
+use App\Entity\Langue;
 use App\Entity\Sort;
 use App\Entity\User;
 use App\Enum\DepouillementType;
@@ -17,6 +19,7 @@ use App\Service\DepouillementService;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\GroupeFactory;
 use App\Tests\Factory\GroupeGnFactory;
+use App\Tests\Factory\LangueFactory;
 use App\Tests\Factory\ParticipantFactory;
 use App\Tests\Factory\PersonnageFactory;
 use App\Tests\Factory\UserFactory;
@@ -148,6 +151,50 @@ class DepouillementDecisionTest extends WebTestCase
         $remis = $this->recharger($dossier);
         static::assertSame([$sort->getId()], $this->idsDesSorts($remis));
         static::assertSame('en_attente', DecisionsDeclaration::lire(DecisionsDeclaration::depuis($remis->getDonnees()), 'sorts', (int) $sort->getId())['etat']);
+    }
+
+    public function testSeulLeStaffVoitLesConditionsDApprentissage(): void
+    {
+        $client = static::createClient();
+        [$gn, $user, $dossier] = $this->dossierDeJoueur();
+        $langue = LangueFactory::createOne(['secret' => false]);
+        $connaissance = (new Connaissance())
+            ->setLabel('Herboristerie rare')
+            ->setSecret(false)
+            ->setTransmission('Trois soirées auprès d\'un maître herboriste');
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($connaissance);
+        $em->flush();
+        $em->find(Langue::class, $langue->getId())?->setConditionApprentissage('Avoir vécu une saison parmi les nomades');
+        $em->flush();
+
+        $client->loginUser($user);
+        $adresse = '/gn/' . $gn->getId() . '/depouillement/' . $dossier->getId() . '/etape/';
+        $crawler = $client->request('GET', $adresse . 'declaration');
+        $form = $crawler->selectButton('Enregistrer ce que j\'ai appris')->form();
+        $form->setValues([
+            'contenu_joueur[langues]' => [(string) $langue->getId()],
+            'contenu_joueur[connaissances]' => [(string) $connaissance->getId()],
+        ]);
+        $client->submit($form);
+
+        $client->request('GET', $adresse . 'declaration');
+        static::assertResponseIsSuccessful();
+        static::assertSelectorTextNotContains('body', 'Conditions d\'apprentissage à vérifier');
+        static::assertSelectorTextNotContains('body', 'maître herboriste');
+
+        $client->loginUser($this->staff());
+        foreach (['declaration', 'recapitulatif'] as $etape) {
+            $client->request('GET', $adresse . $etape);
+            static::assertSelectorTextContains('body', 'Avoir vécu une saison parmi les nomades');
+            static::assertSelectorTextContains('body', 'Trois soirées auprès d\'un maître herboriste');
+        }
+
+        // Le scénariste relit après l'envoi : les conditions et le renvoi restent disponibles.
+        static::getContainer()->get(DepouillementService::class)->terminerSaisie($this->recharger($dossier), UserFactory::createOne());
+        $client->request('GET', $adresse . 'recapitulatif');
+        static::assertSelectorTextContains('body', 'Trois soirées auprès d\'un maître herboriste');
+        static::assertSelectorExists('form[action$="/renvoyer"]');
     }
 
     public function testConfirmerUnTexteDuJoueur(): void

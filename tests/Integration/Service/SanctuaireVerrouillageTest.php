@@ -111,6 +111,31 @@ final class SanctuaireVerrouillageTest extends KernelTestCase
         static::assertSame([1], $this->niveaux($fidele));
     }
 
+    /** Le même groupe peut être atteint deux fois : par le territoire du sanctuaire et par un frontalier. */
+    public function testUnGroupeAtteintDeuxFoisNeRecoitLaReligionQuUneFois(): void
+    {
+        $tenant = GroupeFactory::createOne();
+        $sanctuaire = $this->sanctuaire($tenant);
+        $sanctuaire->addFrontalierCulturel(TerritoireFactory::createOne(['groupe' => $tenant]));
+        $fidele = PersonnageFactory::createOne(['groupe' => $tenant]);
+
+        $this->verrouiller();
+
+        static::assertSame([1], $this->niveaux($fidele));
+    }
+
+    public function testDeuxSanctuairesDeLaMemeReligionNeLaDonnentQuUneFois(): void
+    {
+        $tenant = GroupeFactory::createOne();
+        $this->sanctuaire($tenant);
+        $this->sanctuaire($tenant);
+        $fidele = PersonnageFactory::createOne(['groupe' => $tenant]);
+
+        $this->verrouiller();
+
+        static::assertSame([1], $this->niveaux($fidele));
+    }
+
     /** Une religion de sanctuaire sans la construction « Sanctuaire » ne se propage pas. */
     public function testSansConstructionSanctuaireRienNEstDonne(): void
     {

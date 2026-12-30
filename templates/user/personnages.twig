@@ -96,6 +96,8 @@
     {% set iconPjOld = '<span title="Ancien PJ ne participant pas au GN actif"><i class="fa-solid fa-hourglass-end"></i></span>' %}
     {% set iconPjActive = '<span title="Personnage actif sur votre session LarpManager"><i class="fa-solid fa-star"></i></span>' %}
 
+    <div class="legend mb-2"><span class="legend-header">Légende Statut : </span>{{ iconPjConfirmed | raw }} = PJ du GN actif, {{ iconPnj | raw }} = PNJ, {{ iconPjOld | raw }} = Ancien PJ, {{ iconPjDead | raw }} = Mort, {{ iconPjActive | raw }} = Actif sur votre session</div>
+
     <div class="well well-sm">
         {% if not isAdmin or paginator.count <= 25 %}
             <div class="header">

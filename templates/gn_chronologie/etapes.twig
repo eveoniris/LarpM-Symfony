@@ -27,12 +27,12 @@
                         <td>{{ etape.libelle }}</td>
                         <td>
                             {{ etape.type.label }}{% if etape.type.value == 'xp_participation' and etape.xp %} ({{ etape.xp }} XP){% endif %}{% if etape.type.value == 'vieillissement' %} (+{{ etape.annees ?? 5 }} ans, mort dès {{ etape.ageMort ?? 60 }} ans){% endif %}
-                            {% if etape.auto %}<span class="lm-badge" data-role="warn" title="Exécutée par le cron quand la date est passée">auto</span>{% endif %}
+                            {% if etape.auto %}<span class="lm-badge" data-role="warn">auto (cron)</span>{% endif %}
                         </td>
                         <td>
                             {% if etape.type.value != 'info' %}
-                                <span class="lm-badge" data-role="{{ etape.statut.value == 'execute' ? 'ok' : (etape.statut.value == 'erreur' ? 'err' : 'warn') }}"
-                                      {% if etape.resultat %}title="{{ etape.resultat }}"{% endif %}>{{ etape.statut.label }}</span>
+                                <span class="lm-badge" data-role="{{ etape.statut.value == 'execute' ? 'ok' : (etape.statut.value == 'erreur' ? 'err' : 'warn') }}">{{ etape.statut.label }}</span>
+                                {% if etape.resultat %}<small class="d-block text-body-secondary">{{ etape.resultat }}</small>{% endif %}
                                 {% if etape.executedAt %}<small class="d-block text-body-secondary">{{ etape.executedAt|date('d/m/Y H:i') }}</small>{% endif %}
                             {% endif %}
                         </td>

@@ -116,7 +116,7 @@
                             {% if entry.ipAnonymized %}<small class="text-muted d-block">anonymisée</small>{% else %}{% include '_partials/ip_bloquer.twig' with {'ip': entry.ip} only %}{% endif %}
                         {% else %}-{% endif %}
                     </td>
-                    <td class="align-middle" title="{{ entry.userAgent }}">{% if entry.userAgent %}{{ entry.userAgent|length > 70 ? entry.userAgent|slice(0, 70) ~ '…' : entry.userAgent }}{% else %}-{% endif %}</td>
+                    <td class="align-middle" title="{{ entry.userAgent }}" data-bs-toggle="tooltip" tabindex="0">{% if entry.userAgent %}{{ entry.userAgent|length > 70 ? entry.userAgent|slice(0, 70) ~ '…' : entry.userAgent }}{% else %}-{% endif %}</td>
                 </tr>
             {% else %}
                 {% include '_partials/noResultTableRow.twig' %}

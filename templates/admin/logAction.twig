@@ -94,7 +94,7 @@
                         <span>{{ logAction.ip|highlight(pagerService.searchValue) }}</span>
                         {% include '_partials/ip_bloquer.twig' with {'ip': logAction.ip} only %}
                         {% if logAction.userAgent %}
-                            <br><small class="text-muted" title="{{ logAction.userAgent }}">{{ logAction.userAgent|slice(0, 30) }}{% if logAction.userAgent|length > 30 %}…{% endif %}</small>
+                            <br><small class="text-muted" title="{{ logAction.userAgent }}" data-bs-toggle="tooltip" tabindex="0">{{ logAction.userAgent|slice(0, 30) }}{% if logAction.userAgent|length > 30 %}…{% endif %}</small>
                         {% endif %}
                     {% endif %}
                 </td>

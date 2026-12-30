@@ -5065,7 +5065,7 @@ message = "Class has too many methods."
 count = 1
 
 [[issues]]
-file = "tests/Integration/Service/SanctuaireEffectTest.php"
+file = "tests/Integration/Service/SanctuaireVerrouillageTest.php"
 code = "too-many-methods"
 message = "Class has too many methods."
 count = 1

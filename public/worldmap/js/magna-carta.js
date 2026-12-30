@@ -13,7 +13,11 @@ window.MagnaCarta = (function () {
 
     var carto, map, images, jeton, jetonNavires, opus;
     var donnees = {};
-    var calqueFiefs, calqueSymboles, calqueZones, calqueFleuves, calqueNavires;
+    // Navires, en tailles d'icône : écart entre deux voisins, distance de la première rangée à son ancrage
+    var LARGEUR_NAVIRE = 1.7, PREMIERE_RANGEE = 1.6;
+    // Nombre de navires proches à partir duquel une seule icône les remplace
+    var PAQUET_MINIMUM = 3;
+    var calqueFiefs, calqueSymboles, calqueZones, calqueFleuves, calqueNavires, fiche;
     var zones = [];
     var fleuves = [];
     var navires = [];
@@ -23,24 +27,6 @@ window.MagnaCarta = (function () {
     var territoireAffiche = null;
     var actif = false; // vrai sur la page Magna Carta
     var modeEdition = false; // choisi par le cartographe
-
-    /**
-     * Teinte une tuile de map_clean : la mer, les lacs et les fleuves passent du brun au bleu de la Magna Carta LH7.
-     * Coefficients mesurés en comparant map_clean et fond.jpg, qui ont le même dessin. Terres et montagnes restent telles quelles.
-     */
-    function teinterEau(pixels) {
-        for (var i = 0; i < pixels.length; i += 4) {
-            var r = pixels[i], v = pixels[i + 1], b = pixels[i + 2];
-            if (r - b < 42 || r < 110) continue; // papier clair et contours noirs
-            // proche de 1 sur l'eau, de 0 sur les montagnes, plus sombres et moins rouges
-            var eau = 1 / (1 + Math.exp(-(0.57 * (r - v - 38) + 0.1 * (r - 195) + 0.8)));
-            if (r > 195) eau = Math.max(eau, Math.min(1, (r - 195) / 12)); // plis clairs du papier, en mer
-            eau *= Math.min(1, (r - b - 42) / 10);
-            pixels[i] = r + (0.704 * r - 1.5 - r) * eau;
-            pixels[i + 1] = v + (0.668 * v + 43 - v) * eau;
-            pixels[i + 2] = b + (0.67 * b + 80.3 - b) * eau;
-        }
-    }
 
     function echapper(texte) {
         var div = document.createElement('div');
@@ -79,55 +65,12 @@ window.MagnaCarta = (function () {
 
     // --- Fiefs : ressource exportée et roue des constructions ---
 
-    // portions [début, fin] de l'horizontale y situées dans le tracé, trous exclus
-    function traversees(anneaux, y) {
-        var xs = [];
-        anneaux.forEach(function (anneau) {
-            for (var i = 1; i < anneau.length; i++) {
-                var a = anneau[i - 1], b = anneau[i];
-                if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]));
-            }
-        });
-        xs.sort(function (a, b) {
-            return a - b;
-        });
-        var portions = [];
-        for (var i = 1; i < xs.length; i += 2) portions.push([xs[i - 1], xs[i]]);
-        return portions;
+    function latLng(point) {
+        return L.latLng(point[1], point[0]);
     }
 
-    // moyenne des sommets ou, si elle tombe hors du fief, milieu de son passage le plus large
     function centre(layer) {
-        var geometrie = layer.toGeoJSON().geometry;
-        var anneaux = geometrie.type === 'MultiPolygon' ? [].concat.apply([], geometrie.coordinates) : geometrie.coordinates;
-        var x = 0, y = 0, total = 0, yMin = Infinity, yMax = -Infinity;
-        anneaux.forEach(function (anneau) {
-            // le dernier sommet répète le premier
-            anneau.slice(0, -1).forEach(function (sommet) {
-                x += sommet[0];
-                y += sommet[1];
-                total++;
-                yMin = Math.min(yMin, sommet[1]);
-                yMax = Math.max(yMax, sommet[1]);
-            });
-        });
-        x /= total;
-        y /= total;
-        var dedans = traversees(anneaux, y).some(function (portion) {
-            return x >= portion[0] && x <= portion[1];
-        });
-        if (dedans) return L.latLng(y, x);
-
-        var largeur = 0, point = layer.getBounds().getCenter();
-        for (var i = 0; i < 40; i++) {
-            var hauteur = yMin + (i + 0.5) * (yMax - yMin) / 40;
-            traversees(anneaux, hauteur).forEach(function (portion) {
-                if (portion[1] - portion[0] <= largeur) return;
-                largeur = portion[1] - portion[0];
-                point = L.latLng(hauteur, (portion[0] + portion[1]) / 2);
-            });
-        }
-        return point;
+        return latLng(CarteGeometrie.centre(layer.toGeoJSON().geometry));
     }
 
     function dessinerFiefs() {
@@ -139,14 +82,7 @@ window.MagnaCarta = (function () {
             var html = (fief.ressources || []).map(function (ressource) {
                 return ressource.image ? '<img class="mc-ressource" src="' + images + ressource.image + '" alt="">' : '';
             }).join('');
-            var constructions = fief.constructions || [];
-            // une forteresse suppose des murailles et occupe le même quartier : elle seule est dessinée
-            var forteresse = constructions.some(function (construction) {
-                return construction.icone === 'forteresse';
-            });
-            var roue = constructions.filter(function (construction) {
-                return construction.roue && !(forteresse && construction.icone === 'muraille');
-            });
+            var roue = CarteGeometrie.roue(fief.constructions || []);
             if (roue.length) {
                 html += '<div class="mc-roue">' + roue.map(function (construction) {
                     return '<img src="' + images + construction.image + '" alt="">';
@@ -180,48 +116,10 @@ window.MagnaCarta = (function () {
 
     // --- Zones maritimes ---
 
-    // milieu de l'endroit le plus dégagé de la zone, pour y écrire son nom
+    // où écrire le nom d'une zone
     function positionNom(anneaux) {
-        var transposes = anneaux.map(function (anneau) {
-            return anneau.map(function (sommet) {
-                return [sommet[1], sommet[0]];
-            });
-        });
-        var ys = transposes[0].map(function (sommet) {
-            return sommet[0];
-        });
-        var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
-        var meilleur = 0, position = null;
-        for (var i = 0; i < 60; i++) {
-            var y = yMin + (i + 0.5) * (yMax - yMin) / 60;
-            traversees(anneaux, y).forEach(function (largeur) {
-                var x = (largeur[0] + largeur[1]) / 2;
-                traversees(transposes, x).forEach(function (hauteur) {
-                    if (y < hauteur[0] || y > hauteur[1]) return;
-                    // le texte est plus large que haut
-                    var place = Math.min((largeur[1] - largeur[0]) / 6, y - hauteur[0], hauteur[1] - y);
-                    if (place <= meilleur) return;
-                    meilleur = place;
-                    position = L.latLng(y, x);
-                });
-            });
-        }
-        return position;
-    }
-
-    // côtés communs à deux zones : ce sont les limites en mer, le reste suit la côte ou le bord de la carte
-    function limitesEnMer() {
-        var vus = {}, limites = [];
-        zones.forEach(function (zone) {
-            JSON.parse(zone.geojson).geometry.coordinates.forEach(function (anneau) {
-                for (var i = 1; i < anneau.length; i++) {
-                    var cle = [anneau[i - 1].join(), anneau[i].join()].sort().join(' ');
-                    if (vus[cle]) limites.push(L.GeoJSON.coordsToLatLngs([anneau[i - 1], anneau[i]]));
-                    vus[cle] = true;
-                }
-            });
-        });
-        return limites;
+        var place = CarteGeometrie.placeNom(anneaux);
+        return place && latLng(place.point);
     }
 
     function dessinerZones() {
@@ -246,7 +144,9 @@ window.MagnaCarta = (function () {
                 icon: L.divIcon({className: 'mc-zone', iconSize: [0, 0], html: '<div class="mc-boite"><span>' + echapper(zone.nom) + '</span></div>'})
             }).addTo(calqueZones);
         });
-        L.polyline(limitesEnMer(), {
+        L.polyline(CarteGeometrie.limitesEnMer(zones).map(function (limite) {
+            return limite.map(latLng);
+        }), {
             pane: 'magna-zones', color: '#fff', weight: 2, opacity: 0.95, dashArray: '6,5', lineCap: 'butt', interactive: false
         }).addTo(calqueZones);
     }
@@ -418,11 +318,7 @@ window.MagnaCarta = (function () {
 
     // point du fleuve le plus proche du fief, ou son milieu
     function pointFleuve(fleuve, proche) {
-        var points = L.GeoJSON.coordsToLatLngs(JSON.parse(fleuve.geojson).geometry.coordinates);
-        if (!proche) return points[Math.floor(points.length / 2)];
-        return points.reduce(function (meilleur, point) {
-            return Math.hypot(point.lat - proche.lat, point.lng - proche.lng) < Math.hypot(meilleur.lat - proche.lat, meilleur.lng - proche.lng) ? point : meilleur;
-        });
+        return latLng(CarteGeometrie.pointFleuve(JSON.parse(fleuve.geojson).geometry.coordinates, proche && [proche.lng, proche.lat]));
     }
 
     // lieu connu sans point précis : zone, fleuve ou port
@@ -437,47 +333,161 @@ window.MagnaCarta = (function () {
         return !!(navire.geojson || navire.zone || navire.fleuve || navire.territoire);
     }
 
+    // Un paquet ne mélange jamais deux lieux
+    function cleLieu(navire) {
+        if (navire.zone) return 'zone ' + navire.zone;
+        return navire.fleuve ? 'fleuve ' + navire.fleuve : navire.lieu;
+    }
+
+    /**
+     * Rassemble les navires à flot d'un même lieu qui se chevauchent à ce zoom, en commençant par celui qui a le plus de
+     * voisins. Au zoom maximal, tous sont séparés.
+     */
+    function regrouperNavires(reperes) {
+        if (map.getZoom() >= map.getMaxZoom()) return [];
+        var paquets = [], seuil = LARGEUR_NAVIRE * (TAILLES[map.getZoom()] || 20);
+        var restants = reperes.filter(function (repere) {
+            return repere.navire.etat === 'a_flot';
+        });
+        function prochainPaquet() {
+            return restants.reduce(function (meilleur, centre) {
+                var proches = restants.filter(function (repere) {
+                    return cleLieu(repere.navire) === cleLieu(centre.navire) && repere.pixel.distanceTo(centre.pixel) < seuil;
+                });
+                return proches.length > meilleur.length ? proches : meilleur;
+            }, []);
+        }
+        for (var paquet = prochainPaquet(); paquet.length >= PAQUET_MINIMUM; paquet = prochainPaquet()) {
+            paquets.push(paquet);
+            restants = restants.filter(function (repere) {
+                return paquet.indexOf(repere) < 0;
+            });
+        }
+        return paquets;
+    }
+
     function dessinerNavires() {
         calqueNavires.clearLayers();
-        var voisins = {};
+        var taille = TAILLES[map.getZoom()] || 20, voisins = {}, reperes = [];
         navires.forEach(function (navire) {
-            var position, dx = 0, dy = 0;
-            navire.layer = null;
-            if (navire.geojson) {
-                position = L.GeoJSON.coordsToLatLng(JSON.parse(navire.geojson).geometry.coordinates);
-            } else {
-                position = ancrage(navire);
-                if (!position) return;
-                // les navires d'un même lieu se rangent par quatre, sous le nom de la zone ou les icônes du fief
-                var cle = position.lat + ' ' + position.lng;
-                var rang = voisins[cle] = (voisins[cle] || 0) + 1;
-                dx = ((rang - 1) % 4 - 1.5) * 1.7;
-                dy = 1.6 + Math.floor((rang - 1) / 4) * 1.9;
+            var place = !!navire.geojson;
+            var position = place ? L.GeoJSON.coordsToLatLng(JSON.parse(navire.geojson).geometry.coordinates) : ancrage(navire);
+            navire.position = position;
+            if (!position) return;
+            // sans point précis, le navire se range sous le nom de la zone ou les icônes du fief
+            reperes.push({
+                navire: navire,
+                position: position,
+                cle: place ? null : position.lat + ' ' + position.lng,
+                pixel: map.project(position).add([0, place ? 0 : PREMIERE_RANGEE * taille])
+            });
+        });
+
+        regrouperNavires(reperes).forEach(function (paquet) {
+            paquet.forEach(function (repere) {
+                repere.groupe = true;
+                // le paquet occupe la première rangée
+                if (repere.cle) voisins[repere.cle] = 4;
+            });
+            dessinerPaquet(paquet);
+        });
+        reperes.forEach(function (repere) {
+            if (repere.groupe) return;
+            var dx = 0, dy = 0;
+            if (repere.cle) {
+                var rang = voisins[repere.cle] = (voisins[repere.cle] || 0) + 1;
+                dx = ((rang - 1) % 4 - 1.5) * LARGEUR_NAVIRE;
+                dy = PREMIERE_RANGEE + Math.floor((rang - 1) / 4) * 1.9;
             }
-            var classes = 'mc-symbole mc-symbole-navire' + (navire.etat === 'a_flot' ? '' : ' mc-perdu') + (navire.confirme ? '' : ' mc-propose');
-            var layer = navire.layer = L.marker(position, {
-                draggable: modeEdition && !!jetonNavires && !navire.fige,
-                icon: L.divIcon({
-                    className: classes,
-                    iconSize: [0, 0],
-                    html: '<div class="mc-boite" style="left: calc(var(--t) * ' + dx.toFixed(2) + '); top: calc(var(--t) * ' + dy.toFixed(2) + ')">'
-                        + '<img src="' + images + 'batiments/navire.png" alt=""><span>' + echapper(navire.numero) + '</span></div>'
-                })
-            });
-            layer.bindPopup(function () {
-                return fenetreNavire(navire);
-            // Laisse la place du panneau : au-dessus de la fiche sur mobile, à droite sinon
-            }, window.matchMedia('(max-width: 640px)').matches
-                ? {autoPanPaddingTopLeft: [5, 170], autoPanPaddingBottomRight: [5, 5]}
-                : {autoPanPaddingTopLeft: [50, 5], autoPanPaddingBottomRight: [310, 5]});
-            layer.on('dragend', function () {
-                var taille = TAILLES[map.getZoom()] || 20;
-                var pixel = map.latLngToContainerPoint(layer.getLatLng()).add([dx * taille, dy * taille]);
-                placerNavire(navire, map.containerPointToLatLng(pixel));
-            });
-            layer.addTo(calqueNavires);
+            dessinerNavire(repere.navire, repere.position, dx, dy);
         });
         listerNavires();
+    }
+
+    function dessinerNavire(navire, position, dx, dy) {
+        var layer = L.marker(position, {
+            draggable: modeEdition && !!jetonNavires && !navire.fige,
+            icon: L.divIcon({
+                className: 'mc-symbole mc-symbole-navire' + (navire.etat === 'a_flot' ? '' : ' mc-perdu') + (navire.confirme ? '' : ' mc-propose'),
+                iconSize: [0, 0],
+                html: '<div class="mc-boite" style="left: calc(var(--t) * ' + dx.toFixed(2) + '); top: calc(var(--t) * ' + dy.toFixed(2) + ')">'
+                    + '<img src="' + images + 'batiments/navire.png" alt=""><span>' + echapper(navire.numero) + '</span></div>'
+            })
+        });
+        function pointAffiche() {
+            var taille = TAILLES[map.getZoom()] || 20;
+            return map.containerPointToLatLng(map.latLngToContainerPoint(layer.getLatLng()).add([dx * taille, dy * taille]));
+        }
+        layer.on('click', function () {
+            ouvrirFiche(fenetreNavire(navire), pointAffiche());
+        });
+        layer.on('dragend', function () {
+            placerNavire(navire, pointAffiche());
+        });
+        layer.addTo(calqueNavires);
+    }
+
+    function dessinerPaquet(reperes) {
+        var total = reperes.reduce(function (somme, repere) {
+            return somme.add(repere.pixel);
+        }, L.point(0, 0));
+        var membres = reperes.map(function (repere) {
+            return repere.navire;
+        });
+        var numeroGroupe = membres[0].numero.split('-')[0];
+        var memeGroupe = membres.every(function (navire) {
+            return navire.numero.split('-')[0] === numeroGroupe;
+        });
+        var aValider = membres.some(function (navire) {
+            return !navire.confirme;
+        });
+        var layer = L.marker(map.unproject(total.divideBy(reperes.length)), {
+            zIndexOffset: 1000, // devant les icônes des fiefs
+            title: membres.length + ' navires' + (aValider ? ', dont à valider' : ''),
+            icon: L.divIcon({
+                className: 'mc-symbole mc-symbole-navire mc-paquet' + (aValider ? ' mc-propose' : ''),
+                iconSize: [0, 0],
+                html: '<div class="mc-boite"><img src="' + images + 'batiments/navire.png" alt=""><em>' + membres.length + '</em>'
+                    + (memeGroupe ? '<span>' + echapper(numeroGroupe + ' (' + membres.length + ')') + '</span>' : '') + '</div>'
+            })
+        });
+        layer.on('click', function () {
+            ouvrirFiche(fenetrePaquet(membres, layer.getLatLng()), layer.getLatLng());
+        });
+        layer.addTo(calqueNavires);
+    }
+
+    function fenetrePaquet(membres, point) {
+        var div = document.createElement('div'), liste = document.createElement('ul');
+        div.className = 'mc-fiche-navire';
+        div.innerHTML = '<strong>' + membres.length + ' navires</strong>';
+        liste.className = 'mc-paquet-liste';
+        membres.forEach(function (navire) {
+            var ligne = document.createElement('li'), bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.textContent = navire.numero + ' : ' + navire.groupe + ', ' + ETATS[navire.etat].toLowerCase() + (navire.confirme ? '' : ', à valider');
+            bouton.onclick = function () {
+                ouvrirFiche(fenetreNavire(navire), point);
+            };
+            ligne.appendChild(bouton);
+            liste.appendChild(ligne);
+        });
+        div.appendChild(liste);
+        return div;
+    }
+
+    // Fiche indépendante des marqueurs : elle reste ouverte quand un changement de zoom les redessine
+    function ouvrirFiche(contenu, point) {
+        // Laisse la place du panneau : au-dessus de la fiche sur mobile, à droite sinon
+        fiche = L.popup(window.matchMedia('(max-width: 640px)').matches
+            ? {autoPanPaddingTopLeft: [5, 170], autoPanPaddingBottomRight: [5, 5]}
+            : {autoPanPaddingTopLeft: [50, 5], autoPanPaddingBottomRight: [310, 5]})
+            .setLatLng(point).setContent(contenu).openOn(map);
+    }
+
+    function fermerFiche() {
+        if (fiche) map.closePopup(fiche);
+        fiche = null;
     }
 
     function listerNavires() {
@@ -501,9 +511,9 @@ window.MagnaCarta = (function () {
             bouton.type = 'button';
             bouton.textContent = navire.numero + (estPlace(navire) ? ', à valider : ' + navire.lieu : ', à placer' + (navire.texte ? ' : ' + navire.texte : ''));
             bouton.onclick = function () {
-                if (estPlace(navire) && navire.layer) {
-                    map.panTo(navire.layer.getLatLng());
-                    navire.layer.openPopup();
+                if (estPlace(navire) && navire.position) {
+                    map.panTo(navire.position);
+                    ouvrirFiche(fenetreNavire(navire), navire.position);
                 } else {
                     poserNavire(navire, bouton);
                 }
@@ -556,7 +566,7 @@ window.MagnaCarta = (function () {
                 return '<li>' + echapper(etape.opus + ' : ' + etape.numero + ', ' + etape.lieu + ', ' + etape.etat.toLowerCase()) + '</li>';
             }).join('') + '</ul>';
             // La fiche a grandi : la garder entière à l'écran
-            if (navire.layer && navire.layer.isPopupOpen()) navire.layer.getPopup()._adjustPan();
+            if (fiche && fiche.getContent() === div && map.hasLayer(fiche)) fiche._adjustPan();
         }).catch(function () {
             div.querySelector('.mc-histoire').textContent = 'Historique indisponible.';
         });
@@ -611,6 +621,7 @@ window.MagnaCarta = (function () {
         return requete('world/magna-carta/navires?gn=' + encodeURIComponent(opus || 0)).then(function (liste) {
             if (demande !== opus) return;
             navires = liste;
+            fermerFiche();
             dessinerNavires();
         }).catch(signaler);
     }
@@ -786,6 +797,7 @@ window.MagnaCarta = (function () {
         panneau.querySelector('#mc-opus').onchange = function () {
             arreterPose();
             opus = this.value;
+            preparerExport();
             map.closePopup();
             chargerSymboles();
             chargerNavires();
@@ -805,6 +817,12 @@ window.MagnaCarta = (function () {
             panneau.querySelector('[data-action=terminer]').onclick = terminerPose;
             panneau.querySelector('[data-action=annuler]').onclick = arreterPose;
         }
+    }
+
+    // l'export porte sur l'opus affiché
+    function preparerExport() {
+        var lien = document.getElementById('export-magna');
+        lien.search = opus ? 'gn=' + encodeURIComponent(opus) : '';
     }
 
     function ouvrirPanneau(ouvert) {
@@ -886,6 +904,8 @@ window.MagnaCarta = (function () {
 
             map.on('click', clicCarte);
             map.on('zoomend', ajusterTaille);
+            map.on('zoomend', dessinerNavires);
+            calqueNavires.on('remove', fermerFiche);
             ajusterTaille();
 
             requete('world/magna-carta/territoires').then(function (territoires) {
@@ -926,7 +946,7 @@ window.MagnaCarta = (function () {
                     var contexte = tuile.getContext('2d');
                     contexte.drawImage(image, 0, 0);
                     var donneesImage = contexte.getImageData(0, 0, 256, 256);
-                    teinterEau(donneesImage.data);
+                    CarteGeometrie.teinterEau(donneesImage.data);
                     contexte.putImageData(donneesImage, 0, 0);
                     done(null, tuile);
                 };

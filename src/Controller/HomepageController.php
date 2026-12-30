@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Gn;
 use App\Entity\Territoire;
 use App\Enum\CarteSymboleType;
+use App\Enum\IconeConstruction;
 use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Repository\GnRepository;
@@ -224,6 +225,23 @@ class HomepageController extends AbstractController
             'gns' => $gnRepository->findBy([], ['date_debut' => 'DESC']),
             'gnCourant' => $gnRepository->findNext(),
             'symboleTypes' => array_filter(CarteSymboleType::cases(), static fn (CarteSymboleType $type): bool => $type->estPosable()),
+        ]);
+    }
+
+    /**
+     * Magna Carta en une seule page, à imprimer ou à enregistrer en PDF (A0 et plus petit).
+     */
+    #[Route('/magna-carta/export', name: 'magna_carta.export', methods: ['GET'])]
+    #[IsGranted(new MultiRolesExpression(Role::ADMIN, Role::CARTOGRAPHE, Role::SCENARISTE))]
+    public function magnaCartaExportAction(Request $request, GnRepository $gnRepository): Response
+    {
+        $id = $request->query->getInt('gn');
+
+        return $this->render('magna_carta_export.twig', [
+            'gns' => $gnRepository->findBy([], ['date_debut' => 'DESC']),
+            'gn' => $id > 0 ? $gnRepository->find($id) : $gnRepository->findNext(),
+            'symboleTypes' => array_values(array_filter(CarteSymboleType::cases(), static fn (CarteSymboleType $type): bool => $type->estPosable())),
+            'quartiers' => array_values(array_filter(IconeConstruction::cases(), static fn (IconeConstruction $icone): bool => $icone->estDansLaRoue())),
         ]);
     }
 }
