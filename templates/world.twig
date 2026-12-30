@@ -24,6 +24,7 @@
         <h1>{{ magnaCarta ? 'Magna Carta' : 'Carte du monde' }}</h1>
         {% if magnaCarta %}
             <a class="lm-btn" href="{{ path('world') }}">Monde</a>
+            <a class="lm-btn" id="export-magna" href="{{ path('magna_carta.export', gnCourant ? {gn: gnCourant.id} : {}) }}">Imprimer</a>
         {% elseif is_granted('ROLE_ADMIN') or is_granted('ROLE_CARTOGRAPHE') or is_granted('ROLE_SCENARISTE') %}
             <a class="lm-btn" href="{{ path('magna_carta') }}">Magna Carta</a>
         {% endif %}
@@ -117,7 +118,8 @@
     <script src="{{ app.request.basepath }}/worldmap/leaflet/leaflet.spin.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=8"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/carte-geometrie.js?v=1"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=9"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1"></script>
 
 

@@ -74,7 +74,7 @@ class MagnaCartaTest extends WebTestCase
     {
         $this->connecter($role);
 
-        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles', '/world/magna-carta/zones', '/world/magna-carta/fleuves'] as $page) {
+        foreach (['/magna-carta', '/magna-carta/export', '/world/magna-carta/territoires', '/world/magna-carta/symboles', '/world/magna-carta/zones', '/world/magna-carta/fleuves'] as $page) {
             $this->client->request('GET', $page);
             static::assertSame($autorise, $this->client->getResponse()->isSuccessful(), $page);
         }
@@ -299,6 +299,31 @@ class MagnaCartaTest extends WebTestCase
         static::assertSame('Mer de test', $this->em()->find(ZoneMaritime::class, $id)?->getNom());
     }
 
+    public function testLExportPorteSurLOpusDemande(): void
+    {
+        GnFactory::createOne(['label' => 'Opus actif', 'actif' => true]);
+        $ancien = GnFactory::createOne(['label' => 'Opus passé', 'actif' => false]);
+        $this->connecter('ROLE_SCENARISTE');
+
+        $lien = $this->client->request('GET', '/magna-carta')->filter('#export-magna')->attr('href');
+        static::assertStringStartsWith('/magna-carta/export?gn=', (string) $lien);
+
+        $carte = $this->client->request('GET', '/magna-carta/export?gn=' . $ancien->getId())->filter('#export-carte');
+        static::assertSame((string) $ancien->getId(), $carte->attr('data-gn'));
+        static::assertSame('Opus passé', $carte->attr('data-opus'));
+
+        // La légende reçoit des listes JSON, sans l'ancien symbole « navire »
+        $symboles = json_decode((string) $carte->attr('data-symboles'), associative: true, flags: \JSON_THROW_ON_ERROR);
+        static::assertTrue(array_is_list($symboles));
+        static::assertNotContains('navire', array_column($symboles, 'type'));
+        $quartiers = json_decode((string) $carte->attr('data-quartiers'), associative: true, flags: \JSON_THROW_ON_ERROR);
+        static::assertTrue(array_is_list($quartiers));
+        static::assertContains('Forteresse', array_column($quartiers, 'label'));
+
+        $this->client->request('GET', '/magna-carta/export?gn=999999');
+        static::assertResponseIsSuccessful();
+    }
+
     public function testLesScriptsDeLaCarteRespectentLaCsp(): void
     {
         $this->connecter('ROLE_ADMIN');
@@ -306,7 +331,12 @@ class MagnaCartaTest extends WebTestCase
         $crawler = $this->client->request('GET', '/magna-carta');
 
         static::assertResponseIsSuccessful();
-        $scripts = $crawler->filter('script[src*="/worldmap/"]')->extract(['src']);
+        $export = $this->client->request('GET', '/magna-carta/export');
+        static::assertResponseIsSuccessful();
+        $scripts = array_unique([
+            ...$crawler->filter('script[src*="/worldmap/"]')->extract(['src']),
+            ...$export->filter('script[src*="/worldmap/"]')->extract(['src']),
+        ]);
         static::assertNotEmpty($scripts);
         foreach ($scripts as $script) {
             $chemin = \dirname(__DIR__, levels: 3) . '/public' . parse_url($script, \PHP_URL_PATH);

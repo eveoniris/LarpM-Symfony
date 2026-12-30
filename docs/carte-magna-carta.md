@@ -24,8 +24,21 @@ toujours inactif à l'ouverture de la page.
 
 - `/world` garde le fond beige et brun : `map` (« Base ») et `map_clean` (« Vide »).
 - `/magna-carta` reprend les tuiles de `map_clean` avec la mer, les lacs et les fleuves en bleu, comme sur la Magna Carta
-  imprimée. La teinte est calculée dans le navigateur (`teinterEau` dans `magna-carta.js`) : aucune tuile à générer, et
+  imprimée. La teinte est calculée dans le navigateur (`teinterEau` dans `carte-geometrie.js`) : aucune tuile à générer, et
   un nouveau `map_clean` est repris tel quel s'il garde les mêmes couleurs.
+
+## Impression grand format
+
+Le bouton « Imprimer » de `/magna-carta` ouvre `/magna-carta/export` pour l'opus affiché, avec les mêmes droits de lecture.
+La page dessine toute la carte en une fois, puis le navigateur l'imprime ou l'enregistre en PDF (A0 paysage comme la LH7, A1,
+A2 ou A3). Dans la fenêtre d'impression : « Enregistrer au format PDF », sans marges, échelle 100 %. À faire sur un ordinateur.
+
+- Tracés et textes sont vectoriels, le fond est à 8192 pixels de large (environ 175 points par pouce en A0).
+- Pays en couleur (`territoire.color`), fiefs avec nom, ressource et roue, zones, fleuves, symboles et navires de l'opus.
+- Les navires se masquent d'une case. Seuls ceux à flot sont dessinés, sans regroupement ; ceux sans position sont signalés.
+- Sous la carte : opus, date d'édition et légende de ce qui figure sur la carte.
+
+Le dessin est dans `magna-carta-export.js`, les calculs communs avec la carte à l'écran dans `carte-geometrie.js`.
 
 ## Zones maritimes
 
