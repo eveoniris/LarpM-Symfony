@@ -22,6 +22,9 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 final readonly class FiliationVisibiliteService
 {
+    /** Nombre de générations de descendants affichées */
+    private const PROFONDEUR_MAX = 5;
+
     public function __construct(
         private Security $security,
         private PersonnageRepository $personnageRepository,
@@ -40,7 +43,7 @@ final readonly class FiliationVisibiliteService
      * @return array{
      *     vueComplete: bool,
      *     lignages: list<array{lien: PersonnageLignee, parents: list<array{personnage: Personnage, visibilite: FiliationVisibilite}>}>,
-     *     enfants: list<array{personnage: Personnage, visibilite: FiliationVisibilite}>,
+     *     enfants: list<array<string, mixed>>,
      *     enfantsMasques: list<int>,
      *     parentsMasques: list<int>
      * }
@@ -72,22 +75,7 @@ final readonly class FiliationVisibiliteService
             }
         }
 
-        $enfants = [];
-        $enfantsMasques = [];
-        /** @var list<PersonnageLignee> $descendants */
-        $descendants = $this->personnageRepository->findDescendants($personnage);
-        foreach ($descendants as $lien) {
-            $enfant = $lien->getPersonnage();
-            if (!$enfant instanceof Personnage) {
-                continue;
-            }
-            $cote = $lien->getParent1()?->getId() === $personnage->getId() ? 1 : 2;
-            if ($lien->parentVisiblePar($cote, $personnage, $vueComplete)) {
-                $enfants[] = ['personnage' => $enfant, 'visibilite' => $lien->visibiliteDuParent($cote)];
-                continue;
-            }
-            $enfantsMasques[] = (int) $enfant->getId();
-        }
+        [$enfants, $enfantsMasques] = $this->descendants($personnage, $personnage, $vueComplete, [spl_object_id($personnage) => true]);
 
         return [
             'vueComplete' => $vueComplete,
@@ -97,5 +85,44 @@ final readonly class FiliationVisibiliteService
             'enfantsMasques' => array_values(array_diff($enfantsMasques, array_map(static fn (array $enfant): int => (int) $enfant['personnage']->getId(), $enfants))),
             'parentsMasques' => array_values(array_unique($parentsMasques)),
         ];
+    }
+
+    /**
+     * Héritiers visibles de $parent, puis les leurs. La visibilité se juge pour le personnage de la
+     * fiche ($observateur) : un lien caché arrête la branche, sans le signaler plus bas.
+     *
+     * @param array<int, true> $chemin personnages déjà sur la branche (évite les boucles)
+     *
+     * @return array{list<array<string, mixed>>, list<int>} les visibles et les identifiants masqués
+     */
+    private function descendants(Personnage $parent, Personnage $observateur, bool $vueComplete, array $chemin): array
+    {
+        $visibles = [];
+        $masques = [];
+        /** @var list<PersonnageLignee> $liens */
+        $liens = $this->personnageRepository->findDescendants($parent);
+        foreach ($liens as $lien) {
+            $enfant = $lien->getPersonnage();
+            if (!$enfant instanceof Personnage || isset($chemin[spl_object_id($enfant)])) {
+                continue;
+            }
+            $cote = $lien->getParent1()?->getId() === $parent->getId() ? 1 : 2;
+            if (!$lien->parentVisiblePar($cote, $observateur, $vueComplete)) {
+                $masques[] = (int) $enfant->getId();
+                continue;
+            }
+
+            $suite = [];
+            if (\count($chemin) < self::PROFONDEUR_MAX) {
+                [$suite] = $this->descendants($enfant, $observateur, $vueComplete, $chemin + [spl_object_id($enfant) => true]);
+            }
+            $visibles[] = [
+                'personnage' => $enfant,
+                'visibilite' => $lien->visibiliteDuParent($cote),
+                'descendants' => $suite,
+            ];
+        }
+
+        return [$visibles, $masques];
     }
 }

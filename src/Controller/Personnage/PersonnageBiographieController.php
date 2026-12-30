@@ -11,12 +11,15 @@ use App\Entity\PersonnageChronologie;
 use App\Entity\PersonnageLignee;
 use App\Enum\Role;
 use App\Form\Personnage\PersonnageChronologieType;
+use App\Form\Personnage\DescendantType;
 use App\Form\Personnage\PersonnageLigneeType;
+use App\Service\DescendanceService;
 use App\Form\Personnage\PersonnageLigneeVisibiliteType;
 use App\Form\PersonnageBackgroundType;
 use App\Security\MultiRolesExpression;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -114,6 +117,49 @@ final class PersonnageBiographieController extends AbstractPersonnageController
     /**
      * Ajoute une lignée au personnage.
      */
+    #[Route('/{personnage}/addDescendant', name: 'add.descendant')]
+    #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
+    public function adminAddDescendantAction(
+        Request $request,
+        #[MapEntity]
+        Personnage $personnage,
+        DescendanceService $descendanceService,
+    ): RedirectResponse|Response {
+        $form = $this->createForm(DescendantType::class)->add('save', SubmitType::class, [
+            'label' => 'Ajouter cet héritier',
+            'attr' => ['class' => 'btn btn-secondary'],
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $descendanceService->rattacher($personnage, $form->get('heritier')->getData(), $form->get('lignee')->getData(), $form->get('visibilite')->getData());
+                $this->addFlash('success', 'L\'héritier a été ajouté.');
+
+                return $this->redirectToRoute(
+                    'personnage.detail.tab',
+                    [
+                        'personnage' => $personnage->getId(),
+                        'tab' => 'biographie',
+                    ],
+                    303,
+                );
+            } catch (\DomainException $exception) {
+                $form->addError(new FormError($exception->getMessage()));
+            }
+        }
+
+        return $this->render(
+            'personnage/updateLignee.twig',
+            [
+                'form' => $form->createView(),
+                'personnage' => $personnage,
+                'titre' => 'Ajouter un héritier',
+            ],
+            new Response(status: $form->isSubmitted() ? 422 : 200),
+        );
+    }
+
     #[Route('/{personnage}/addLignee', name: 'add.lignee')]
     #[IsGranted(new MultiRolesExpression(Role::SCENARISTE, Role::ORGA))]
     public function adminAddLigneeAction(
@@ -270,6 +316,10 @@ final class PersonnageBiographieController extends AbstractPersonnageController
         #[MapEntity]
         PersonnageLignee $personnageLignee,
     ): RedirectResponse|Response {
+        if ($personnageLignee->getPersonnage()?->getId() !== $personnage->getId()) {
+            throw $this->createNotFoundException();
+        }
+
         return $this->genericDelete(
             $personnageLignee,
             'Supprimer une lignée',

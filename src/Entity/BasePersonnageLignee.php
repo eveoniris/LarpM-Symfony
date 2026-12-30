@@ -33,11 +33,11 @@ abstract class BasePersonnageLignee
 
     #[ManyToOne(targetEntity: Personnage::class, inversedBy: 'PersonnageLigneeParent1')]
     #[JoinColumn(name: 'parent1_id', referencedColumnName: 'id', nullable: true)]
-    protected ?Personnage $parent1;
+    protected ?Personnage $parent1 = null;
 
     #[ManyToOne(targetEntity: Personnage::class, inversedBy: 'PersonnageLigneeParent2')]
     #[JoinColumn(name: 'parent2_id', referencedColumnName: 'id', nullable: true)]
-    protected ?Personnage $parent2;
+    protected ?Personnage $parent2 = null;
 
     #[ManyToOne(targetEntity: Lignee::class, inversedBy: 'personnageLignees')]
     #[JoinColumn(name: 'lignee_id', referencedColumnName: 'id', nullable: true)]
