@@ -223,99 +223,6 @@ final class PersonnageVerrouillageGnService
         // Excluded: dead personnages, those already knowing the religion, fanatiques, and those knowing
         // a religion flagged "insensible aux sanctuaires" (deistes).
 
-        /* old configuration until lh8 $config = [
-         * // Zath
-         * // aucun
-         * // Anu
-         * 3 => [
-         * 23,
-         * 38,
-         * 56,
-         * 105,
-         * ],
-         * // Bel
-         * 5 => [66],
-         * // Bori
-         * 6 => [
-         * 17,
-         * 27,
-         * 28,
-         * 99,
-         * 108,
-         * 137,
-         * 139,
-         * ],
-         *
-         * // Crom
-         * 7 => [
-         * 17,
-         * 26,
-         * 27,
-         * 28,
-         * ],
-         * // Culte ancêtre
-         * 8 => [
-         * 23,
-         * 26,
-         * 29,
-         * 30,
-         * 52,
-         * 116,
-         * 124,
-         * 145,
-         * ],
-         * // Erlik
-         * 10 => [
-         * 1,
-         * 40,
-         * 45,
-         * 72,
-         * 80,
-         * 82,
-         * 126,
-         * 133,
-         * ],
-         * // Isthar
-         * 12 => [
-         * 21,
-         * 48,
-         * 49,
-         * 52,
-         * 61,
-         * 62,
-         * 125,
-         * ],
-         * // Mitra
-         * 14 => [
-         * 4,
-         * 5,
-         * 9,
-         * 11,
-         * 13,
-         * 14,
-         * 21,
-         * 55,
-         * 56,
-         * 57,
-         * 58,
-         * 59,
-         * 107,
-         * 137,
-         * 146,
-         * ],
-         *
-         * // Set
-         * 15 => [52, 61, 62],
-         *
-         * // Yun
-         * 19 => [40, 45, 82, 126],
-         *
-         * // Ymir
-         * 18 => [89, 132],
-         * // Ereshkigal
-         * 28 => [40, 130],
-         * ];*/
-
         $religionLevel = null;
 
         /** @var Territoire[] $territoires */
@@ -380,6 +287,8 @@ final class PersonnageVerrouillageGnService
                     $personnageReligion->setPersonnage($personnage);
                     $personnageReligion->setReligion($religion);
                     $personnageReligion->setReligionLevel($religionLevel);
+                    // Tient la collection à jour : le même groupe peut être atteint plusieurs fois.
+                    $personnage->addPersonnagesReligions($personnageReligion);
                     $this->entityManager->persist($personnageReligion);
                     $this->entityManager->flush();
 
