@@ -57,7 +57,7 @@
 					<li>L'apprentissage utilisé pour cet achat redevient disponible.</li>
 				{% endif %}
 				{% if horsOrdre %}
-					<li>Ce n'est pas le dernier achat : les choix en attente non rattachés à cette ligne ne sont pas annulés.</li>
+					<li>Ce retrait ne porte pas sur le dernier achat : les choix en attente non rattachés à un achat ne sont pas annulés, vérifiez-les.</li>
 				{% endif %}
 				{% for gn in declencheursConserves %}
 					<li>Un choix déjà rattaché au GN « {{ gn }} » est conservé.</li>

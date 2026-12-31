@@ -347,7 +347,11 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
 
         $form = $builder
             ->add('save', SubmitType::class, [
-                'label' => $effets ? 'Retirer la compétence' : 'Purger la ligne',
+                'label' => match (true) {
+                    $retiree => 'Retirer la compétence',
+                    $effets => 'Rembourser cet achat',
+                    default => 'Purger la ligne',
+                },
                 'attr' => [
                     'class' => 'btn btn-secondary',
                 ],
@@ -371,8 +375,8 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             $gain = [] !== $gains ? $gains[$form->get('gain')->getData()] : null;
             /** @var list<int> $coches */
             $coches = [] !== $choix ? $form->get('choix')->getData() : [];
-            // Hors du dernier achat, les choix sans lien vers un achat ne sont pas devinés.
-            $horsOrdre = null !== $usage && $personnage->getDernierUsageActif() !== $usage;
+            // Hors du dernier achat (ou sans historique), les choix sans lien vers un achat ne sont pas devinés.
+            $horsOrdre = null === $usage || $personnage->getDernierUsageActif() !== $usage;
 
             $rendu = $this->entityManager->wrapInTransaction(static function () use (
                 $retraitCompetenceService,
@@ -402,7 +406,11 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
 
             $this->addFlash('success', \sprintf(
                 '%s%s',
-                $effets ? 'La compétence a été retirée, ' . $rendu . ' XP rendue(s).' : 'Aucune XP rendue.',
+                match (true) {
+                    $retiree => 'La compétence a été retirée, ' . $rendu . ' XP rendue(s).',
+                    $effets => 'Achat remboursé, ' . $rendu . ' XP rendue(s). La compétence reste inchangée.',
+                    default => 'Aucune XP rendue.',
+                },
                 $purge ? ' La ligne d\'historique a été purgée.' : '',
             ));
 
@@ -425,7 +433,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
                 'actif' === $etat && $personnage->getApprentissages()->exists(static fn (int $i, PersonnageApprentissage $apprentissage): bool => $apprentissage->getExperienceUsage() === $usage),
             'choixNonRetrouvables' => $effets && $retraitCompetenceService->choixNonRetrouvables($personnage, $competence, $usage),
             'declencheursConserves' => $effets ? $retraitCompetenceService->gnDesDeclencheursConserves($personnage, $competence, $usage) : [],
-            'horsOrdre' => 'actif' === $etat && $personnage->getDernierUsageActif() !== $usage,
+            'horsOrdre' => $effets && (null === $usage || $personnage->getDernierUsageActif() !== $usage),
             // Retirer un niveau inférieur laisse un saut dans la famille.
             'niveauxSuperieurs' => !$retiree
                 ? []

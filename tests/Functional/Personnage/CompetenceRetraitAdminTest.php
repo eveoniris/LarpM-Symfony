@@ -132,6 +132,32 @@ final class CompetenceRetraitAdminTest extends WebTestCase
         static::assertNotContains($second, $this->competences($personnage));
     }
 
+    public function testRembourserUnAchatEnDoubleConserveLaCompetence(): void
+    {
+        $client = static::createClient();
+        [$personnageId, , $second] = $this->deuxNiveauxAchetes($client);
+        [$usageId, $paye] = $this->usage($personnageId, $second);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $usage = self::nonNull($em->find(ExperienceUsage::class, $usageId));
+        $double = new ExperienceUsage();
+        $double->setPersonnage($usage->getPersonnage());
+        $double->setCompetence($usage->getCompetence());
+        $double->setXpUse($paye);
+        $double->setOperationDate(new \DateTime());
+        $em->persist($double);
+        $em->flush();
+        $solde = $this->personnage($personnageId)->getXp();
+
+        $url = '/personnage/' . $personnageId . '/competence/' . $second . '/retrait?usage=' . $usageId;
+        $this->soumettre($client, $url, 'Rembourser cet achat', ['form[mode]' => 'rayer']);
+        $client->followRedirect();
+
+        static::assertSelectorTextContains('body', 'La compétence reste inchangée');
+        $personnage = $this->personnage($personnageId);
+        static::assertSame($solde + $paye, $personnage->getXp());
+        static::assertContains($second, $this->competences($personnage));
+    }
+
     public function testReserveAuxAdministrateursEtAUsageDuPersonnage(): void
     {
         $client = static::createClient();
