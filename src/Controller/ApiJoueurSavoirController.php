@@ -93,7 +93,7 @@ final class ApiJoueurSavoirController extends AbstractApiJoueurChoixController
         }
 
         $personnage->addTechnologie($technologie);
-        $personnage->getTrigger(TriggerType::TECHNOLOGIE)?->consume($technologie->getLabel());
+        $personnage->getTrigger(TriggerType::TECHNOLOGIE)?->consume($technologie->getLabel(), choixId: $technologie->getId());
         $this->entityManager->flush();
 
         return $this->json(['technologie_id' => $technologie->getId()], 201);
@@ -161,7 +161,7 @@ final class ApiJoueurSavoirController extends AbstractApiJoueurChoixController
         }
 
         $personnage->addReligion($religion);
-        $personnage->getTrigger(TriggerType::PRETRISE_INITIE)?->consume($religion->getLabel());
+        $personnage->getTrigger(TriggerType::PRETRISE_INITIE)?->consume($religion->getLabel(), choixId: $religion->getId());
         $this->journaliser(LogActionType::ADD_RELIGION, ['personnage_id' => $personnage->getId(), 'religion_id' => $religion->getId()]);
         $this->entityManager->flush();
 

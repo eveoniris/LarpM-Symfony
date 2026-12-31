@@ -36,6 +36,11 @@ abstract class BaseRenommeHistory
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id', nullable: false)]
     protected Personnage $personnage;
 
+    /** Achat de compétence à l'origine de cet effet, null hors achat ou pour l'historique antérieur */
+    #[ManyToOne(targetEntity: ExperienceUsage::class)]
+    #[JoinColumn(name: 'experience_usage_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    protected ?ExperienceUsage $experienceUsage = null;
+
     public function __construct()
     {
         $this->setDate(new DateTime('NOW'));
@@ -129,6 +134,18 @@ abstract class BaseRenommeHistory
     public function getPersonnage(): Personnage
     {
         return $this->personnage;
+    }
+
+    public function setExperienceUsage(?ExperienceUsage $experienceUsage): static
+    {
+        $this->experienceUsage = $experienceUsage;
+
+        return $this;
+    }
+
+    public function getExperienceUsage(): ?ExperienceUsage
+    {
+        return $this->experienceUsage;
     }
 
     /* public function __sleep()

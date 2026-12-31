@@ -515,12 +515,13 @@ final class PersonnageReligionController extends AbstractPersonnageController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Religion $religion */
             $religion = $data['religion'];
 
             $personnage->addReligion($religion);
 
             if ($trigger = $personnage->getTrigger(TriggerType::PRETRISE_INITIE)) {
-                $trigger->consume((string) $religion);
+                $trigger->consume((string) $religion, choixId: $religion->getId());
             }
             $this->entityManager->flush();
 

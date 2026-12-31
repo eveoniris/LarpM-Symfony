@@ -51,6 +51,8 @@ class CompetenceService
     /** @var array<int|string, string> */
     protected array $errors;
     protected bool $hasBonus = false;
+    /** Ligne d'historique de l'achat en cours, à laquelle ses effets sont rattachés ; null hors achat */
+    private ?ExperienceUsage $experienceUsage = null;
 
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
@@ -70,6 +72,8 @@ class CompetenceService
 
     public function reset(): self
     {
+        $this->experienceUsage = null;
+
         return $this
             ->resetErrors()
             ->setCompetence(null)
@@ -110,11 +114,15 @@ class CompetenceService
         $this->getPersonnage()->addCompetence($this->getCompetence());
         $this->getCompetence()->addPersonnage($this->getPersonnage());
 
-        // Consommation d'expérience et historisation
-        $this->consumeXP($cout);
+        try {
+            // Consommation d'expérience et historisation
+            $this->consumeXP($cout);
 
-        // Attribution des bonus spécifique à la compétence
-        $this->giveBonus();
+            // Attribution des bonus spécifique à la compétence
+            $this->giveBonus();
+        } finally {
+            $this->experienceUsage = null;
+        }
 
         $log = new LogAction();
         $log->setDate(new DateTime());
@@ -470,6 +478,7 @@ class CompetenceService
         $historique->setCompetence($this->getCompetence());
         $historique->setPersonnage($this->getPersonnage());
         $this->entityManager->persist($historique);
+        $this->experienceUsage = $historique;
 
         // Keep other learning for the next level
         $cost = $this->getCompetenceCout(true) - $this->getBonusCout(); // can be < 0 if the bonus is too high
@@ -481,6 +490,7 @@ class CompetenceService
                 break;
             }
             $apprentissage->setDateUsage(new DateTime('NOW'));
+            $apprentissage->setExperienceUsage($historique);
             $this->entityManager->persist($apprentissage);
             $apprentissagesAvailable->next();
         }
@@ -521,6 +531,11 @@ class CompetenceService
         throw new RuntimeException('Method "give" is not implemented for competence:' . static::class);
     }
 
+    protected function getExperienceUsage(): ?ExperienceUsage
+    {
+        return $this->experienceUsage;
+    }
+
     public function addRenomme(int $value, string $explication): self
     {
         $this->getPersonnage()->addRenomme($value);
@@ -528,6 +543,7 @@ class CompetenceService
         $renommeHistory->setRenomme($value);
         $renommeHistory->setExplication($explication);
         $renommeHistory->setPersonnage($this->getPersonnage());
+        $renommeHistory->setExperienceUsage($this->getExperienceUsage());
         $this->entityManager->persist($renommeHistory);
 
         return $this;
@@ -673,6 +689,7 @@ class CompetenceService
                 $trigger->setTag($tagName);
                 $trigger->setDone(false);
                 $trigger->setCreatedAt(new DateTime());
+                $trigger->setExperienceUsage($this->getExperienceUsage());
                 $this->entityManager->persist($trigger);
             }
         }

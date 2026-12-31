@@ -123,6 +123,7 @@ final class PersonnageConnaissanceController extends AbstractPersonnageControlle
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Technologie $technologie */
             $technologie = $data['technologies'];
 
             // Ajout de la technologie au personnage
@@ -131,7 +132,7 @@ final class PersonnageConnaissanceController extends AbstractPersonnageControlle
 
             // suppression du trigger
             $trigger = $personnage->getTrigger(TriggerType::TECHNOLOGIE);
-            $trigger?->consume((string) $technologie);
+            $trigger?->consume((string) $technologie, choixId: $technologie->getId());
 
             $this->entityManager->flush();
 
