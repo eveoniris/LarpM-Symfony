@@ -40,6 +40,7 @@ class CompetenceServiceTest extends KernelTestCase
     // XP Gating
     // -------------------------------------------------------------------------
 
+    #[Group('XP-01')]
     public function testCanLearnReturnsTrueWhenXpSufficient(): void
     {
         $level = LevelFactory::createOne(['index' => 10, 'cout' => 5, 'cout_favori' => 3, 'cout_meconu' => 8]);
@@ -53,6 +54,7 @@ class CompetenceServiceTest extends KernelTestCase
         static::assertFalse($service->hasErrors());
     }
 
+    #[Group('XP-01')]
     public function testCanLearnReturnsFalseWhenXpInsufficient(): void
     {
         $level = LevelFactory::createOne(['index' => 11, 'cout' => 10, 'cout_favori' => 8, 'cout_meconu' => 15]);
@@ -68,6 +70,7 @@ class CompetenceServiceTest extends KernelTestCase
         static::assertArrayHasKey(CompetenceService::ERR_CODE_XP, $errors);
     }
 
+    #[Group('XP-01')]
     public function testCanLearnTrueForCostZeroEvenWithNegativeXp(): void
     {
         $level = LevelFactory::createOne(['index' => 12, 'cout' => 5, 'cout_favori' => 3, 'cout_meconu' => 8]);
@@ -133,6 +136,7 @@ class CompetenceServiceTest extends KernelTestCase
     // Cost tiers by class
     // -------------------------------------------------------------------------
 
+    #[Group('XP-02')]
     public function testCostIsZeroForCreationFamilyAtLevelOne(): void
     {
         // level index=1 is NIVEAU_1
@@ -154,6 +158,7 @@ class CompetenceServiceTest extends KernelTestCase
         static::assertSame(0, $service->getCompetenceCout());
     }
 
+    #[Group('XP-02')]
     public function testCostIsCoutFavoriForFavoriteFamily(): void
     {
         $level = LevelFactory::createOne([
@@ -176,6 +181,7 @@ class CompetenceServiceTest extends KernelTestCase
         static::assertSame(3, $service->getCompetenceCout());
     }
 
+    #[Group('XP-02')]
     public function testCostIsCoutForNormaleFamily(): void
     {
         $level = LevelFactory::createOne([
@@ -198,6 +204,7 @@ class CompetenceServiceTest extends KernelTestCase
         static::assertSame(6, $service->getCompetenceCout());
     }
 
+    #[Group('XP-02')]
     public function testCostIsCoutMeconnuForUnknownFamily(): void
     {
         $level = LevelFactory::createOne([
@@ -218,6 +225,7 @@ class CompetenceServiceTest extends KernelTestCase
         static::assertSame(9, $service->getCompetenceCout());
     }
 
+    #[Group('XP-02')]
     public function testCostIsFlooredAtZero(): void
     {
         // Even if bonusCout would make cost negative, it is floored at 0

@@ -24,6 +24,8 @@ final readonly class RegleImportee
         /** Faux quand aucun marqueur de statut n'a été reconnu : le statut par défaut est alors à vérifier. */
         public bool $statutDetecte,
         public array $testsRefs,
+        /** Code écrit en fin de titre, "(ANO-05)" : utilisé tel quel à l'import. */
+        public ?string $code = null,
     ) {
     }
 }

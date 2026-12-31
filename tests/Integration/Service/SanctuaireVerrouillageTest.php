@@ -28,6 +28,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 #[Group('integration')]
 #[Group('GN-02')]
+#[Group('REL-02')]
 final class SanctuaireVerrouillageTest extends KernelTestCase
 {
     private EntityManagerInterface $em;
