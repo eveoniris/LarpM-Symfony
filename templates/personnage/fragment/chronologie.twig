@@ -25,7 +25,8 @@
     <div class="panel-body">
         <div class="list-group">
             {# Gestion de la chronologie du personnage #}
-            {% if personnage.personnageChronologie|length > 0 %}
+            {% set lignes = personnage.chronologieAvecApprentissages %}
+            {% if lignes|length > 0 %}
                 <div class="table-responsive">
                 <table class="table table-sm table-striped table-bordered m-0 rounded-2">
                     <thead>
@@ -38,16 +39,24 @@
                     </tr>
                     </thead>
                     <tbody>
-                    {% for personnageChronologie in personnage.personnageChronologie %}
+                    {% for ligne in lignes %}
                         <tr>
-                            <td class="text-center">{{ personnageChronologie.annee }}</td>
-                            <td>{{ personnageChronologie.evenement }}</td>
+                            <td class="text-center">{{ ligne.annee }}</td>
+                            <td>
+                                {% if ligne.apprentissage %}
+                                    {% include 'personnage/fragment/apprentissage_recu.twig' with {'personnage': personnage, 'apprentissage': ligne.apprentissage} only %}
+                                {% else %}
+                                    {{ ligne.evenement.evenement }}
+                                {% endif %}
+                            </td>
                             {% if isAdmin %}
                             <td class="text-center">
-                                <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                   title="Supprimer"
-                                   href="{{ path('personnage.delete.chronologie', {'personnage':personnage.id, 'personnageChronologie': personnageChronologie.id}) }}"><i
-                                            class="fa fa-eraser"></i></a>
+                                {% if ligne.evenement %}
+                                    <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                       title="Supprimer"
+                                       href="{{ path('personnage.delete.chronologie', {'personnage':personnage.id, 'personnageChronologie': ligne.evenement.id}) }}"><i
+                                                class="fa fa-eraser"></i></a>
+                                {% endif %}
                             </td>
                             {% endif %}
                         </tr>

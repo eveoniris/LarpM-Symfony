@@ -1,4 +1,5 @@
-{% if isAdmin %}
+{% set voitApprentissages = is_granted('ROLE_SCENARISTE') or is_granted('ROLE_ORGA') %}
+{% if isAdmin or voitApprentissages %}
     {% if css is not defined %}
         {% set css = 'well' %}
     {% endif %}
@@ -7,15 +8,19 @@
             <h5>Technique</h5>
         </div>
 
+        {% set actions = [] %}
+        {% if isAdmin %}
+            {% set actions = [{'path': path('personnage.trigger.add', {'personnage': personnage.id}), 'label': 'Ajouter un déclencheur de compétence'}] %}
+        {% endif %}
+        {% if voitApprentissages %}
+            {% set actions = actions|merge([{'path': path('personnage.apprentissage', {'personnage': personnage.id}), 'label': 'Ajouter un apprentissage de compétence'}]) %}
+        {% endif %}
         {% include '_partials/offcanvasActions.twig' with {
             'offcanvasId': 'offcanvasTechnique',
             'isAdmin': true,
             'title': 'Actions',
             'groups': [
-                {'label': 'Technique', 'actions': [
-                    {'path': path('personnage.trigger.add', {'personnage': personnage.id}), 'label': 'Ajouter un déclencheur de compétence'},
-                    {'path': path('personnage.apprentissage', {'personnage': personnage.id}), 'label': 'Ajouter un apprentissage de compétence'},
-                ]},
+                {'label': 'Technique', 'actions': actions},
             ]
         } %}
 
@@ -43,19 +48,47 @@
                     {% endfor %}
                 </div>
                 <a class="btn btn-sm btn-secondary mb-3" href="{{ path('personnage.token.add', {'personnage': personnage.id}) }}"><i class="fa fa-hourglass-half"></i> Poser un jeton</a>
+            {% endif %}
 
-                <h6>Apprentissage</h6>
+            {% if voitApprentissages %}
+                <h6>A appris de</h6>
                 <div class="list-group mb-2">
                     {% for apprentissage in personnage.apprentissages %}
-                        <div class="list-group-item  d-flex justify-content-between">
-                            <div>{{ apprentissage.competence.label }}</div>
+                        <div class="list-group-item d-flex justify-content-between">
+                            <div>
+                                {{ apprentissage.competence.label }}
+                                <small class="d-block text-body-secondary">
+                                    {% include 'personnage/fragment/apprentissage_etat.twig' with {'apprentissage': apprentissage, 'autre': apprentissage.enseignant} only %}
+                                </small>
+                            </div>
                             <div>
                                 <a class="btn btn-sm btn-secondary"
                                    href="{{ path('personnage.apprentissage.detail', {'personnage': personnage.id, 'apprentissage': apprentissage.id}) }}">Voir</a>
                                 <a class="btn btn-sm btn-secondary"
                                    href="{{ path('personnage.apprentissage.delete', {'personnage': personnage.id, 'apprentissage': apprentissage.id}) }}">Supprimer</a>
-
                             </div>
+                        </div>
+                    {% else %}
+                        <div class="list-group-item">La liste est vide</div>
+                    {% endfor %}
+                </div>
+
+                <h6>A enseigné à</h6>
+                <div class="list-group mb-2">
+                    {% for apprentissage in personnage.apprentissagesDonnes %}
+                        <div class="list-group-item d-flex justify-content-between">
+                            <div>
+                                {{ apprentissage.competence.label }}
+                                <small class="d-block text-body-secondary">
+                                    {% include 'personnage/fragment/apprentissage_etat.twig' with {'apprentissage': apprentissage, 'autre': apprentissage.personnage} only %}
+                                </small>
+                            </div>
+                            {% if apprentissage.personnage %}
+                                <div>
+                                <a class="btn btn-sm btn-secondary"
+                                       href="{{ path('personnage.apprentissage.detail', {'personnage': apprentissage.personnage.id, 'apprentissage': apprentissage.id}) }}">Voir</a>
+                                </div>
+                            {% endif %}
                         </div>
                     {% else %}
                         <div class="list-group-item">La liste est vide</div>
@@ -63,26 +96,26 @@
                 </div>
             {% endif %}
 
-            <h6>Déclencheurs de compétences</h6>
-            <div class="list-group">
-                {% for trigger in personnage.personnageTriggers %}
-                    <div class="list-group-item d-flex justify-content-between">
-                        {% if trigger.tag.value is defined %}
-                            <div>{{ trigger.tag.value }}</div>
-                        {% else %}
-                            <div>{{ trigger.tag|default('-') }}</div>
-                        {% endif %}
-                        {% if isAdmin %}
-                             <div>
+            {% if isAdmin %}
+                <h6>Déclencheurs de compétences</h6>
+                <div class="list-group">
+                    {% for trigger in personnage.personnageTriggers %}
+                        <div class="list-group-item d-flex justify-content-between">
+                            {% if trigger.tag.value is defined %}
+                                <div>{{ trigger.tag.value }}</div>
+                            {% else %}
+                                <div>{{ trigger.tag|default('-') }}</div>
+                            {% endif %}
+                            <div>
                                 <a class="btn btn-sm btn-secondary"
                                    href="{{ path('personnage.trigger.delete', {'personnage': personnage.id, 'trigger': trigger.id}) }}">Supprimer</a>
                             </div>
-                        {% endif %}
-                    </div>
-                {% else %}
-                    <div class="list-group-item">La liste est vide</div>
-                {% endfor %}
-            </div>
+                        </div>
+                    {% else %}
+                        <div class="list-group-item">La liste est vide</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
         </div>
     </div>
 {% endif %}
