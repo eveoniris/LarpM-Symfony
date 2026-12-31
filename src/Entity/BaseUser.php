@@ -24,6 +24,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'user', options: ['charset' => 'utf8mb3', 'collation' => 'utf8mb3_unicode_ci'])]
 #[ORM\Index(columns: ['etat_civil_id'], name: 'fk_user_etat_civil1_idx')]
 #[ORM\Index(columns: ['personnage_id'], name: 'fk_user_personnage1_idx')]
+#[ORM\Index(columns: ['autorisation_interjeu_par_id'], name: 'fk_user_autorisation_interjeu_par_idx')]
 #[ORM\UniqueConstraint(name: 'email_UNIQUE', columns: ['email'])]
 #[ORM\UniqueConstraint(name: 'username_UNIQUE', columns: ['username'])]
 #[ORM\UniqueConstraint(name: 'id_UNIQUE', columns: ['id'])]
@@ -212,6 +213,15 @@ abstract class BaseUser
     #[ORM\ManyToOne(targetEntity: Personnage::class, cascade: ['persist'], inversedBy: 'users')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id')]
     protected ?Personnage $personnage = null;
+
+    /** Autorisation à usage unique de créer un personnage en inter-jeu : date de l'accord. */
+    #[Column(name: 'autorisation_interjeu_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    protected ?DateTimeImmutable $autorisationInterJeuAt = null;
+
+    /** Auteur de l'autorisation inter-jeu. */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[JoinColumn(name: 'autorisation_interjeu_par_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    protected ?User $autorisationInterJeuPar = null;
 
     /** @var Collection<int, Restriction> */
     #[ORM\ManyToMany(targetEntity: Restriction::class, inversedBy: 'users')]
