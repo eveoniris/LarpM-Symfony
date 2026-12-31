@@ -55,7 +55,10 @@ final class CompetenceRetraitXpTest extends WebTestCase
         static::assertNotNull($apresRetrait);
         static::assertSame(1000, $apresRetrait->getXp());
         static::assertSame(0, $apresRetrait->getXpDepense());
-        static::assertSame($paye, $apresRetrait->getXpRembourse());
+        // La ligne d'achat est rayée, sans gain compensatoire.
+        static::assertCount(1, $apresRetrait->getExperienceUsages());
+        static::assertNotNull(self::nonNull($apresRetrait->getExperienceUsages()->first() ?: null)->getDeletedAt());
+        static::assertCount(0, $apresRetrait->getExperienceGains());
         static::assertCount(0, $apresRetrait->getCompetences());
     }
 

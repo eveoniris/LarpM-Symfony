@@ -1244,12 +1244,77 @@ class Personnage extends BasePersonnage implements Stringable
         return $total;
     }
 
-    /** XP réellement dépensée : les usages, moins ce que les retraits de compétence ont remboursé. */
+    /**
+     * Usage qu'un retrait de la compétence rembourserait : le plus récent qui ne soit ni rayé, ni déjà remboursé
+     * par un ancien retrait (gain « Suppression de la compétence ... », sans marque sur l'usage).
+     */
+    public function getUsageARembourser(Competence $competence): ?ExperienceUsage
+    {
+        $usages = [];
+        foreach ($this->getExperienceUsages() as $usage) {
+            $autre = $usage->getCompetence();
+            $meme = $autre === $competence || null !== $autre?->getId() && $autre->getId() === $competence->getId();
+            if ($meme && null === $usage->getDeletedAt()) {
+                $usages[] = $usage;
+            }
+        }
+
+        if ([] === $usages) {
+            return null;
+        }
+
+        usort($usages, self::comparerUsages(...));
+
+        // Même troncature que BaseExperienceGain::setExplanation().
+        $motif = substr(XpReportCalculateur::LIBELLE_SUPPRESSION_COMPETENCE . ' ' . $competence->getLabel(), 0, 100);
+        $retraits = [];
+        foreach ($this->getExperienceGains() as $gain) {
+            if ($gain->getExplanation() === $motif) {
+                $retraits[] = $gain->getOperationDate();
+            }
+        }
+
+        sort($retraits);
+        foreach ($retraits as $date) {
+            for ($i = count($usages) - 1; $i >= 0; --$i) {
+                if ($usages[$i]->getOperationDate() <= $date) {
+                    array_splice($usages, $i, 1);
+                    break;
+                }
+            }
+        }
+
+        return [] === $usages ? null : $usages[count($usages) - 1];
+    }
+
+    /** Usage de la dernière compétence acquise parmi celles détenues : la seule qu'un retrait peut viser. */
+    public function getDernierUsageActif(): ?ExperienceUsage
+    {
+        $dernier = null;
+        foreach ($this->getCompetences() as $competence) {
+            $usage = $this->getUsageARembourser($competence);
+            if (null !== $usage && (null === $dernier || self::comparerUsages($dernier, $usage) < 0)) {
+                $dernier = $usage;
+            }
+        }
+
+        return $dernier;
+    }
+
+    /** Ordre d'acquisition : la date, puis l'id (un usage pas encore enregistré est le plus récent). */
+    private static function comparerUsages(ExperienceUsage $a, ExperienceUsage $b): int
+    {
+        return [$a->getOperationDate(), $a->getId() ?? PHP_INT_MAX] <=> [$b->getOperationDate(), $b->getId() ?? PHP_INT_MAX];
+    }
+
+    /** XP réellement dépensée : les usages non rayés, moins ce que les anciens retraits ont remboursé. */
     public function getXpDepense(): int
     {
         $total = 0;
         foreach ($this->getExperienceUsages() as $usage) {
-            $total += $usage->getXpUse();
+            if (null === $usage->getDeletedAt()) {
+                $total += $usage->getXpUse();
+            }
         }
 
         return $total - $this->getXpRembourse();
@@ -1263,19 +1328,12 @@ class Personnage extends BasePersonnage implements Stringable
      */
     public function getCompetencesSansDepense(): array
     {
-        $payees = [];
-        foreach ($this->getExperienceUsages() as $usage) {
-            if ($usage->getXpUse() > 0 && null !== $usage->getCompetence()) {
-                $payees[$usage->getCompetence()->getId()] = true;
-            }
-        }
-
         $creations = $this->getClasse()->getCompetenceFamilyCreations();
         $offertes = [];
         foreach ($this->getCompetences() as $competence) {
             // Les compétences de création (niveau 1 d'une famille de création de la classe) sont gratuites par règle.
             $estCreation = Level::NIVEAU_1 === $competence->getLevel()?->getIndex() && $creations->contains($competence->getCompetenceFamily());
-            if (!$estCreation && !isset($payees[$competence->getId()])) {
+            if (!$estCreation && ($this->getUsageARembourser($competence)?->getXpUse() ?? 0) <= 0) {
                 $offertes[] = $competence;
             }
         }
