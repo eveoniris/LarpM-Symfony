@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional\InterJeu;
+
+use App\Entity\InterJeu;
+use App\Entity\Personnage;
+use App\Entity\User;
+use App\Enum\InterJeuParticipantStatut;
+use App\Tests\Factory\AgeFactory;
+use App\Tests\Factory\ClasseFactory;
+use App\Tests\Factory\EtatCivilFactory;
+use App\Tests\Factory\GenreFactory;
+use App\Tests\Factory\InterJeuFactory;
+use App\Tests\Factory\PersonnageFactory;
+use App\Tests\Factory\TerritoireFactory;
+use App\Tests\Factory\UserFactory;
+use DateTime;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+/** Voie inter-jeu : autorisation à usage unique pour un joueur qui n'a participé à aucun GN. */
+#[Group('functional')]
+#[Group('PERS-03')]
+final class CreationInterJeuTest extends WebTestCase
+{
+    #[TestWith(['ROLE_INTER_JEU'])]
+    #[TestWith(['ROLE_ADMIN'])]
+    #[TestWith(['ROLE_SCENARISTE'])]
+    public function testLeStaffAccordeUneAutorisation(string $role): void
+    {
+        $client = static::createClient();
+        $joueur = $this->joueur();
+        $client->loginUser(UserFactory::createOne(['roles' => [$role]]));
+
+        $this->accorder($client, $joueur);
+
+        static::assertTrue($this->recharger($joueur)->hasAutorisationInterJeu());
+    }
+
+    public function testSansEtatCivilLAutorisationEstRefusee(): void
+    {
+        $client = static::createClient();
+        $joueur = UserFactory::createOne();
+        $client->loginUser(UserFactory::createOne(['roles' => ['ROLE_INTER_JEU']]));
+
+        $this->accorder($client, $joueur);
+
+        static::assertFalse($this->recharger($joueur)->hasAutorisationInterJeu());
+    }
+
+    public function testUnJoueurNAccordePasDAutorisation(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->joueur());
+
+        $client->request('GET', '/inter-jeu/autorisations');
+
+        static::assertFalse($client->getResponse()->isSuccessful());
+    }
+
+    public function testLAutorisationNOuvrePasLaCreationHorsGn(): void
+    {
+        $client = static::createClient();
+        $joueur = $this->autorise();
+        $client->loginUser($joueur);
+
+        $client->request('GET', \sprintf('/user/%d/personnage/add', $joueur->getId()));
+
+        static::assertSelectorNotExists('form[name="personnage"]');
+    }
+
+    public function testLeJoueurAutoriseCreeUnSeulPersonnageEnAttente(): void
+    {
+        $client = static::createClient();
+        $joueur = $this->autorise();
+        $interJeu = $this->interJeuAVenir();
+        $age = AgeFactory::createOne(['enableCreation' => true]);
+        $genre = GenreFactory::createOne();
+        $territoire = TerritoireFactory::createOne(['allowed_in_character_creation' => true]);
+        $classe = ClasseFactory::createOne(['creation' => true]);
+        $client->loginUser($joueur);
+
+        $url = \sprintf('/inter-jeu/%d/mon-personnage', $interJeu->getId());
+        $form = $client->request('GET', $url)->selectButton('Valider le personnage')->form();
+        $form['personnage[nom]'] = 'Nouveau venu';
+        $form['personnage[age]']->select((string) $age->getId());
+        $form['personnage[genre]']->select((string) $genre->getId());
+        $form['personnage[territoire]']->select((string) $territoire->getId());
+        $form['personnage[classe]']->select((string) $classe->getId());
+        $client->submit($form);
+
+        static::assertResponseStatusCodeSame(303);
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $cree = $em->getRepository(Personnage::class)->findOneBy(['nom' => 'Nouveau venu']);
+        static::assertNotNull($cree);
+        static::assertSame($joueur->getId(), $cree->getUser()?->getId());
+        $inscription = $em->find(InterJeu::class, $interJeu->getId())?->getParticipation($cree);
+        static::assertSame(InterJeuParticipantStatut::EN_ATTENTE, $inscription?->getStatut());
+        static::assertFalse($this->recharger($joueur)->hasAutorisationInterJeu());
+
+        $client->request('GET', $url);
+        static::assertSelectorNotExists('form[name="personnage"]');
+    }
+
+    /** Une création refusée conserve l'autorisation. */
+    #[TestWith(['today', 0])]
+    #[TestWith(['-1 day', 0])]
+    #[TestWith(['+30 days', 3])]
+    public function testInterJeuPasseOuLimiteAtteinteLaCreationEstRefusee(string $date, int $vivants): void
+    {
+        $client = static::createClient();
+        $joueur = $this->autorise();
+        if ($vivants > 0) {
+            PersonnageFactory::createMany($vivants, ['user' => $joueur, 'vivant' => true]);
+        }
+        $interJeu = InterJeuFactory::createOne(['dateReel' => new DateTime($date)]);
+        $client->loginUser($joueur);
+
+        $client->request('GET', \sprintf('/inter-jeu/%d/mon-personnage', $interJeu->getId()));
+
+        static::assertResponseIsSuccessful();
+        static::assertSelectorNotExists('form[name="personnage"]');
+        static::assertTrue($this->recharger($joueur)->hasAutorisationInterJeu());
+    }
+
+    public function testLaMortLibereUnePlace(): void
+    {
+        $client = static::createClient();
+        $joueur = $this->autorise();
+        PersonnageFactory::createMany(2, ['user' => $joueur, 'vivant' => true]);
+        PersonnageFactory::createOne(['user' => $joueur, 'vivant' => false]);
+        $client->loginUser($joueur);
+
+        $client->request('GET', \sprintf('/inter-jeu/%d/mon-personnage', $this->interJeuAVenir()->getId()));
+
+        static::assertSelectorExists('form[name="personnage"]');
+    }
+
+    private function joueur(): User
+    {
+        return UserFactory::createOne(['etatCivil' => EtatCivilFactory::createOne()]);
+    }
+
+    private function autorise(): User
+    {
+        $joueur = $this->joueur();
+        $joueur->accorderAutorisationInterJeu(UserFactory::createOne(['roles' => ['ROLE_INTER_JEU']]));
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        return $joueur;
+    }
+
+    private function interJeuAVenir(): InterJeu
+    {
+        return InterJeuFactory::createOne(['dateReel' => new DateTime('+30 days')]);
+    }
+
+    private function accorder(KernelBrowser $client, User $joueur): void
+    {
+        $form = $client->request('GET', '/inter-jeu/autorisations')->selectButton('Accorder')->form();
+        $form['joueur'] = (string) $joueur->getId();
+        $client->submit($form);
+    }
+
+    private function recharger(User $joueur): User
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+
+        $recharge = $em->find(User::class, $joueur->getId());
+        static::assertNotNull($recharge);
+
+        return $recharge;
+    }
+}

@@ -24,6 +24,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Voie GN : depuis une participation (groupe et billet), principal, relève ou substitution.
  * - Voie hors GN : état civil et au moins une participation dans un groupe principal (passée ou à venir).
  * - Le staff n'est pas soumis à la limite de personnages vivants.
+ * - Voie inter-jeu, sur autorisation à usage unique, sans participation à un GN : voir CreationInterJeuService.
  * - XP : XP de création du GN (celui de la participation, sinon le dernier GN actif) + bonus de la tranche d'âge,
  *   sans malus lié à l'âge du joueur.
  * - Âge réel : année de naissance choisie dans la tranche, sinon tirée au début de la tranche ; un âge déjà fixé
@@ -126,13 +127,9 @@ final readonly class CreationPersonnageService
             return null;
         }
 
-        $participationAvecGroupe = $joueur
-            ->getParticipants()
-            ->exists(static fn (int|string $cle, Participant $participant): bool => null !== $participant->getGroupeGn());
-
         return match (true) {
             null === $joueur->getEtatCivil() => 'Pour créer un personnage, renseignez d\'abord votre état civil.',
-            !$participationAvecGroupe => 'Pour créer un personnage hors d\'un GN, il faut avoir participé (ou être inscrit) à un GN dans un groupe.'
+            !$joueur->hasParticipationAvecGroupe() => 'Pour créer un personnage hors d\'un GN, il faut avoir participé (ou être inscrit) à un GN dans un groupe.'
                 . ' Pour un premier personnage, inscrivez-vous à un GN : il faut être dans un groupe et avoir un billet.',
             !$this->personnageService->canCreatePersonnage($joueur) => $this->motifLimite(),
             default => null,

@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Competence;
 use App\Entity\Gn;
 use App\Entity\GroupeGn;
+use App\Entity\InterJeuPersonnage;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\PersonnageHasToken;
@@ -551,5 +552,34 @@ LEFT JOIN p2.participants pa2
         $query->setParameter('uid', $user->getId());
 
         return (int) $query->getSingleScalarResult();
+    }
+
+    /**
+     * Personnages vivants liés à aucune participation, ni comme principal, ni comme relève ou substitution.
+     *
+     * @return list<array{id: int, nom: string, joueur: ?int, interJeux: int}>
+     */
+    public function findVivantsSansParticipation(): array
+    {
+        /** @var list<array{id: int, nom: string, joueur: ?int, interJeux: int|string}> $lignes */
+        $lignes = $this
+            ->getEntityManager()
+            ->createQuery(
+                'SELECT p.id AS id, p.nom AS nom, IDENTITY(p.user) AS joueur,'
+                . ' (SELECT COUNT(ij.statut) FROM '
+                . InterJeuPersonnage::class
+                . ' ij WHERE ij.personnage = p) AS interJeux'
+                . ' FROM '
+                . Personnage::class
+                . ' p WHERE p.vivant = true'
+                . ' AND NOT EXISTS (SELECT pa.id FROM '
+                . Participant::class
+                . ' pa'
+                . ' WHERE pa.personnage = p OR pa.personnageReleve = p OR pa.personnageSubstitution = p)'
+                . ' ORDER BY p.id ASC',
+            )
+            ->getArrayResult();
+
+        return array_map(static fn (array $ligne): array => ['interJeux' => (int) $ligne['interJeux']] + $ligne, $lignes);
     }
 }

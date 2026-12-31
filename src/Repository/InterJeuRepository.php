@@ -11,6 +11,18 @@ use App\Entity\InterJeu;
  */
 class InterJeuRepository extends BaseRepository
 {
+    /** @return list<InterJeu> Les inter-jeux dont la date réelle est strictement à venir. */
+    public function findAVenir(): array
+    {
+        return $this
+            ->createQueryBuilder('i')
+            ->where('i.dateReel > :aujourdhui')
+            ->setParameter('aujourdhui', new \DateTime('today'), \Doctrine\DBAL\Types\Types::DATE_MUTABLE)
+            ->orderBy('i.dateReel', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /** @return array<int|string, string|array<string, mixed>|null> */
     public function searchAttributes(?string $alias = null, bool $withAlias = true): array
     {
