@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[Group('unit')]
+#[Group('COND-01')]
 class ConditionsServiceTest extends TestCase
 {
     private ConditionsService $service;

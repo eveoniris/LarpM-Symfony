@@ -83,6 +83,7 @@ final class SpecParser
         $titreSansSuffixe = explode(' - ', $titreBrut, 2)[0];
 
         [$domaineTitre, $titreRegle] = $this->separerDomaine($titreSansSuffixe);
+        [$titreRegle, $code] = $this->separerCode($titreRegle);
         [$titre, $reference] = $this->separerReference($titreRegle);
 
         $detail = '' === $reference ? $corps : \sprintf("Référence : %s\n\n%s", $reference, $corps);
@@ -98,6 +99,7 @@ final class SpecParser
             statut: $statut,
             statutDetecte: $detecte,
             testsRefs: $this->extraireTests($sections['tests'] ?? '', $corps),
+            code: $code,
         );
     }
 
@@ -118,6 +120,20 @@ final class SpecParser
         }
 
         return ['Divers', trim($titre)];
+    }
+
+    /**
+     * Sépare le titre du code de règle écrit en fin de titre ("(ANO-05)").
+     *
+     * @return array{string, ?string} [titre, code]
+     */
+    private function separerCode(string $titre): array
+    {
+        if (1 !== preg_match('/^(.*?)\s*\(([A-Z]{2,5}-\d{2}[a-z]?)\)$/u', trim($titre), $trouve)) {
+            return [$titre, null];
+        }
+
+        return [$trouve[1], $trouve[2]];
     }
 
     /**
