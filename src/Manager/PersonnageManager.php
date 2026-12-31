@@ -199,24 +199,7 @@ final class PersonnageManager
      */
     public function getLastCompetence(Personnage $personnage): ?Competence
     {
-        $competence = null;
-        $operationDate = null;
-
-        foreach ($personnage->getExperienceUsages() as $experienceUsage) {
-            if (!$personnage->getCompetences()->contains($experienceUsage->getCompetence())) {
-                continue;
-            }
-
-            if (!$operationDate) {
-                $operationDate = $experienceUsage->getOperationDate();
-                $competence = $experienceUsage->getCompetence();
-            } elseif ($operationDate < $experienceUsage->getOperationDate()) {
-                $operationDate = $experienceUsage->getOperationDate();
-                $competence = $experienceUsage->getCompetence();
-            }
-        }
-
-        return $competence;
+        return $personnage->getDernierUsageActif()?->getCompetence();
     }
 
     /**

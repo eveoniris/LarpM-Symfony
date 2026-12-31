@@ -96,7 +96,7 @@ class AnomalieService
                        COALESCE(g.total, 0) - COALESCE(u.total, 0) AS attendu, COALESCE(p.xp, 0) AS reel
                 FROM personnage p
                 LEFT JOIN (SELECT personnage_id, SUM(xp_gain) total FROM experience_gain WHERE deleted_at IS NULL GROUP BY personnage_id) g ON g.personnage_id = p.id
-                LEFT JOIN (SELECT personnage_id, SUM(xp_use) total FROM experience_usage GROUP BY personnage_id) u ON u.personnage_id = p.id
+                LEFT JOIN (SELECT personnage_id, SUM(xp_use) total FROM experience_usage WHERE deleted_at IS NULL GROUP BY personnage_id) u ON u.personnage_id = p.id
                 WHERE {$vivants} AND COALESCE(p.xp, 0) <> COALESCE(g.total, 0) - COALESCE(u.total, 0)
                 SQL,
             AnomalieType::XP_NEGATIVE->value => <<<SQL
@@ -167,7 +167,7 @@ class AnomalieService
                 JOIN competence c ON c.id = u.competence_id
                 JOIN competence_family f ON f.id = c.competence_family_id
                 JOIN level l ON l.id = c.level_id
-                WHERE {$vivants}
+                WHERE {$vivants} AND u.deleted_at IS NULL
                   AND NOT EXISTS (SELECT 1 FROM personnages_competences pc WHERE pc.personnage_id = p.id AND pc.competence_id = u.competence_id)
                   AND NOT EXISTS (
                       SELECT 1 FROM experience_gain g

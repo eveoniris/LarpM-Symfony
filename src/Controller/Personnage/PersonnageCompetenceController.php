@@ -15,10 +15,13 @@ use App\Repository\GnRepository;
 use App\Repository\PersonnageApprentissageRepository;
 use App\Security\MultiRolesExpression;
 use App\Service\PersonnageService;
+use App\Service\RetraitCompetenceService;
 use DateTime;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
@@ -138,6 +141,7 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
         #[MapEntity]
         Personnage $personnage,
         PersonnageService $personnageService,
+        RetraitCompetenceService $retraitCompetenceService,
     ): RedirectResponse|Response {
         $participant = $this->getParticipant($personnage, $request);
         if ($r = $this->checkPersonnageGroupeLock($personnage, $participant)) {
@@ -152,9 +156,35 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             return $this->redirectToRoute('personnage.detail.tab', ['personnage' => $personnage->getId(), 'tab' => 'competences'], 303);
         }
 
-        $competence = new Competence();
-        $form = $this
-            ->createFormBuilder($competence)
+        $usage = $personnage->getUsageARembourser($lastCompetence);
+        // Identifie l'acquisition affichée : un second envoi ne doit pas retirer la précédente
+        $acquisition = $lastCompetence->getId() . '-' . $usage?->getId();
+        $choix = $retraitCompetenceService->choix($personnage, $lastCompetence);
+        $gnJoue = $retraitCompetenceService->gnJoueDepuis($personnage, $lastCompetence);
+
+        $builder = $this->createFormBuilder()->add('usage', HiddenType::class, ['data' => $acquisition]);
+        if ([] !== $choix) {
+            $builder->add('choix', ChoiceType::class, [
+                'label' => 'Choix à retirer avec la compétence',
+                'choices' => array_keys($choix),
+                'choice_label' => static fn (int $id): string => $choix[$id],
+                'choice_translation_domain' => false,
+                'data' => array_keys($choix),
+                'expanded' => true,
+                'multiple' => true,
+                'required' => false,
+            ]);
+        }
+
+        if (null !== $gnJoue) {
+            $builder->add('confirmation', CheckboxType::class, [
+                'label' => 'Je confirme le retrait d\'une compétence qui a pu être jouée en jeu.',
+                'attr' => ['data-confirm-choice-target' => 'accept'],
+                'required' => false,
+            ]);
+        }
+
+        $form = $builder
             ->add('save', SubmitType::class, [
                 'label' => 'Retirer la compétence',
                 'attr' => [
@@ -165,8 +195,26 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
 
         $form->handleRequest($request);
 
+        if ($form->isSubmitted() && $form->get('usage')->getData() !== $acquisition) {
+            $this->addFlash('error', 'La dernière compétence acquise a changé : vérifiez avant de confirmer.');
+
+            return $this->redirectToRoute('personnage.delete.competence', ['personnage' => $personnage->getId()], 303);
+        }
+
+        if ($form->isSubmitted() && null !== $gnJoue && true !== $form->get('confirmation')->getData()) {
+            $form->get('confirmation')->addError(new FormError('Confirmez le retrait pour continuer.'));
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $rembourse = $personnageService->removeCompetence($personnage, $lastCompetence);
+            /** @var list<int> $coches */
+            $coches = [] !== $choix ? $form->get('choix')->getData() : [];
+
+            // Choix et compétence partent ensemble, ou pas du tout.
+            $rembourse = $this->entityManager->wrapInTransaction(static function () use ($retraitCompetenceService, $personnageService, $personnage, $lastCompetence, $coches): int {
+                $retraitCompetenceService->retirerChoix($personnage, $lastCompetence, $coches);
+
+                return $personnageService->removeCompetence($personnage, $lastCompetence);
+            });
 
             $this->addFlash('success', 'La compétence a été retirée' . ($rembourse > 0 ? \sprintf(' et %d XP remboursée(s).', $rembourse) : ', aucune XP remboursée (compétence offerte).'));
 
@@ -177,6 +225,12 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
             'form' => $form->createView(),
             'personnage' => $personnage,
             'competence' => $lastCompetence,
+            'xpRendue' => $usage?->getXpUse() ?? 0,
+            'apprentissageRestaure' =>
+                null !== $usage && $personnage->getApprentissages()->exists(static fn (int $i, PersonnageApprentissage $apprentissage): bool => $apprentissage->getExperienceUsage() === $usage),
+            'choixNonRetrouvables' => $retraitCompetenceService->choixNonRetrouvables($personnage, $lastCompetence),
+            'declencheursConserves' => $retraitCompetenceService->gnDesDeclencheursConserves($personnage, $lastCompetence),
+            'gnJoue' => $gnJoue,
         ]);
     }
 

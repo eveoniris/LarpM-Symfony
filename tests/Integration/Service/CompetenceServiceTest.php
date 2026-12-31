@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Entity\Competence;
 use App\Entity\ExperienceGain;
 use App\Entity\ExperienceUsage;
+use App\Entity\Personnage;
 use App\Service\CompetenceService;
 use App\Tests\Factory\ClasseFactory;
 use App\Tests\Factory\CompetenceFactory;
@@ -254,39 +256,99 @@ class CompetenceServiceTest extends KernelTestCase
     // removeCompetence
     // -------------------------------------------------------------------------
 
-    public function testRemoveCompetenceRefundsXp(): void
+    public function testRemoveCompetenceRaieLaDepenseEtRecrediteSonMontant(): void
     {
-        $level = LevelFactory::createOne(['index' => 40, 'cout' => 5, 'cout_favori' => 3, 'cout_meconu' => 8]);
-        $family = CompetenceFamilyFactory::createOne();
-        $competence = CompetenceFactory::createOne(['competenceFamily' => $family, 'level' => $level]);
-        $personnage = PersonnageFactory::createOne(['xp' => 45]);
+        [$personnage, $competence] = $this->personnageAvecCompetence(40, 45);
+        $usage = $this->depense($personnage, $competence, 5, '2025-01-01 10:00');
 
-        // Personnage already knows the competence
-        $personnage->addCompetence($competence);
+        $rendue = $this->competenceService->init($personnage, $competence)->removeCompetence();
         $this->entityManager->flush();
-
-        $this->competenceService->init($personnage, $competence)->removeCompetence(5);
 
         $this->entityManager->refresh($personnage);
-        // giveXP(5, ...) adds 5 to current xp: 45 + 5 = 50
+        $this->entityManager->refresh($usage);
+        static::assertSame(5, $rendue);
         static::assertSame(50, $personnage->getXp());
+        static::assertNotNull($usage->getDeletedAt());
+        static::assertSame([], $this->gains($personnage));
     }
 
-    public function testRemoveCompetenceCreatesExperienceGainRecord(): void
+    public function testDeuxCyclesAchatRetraitRendentLeSoldeInitial(): void
     {
-        $level = LevelFactory::createOne(['index' => 41, 'cout' => 7, 'cout_favori' => 4, 'cout_meconu' => 10]);
-        $family = CompetenceFamilyFactory::createOne();
-        $competence = CompetenceFactory::createOne(['competenceFamily' => $family, 'level' => $level]);
-        $personnage = PersonnageFactory::createOne(['xp' => 30]);
+        [$personnage, $competence] = $this->personnageAvecCompetence(41, 100);
 
+        foreach (['2025-01-01 10:00', '2025-02-01 10:00'] as $date) {
+            $personnage->setXp(93);
+            $this->depense($personnage, $competence, 7, $date);
+            $this->competenceService->init($personnage, $competence)->removeCompetence();
+            $this->entityManager->flush();
+            static::assertSame(100, $personnage->getXp());
+            $personnage->addCompetence($competence);
+        }
+
+        $this->entityManager->refresh($personnage);
+        static::assertSame(0, $personnage->getXpDepense());
+        static::assertCount(2, $personnage->getExperienceUsages());
+        static::assertSame([], $this->gains($personnage));
+    }
+
+    public function testUnAncienRemboursementNEstPasRecrediteUneSecondeFois(): void
+    {
+        [$personnage, $competence] = $this->personnageAvecCompetence(42, 30);
+        $this->depense($personnage, $competence, 7, '2025-01-01 10:00');
+        $gain = (new ExperienceGain())
+            ->setPersonnage($personnage)
+            ->setXpGain(7)
+            ->setExplanation('Suppression de la compétence ' . $competence->getLabel())
+            ->setOperationDate(new \DateTime('2025-02-01'));
+        $this->entityManager->persist($gain);
+        $personnage->addExperienceGain($gain);
+
+        $rendue = $this->competenceService->init($personnage, $competence)->removeCompetence();
+        $this->entityManager->flush();
+
+        static::assertSame(0, $rendue);
+        static::assertSame(30, $personnage->getXp());
+    }
+
+    public function testADateEgaleLaDepenseLaPlusRecenteEstRayee(): void
+    {
+        [$personnage, $competence] = $this->personnageAvecCompetence(43, 30);
+        $premiere = $this->depense($personnage, $competence, 3, '2025-01-01 10:00');
+        $seconde = $this->depense($personnage, $competence, 4, '2025-01-01 10:00');
+
+        static::assertSame($seconde, $personnage->getUsageARembourser($competence));
+        static::assertNotSame($premiere, $seconde);
+    }
+
+    /** @return array{Personnage, Competence} */
+    private function personnageAvecCompetence(int $index, int $xp): array
+    {
+        $level = LevelFactory::createOne(['index' => $index]);
+        $competence = CompetenceFactory::createOne(['competenceFamily' => CompetenceFamilyFactory::createOne(), 'level' => $level]);
+        $personnage = PersonnageFactory::createOne(['xp' => $xp]);
         $personnage->addCompetence($competence);
         $this->entityManager->flush();
 
-        $this->competenceService->init($personnage, $competence)->removeCompetence(7);
+        return [$personnage, $competence];
+    }
 
-        $gains = $this->entityManager->getRepository(ExperienceGain::class)->findBy(['personnage' => $personnage]);
+    private function depense(Personnage $personnage, Competence $competence, int $xp, string $date): ExperienceUsage
+    {
+        $usage = new ExperienceUsage();
+        $usage->setOperationDate(new \DateTime($date));
+        $usage->setXpUse($xp);
+        $usage->setCompetence($competence);
+        $usage->setPersonnage($personnage);
+        $this->entityManager->persist($usage);
+        $personnage->addExperienceUsage($usage);
+        $this->entityManager->flush();
 
-        static::assertCount(1, $gains);
-        static::assertSame(7, $gains[0]->getXpGain());
+        return $usage;
+    }
+
+    /** @return list<ExperienceGain> */
+    private function gains(Personnage $personnage): array
+    {
+        return $this->entityManager->getRepository(ExperienceGain::class)->findBy(['personnage' => $personnage]);
     }
 }

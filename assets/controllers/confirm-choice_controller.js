@@ -11,11 +11,13 @@ import { Modal } from 'bootstrap';
  * - le message est un gabarit "{cle}" rempli avec les data-* des <option> sélectionnées.
  */
 export default class extends Controller {
-    static targets = ['form', 'select', 'modal', 'message'];
+    static targets = ['form', 'select', 'modal', 'message', 'accept'];
     static values = {message: String};
 
     connect() {
         this.confirmed = false;
+        // la modale remplace la case de confirmation, qui ne reste visible que sans JS
+        this.acceptTargets.forEach((box) => box.closest('.form-check')?.classList.add('d-none'));
     }
 
     // Bouton « ajouter / choisir » d'une carte : positionne la valeur du select cible.
@@ -43,6 +45,7 @@ export default class extends Controller {
 
     confirm() {
         this.confirmed = true;
+        this.acceptTargets.forEach((box) => { box.checked = true; });
         Modal.getOrCreateInstance(this.modalTarget).hide();
         this.formTarget.requestSubmit();
     }
