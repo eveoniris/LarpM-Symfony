@@ -45,15 +45,18 @@ final readonly class CreationInterJeuService
         return null;
     }
 
-    public function retirer(User $joueur, User $auteur): void
+    /** Renvoie false s'il n'y avait aucune autorisation à retirer. */
+    public function retirer(User $joueur, User $auteur): bool
     {
         if (!$joueur->hasAutorisationInterJeu()) {
-            return;
+            return false;
         }
 
         $joueur->retirerAutorisationInterJeu();
         $this->tracer($auteur, $joueur, 'retiree');
         $this->entityManager->flush();
+
+        return true;
     }
 
     /** Renvoie le motif qui interdit la création, ou null si elle est permise. */
@@ -89,6 +92,12 @@ final readonly class CreationInterJeuService
         $connexion = $this->entityManager->getConnection();
         $connexion->beginTransaction();
         try {
+            if (!$this->consommer($joueur)) {
+                $connexion->rollBack();
+
+                return 'Votre autorisation a déjà été utilisée ou retirée.';
+            }
+
             $erreur = $this->creationPersonnage->initialiser($personnage, $joueur, null, PersonnageRoleType::PRINCIPAL, $anneeNaissance, $this->creationPersonnage->gnDeReference());
             if (null !== $erreur) {
                 $connexion->rollBack();
@@ -113,6 +122,18 @@ final readonly class CreationInterJeuService
         }
 
         return null;
+    }
+
+    /**
+     * Consomme l'autorisation en base : la ligne reste verrouillée jusqu'à la fin de la transaction,
+     * une seconde soumission simultanée ne trouve plus rien à consommer.
+     */
+    private function consommer(User $joueur): bool
+    {
+        return 1 === $this->entityManager
+            ->createQuery('UPDATE App\Entity\User u SET u.autorisationInterJeuAt = NULL, u.autorisationInterJeuPar = NULL' . ' WHERE u.id = :id AND u.autorisationInterJeuAt IS NOT NULL')
+            ->setParameter('id', $joueur->getId())
+            ->execute();
     }
 
     /** @param array<string, int|null> $donnees */

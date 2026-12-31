@@ -63,9 +63,10 @@ class InterAutorisationController extends AbstractController
     ): Response {
         if (!$this->isCsrfTokenValid('autorisation_interjeu_retirer_' . $user->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Jeton de sécurité invalide, recommencez.');
-        } else {
-            $creationInterJeu->retirer($user, $this->getUserOrDeny());
+        } elseif ($creationInterJeu->retirer($user, $this->getUserOrDeny())) {
             $this->addFlash('success', 'Autorisation retirée.');
+        } else {
+            $this->addFlash('error', 'Ce joueur n\'a plus d\'autorisation à retirer.');
         }
 
         return $this->retour($request, $user);

@@ -8,6 +8,7 @@ use App\Entity\InterJeu;
 use App\Entity\Personnage;
 use App\Entity\User;
 use App\Enum\InterJeuParticipantStatut;
+use App\Service\CreationInterJeuService;
 use App\Tests\Factory\AgeFactory;
 use App\Tests\Factory\ClasseFactory;
 use App\Tests\Factory\EtatCivilFactory;
@@ -141,6 +142,25 @@ final class CreationInterJeuTest extends WebTestCase
         $client->request('GET', \sprintf('/inter-jeu/%d/mon-personnage', $this->interJeuAVenir()->getId()));
 
         static::assertSelectorExists('form[name="personnage"]');
+    }
+
+    /** Double soumission : l'entité en mémoire croit encore à l'autorisation déjà consommée. */
+    public function testUneAutorisationDejaConsommeeNeSertPasDeuxFois(): void
+    {
+        static::createClient();
+        $joueur = $this->autorise();
+        $interJeu = $this->interJeuAVenir();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->getConnection()->executeStatement('UPDATE user SET autorisation_interjeu_at = NULL WHERE id = ?', [
+            $joueur->getId(),
+        ]);
+        static::assertTrue($joueur->hasAutorisationInterJeu());
+
+        $refus = static::getContainer()
+            ->get(CreationInterJeuService::class)
+            ->creer(new Personnage(), $joueur, $interJeu);
+
+        static::assertSame('Votre autorisation a déjà été utilisée ou retirée.', $refus);
     }
 
     private function joueur(): User
