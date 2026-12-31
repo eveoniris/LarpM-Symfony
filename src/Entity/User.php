@@ -155,6 +155,14 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
         return false;
     }
 
+    /**
+     * Indique si l'utilisateur a au moins une participation, avec ou sans groupe.
+     */
+    public function hasParticipation(): bool
+    {
+        return !$this->getParticipants()->isEmpty();
+    }
+
     public function accorderAutorisationInterJeu(User $auteur): static
     {
         $this->autorisationInterJeuAt = new DateTimeImmutable();

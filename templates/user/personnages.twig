@@ -28,7 +28,7 @@
     <div class="d-flex justify-content-end">
         <div class="w-auto mb-2 p-0 btn-toolbar d-flex justify-content-between m-0 p-0" role="toolbar">
             <div class="btn-group m-0 p-0" role="group">
-                {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') or (app.user and app.user.id == user.id and user.hasParticipationAvecGroupe) %}
+                {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') or (app.user and app.user.id == user.id and user.hasParticipationAvecGroupe and personnageService.canCreatePersonnage(user)) %}
                     <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                        title="Nouveau personnage hors GN, par exemple pour un inter-jeu"
                        href="{{ path('user.personnage.add', {'user': user.id}) }}"><i

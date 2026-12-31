@@ -1033,7 +1033,7 @@ class UserController extends AbstractController
             'canAdd' => $this->can(static::CAN_WRITE),
             'participationsCreation' => $participationsCreation,
             // Voie inter-jeu : proposée au seul joueur autorisé, sur sa propre liste.
-            'interJeuxAutorisation' => $this->getUser() === $user && $user->hasAutorisationInterJeu() ? $interJeuRepository->findAVenir() : [],
+            'interJeuxAutorisation' => $this->getUser() === $user && $user->hasAutorisationInterJeu() && !$user->hasParticipation() ? $interJeuRepository->findAVenir() : [],
         ]);
     }
 

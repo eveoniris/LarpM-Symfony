@@ -15,7 +15,7 @@ use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Voie inter-jeu de la création de personnage, pour un joueur qui n'a participé à aucun GN :
+ * Voie inter-jeu de la création de personnage, pour un joueur sans aucune participation, avec ou sans groupe :
  * autorisation à usage unique accordée par le staff, état civil complet, inter-jeu à venir.
  * La limite de personnages vivants reste celle de la création ordinaire.
  */
@@ -31,6 +31,9 @@ final readonly class CreationInterJeuService
     /** Renvoie le motif du refus, ou null si l'autorisation est accordée. */
     public function accorder(User $joueur, User $auteur): ?string
     {
+        if ($joueur->hasParticipation()) {
+            return 'Ce joueur a déjà une participation à un GN : la voie inter-jeu ne lui est pas ouverte.';
+        }
         if (!$joueur->isEtatCivilComplet()) {
             return 'L\'état civil de ce joueur doit être complet avant de lui accorder une autorisation.';
         }
@@ -64,6 +67,9 @@ final readonly class CreationInterJeuService
     {
         if (!$joueur->hasAutorisationInterJeu()) {
             return 'Vous n\'avez pas d\'autorisation de créer un personnage en inter-jeu.';
+        }
+        if ($joueur->hasParticipation()) {
+            return 'Vous avez déjà une participation à un GN : la voie inter-jeu ne vous est pas ouverte.';
         }
         if (!$joueur->isEtatCivilComplet()) {
             return 'Votre état civil doit être complet avant de créer un personnage.';
