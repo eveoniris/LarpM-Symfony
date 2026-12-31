@@ -76,6 +76,42 @@ class Personnage extends BasePersonnage implements Stringable
     }
 
     /**
+     * Apprentissages que ce personnage a donnés, sans les supprimés.
+     *
+     * @return list<PersonnageApprentissage>
+     */
+    public function getApprentissagesDonnes(): array
+    {
+        return array_values(array_filter($this->getapprentissageEnseignants()->toArray(), static fn (PersonnageApprentissage $apprentissage): bool => null === $apprentissage->getDeletedAt()));
+    }
+
+    /**
+     * Chronologie saisie et apprentissages reçus (utilisés ou non), fusionnés à l'affichage et triés par année.
+     * À année égale, les évènements saisis passent en premier ; sans année, en dernier.
+     *
+     * @return list<array{annee: ?int, evenement: ?PersonnageChronologie, apprentissage: ?PersonnageApprentissage}>
+     */
+    public function getChronologieAvecApprentissages(): array
+    {
+        $lignes = [];
+        foreach ($this->getPersonnageChronologie() as $evenement) {
+            $lignes[] = ['annee' => $evenement->getAnnee(), 'evenement' => $evenement, 'apprentissage' => null];
+        }
+
+        foreach ($this->getApprentissages() as $apprentissage) {
+            $lignes[] = [
+                'annee' => $apprentissage->getDateEnseignement(),
+                'evenement' => null,
+                'apprentissage' => $apprentissage,
+            ];
+        }
+
+        usort($lignes, static fn (array $a, array $b): int => ($a['annee'] ?? PHP_INT_MAX) <=> ($b['annee'] ?? PHP_INT_MAX));
+
+        return $lignes;
+    }
+
+    /**
      * Fourni le surnom si celui-ci a été précisé
      * sinon fourni le nom.
      */

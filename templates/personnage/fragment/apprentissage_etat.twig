@@ -1,0 +1,4 @@
+{#- Ligne staff : l'autre personnage, l'année en jeu et l'état d'un apprentissage. -#}
+{{- autre ? autre.publicName : 'Personnage inconnu' -}}
+{%- if apprentissage.dateEnseignement is not null %}, en {{ apprentissage.dateEnseignement }}{% endif -%}
+{{- apprentissage.dateUsage ? ', utilisé le ' ~ apprentissage.dateUsage|date('d/m/Y') : ', non utilisé' -}}
