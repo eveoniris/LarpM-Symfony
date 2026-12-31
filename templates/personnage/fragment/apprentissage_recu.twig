@@ -1,0 +1,6 @@
+{#- Phrase d'un apprentissage reçu : « vous » pour le joueur du personnage, forme neutre pour les autres lecteurs. -#}
+{%- if is_granted('PERSONNAGE_JOUEUR', personnage) -%}
+    {{ apprentissage.enseignant.publicName }} vous a enseigné
+{%- else -%}
+    {{ apprentissage.enseignant.publicName }} a enseigné à {{ personnage.publicName }}
+{%- endif %}{% if apprentissage.dateEnseignement is not null %} en {{ apprentissage.dateEnseignement }}{% endif %} la compétence {{ apprentissage.competence.label }}
