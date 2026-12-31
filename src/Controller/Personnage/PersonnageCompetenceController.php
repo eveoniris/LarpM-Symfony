@@ -6,6 +6,7 @@ namespace App\Controller\Personnage;
 
 use App\Controller\AbstractPersonnageController;
 use App\Entity\Competence;
+use App\Entity\ExperienceUsage;
 use App\Entity\Gn;
 use App\Entity\LogAction;
 use App\Entity\Personnage;
@@ -230,6 +231,208 @@ final class PersonnageCompetenceController extends AbstractPersonnageController
                 null !== $usage && $personnage->getApprentissages()->exists(static fn (int $i, PersonnageApprentissage $apprentissage): bool => $apprentissage->getExperienceUsage() === $usage),
             'choixNonRetrouvables' => $retraitCompetenceService->choixNonRetrouvables($personnage, $lastCompetence),
             'declencheursConserves' => $retraitCompetenceService->gnDesDeclencheursConserves($personnage, $lastCompetence),
+            'gnJoue' => $gnJoue,
+        ]);
+    }
+
+    /**
+     * Retrait par un administrateur de n'importe quelle compétence : la ligne d'historique est rayée ou purgée.
+     */
+    #[Route('/{personnage}/competence/{competence}/retrait', name: 'retrait.competence', requirements: ['personnage' => Requirement::DIGITS, 'competence' => Requirement::DIGITS])]
+    #[IsGranted(Role::ADMIN->value)]
+    public function retraitAdminAction(
+        Request $request,
+        #[MapEntity]
+        Personnage $personnage,
+        #[MapEntity]
+        Competence $competence,
+        PersonnageService $personnageService,
+        RetraitCompetenceService $retraitCompetenceService,
+    ): RedirectResponse|Response {
+        $detenue = $personnage->getCompetences()->contains($competence);
+
+        // L'usage cliqué doit être celui de ce personnage et de cette compétence.
+        if ($request->query->has('usage')) {
+            $id = $request->query->getInt('usage');
+            $usage = $personnage
+                ->getExperienceUsages()
+                ->findFirst(static fn (int $i, ExperienceUsage $ligne): bool => $ligne->getId() === $id && $ligne->getCompetence()?->getId() === $competence->getId());
+            if (null === $usage) {
+                throw $this->createNotFoundException();
+            }
+        } else {
+            $usage = $personnage->getUsageARembourser($competence);
+            if (null === $usage && !$detenue) {
+                throw $this->createNotFoundException();
+            }
+        }
+
+        $actifs = $personnage->getAchatsActifs($competence);
+        $etat = match (true) {
+            null === $usage => 'sans',
+            \in_array($usage, $actifs, true) => 'actif',
+            null !== $usage->getDeletedAt() => 'raye',
+            default => 'ancien',
+        };
+        $retour = ['personnage' => $personnage->getId(), 'tab' => 'competences'];
+        $ici = ['personnage' => $personnage->getId(), 'competence' => $competence->getId()] + (null !== $usage ? ['usage' => $usage->getId()] : []);
+
+        $gains = [];
+        if ('ancien' === $etat && null !== $usage) {
+            foreach ($retraitCompetenceService->gainsPurgeables($personnage, $competence, $usage) as $gain) {
+                $gains[(int) $gain->getId()] = $gain;
+            }
+        }
+
+        // Des effets ne sont à traiter que pour un achat encore actif, ou une compétence sans historique.
+        $effets = 'sans' === $etat || 'actif' === $etat;
+        // La compétence ne part que s'il ne reste aucun autre achat actif.
+        $retiree = $effets && $detenue && \count($actifs) <= 1;
+        $choix = $effets ? $retraitCompetenceService->choix($personnage, $competence, $usage) : [];
+        $gnJoue = 'actif' === $etat ? $retraitCompetenceService->gnJoueDepuis($personnage, $competence, null, $usage) : null;
+        $blocage = 'ancien' === $etat && [] === $gains;
+
+        // Identifie la ligne et l'état affichés : un second envoi ne doit rien refaire.
+        $acquisition = $competence->getId() . '-' . $usage?->getId() . '-' . $etat;
+        $builder = $this->createFormBuilder()->add('usage', HiddenType::class, ['data' => $acquisition]);
+
+        if (null !== $usage) {
+            $modes = 'actif' === $etat ? ['Rayer la ligne (l\'historique la conserve)' => 'rayer'] : [];
+            $modes['Purger la ligne (erreur à effacer de la fiche)'] = 'purger';
+            $builder->add('mode', ChoiceType::class, [
+                'label' => 'Ligne d\'historique',
+                'choices' => $modes,
+                'expanded' => true,
+                'placeholder' => false,
+                'constraints' => [new NotBlank(message: 'Choisissez de rayer ou de purger la ligne.')],
+            ]);
+        }
+
+        if ([] !== $gains) {
+            $builder->add('gain', ChoiceType::class, [
+                'label' => 'Gain compensatoire à purger avec la ligne',
+                'choices' => array_keys($gains),
+                'choice_label' => static fn (int $id): string => \sprintf(
+                    '%s : %s (%d XP)',
+                    $gains[$id]->getOperationDate()->format('d/m/Y H:i'),
+                    $gains[$id]->getExplanation(),
+                    $gains[$id]->getXpGain(),
+                ),
+                'choice_translation_domain' => false,
+                'data' => array_key_first($gains),
+                'expanded' => true,
+            ]);
+        }
+
+        if ([] !== $choix) {
+            $builder->add('choix', ChoiceType::class, [
+                'label' => 'Choix à retirer avec la compétence',
+                'choices' => array_keys($choix),
+                'choice_label' => static fn (int $id): string => $choix[$id],
+                'choice_translation_domain' => false,
+                'data' => array_keys($choix),
+                'expanded' => true,
+                'multiple' => true,
+                'required' => false,
+            ]);
+        }
+
+        if (null !== $gnJoue) {
+            $builder->add('confirmation', CheckboxType::class, [
+                'label' => 'Je confirme le retrait d\'une compétence qui a pu être jouée en jeu.',
+                'attr' => ['data-confirm-choice-target' => 'accept'],
+                'required' => false,
+            ]);
+        }
+
+        $form = $builder
+            ->add('save', SubmitType::class, [
+                'label' => $effets ? 'Retirer la compétence' : 'Purger la ligne',
+                'attr' => [
+                    'class' => 'btn btn-secondary',
+                ],
+            ])
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->get('usage')->getData() !== $acquisition) {
+            $this->addFlash('error', 'L\'historique a changé : vérifiez avant de confirmer.');
+
+            return $this->redirectToRoute('personnage.retrait.competence', $ici, 303);
+        }
+
+        if ($form->isSubmitted() && null !== $gnJoue && true !== $form->get('confirmation')->getData()) {
+            $form->get('confirmation')->addError(new FormError('Confirmez le retrait pour continuer.'));
+        }
+
+        if (!$blocage && $form->isSubmitted() && $form->isValid()) {
+            $purge = null !== $usage && 'purger' === $form->get('mode')->getData();
+            $gain = [] !== $gains ? $gains[$form->get('gain')->getData()] : null;
+            /** @var list<int> $coches */
+            $coches = [] !== $choix ? $form->get('choix')->getData() : [];
+            // Hors du dernier achat, les choix sans lien vers un achat ne sont pas devinés.
+            $horsOrdre = null !== $usage && $personnage->getDernierUsageActif() !== $usage;
+
+            $rendu = $this->entityManager->wrapInTransaction(static function () use (
+                $retraitCompetenceService,
+                $personnageService,
+                $personnage,
+                $competence,
+                $usage,
+                $effets,
+                $purge,
+                $gain,
+                $horsOrdre,
+                $coches,
+            ): int {
+                $rendu = 0;
+                if ($effets) {
+                    $retraitCompetenceService->retirerChoix($personnage, $competence, $coches, $usage);
+                    $rendu = $personnageService->removeCompetence($personnage, $competence, false, $usage, $horsOrdre);
+                }
+
+                // Après les effets : la suppression de la ligne efface les liens qui les désignent.
+                if ($purge) {
+                    $retraitCompetenceService->purger($personnage, $usage, $gain);
+                }
+
+                return $rendu;
+            });
+
+            $this->addFlash('success', \sprintf(
+                '%s%s',
+                $effets ? 'La compétence a été retirée, ' . $rendu . ' XP rendue(s).' : 'Aucune XP rendue.',
+                $purge ? ' La ligne d\'historique a été purgée.' : '',
+            ));
+
+            return $this->redirectToRoute('personnage.detail.tab', $retour, 303);
+        }
+
+        $famille = $competence->getCompetenceFamily();
+        $index = $competence->getLevel()?->getIndex() ?? 0;
+
+        return $this->render('personnage/retraitCompetence.twig', [
+            'form' => $form->createView(),
+            'personnage' => $personnage,
+            'competence' => $competence,
+            'etat' => $etat,
+            'effets' => $effets,
+            'retiree' => $retiree,
+            'blocage' => $blocage,
+            'xpRendue' => 'actif' === $etat && null !== $usage ? $usage->getXpUse() : 0,
+            'apprentissageRestaure' =>
+                'actif' === $etat && $personnage->getApprentissages()->exists(static fn (int $i, PersonnageApprentissage $apprentissage): bool => $apprentissage->getExperienceUsage() === $usage),
+            'choixNonRetrouvables' => $effets && $retraitCompetenceService->choixNonRetrouvables($personnage, $competence, $usage),
+            'declencheursConserves' => $effets ? $retraitCompetenceService->gnDesDeclencheursConserves($personnage, $competence, $usage) : [],
+            'horsOrdre' => 'actif' === $etat && $personnage->getDernierUsageActif() !== $usage,
+            // Retirer un niveau inférieur laisse un saut dans la famille.
+            'niveauxSuperieurs' => !$retiree
+                ? []
+                : $personnage
+                    ->getCompetences()
+                    ->filter(static fn (Competence $autre): bool => $autre->getCompetenceFamily() === $famille && ($autre->getLevel()?->getIndex() ?? 0) > $index)
+                    ->getValues(),
             'gnJoue' => $gnJoue,
         ]);
     }

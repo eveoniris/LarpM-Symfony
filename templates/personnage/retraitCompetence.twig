@@ -1,0 +1,94 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Personnages{% endblock title %}
+
+{% block body %}
+
+
+	{% set isAdmin = is_granted('ROLE_REGLE', app.user) or is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
+	{% set breadcrumb = [] %}
+	{% if isAdmin %}
+		{% set breadcrumb = breadcrumb|merge([{'name' : 'Liste des personnages', 'route': path('personnage.list') }]) %}
+	{% elseif participant is defined %}
+		{% set breadcrumb = breadcrumb|merge([{'name' : participant.gn.label, 'route': path('gn.detail', {'gn' : participant.gn.id}) }]) %}
+	{% endif %}
+	{% set breadcrumb = breadcrumb|merge([{'name' : "Detail de #{personnage.nom}", 'route': path('personnage.detail', {'personnage' : personnage.id})},{'name': "Retrait d'une compétence (admin)"}]) %}
+
+	{% include '_partials/breadcrumb.twig' with {'items' : breadcrumb} %}
+
+
+	<div class="well bs-component">
+		<div class="header">
+			<h5>Retrait d'une compétence (admin)</h5>
+		</div>
+
+		{% include '_partials/cardNotif.twig' with {'type' : 'warning', 'content' : "Compétence concernée : <strong>#{competence.label|e}</strong>"} %}
+
+		{% if blocage %}
+			<p>Cette ligne a déjà été remboursée par un gain compensatoire, mais aucun gain du même montant n'a été retrouvé :
+				rien n'est modifié. À corriger à la main.</p>
+		{% elseif not effets %}
+			<ul>
+				{% if etat == 'raye' %}
+					<li>La ligne est déjà rayée et l'XP rendue : la purge ne change ni le solde ni la fiche.</li>
+				{% else %}
+					<li>La ligne a déjà été remboursée par un gain compensatoire : la purge supprime la ligne et ce gain, sans toucher au solde.</li>
+				{% endif %}
+				<li>Les effets de la compétence ne sont pas rejoués (apprentissage, choix, renommée).</li>
+			</ul>
+		{% else %}
+			<ul>
+				<li>XP rendue : <strong>{{ xpRendue }}</strong></li>
+				{% if etat == 'sans' %}
+					<li>Aucune ligne d'historique n'est liée à cette compétence : il n'y a rien à rayer ni à purger.</li>
+				{% endif %}
+				{% if retiree %}
+					<li>Les choix encore en attente liés à cette compétence sont annulés.</li>
+					{% if competence.competenceFamily.competenceFamilyType.value|default == 'Nobility' %}
+						<li>La renommée apportée par ce niveau de Noblesse est retirée.</li>
+					{% endif %}
+					{% if competence.competenceFamily.competenceFamilyType.value|default == 'Priesthood' %}
+						<li>Les prières au-delà du quota du niveau restant sont retirées.</li>
+					{% endif %}
+				{% else %}
+					<li>La compétence reste détenue (ou ne l'est déjà plus) : seule cette ligne est remboursée, ses effets (renommée, etc.) ne sont pas annulés.</li>
+				{% endif %}
+				{% if apprentissageRestaure %}
+					<li>L'apprentissage utilisé pour cet achat redevient disponible.</li>
+				{% endif %}
+				{% if horsOrdre %}
+					<li>Ce n'est pas le dernier achat : les choix en attente non rattachés à cette ligne ne sont pas annulés.</li>
+				{% endif %}
+				{% for gn in declencheursConserves %}
+					<li>Un choix déjà rattaché au GN « {{ gn }} » est conservé.</li>
+				{% endfor %}
+			</ul>
+
+			{% if niveauxSuperieurs %}
+				<p><strong>Attention :</strong> le personnage garde
+					{% for autre in niveauxSuperieurs %}{{ autre.label }}{{ loop.last ? '' : ', ' }}{% endfor %}.
+					Retirer ce niveau crée un niveau sauté.</p>
+			{% endif %}
+
+			{% if choixNonRetrouvables %}
+				<p>Aucun choix n'est lié à cet achat. S'il s'agit d'un achat ancien et que la compétence donnait un choix
+					(sort, potion, langue, domaine...), à vérifier à la main.</p>
+			{% endif %}
+			<p class="text-muted">Les éléments venant de l'origine, du groupe ou d'un ajout par l'orga ne sont pas toujours
+				distingués : vérifiez la fiche après le retrait.</p>
+		{% endif %}
+
+		{% if not blocage %}
+			{% if gnJoue %}
+				<div data-controller="confirm-choice"
+					 data-confirm-choice-message-value="{{ 'Le personnage a participé au GN « ' ~ gnJoue ~ ' » depuis cette acquisition. Une compétence jouée en jeu ne devrait pas avoir à être retirée. Confirmez-vous le retrait ?' }}">
+					{{ form(form, {'attr': {'data-confirm-choice-target': 'form', 'data-action': 'submit->confirm-choice#submit'}}) }}
+					{% include '_partials/confirmChoiceModal.twig' with {'title': 'Compétence jouée en jeu'} %}
+				</div>
+			{% else %}
+				{{ form(form) }}
+			{% endif %}
+		{% endif %}
+	</div>
+
+{% endblock body %}

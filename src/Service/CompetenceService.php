@@ -54,6 +54,9 @@ class CompetenceService
     /** Ligne d'historique de l'achat en cours, à laquelle ses effets sont rattachés ; null hors achat */
     private ?ExperienceUsage $experienceUsage = null;
 
+    /** Au retrait, autorise le repli sur les déclencheurs sans lien vers un achat. */
+    private bool $repliSansLien = true;
+
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
         protected readonly UrlGeneratorInterface $urlGenerator,
@@ -618,16 +621,27 @@ class CompetenceService
      *
      * @param bool $gratuite ne rien rendre
      *
+     * @param ExperienceUsage|null $cible    achat visé par l'admin ; par défaut le plus récent
+     * @param bool                 $horsOrdre retrait d'un autre achat que le dernier : les déclencheurs sans lien
+     *                                        sont conservés, rien ne dit qu'ils viennent de cet achat
+     *
      * @return int XP rendue
      */
-    public function removeCompetence(bool $gratuite = false): int
+    public function removeCompetence(bool $gratuite = false, ?ExperienceUsage $cible = null, bool $horsOrdre = false): int
     {
-        return (int) $this->entityManager->wrapInTransaction(function () use ($gratuite): int {
+        $this->repliSansLien = !$horsOrdre;
+
+        return (int) $this->entityManager->wrapInTransaction(function () use ($gratuite, $cible): int {
             $personnage = $this->getPersonnage();
             $competence = $this->getCompetence();
             // À lire avant de retirer la compétence et d'écrire un gain.
-            $usage = $personnage->getUsageARembourser($competence);
+            $usage = $cible ?? $personnage->getUsageARembourser($competence);
             $rendu = 0;
+
+            // Achat en double, ou compétence déjà absente de la fiche : on rend l'XP, les effets restent.
+            if (null !== $cible && (!$personnage->getCompetences()->contains($competence) || \count($personnage->getAchatsActifs($competence)) > 1)) {
+                return $this->rembourserSeul($cible);
+            }
 
             $personnage->removeCompetence($competence);
             $competence->removePersonnage($personnage);
@@ -635,10 +649,7 @@ class CompetenceService
             if (null === $usage || $gratuite && $usage->getXpUse() > 0) {
                 $this->giveXP(self::COUT_GRATUIT, 'Suppression de la compétence ' . $competence->getLabel());
             } else {
-                $rendu = (int) $usage->getXpUse();
-                $usage->setDeletedAt(new DateTime('NOW'));
-                $personnage->setXp($personnage->getXp() + $rendu);
-                $this->rendreApprentissages($usage);
+                $rendu = $this->rembourser($usage);
             }
 
             // removeRules() retrouve les déclencheurs de cet achat par son usage.
@@ -650,6 +661,32 @@ class CompetenceService
 
             return $rendu;
         });
+    }
+
+    /** Raye l'achat, rend son XP et son apprentissage. */
+    private function rembourser(ExperienceUsage $usage): int
+    {
+        $personnage = $this->getPersonnage();
+        $rendu = (int) $usage->getXpUse();
+        $usage->setDeletedAt(new DateTime('NOW'));
+        $personnage->setXp($personnage->getXp() + $rendu);
+        $this->rendreApprentissages($usage);
+
+        return $rendu;
+    }
+
+    private function rembourserSeul(ExperienceUsage $usage): int
+    {
+        $rendu = $this->rembourser($usage);
+        foreach ($this->getPersonnage()->getPersonnageTriggers() as $trigger) {
+            if ($trigger->getExperienceUsage() === $usage && !$trigger->isDone() && !$trigger->isDeleted() && PersonnageTrigger::SOURCE_ACHAT !== $trigger->getSource()) {
+                $trigger->consume('Compétence retirée');
+            }
+        }
+
+        $this->entityManager->persist($this->getPersonnage());
+
+        return $rendu;
     }
 
     /** L'apprentissage utilisé pour cet achat redevient disponible. */
@@ -757,6 +794,10 @@ class CompetenceService
                 $trigger->consume('Compétence retirée');
             }
 
+            return;
+        }
+
+        if (!$this->repliSansLien) {
             return;
         }
 
