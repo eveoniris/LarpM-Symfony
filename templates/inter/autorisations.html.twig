@@ -12,14 +12,15 @@
         </div>
         <div class="p-2">
             <p>
-                Pour un joueur qui n'a participé à aucun GN. L'autorisation ne sert qu'une fois et exige un état civil
+                Pour un joueur sans aucune participation à un GN, avec ou sans groupe. L'autorisation ne sert qu'une fois et exige un état civil
                 complet. Le joueur crée ensuite son personnage depuis un inter-jeu à venir.
             </p>
-            <form method="post" action="{{ path('inter.autorisation.accorder') }}" class="d-flex flex-wrap gap-2">
+            <form method="post" action="{{ path('inter.autorisation.accorder') }}" class="d-flex flex-wrap gap-2 align-items-end">
                 <input type="hidden" name="_token" value="{{ csrf_token('autorisation_interjeu_accorder') }}">
-                <label class="visually-hidden" for="joueur">Numéro de compte ou e-mail</label>
-                <input class="form-control form-control-sm w-auto" id="joueur" name="joueur" required
-                       placeholder="Numéro de compte ou e-mail">
+                <div class="flex-grow-1">
+                    <label class="form-label" for="joueur">Numéro de compte ou e-mail</label>
+                    <input class="form-control form-control-sm" id="joueur" name="joueur" required>
+                </div>
                 <button type="submit" class="btn btn-primary btn-sm">Accorder</button>
             </form>
         </div>
@@ -38,11 +39,18 @@
         <tbody>
         {% for joueur in joueurs %}
             <tr>
-                <td><a href="{{ path('user.detail', {'user': joueur.id}) }}">{{ joueur.displayName }}</a></td>
+                <td>
+                    {% if is_granted('FICHE_COMPTE', joueur) %}
+                        <a href="{{ path('user.detail', {'user': joueur.id}) }}">{{ joueur.displayName }}</a>
+                    {% else %}
+                        {{ joueur.displayName }}
+                    {% endif %}
+                </td>
                 <td>{{ joueur.autorisationInterJeuAt|date('d/m/Y H:i') }}</td>
                 <td>{{ joueur.autorisationInterJeuPar ? joueur.autorisationInterJeuPar.displayName : '' }}</td>
                 <td>
-                    <form method="post" action="{{ path('inter.autorisation.retirer', {'user': joueur.id}) }}">
+                    <form method="post" action="{{ path('inter.autorisation.retirer', {'user': joueur.id}) }}"
+                          onsubmit="return confirm('Retirer l\'autorisation de {{ joueur.displayName|e('js') }} ?')">
                         <input type="hidden" name="_token" value="{{ csrf_token('autorisation_interjeu_retirer_' ~ joueur.id) }}">
                         <button type="submit" class="btn btn-outline-danger btn-sm">Retirer</button>
                     </form>

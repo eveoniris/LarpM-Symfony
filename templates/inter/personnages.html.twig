@@ -65,9 +65,13 @@
             <tr>
                 <td class="text-center">{{ personnage.id }}</td>
                 <td>
-                    <a href="{{ path('personnage.detail', {'personnage': personnage.id}) }}">
+                    {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') or is_granted('PERSONNAGE_JOUEUR', personnage) %}
+                        <a href="{{ path('personnage.detail', {'personnage': personnage.id}) }}">
+                            {{ personnage.nom }}
+                        </a>
+                    {% else %}
                         {{ personnage.nom }}
-                    </a>
+                    {% endif %}
                 </td>
                 <td>
                     <form method="post" class="d-flex gap-1 align-items-center"
