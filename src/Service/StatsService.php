@@ -8,6 +8,8 @@ use App\Entity\Classe;
 use App\Entity\CompetenceFamily;
 use App\Entity\Gn;
 use App\Entity\InterJeu;
+use App\Enum\CompetenceFamilyType;
+use App\Enum\IconeConstruction;
 use App\Enum\Role;
 use App\Repository\CompetenceFamilyRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,18 +33,22 @@ class StatsService
         $rsm->addScalarResult('niveauMax', 'niveauMax', 'integer');
 
         /* @noinspection SqlNoDataSourceInspection */
-        return $this->entityManager->createNativeQuery(<<<SQL
-            SELECT pp.id as 'personnageId', pp.nom, cf.label as competence, MAX(l.`index`) as niveauMax -- , l.index
-            FROM participant p
-                     INNER JOIN personnage pp ON p.personnage_id = pp.id
-                     INNER JOIN personnages_competences pc ON pp.id = pc.personnage_id
-                     INNER JOIN competence cpt ON pc.competence_id = cpt.id
-                     INNER JOIN competence_family cf ON cpt.competence_family_id = cf.id
-                     INNER JOIN `level` l on cpt.level_id = l.id
-            WHERE p.gn_id = :gnid and ((cf.id = 2 and l.index > 1) or (cf.id = 4 and l.index > 0) )
-            GROUP BY pp.id, cf.id, cf.label, l.index
-            ORDER BY cf.label, l.index
-            SQL, $rsm)->setParameter('gnid', $gn->getId());
+        return $this->entityManager
+            ->createNativeQuery(<<<SQL
+                SELECT pp.id as 'personnageId', pp.nom, cf.label as competence, MAX(l.`index`) as niveauMax -- , l.index
+                FROM participant p
+                         INNER JOIN personnage pp ON p.personnage_id = pp.id
+                         INNER JOIN personnages_competences pc ON pp.id = pc.personnage_id
+                         INNER JOIN competence cpt ON pc.competence_id = cpt.id
+                         INNER JOIN competence_family cf ON cpt.competence_family_id = cf.id
+                         INNER JOIN `level` l on cpt.level_id = l.id
+                WHERE p.gn_id = :gnid and ((cf.label = :herboristerie and l.index > 1) or (cf.label = :alchimie and l.index > 0) )
+                GROUP BY pp.id, cf.id, cf.label, l.index
+                ORDER BY cf.label, l.index
+                SQL, $rsm)
+            ->setParameter('gnid', $gn->getId())
+            ->setParameter('herboristerie', CompetenceFamilyType::HERBALISM->getLabel())
+            ->setParameter('alchimie', CompetenceFamilyType::ALCHEMY->getLabel());
     }
 
     public function getBateauxGn(Gn $gn): NativeQuery
@@ -341,6 +347,17 @@ class StatsService
         $rsm->addScalarResult('ressource', 'ressource', 'string');
         $rsm->addScalarResult('@export', '@export', 'string');
 
+        // Les constructions sont reconnues par leur icône : leur identifiant change d'une base à l'autre.
+        $construit = [];
+        foreach (IconeConstruction::cases() as $icone) {
+            $construit[$icone->value] = \sprintf(
+                "EXISTS (SELECT 1 FROM territoire_has_construction thi INNER JOIN construction ci ON ci.id = thi.construction_id WHERE thi.territoire_id = a.id AND ci.icone = '%s')",
+                $icone->value,
+            );
+        }
+
+        $defense = "a.resistance + case when {$construit['muraille']} then 2 else 0 end + case when {$construit['forteresse']} then 2 else 0 end";
+
         /* @noinspection SqlNoDataSourceInspection */
         return $this->entityManager->createNativeQuery(<<<SQL
              SELECT
@@ -362,49 +379,19 @@ class StatsService
                     else ''
                     end as instable
                 , a.tresor as revenus
-                , case c.construction_id
-                    when 1 then 'X'
-                    else ''
-                    end as murailles
-                , case d.construction_id
-                    when 2 then 'X'
-                    else ''
-                    end as bastion
-                , case e.construction_id
-                    when 3 then 'X'
-                    else ''
-                    end as forteresse
-                , case f.construction_id
-                    when 4 then 'X'
-                    else ''
-                    end as temple
-                , case g.construction_id
-                    when 5 then 'X'
-                    else ''
-                    end as sanctuaire
-                , case h.construction_id
-                    when 6 then 'X'
-                    else ''
-                    end as comptoir
-                , case i.construction_id
-                    when 7 then 'X'
-                    else ''
-                    end as merveille
-                , case j.construction_id
-                    when 8 then 'X'
-                    else ''
-                    end as palais
-                , case k.construction_id
-                    when 9 then 'X'
-                    else ''
-                    end as route
-                , case l.construction_id
-                    when 10 then 'X'
-                    else ''
-                    end as port
+                , case when {$construit['muraille']} then 'X' else '' end as murailles
+                , case when {$construit['bastion']} then 'X' else '' end as bastion
+                , case when {$construit['forteresse']} then 'X' else '' end as forteresse
+                , case when {$construit['temple']} then 'X' else '' end as temple
+                , case when {$construit['sanctuaire']} then 'X' else '' end as sanctuaire
+                , case when {$construit['comptoir']} then 'X' else '' end as comptoir
+                , case when {$construit['merveille']} then 'X' else '' end as merveille
+                , case when {$construit['palais']} then 'X' else '' end as palais
+                , case when {$construit['route']} then 'X' else '' end as route
+                , case when {$construit['port']} then 'X' else '' end as port
                 , case  LOWER(a.statut)
-                    when 'instable' then CEILING((a.resistance + case c.construction_id when 1 then 2 else 0 end + case e.construction_id when 3 then 2 else 0 end) / 2)
-                    else a.resistance + case c.construction_id when 1 then 2 else 0 end + case e.construction_id when 3 then 2 else 0 end
+                    when 'instable' then CEILING(({$defense}) / 2)
+                    else {$defense}
                   end as total_defense
                 , case LOWER(a.statut)
                     when 'instable' then CEILING((a.tresor + COALESCE((SELECT SUM(cr.revenu) FROM territoire_has_construction thc JOIN construction cr ON cr.id = thc.construction_id WHERE thc.territoire_id = a.id), 0)) / 2)
@@ -426,21 +413,11 @@ class StatsService
                  , CONCAT("..\\\Links\\\",min(p.label),".ai") as '@export'
             FROM `territoire` as a
             left join groupe as b on b.id = a.groupe_id
-            left join territoire_has_construction as c on c.territoire_id = a.id and c.construction_id = 1
-            left join territoire_has_construction as d on d.territoire_id = a.id and d.construction_id = 2
-            left join territoire_has_construction as e on e.territoire_id = a.id and e.construction_id = 3
-            left join territoire_has_construction as f on f.territoire_id = a.id and f.construction_id = 4
-            left join territoire_has_construction as g on g.territoire_id = a.id and g.construction_id = 5
-            left join territoire_has_construction as h on h.territoire_id = a.id and h.construction_id = 6
-            left join territoire_has_construction as i on i.territoire_id = a.id and i.construction_id = 7
-            left join territoire_has_construction as j on j.territoire_id = a.id and j.construction_id = 8
-            left join territoire_has_construction as k on k.territoire_id = a.id and k.construction_id = 9
-            left join territoire_has_construction as l on l.territoire_id = a.id and l.construction_id = 10
             left join religion as m on m.id = a.religion_id
             left join territoire_importation as n on n.territoire_id = a.id
             left join ressource as p on p.id = n.ressource_id
-            left join territoire_has_construction as r on r.territoire_id = a.id and r.construction_id > 10
-            left join construction as q on q.id = r.construction_id
+            left join territoire_has_construction as r on r.territoire_id = a.id
+            left join construction as q on q.id = r.construction_id and q.icone is null
             left join territoire_exportation as s on s.territoire_id = a.id
             left join ressource as t on t.id = s.ressource_id
             left join territoire_ingredient as u on u.territoire_id = a.id
