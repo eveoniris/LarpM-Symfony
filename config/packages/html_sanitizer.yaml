@@ -1,0 +1,22 @@
+framework:
+    html_sanitizer:
+        sanitizers:
+            # Affichage des messages (messagerie et e-mail) : filtre Twig sanitize_html('app.message_sanitizer')
+            app.message_sanitizer:
+                allow_safe_elements: true
+                # Les éléments non autorisés perdent leur contenu : ceux-ci gardent leur texte
+                block_elements: ['font', 'center']
+                allow_attributes:
+                    style: '*'
+                # Les classes Bootstrap permettraient de recouvrir la page
+                drop_attributes:
+                    class: '*'
+                    id: '*'
+                with_attribute_sanitizers:
+                    - App\Service\Html\StyleAttributeSanitizer
+                allowed_link_schemes: ['http', 'https', 'mailto']
+                allow_relative_links: true
+                allowed_media_schemes: ['http', 'https', 'data']
+                allow_relative_medias: true
+                # Pas de troncature des messages longs
+                max_input_length: -1

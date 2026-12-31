@@ -45,7 +45,7 @@
                     <div id="collapse{{ loop.index }}" class="accordion-collapse collapse"
                          data-bs-parent="#messageList">
                         <div class="accordion-body row">
-                            {{ message.text|markdown_to_html }}
+                            {{ message.text|markdown_to_html|sanitize_html('app.message_sanitizer') }}
                             <div class="btn-toolbar justify-content-center my-2" role="toolbar">
                                 <div class="btn-group" role="group">
 {% if not message.system %}
