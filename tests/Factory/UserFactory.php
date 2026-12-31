@@ -22,8 +22,9 @@ final class UserFactory extends PersistentObjectFactory
     protected function defaults(): array
     {
         return [
-            'email' => self::faker()->unique()->safeEmail(),
-            'username' => self::faker()->unique()->userName(),
+            // Aléatoires hors de la graine Faker : e-mail et identifiant sont uniques en base.
+            'email' => 'user.' . bin2hex(random_bytes(8)) . '@example.org',
+            'username' => 'user_' . bin2hex(random_bytes(8)),
             'password' => '$2y$13$hashed_test_password',
             'pwd' => 'test_password',
             'rights' => '',
