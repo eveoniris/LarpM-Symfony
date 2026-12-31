@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use DateTime;
+use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\Column;
@@ -49,6 +50,10 @@ abstract class BaseExperienceUsage
     #[ManyToOne(targetEntity: Personnage::class, inversedBy: 'experienceUsages')]
     #[JoinColumn(name: 'personnage_id', referencedColumnName: 'id', nullable: false)]
     protected Personnage $personnage;
+
+    /** Suppression logique : achat annulé, la ligne reste visible mais ne compte plus */
+    #[Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    protected ?DateTimeInterface $deleted_at = null;
 
     public function setId(int $id): static
     {
@@ -138,6 +143,18 @@ abstract class BaseExperienceUsage
     public function getPersonnage(): Personnage
     {
         return $this->personnage;
+    }
+
+    public function setDeletedAt(?DateTimeInterface $deletedAt): static
+    {
+        $this->deleted_at = $deletedAt;
+
+        return $this;
+    }
+
+    public function getDeletedAt(): ?DateTimeInterface
+    {
+        return $this->deleted_at;
     }
 
     /* public function __sleep()

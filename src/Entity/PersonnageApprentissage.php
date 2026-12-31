@@ -42,6 +42,11 @@ class PersonnageApprentissage
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?DateTimeInterface $deleted_at = null;
 
+    /** Achat de compétence à l'origine de cet effet, null hors achat ou pour l'historique antérieur */
+    #[ORM\ManyToOne(targetEntity: ExperienceUsage::class)]
+    #[JoinColumn(name: 'experience_usage_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?ExperienceUsage $experienceUsage = null;
+
     public function getCompetence(): ?Competence
     {
         return $this->competence;
@@ -158,5 +163,17 @@ class PersonnageApprentissage
         $this->deleted_at = $deleted_at;
 
         return $this;
+    }
+
+    public function setExperienceUsage(?ExperienceUsage $experienceUsage): static
+    {
+        $this->experienceUsage = $experienceUsage;
+
+        return $this;
+    }
+
+    public function getExperienceUsage(): ?ExperienceUsage
+    {
+        return $this->experienceUsage;
     }
 }

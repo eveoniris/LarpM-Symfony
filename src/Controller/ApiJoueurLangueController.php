@@ -108,7 +108,7 @@ final class ApiJoueurLangueController extends AbstractController
         }
 
         $this->entityManager->persist($personnageLangue);
-        $personnage->getTrigger(TriggerType::LANGUE_COURANTE)?->consume($langue->getLabel());
+        $personnage->getTrigger(TriggerType::LANGUE_COURANTE)?->consume($langue->getLabel(), choixId: $langue->getId());
 
         $logAction = new LogAction();
         $logAction->setDate(new DateTime());

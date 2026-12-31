@@ -67,6 +67,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Langue $langue */
             $langue = $data['langue'];
 
             $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::LITTERATURE);
@@ -79,7 +80,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
             $this->entityManager->persist($personnageLangue);
 
             if ($trigger = $personnage->getTrigger(TriggerType::LANGUE_COURANTE)) {
-                $trigger->consume((string) $langue);
+                $trigger->consume((string) $langue, choixId: $langue->getId());
             }
 
             $this->log($personnageLangue, LogActionType::ADD_LANGUE);
@@ -133,6 +134,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Langue $langue */
             $langue = $data['langue'];
 
             $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::LITTERATURE);
@@ -145,7 +147,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
             $this->entityManager->persist($personnageLangue);
 
             if ($trigger = $personnage->getTrigger(TriggerType::LANGUE_ANCIENNE)) {
-                $trigger->consume((string) $langue);
+                $trigger->consume((string) $langue, choixId: $langue->getId());
             }
 
             $this->log($personnageLangue, LogActionType::ADD_LANGUE);
@@ -196,6 +198,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Langue $langue */
             $langue = $data['langue'];
 
             $personnageLangue = $personnage->addLangueSource($langue, LangueSourceType::LITTERATURE);
@@ -208,7 +211,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
             $this->entityManager->persist($personnageLangue);
 
             if ($trigger = $personnage->getTrigger(TriggerType::LANGUE_COURANTE)) {
-                $trigger->consume((string) $langue);
+                $trigger->consume((string) $langue, choixId: $langue->getId());
             }
 
             $this->log($personnageLangue, LogActionType::ADD_LANGUE);
@@ -412,6 +415,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Langue $langue */
             $langue = $data['langue'];
             $source = $data['source'];
             $triggerTag = $data['triggerTag'] ?? null;
@@ -427,7 +431,7 @@ final class PersonnageLangueController extends AbstractPersonnageController
             // Pour une langue de littérature, on trace et consomme le trigger choisi
             if (LangueSourceType::LITTERATURE->value === $source && $triggerTag) {
                 if ($trigger = $personnage->getTrigger($triggerTag)) {
-                    $trigger->consume((string) $langue);
+                    $trigger->consume((string) $langue, choixId: $langue->getId());
                 }
             }
 
