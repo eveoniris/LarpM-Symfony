@@ -31,7 +31,7 @@ final class LangueCouranteChoixTest extends WebTestCase
         $trigger->setDone(false);
         $em->persist($trigger);
         $em->flush();
-        $langue = LangueFactory::createOne(['diffusion' => 1, 'secret' => false]);
+        $langue = LangueFactory::createOne(['diffusion' => 1, 'secret' => false, 'label' => 'Langue du test de choix']);
         $em->clear();
         $client->loginUser($user);
 
@@ -46,7 +46,8 @@ final class LangueCouranteChoixTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $consomme = $em->getRepository(PersonnageTrigger::class)->find($trigger->getId());
-        static::assertTrue($consomme?->isDeleted());
-        static::assertSame($langue->getId(), $consomme?->getChoixId());
+        static::assertInstanceOf(PersonnageTrigger::class, $consomme);
+        static::assertTrue($consomme->isDeleted());
+        static::assertSame($langue->getId(), $consomme->getChoixId());
     }
 }
