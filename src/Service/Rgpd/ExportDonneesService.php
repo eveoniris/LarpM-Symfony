@@ -41,7 +41,7 @@ class ExportDonneesService
 
         $sections = [
             'compte' => $this->lignes(
-                'SELECT id, email, username, email_contact, discord_pseudo, discord_id, ui_theme, trombineUrl, creation_date, lastConnectionDate, roles, restrictions_saisies_le FROM user WHERE id = :user',
+                'SELECT id, email, username, email_contact, discord_pseudo, discord_id, ui_theme, notification_email, trombineUrl, creation_date, lastConnectionDate, roles, restrictions_saisies_le FROM user WHERE id = :user',
                 $p,
             ),
             'etat_civil' => $this->lignes('SELECT e.* FROM etat_civil e JOIN user u ON u.etat_civil_id = e.id WHERE u.id = :user', $p),

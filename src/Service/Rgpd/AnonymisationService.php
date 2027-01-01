@@ -211,7 +211,8 @@ class AnonymisationService
     /** @return list<array{bloc: string, statut: string, detail: string, raison: string}> */
     private function coordonnees(int $userId): array
     {
-        $this->connection->executeStatement('UPDATE user SET email_contact = NULL, discord_pseudo = NULL, discord_id = NULL, ui_theme = NULL, trombineUrl = NULL' . ' WHERE id = :user', [
+        $this->connection->executeStatement('UPDATE user SET email_contact = NULL, discord_pseudo = NULL, discord_id = NULL, ui_theme = NULL, trombineUrl = NULL, notification_email = 1'
+        . ' WHERE id = :user', [
             'user' => $userId,
         ]);
 
@@ -340,7 +341,7 @@ class AnonymisationService
 
         $this->connection->executeStatement('UPDATE user SET email = :email, username = :username, password = :secret, pwd = :secret,'
         . ' confirmationToken = NULL, isEnabled = 0, email_contact = NULL, discord_pseudo = NULL, discord_id = NULL,'
-        . ' trombineUrl = NULL WHERE id = :user', [
+        . ' trombineUrl = NULL, notification_email = 1 WHERE id = :user', [
             'email' => sprintf('%s%d@invalid', self::PREFIXE_EMAIL, $userId),
             'username' => sprintf('%s%d', self::PREFIXE_EMAIL, $userId),
             'secret' => bin2hex(random_bytes(32)),

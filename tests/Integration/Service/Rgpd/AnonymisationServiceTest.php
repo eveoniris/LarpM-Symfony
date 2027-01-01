@@ -98,6 +98,8 @@ class AnonymisationServiceTest extends KernelTestCase
         foreach ($row as $col => $value) {
             static::assertNull($value, $col);
         }
+        // La préférence de notification revient à sa valeur par défaut.
+        static::assertSame(1, (int) $this->db->fetchOne('SELECT notification_email FROM user WHERE id = ?', [$user->getId()]));
     }
 
     public function testPersonnagesSelonLeChoix(): void
@@ -265,6 +267,7 @@ class AnonymisationServiceTest extends KernelTestCase
         static::assertSame('supprime-' . $user->getId(), self::nonNull($row)['username']);
         static::assertSame(0, (int) $row['isEnabled']);
         static::assertNull($row['confirmationToken']);
+        static::assertSame(1, (int) $this->db->fetchOne('SELECT notification_email FROM user WHERE id = ?', [$user->getId()]));
         static::assertSame(0, (int) $this->db->fetchOne('SELECT active FROM api_client WHERE user_id = ?', [$user->getId()]));
         static::assertSame(AnonymisationService::ANONYMISE, $this->ligne($rapport, 'compte')['statut']);
 
@@ -325,7 +328,7 @@ class AnonymisationServiceTest extends KernelTestCase
         ]);
         $this->db->executeStatement("UPDATE etat_civil SET telephone = '0102030405', personne_a_prevenir = 'Marie', tel_pap = '0607080910', photo = 'id.jpg',"
         . " date_naissance = '1990-01-01 00:00:00', probleme_medicaux = 'asthme' WHERE id = ?", [self::nonNull($user->getEtatCivil())->getId()]);
-        $this->db->executeStatement("UPDATE user SET email_contact = 'c@example.test', discord_pseudo = 'pseudo', discord_id = '123', ui_theme = 'dark',"
+        $this->db->executeStatement("UPDATE user SET email_contact = 'c@example.test', discord_pseudo = 'pseudo', discord_id = '123', ui_theme = 'dark', notification_email = 0,"
         . " trombineUrl = 'tr.jpg', confirmationToken = 'tok' WHERE id = ?", [$user->getId()]);
 
         return $user;

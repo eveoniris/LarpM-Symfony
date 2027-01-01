@@ -23,6 +23,10 @@ Variables passed to this template:
 
     __
     {{ repondable|default(true) ? 'Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.' : 'Vous retrouvez ce message dans votre messagerie, en vous connectant au larpmanager.' }}
+{% if lienPreferences|default(null) %}
+
+    Pour ne plus recevoir ces notifications : {{ lienPreferences }}
+{% endif %}
 
 {%- endautoescape -%}{%- endblock -%}
 
@@ -38,5 +42,8 @@ Variables passed to this template:
     <hr/>
     {{ repondable|default(true) ? 'Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.' : 'Vous retrouvez ce message dans votre messagerie, en vous connectant au larpmanager.' }}
 
+    {% if lienPreferences|default(null) %}
+        <p><a href="{{ lienPreferences }}">Gérer mes notifications</a></p>
+    {% endif %}
 
 {%- endblock -%}
