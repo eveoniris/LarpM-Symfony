@@ -237,10 +237,15 @@
         });
     }
 
+    // choisie à la main, sinon calculée d'après le tracé
+    function positionFief(fief, donnees) {
+        return (donnees[fief.id] && donnees[fief.id].position) || CarteGeometrie.centre(fief.geometrie);
+    }
+
     function dessinerFiefs(fiefs, donnees) {
         var groupe = calque();
         fiefs.forEach(function (fief) {
-            var detail = donnees[fief.id] || {}, point = pixel(CarteGeometrie.centre(fief.geometrie));
+            var detail = donnees[fief.id] || {}, point = pixel(positionFief(fief, donnees));
             var ressources = (detail.ressources || []).filter(function (ressource) {
                 return ressource.image;
             });
@@ -290,7 +295,7 @@
     }
 
     // Navires à flot, à la même place qu'à l'écran au zoom maximal. Renvoie ceux qui n'ont pas de position.
-    function dessinerNavires(navires, zones, fleuves, fiefs) {
+    function dessinerNavires(navires, zones, fleuves, fiefs, donnees) {
         var groupe = calque('navires'), voisins = {};
 
         function parId(liste, id) {
@@ -305,7 +310,7 @@
                 var place = CarteGeometrie.placeNom(JSON.parse(zoneMaritime.geojson).geometry.coordinates);
                 return place && place.point;
             }
-            var centre = fief ? CarteGeometrie.centre(fief.geometrie) : null;
+            var centre = fief ? positionFief(fief, donnees) : null;
             return fleuve ? CarteGeometrie.pointFleuve(JSON.parse(fleuve.geojson).geometry.coordinates, centre) : centre;
         }
 
@@ -431,6 +436,10 @@
             lire('world/magna-carta/symboles' + opus), lire('world/magna-carta/navires' + opus), chargerFond()
         ]).then(function (r) {
             var fiefs = traces(r[2]), pays = paysAColorier(traces(r[0]), traces(r[1]));
+            // sans tracé, un fief ne figure que s'il a été placé à la main
+            var places = fiefs.concat(r[2].filter(function (fief) {
+                return !fief.geom && r[3][fief.id] && r[3][fief.id].position;
+            }));
             svg = creer('svg', {viewBox: '0 0 ' + LARGEUR + ' ' + PAGE, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Magna Carta'});
             creer('image', {href: r[8], x: 0, y: 0, width: LARGEUR, height: HAUTEUR}, svg);
             dessinerPays(pays);
@@ -442,11 +451,11 @@
                 return symbole.type === 'route_commerciale';
             }));
             nommerPays(pays);
-            dessinerFiefs(fiefs, r[3]);
+            dessinerFiefs(places, r[3]);
             dessinerSymboles(r[6].filter(function (symbole) {
                 return symbole.type !== 'route_commerciale';
             }));
-            var sansPosition = dessinerNavires(r[7], r[4], r[5], fiefs);
+            var sansPosition = dessinerNavires(r[7], r[4], r[5], places, r[3]);
             dessinerBandeau();
 
             var icones = {};

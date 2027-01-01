@@ -40,8 +40,36 @@
     transform: translate(-50%, -50%);
 }
 
-.mc-fief {
+.mc-fief, .mc-occupe .mc-fief.mc-deplacable {
     pointer-events: none;
+}
+
+/* Mode édition : icônes à glisser, et fiefs dont la position a été choisie à la main */
+.mc-fief.mc-deplacable {
+    pointer-events: auto;
+    cursor: move;
+}
+
+.mc-manuel .mc-boite, .mc-hors-trace .mc-boite {
+    border-radius: 4px;
+    outline: 2px dashed #0b5ed7;
+    outline-offset: 2px;
+}
+
+.mc-hors-trace .mc-boite {
+    outline-color: #b30000;
+}
+
+/* Un fief sans tracé n'a pas de contour : son nom accompagne ses icônes */
+.mc-nom-fief {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #111;
+    font: bold calc(var(--t) * 0.4)/1.2 Arial, Helvetica, sans-serif;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+    white-space: nowrap;
 }
 
 .mc-ressource {

@@ -114,6 +114,9 @@ enum LogActionType: string
      */
     case CARTE_TRACE = 'carte_trace';
 
+    /** Icônes d'un fief déplacées ou rendues au placement automatique (data : territoire, nom, ancienne et nouvelle position). */
+    case CARTE_POSITION = 'carte_position';
+
     /** Symbole de la Magna Carta posé, modifié ou supprimé (data : action, symbole, type, libellé, gn, geojson). */
     case CARTE_SYMBOLE = 'carte_symbole';
 

@@ -40,6 +40,13 @@ window.CarteGeometrie = (function () {
         return portions;
     }
 
+    function contient(geometrie, point) {
+        var anneaux = geometrie.type === 'MultiPolygon' ? [].concat.apply([], geometrie.coordinates) : geometrie.coordinates;
+        return traversees(anneaux, point[1]).some(function (portion) {
+            return point[0] >= portion[0] && point[0] <= portion[1];
+        });
+    }
+
     // moyenne des sommets ou, si elle tombe hors du tracé, milieu de son passage le plus large
     function centre(geometrie) {
         var anneaux = geometrie.type === 'MultiPolygon' ? [].concat.apply([], geometrie.coordinates) : geometrie.coordinates;
@@ -161,6 +168,7 @@ window.CarteGeometrie = (function () {
     return {
         teinterEau: teinterEau,
         centre: centre,
+        contient: contient,
         placeNom: placeNom,
         limitesEnMer: limitesEnMer,
         roue: roue,

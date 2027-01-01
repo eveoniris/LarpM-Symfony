@@ -39,6 +39,24 @@ class CarteGeometrieService
     }
 
     /**
+     * Coordonnées d'un point GeoJSON, null s'il n'est pas valide.
+     *
+     * @return array{float, float}|null
+     */
+    public function lirePoint(string $geojson): ?array
+    {
+        if (!$this->estValide($geojson, ['Point'])) {
+            return null;
+        }
+
+        /** @var array{geometry: array{coordinates: array{float|int, float|int}}} $feature */
+        $feature = json_decode($geojson, associative: true);
+        [$x, $y] = $feature['geometry']['coordinates'];
+
+        return [round((float) $x, 4), round((float) $y, 4)];
+    }
+
+    /**
      * Distance entre un point et un tracé, en unités de carte. 0 à l'intérieur d'un polygone.
      *
      * Les deux GeoJSON doivent avoir été validés par estValide.

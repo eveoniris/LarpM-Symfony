@@ -74,6 +74,22 @@ php bin/console app:navires:reprise --gn=ID [--apply]
 
 Les positions reconnues dans le texte sont « à valider » par un scénariste, les autres navires sont « à placer ».
 
+## Position des icônes d'un fief
+
+Sans réglage, les icônes se placent seules d'après le tracé du fief (`centre` dans `carte-geometrie.js`). Un cartographe peut
+corriger ce placement en mode édition :
+
+- glisser les icônes : la position est gardée dans `territoire.carte_position` ;
+- cliquer les icônes, puis « Revenir au placement automatique » : la position est vidée ;
+- « Fiefs sans tracé », dans le panneau : placer d'un clic un fief que le calcul ne peut pas situer.
+
+En mode édition, un contour bleu signale un fief placé à la main, un contour rouge une position hors du tracé. L'export et
+les navires au port suivent la même position. Chaque changement est conservé dans le journal (`carte_position`).
+
+`php bin/console app:carte:positions` reprend les positions de l'ancien outil de carte (`config/carte_positions.json`) pour
+les fiefs que le calcul place nettement ailleurs. Simulation par défaut, `--apply` pour écrire. Une position déjà choisie
+n'est jamais remplacée.
+
 ## D'où viennent les icônes
 
 - Ressource du fief : champ `importations` du territoire. C'est la ressource « à l'export » des règles, malgré le nom du
