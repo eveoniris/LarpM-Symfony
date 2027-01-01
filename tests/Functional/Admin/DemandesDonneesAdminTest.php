@@ -145,6 +145,8 @@ class DemandesDonneesAdminTest extends WebTestCase
         $terminee = $this->demande();
         $terminee->annuler();
         $this->em()->flush();
+        // La fabrique date les demandes du passé : sans cela l'ouverte finirait « en retard ».
+        $this->em()->getConnection()->executeStatement('UPDATE demande_donnees SET echeance_le = ? WHERE id = ?', ['2099-01-01 00:00:00', $ouverte->getId()]);
         $this->connecter();
 
         $this->client->request('GET', '/admin/donnees-personnelles?filtre=ouvertes');
@@ -163,7 +165,7 @@ class DemandesDonneesAdminTest extends WebTestCase
         static::assertStringContainsString($terminee->getReference(), $html);
         static::assertStringNotContainsString($ouverte->getReference(), $html);
 
-        // Relance à venir : pas « à relancer » ; échéance dépassée : « en retard » (échéance du 01/01/2027, simulée par SQL).
+        // Relance à venir : pas « à relancer » ; échéance dépassée : « en retard » (simulée par SQL).
         $this->client->request('GET', '/admin/donnees-personnelles?filtre=a_relancer');
         static::assertStringNotContainsString($suspendue->getReference(), (string) $this->client->getResponse()->getContent());
 
