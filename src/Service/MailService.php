@@ -145,6 +145,25 @@ final class MailService
         );
     }
 
+    /**
+     * Alerte de sécurité : envoyée à l'adresse de connexion, quelles que soient les préférences de notification.
+     */
+    public function sendPasswordChanged(User $user, bool $parUnTiers = false): void
+    {
+        $context = [
+            'date' => new DateTime(),
+            'parUnTiers' => $parUnTiers,
+            'oubliUrl' => $this->router->generate('user.forgot-password', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'uiBeta' => $user->isUiBeta(),
+        ];
+
+        $this->asyncMailer->send(
+            $this
+                ->getTemplatedEmail('user/email/mot-de-passe-modifie.twig', $context, 'Votre mot de passe a été modifié')
+                ->to((string) $user->getEmail()),
+        );
+    }
+
     public function setRequest(Request $request): self
     {
         $this->request = $request;

@@ -531,6 +531,7 @@ class UserController extends AbstractController
                 $user->setPassword($passwordHasher->hashPassword($user, $password));
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
+                $this->mailer->sendPasswordChanged($user, !$isSelf);
                 $this->addFlash('success', 'Mot de passe modifié.');
 
                 return $this->redirectToRoute('user.view', ['user' => $user->getId()]);
@@ -1273,6 +1274,8 @@ class UserController extends AbstractController
 
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
+                // Premier mot de passe compris : le lien a pu être utilisé par un tiers.
+                $this->mailer->sendPasswordChanged($user);
                 $security->login($user, 'form_login', 'main', [(new RememberMeBadge())->enable()]);
                 $this->addFlash('alert', 'Your password has been reset and you are now signed in.');
 
