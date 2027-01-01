@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Bonus;
 use App\Entity\Competence;
+use App\Entity\ExperienceUsage;
 use App\Entity\CompetenceFamily;
 use App\Entity\Domaine;
 use App\Entity\Espece;
@@ -1234,8 +1235,10 @@ class PersonnageService
         Personnage $personnage,
         Competence $competence,
         bool $gratuite = false,
+        ?ExperienceUsage $usage = null,
+        bool $horsOrdre = false,
     ): int {
-        return $this->getCompetenceHandler($personnage, $competence)->removeCompetence($gratuite);
+        return $this->getCompetenceHandler($personnage, $competence)->removeCompetence($gratuite, $usage, $horsOrdre);
     }
 
     /**

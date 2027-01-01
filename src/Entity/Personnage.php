@@ -1250,6 +1250,75 @@ class Personnage extends BasePersonnage implements Stringable
      */
     public function getUsageARembourser(Competence $competence): ?ExperienceUsage
     {
+        $usages = $this->getAchatsActifs($competence);
+
+        return [] === $usages ? null : $usages[count($usages) - 1];
+    }
+
+    /**
+     * Achats de la compétence ni rayés ni déjà remboursés, du plus ancien au plus récent.
+     *
+     * @return list<ExperienceUsage>
+     */
+    public function getAchatsActifs(Competence $competence): array
+    {
+        $rembourses = array_column($this->getAnciensRetraits($competence), 0);
+
+        return array_values(array_filter($this->getUsagesNonRayes($competence), static fn (ExperienceUsage $usage): bool => !in_array($usage, $rembourses, true)));
+    }
+
+    /**
+     * Anciens retraits : chaque gain « Suppression de la compétence ... » est apparié à l'usage non rayé le plus
+     * récent qui le précède. Les deux paramètres facultatifs permettent de simuler une purge.
+     *
+     * @return list<array{ExperienceUsage, ExperienceGain}>
+     */
+    public function getAnciensRetraits(Competence $competence, ?ExperienceUsage $sansUsage = null, ?ExperienceGain $sansGain = null): array
+    {
+        $usages = array_values(array_filter($this->getUsagesNonRayes($competence), static fn (ExperienceUsage $usage): bool => $usage !== $sansUsage));
+
+        $retraits = [];
+        foreach ($this->getGainsDeRetrait($competence) as $gain) {
+            if ($gain === $sansGain) {
+                continue;
+            }
+
+            for ($i = count($usages) - 1; $i >= 0; --$i) {
+                if ($usages[$i]->getOperationDate() <= $gain->getOperationDate()) {
+                    $retraits[] = [$usages[$i], $gain];
+                    array_splice($usages, $i, 1);
+                    break;
+                }
+            }
+        }
+
+        return $retraits;
+    }
+
+    /**
+     * @return list<ExperienceGain> par date
+     */
+    public function getGainsDeRetrait(Competence $competence): array
+    {
+        // Même troncature que BaseExperienceGain::setExplanation().
+        $motif = substr(XpReportCalculateur::LIBELLE_SUPPRESSION_COMPETENCE . ' ' . $competence->getLabel(), 0, 100);
+        $gains = [];
+        foreach ($this->getExperienceGains() as $gain) {
+            if ($gain->getExplanation() === $motif) {
+                $gains[] = $gain;
+            }
+        }
+
+        usort($gains, static fn (ExperienceGain $a, ExperienceGain $b): int => $a->getOperationDate() <=> $b->getOperationDate());
+
+        return $gains;
+    }
+
+    /**
+     * @return list<ExperienceUsage> par ordre d'acquisition
+     */
+    private function getUsagesNonRayes(Competence $competence): array
+    {
         $usages = [];
         foreach ($this->getExperienceUsages() as $usage) {
             $autre = $usage->getCompetence();
@@ -1259,32 +1328,9 @@ class Personnage extends BasePersonnage implements Stringable
             }
         }
 
-        if ([] === $usages) {
-            return null;
-        }
-
         usort($usages, self::comparerUsages(...));
 
-        // Même troncature que BaseExperienceGain::setExplanation().
-        $motif = substr(XpReportCalculateur::LIBELLE_SUPPRESSION_COMPETENCE . ' ' . $competence->getLabel(), 0, 100);
-        $retraits = [];
-        foreach ($this->getExperienceGains() as $gain) {
-            if ($gain->getExplanation() === $motif) {
-                $retraits[] = $gain->getOperationDate();
-            }
-        }
-
-        sort($retraits);
-        foreach ($retraits as $date) {
-            for ($i = count($usages) - 1; $i >= 0; --$i) {
-                if ($usages[$i]->getOperationDate() <= $date) {
-                    array_splice($usages, $i, 1);
-                    break;
-                }
-            }
-        }
-
-        return [] === $usages ? null : $usages[count($usages) - 1];
+        return $usages;
     }
 
     /** Usage de la dernière compétence acquise parmi celles détenues : la seule qu'un retrait peut viser. */

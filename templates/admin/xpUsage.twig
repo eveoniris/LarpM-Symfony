@@ -66,6 +66,12 @@
                         {{ xp.libelle }}
                     {% endif %}
                     {% if xp.deletedAt %}<span class="badge text-bg-secondary">Remboursée</span>{% endif %}
+                    {% if xp.competence %}
+                        <a class="btn btn-sm btn-outline-secondary float-end"
+                           href="{{ path('personnage.retrait.competence', {'personnage': xp.personnage.id, 'competence': xp.competence.id, 'usage': xp.id}) }}">
+                            {{- xp.deletedAt ? 'Purger' : 'Retirer' -}}
+                        </a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}

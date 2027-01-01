@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Competence;
+use App\Entity\ExperienceGain;
+use App\Entity\ExperienceUsage;
 use App\Entity\Personnage;
 use App\Entity\PersonnageTrigger;
 use App\Enum\LangueSourceType;
+use App\Enum\LogActionType;
 use App\Enum\TriggerType;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -20,15 +23,71 @@ final class RetraitCompetenceService
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly DeletionLogContext $deletionLogContext,
     ) {
+    }
+
+    /**
+     * Gains qu'une purge d'un ancien remboursement peut supprimer avec l'achat : même montant, et les autres
+     * anciens remboursements restent les mêmes. Le premier est celui qu'on propose par défaut.
+     *
+     * @return list<ExperienceGain>
+     */
+    public function gainsPurgeables(Personnage $personnage, Competence $competence, ExperienceUsage $usage): array
+    {
+        $retraits = $personnage->getAnciensRetraits($competence);
+        $rembourses = array_column($retraits, 0);
+        if (!\in_array($usage, $rembourses, true)) {
+            return [];
+        }
+
+        $restants = array_values(array_filter($rembourses, static fn (ExperienceUsage $autre): bool => $autre !== $usage));
+        $gains = [];
+        foreach ($personnage->getGainsDeRetrait($competence) as $gain) {
+            if ($gain->getXpGain() !== $usage->getXpUse() || $gain->getOperationDate() < $usage->getOperationDate()) {
+                continue;
+            }
+
+            $apres = array_column($personnage->getAnciensRetraits($competence, $usage, $gain), 0);
+            if (\count($apres) !== \count($restants) || [] !== array_filter($restants, static fn (ExperienceUsage $autre): bool => !\in_array($autre, $apres, true))) {
+                continue;
+            }
+
+            // Le gain déjà apparié à cette ligne est proposé en premier.
+            if (\in_array([$usage, $gain], $retraits, true)) {
+                array_unshift($gains, $gain);
+            } else {
+                $gains[] = $gain;
+            }
+        }
+
+        return $gains;
+    }
+
+    /**
+     * Supprime définitivement l'achat (et le gain compensatoire d'un ancien remboursement), sans toucher au solde.
+     */
+    public function purger(Personnage $personnage, ExperienceUsage $usage, ?ExperienceGain $gain = null): void
+    {
+        $trace = ['motif' => 'Purge d\'un achat de compétence', 'personnage_id' => $personnage->getId()];
+        if (null !== $gain) {
+            $this->deletionLogContext->annotate($gain, LogActionType::XP_RETRAIT, $trace);
+            $personnage->removeExperienceGain($gain);
+            $this->entityManager->remove($gain);
+        }
+
+        $this->deletionLogContext->annotate($usage, LogActionType::XP_RETRAIT, $trace);
+        $personnage->removeExperienceUsage($usage);
+        $this->entityManager->remove($usage);
+        $this->entityManager->flush();
     }
 
     /**
      * Libellé du premier GN joué depuis l'acquisition de la compétence, null s'il n'y en a pas.
      */
-    public function gnJoueDepuis(Personnage $personnage, Competence $competence, ?DateTimeInterface $maintenant = null): ?string
+    public function gnJoueDepuis(Personnage $personnage, Competence $competence, ?DateTimeInterface $maintenant = null, ?ExperienceUsage $usage = null): ?string
     {
-        $acquisition = $personnage->getUsageARembourser($competence)?->getOperationDate();
+        $acquisition = ($usage ?? $personnage->getUsageARembourser($competence))?->getOperationDate();
         if (null === $acquisition) {
             return null;
         }
@@ -48,9 +107,9 @@ final class RetraitCompetenceService
     /**
      * Aucun déclencheur n'est lié à l'achat (achat ancien, ou compétence sans choix).
      */
-    public function choixNonRetrouvables(Personnage $personnage, Competence $competence): bool
+    public function choixNonRetrouvables(Personnage $personnage, Competence $competence, ?ExperienceUsage $usage = null): bool
     {
-        return [] === $this->declencheursDeLachat($personnage, $competence);
+        return [] === $this->declencheursDeLachat($personnage, $competence, $usage);
     }
 
     /**
@@ -58,9 +117,9 @@ final class RetraitCompetenceService
      *
      * @return array<int, string> libellé par id de déclencheur
      */
-    public function choix(Personnage $personnage, Competence $competence): array
+    public function choix(Personnage $personnage, Competence $competence, ?ExperienceUsage $usage = null): array
     {
-        $achat = $this->declencheursDeLachat($personnage, $competence);
+        $achat = $this->declencheursDeLachat($personnage, $competence, $usage);
         $choix = [];
         foreach ($achat as $trigger) {
             $objet = $this->objetChoisi($personnage, $trigger);
@@ -79,10 +138,10 @@ final class RetraitCompetenceService
      *
      * @param array<int> $ids ids de déclencheurs, limités à ceux que choix() propose
      */
-    public function retirerChoix(Personnage $personnage, Competence $competence, array $ids): void
+    public function retirerChoix(Personnage $personnage, Competence $competence, array $ids, ?ExperienceUsage $usage = null): void
     {
-        $proposes = $this->choix($personnage, $competence);
-        foreach ($this->declencheursDeLachat($personnage, $competence) as $trigger) {
+        $proposes = $this->choix($personnage, $competence, $usage);
+        foreach ($this->declencheursDeLachat($personnage, $competence, $usage) as $trigger) {
             if (!\in_array($trigger->getId(), $ids, true) || !isset($proposes[$trigger->getId()])) {
                 continue;
             }
@@ -99,10 +158,10 @@ final class RetraitCompetenceService
      *
      * @return list<string> libellés des GN
      */
-    public function gnDesDeclencheursConserves(Personnage $personnage, Competence $competence): array
+    public function gnDesDeclencheursConserves(Personnage $personnage, Competence $competence, ?ExperienceUsage $usage = null): array
     {
         $labels = [];
-        foreach ($this->declencheursDeLachat($personnage, $competence) as $trigger) {
+        foreach ($this->declencheursDeLachat($personnage, $competence, $usage) as $trigger) {
             if (PersonnageTrigger::SOURCE_ACHAT === $trigger->getSource() && null !== $trigger->getGn()) {
                 $labels[] = (string) $trigger->getGn()->getLabel();
             }
@@ -114,9 +173,9 @@ final class RetraitCompetenceService
     /**
      * @return list<PersonnageTrigger>
      */
-    private function declencheursDeLachat(Personnage $personnage, Competence $competence): array
+    private function declencheursDeLachat(Personnage $personnage, Competence $competence, ?ExperienceUsage $usage = null): array
     {
-        $usage = $personnage->getUsageARembourser($competence);
+        $usage ??= $personnage->getUsageARembourser($competence);
         if (null === $usage) {
             return [];
         }
