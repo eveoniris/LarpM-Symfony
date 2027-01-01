@@ -8,8 +8,12 @@ use App\Tests\Support\NonNull;
 use App\Entity\User;
 use App\Tests\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bridge\Twig\Mime\BodyRenderer;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -51,6 +55,36 @@ class ChangePasswordTest extends WebTestCase
         return self::nonNull(static::getContainer()->get('doctrine')->getManager()->find(User::class, $user->getId()))->getPassword();
     }
 
+    /** @return list<TemplatedEmail> */
+    private function alertesEnFile(): array
+    {
+        $transport = static::getContainer()->get('messenger.transport.async');
+        static::assertInstanceOf(InMemoryTransport::class, $transport);
+
+        $alertes = [];
+        foreach ($transport->getSent() as $envelope) {
+            $message = $envelope->getMessage();
+            if (!$message instanceof SendEmailMessage) {
+                continue;
+            }
+
+            $email = $message->getMessage();
+            if ($email instanceof TemplatedEmail && 'Votre mot de passe a été modifié' === $email->getSubject()) {
+                $alertes[] = $email;
+            }
+        }
+
+        return $alertes;
+    }
+
+    private function texte(TemplatedEmail $email): string
+    {
+        $renderer = new BodyRenderer(static::getContainer()->get('twig'));
+        $renderer->render($email);
+
+        return (string) $email->getTextBody();
+    }
+
     public function testLeFormulaireDEditionNeContientPlusLeMotDePasse(): void
     {
         $client = static::createClient();
@@ -88,6 +122,7 @@ class ChangePasswordTest extends WebTestCase
         $this->envoyer($client, $user, ['current_password' => 'faux', 'password' => 'nouveau-mdp', 'confirm_password' => 'nouveau-mdp']);
 
         static::assertSame($avant, $this->hashActuel($user));
+        static::assertCount(0, $this->alertesEnFile());
     }
 
     public function testConfirmationDifferenteOuTropCourtEstRefuse(): void
@@ -114,6 +149,12 @@ class ChangePasswordTest extends WebTestCase
         $this->envoyer($client, $user, ['current_password' => 'ancien-mdp', 'password' => 'nouveau-mdp', 'confirm_password' => 'nouveau-mdp']);
 
         static::assertResponseRedirects('/user/' . $user->getId());
+        $alertes = $this->alertesEnFile();
+        static::assertCount(1, $alertes);
+        static::assertSame($user->getEmail(), $alertes[0]->getTo()[0]->getAddress());
+        $texte = $this->texte($alertes[0]);
+        static::assertStringContainsString('/user/forgot', $texte);
+        static::assertStringNotContainsString('membre de l\'équipe', $texte);
         $apres = $this->hashActuel($user);
         static::assertNotSame($avant, $apres);
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
@@ -131,9 +172,36 @@ class ChangePasswordTest extends WebTestCase
         $this->envoyer($client, $cible, ['password' => 'nouveau-mdp', 'confirm_password' => 'nouveau-mdp']);
 
         static::assertResponseRedirects('/user/' . $cible->getId());
+        $alertes = $this->alertesEnFile();
+        static::assertCount(1, $alertes);
+        static::assertSame($cible->getEmail(), $alertes[0]->getTo()[0]->getAddress());
+        static::assertStringContainsString('par un membre de l\'équipe', $this->texte($alertes[0]));
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
         $fresh = static::getContainer()->get('doctrine')->getManager()->find(User::class, $cible->getId());
         static::assertTrue($hasher->isPasswordValid(self::nonNull($fresh), 'nouveau-mdp'));
+    }
+
+    public function testUneReinitialisationParLienPrevientLeTitulaire(): void
+    {
+        $client = static::createClient();
+        $user = $this->creerUtilisateurAvecMotDePasse('ancien-mdp');
+        $user->setConfirmationToken('jeton-de-reinitialisation');
+        $user->setTimePasswordResetRequested(time());
+        static::getContainer()->get('doctrine')->getManager()->flush();
+
+        $crawler = $client->request('GET', '/user/reset-password/jeton-de-reinitialisation');
+        static::assertResponseIsSuccessful();
+        $form = $crawler->selectButton('Modifier')->form();
+        $nom = $form->getFormNode()->getAttribute('name');
+        $client->submit($form, [
+            $nom . '[password]' => 'Nouveau-mdp-2027!',
+            $nom . '[confirm_password]' => 'Nouveau-mdp-2027!',
+        ]);
+
+        static::assertResponseRedirects('/user/' . $user->getId());
+        $alertes = $this->alertesEnFile();
+        static::assertCount(1, $alertes);
+        static::assertSame($user->getEmail(), $alertes[0]->getTo()[0]->getAddress());
     }
 
     public function testUnJoueurNePeutPasChangerLeMotDePasseDUnAutre(): void

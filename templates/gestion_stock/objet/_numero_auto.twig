@@ -1,0 +1,30 @@
+{# Nouvel objet : numéro d'inventaire rempli automatiquement (à inclure après _rangements.twig, qui limite les rangements).
+   Tant que le numéro n'est pas corrigé à la main, il est envoyé vide : le serveur attribue le suivant à l'enregistrement. #}
+<script>
+(function () {
+    const formulaire = document.querySelector('form[name="{{ form.vars.name }}"]');
+    const champ = nom => formulaire.elements['{{ form.vars.name }}[' + nom + ']'];
+    const numero = champ('numero'), localisation = champ('localisation'), rangement = champ('rangement');
+    let automatique = numero.value === '', demande = 0;
+
+    async function remplir() {
+        if (!automatique) return;
+        const famille = champ('famille').value, tour = ++demande;
+        if (!famille || !localisation.value) { numero.value = ''; return; }
+        const recherche = new URLSearchParams({famille: famille, localisation: localisation.value, rangement: rangement.value || '0'});
+        try {
+            const reponse = await fetch('{{ path('gestion_stock.objet.numero') }}?' + recherche);
+            const resultat = reponse.ok ? (await reponse.json()).numero : '';
+            if (automatique && tour === demande) numero.value = resultat;
+        } catch (erreur) { /* Hors ligne : le numéro sera attribué à l'enregistrement. */ }
+    }
+
+    formulaire.addEventListener('change', function (evenement) {
+        if (evenement.target === localisation || evenement.target === rangement || evenement.target.type === 'radio') remplir();
+    });
+    numero.addEventListener('input', function () { automatique = numero.value.trim() === ''; if (!automatique) demande++; });
+    numero.addEventListener('blur', remplir);
+    formulaire.addEventListener('formdata', function (evenement) { if (automatique) evenement.formData.set(numero.name, ''); });
+    remplir();
+})();
+</script>

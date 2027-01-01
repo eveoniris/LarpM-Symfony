@@ -1,0 +1,8 @@
+{% if objet.empruntable and objet.statut != 'Hors stock' and disponible > 0 %}
+<form method="post" class="lm-bare gs-panier-ajout" action="{{ path('gestion_stock.panier.ajouter', {id: objet.id}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_panier') }}">
+<input type="hidden" name="retour" value="{{ app.request.requestUri }}">
+<input class="lm-field" type="number" name="quantite" value="1" min="1" max="{{ disponible }}" aria-label="Quantité à ajouter au panier" style="width:4.5rem;min-height:34px">
+<button class="gs-btn lm-btn lm-btn--sm" type="submit" title="Ajouter au panier d’emprunt">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-cart"/></svg>{% endif %}Panier</button>
+</form>
+{% endif %}

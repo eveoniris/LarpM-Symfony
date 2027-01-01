@@ -10,6 +10,8 @@ window.MagnaCarta = (function () {
     // 16384 x 11140 pixels au zoom 6, soit 64 pixels par unité (public/img/map_clean/tilemapresource.xml)
     var LIMITES_FOND = [[-11140 / 64, 0], [0, 256]];
     var TAILLES = {2: 12, 3: 20, 4: 34, 5: 56};
+    // Jusqu'à ce zoom, la roue est trop petite pour être lue : les constructions sont résumées
+    var ZOOM_RESUME = 2;
 
     var carto, map, images, jeton, jetonNavires, opus;
     var donnees = {};
@@ -69,49 +71,144 @@ window.MagnaCarta = (function () {
         return L.latLng(point[1], point[0]);
     }
 
-    function centre(layer) {
-        return latLng(CarteGeometrie.centre(layer.toGeoJSON().geometry));
+    // où dessiner les icônes d'un fief : position choisie à la main, sinon calculée d'après son tracé
+    function positionFief(id, layer) {
+        var choisie = donnees[id] && donnees[id].position;
+        if (choisie) return latLng(choisie);
+        return layer ? latLng(CarteGeometrie.centre(layer.toGeoJSON().geometry)) : null;
+    }
+
+    function dessinerRoue(roue) {
+        return '<div class="mc-roue">' + roue.map(function (quartier) {
+            return '<img src="' + images + quartier.image + '" alt="">';
+        }).join('') + roue.map(function (quartier) {
+            if (quartier.nombre < 2) return '';
+            // sous la roue pour la merveille, qui est au centre
+            var x = 50 + quartier.place[0] * 45, y = 50 + (quartier.place[1] || 1) * 45;
+            return '<em style="left: ' + x + '%; top: ' + y + '%">×' + quartier.nombre + '</em>';
+        }).join('') + '</div>';
+    }
+
+    // Carte dézoomée : le nombre de constructions, ou le quartier agrandi s'il n'y en a qu'une
+    function resumerRoue(roue) {
+        var total = roue.reduce(function (somme, quartier) {
+            return somme + quartier.nombre;
+        }, 0);
+        if (total > 1) return '<div class="mc-resume"><b>' + total + '</b></div>';
+        var place = roue[0].place, echelle = place[0] ? 2 : 3;
+        return '<div class="mc-resume"><img src="' + images + roue[0].image + '" alt="" style="width: ' + echelle * 100 + '%; left: '
+            + (place[0] < 0 ? 0 : -100) + '%; top: ' + (place[1] < 0 ? 0 : -100) + '%"></div>';
     }
 
     function dessinerFiefs() {
         calqueFiefs.clearLayers();
         carto.fiefsGeom.eachLayer(function (layer) {
-            var fief = donnees[layer.feature.properties.id];
-            if (!fief) return;
-
-            var html = (fief.ressources || []).map(function (ressource) {
-                return ressource.image ? '<img class="mc-ressource" src="' + images + ressource.image + '" alt="">' : '';
-            }).join('');
-            var roue = CarteGeometrie.roue(fief.constructions || []);
-            if (roue.length) {
-                html += '<div class="mc-roue">' + roue.map(function (construction) {
-                    return '<img src="' + images + construction.image + '" alt="">';
-                }).join('') + '</div>';
-            }
-            if (!html) return;
-
-            L.marker(centre(layer), {
-                interactive: false,
-                keyboard: false,
-                icon: L.divIcon({className: 'mc-fief', iconSize: [0, 0], html: '<div class="mc-boite">' + html + '</div>'})
-            }).addTo(calqueFiefs);
+            dessinerFief(layer.feature.properties.id, layer);
         });
+        Object.keys(carto.fiefsList).forEach(function (id) {
+            // sans tracé, un fief ne figure sur la carte que s'il a été placé à la main
+            if (!carto.fiefsList[id].geom && positionFief(id)) dessinerFief(Number(id), null);
+        });
+    }
+
+    function dessinerFief(id, layer) {
+        var fief = donnees[id];
+        if (!fief) return;
+
+        var html = (fief.ressources || []).map(function (ressource) {
+            return ressource.image ? '<img class="mc-ressource" src="' + images + ressource.image + '" alt="">' : '';
+        }).join('');
+        var roue = CarteGeometrie.roue(fief.constructions || []);
+        if (roue.length) html += dessinerRoue(roue) + resumerRoue(roue);
+        if (!layer) html += '<span class="mc-nom-fief">' + echapper(carto.fiefsList[id].name) + '</span>';
+        if (!html) return;
+
+        var editable = modeEdition && !!jeton, position = positionFief(id, layer), classe = 'mc-fief';
+        if (editable) {
+            classe += ' mc-deplacable';
+            if (fief.position) {
+                classe += layer && !CarteGeometrie.contient(layer.toGeoJSON().geometry, fief.position) ? ' mc-hors-trace' : ' mc-manuel';
+            }
+        }
+        var marqueur = L.marker(position, {
+            interactive: editable,
+            draggable: editable,
+            keyboard: false,
+            icon: L.divIcon({className: classe, iconSize: [0, 0], html: '<div class="mc-boite">' + html + '</div>'})
+        });
+        if (editable) {
+            marqueur.on('dragend', function () {
+                placerFief(id, marqueur.getLatLng()).catch(function (erreur) {
+                    marqueur.setLatLng(position);
+                    signaler(erreur);
+                });
+            });
+            marqueur.bindPopup(function () {
+                return fenetreFief(id, layer);
+            });
+        }
+        marqueur.addTo(calqueFiefs);
+    }
+
+    function enregistrerPositionFief(id, action, champs) {
+        return requete('world/magna-carta/territoires/' + id + '/position' + action, champs).then(function (reponse) {
+            donnees[id] = donnees[id] || {};
+            donnees[id].position = reponse.position;
+            dessinerFiefs();
+            // ceux qui sont au port suivent leur fief
+            dessinerNavires();
+            listerSansTrace();
+        });
+    }
+
+    function placerFief(id, point) {
+        return enregistrerPositionFief(id, '', {
+            geojson: JSON.stringify({type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: [point.lng, point.lat]}})
+        });
+    }
+
+    function fenetreFief(id, layer) {
+        var div = document.createElement('div'), choisie = !!donnees[id].position;
+        div.innerHTML = '<strong></strong><p>' + (choisie ? 'Icônes placées à la main.' : 'Placement automatique. Glissez les icônes pour les déplacer.') + '</p>'
+            + (choisie ? '<button type="button">' + (layer ? 'Revenir au placement automatique' : 'Retirer de la carte') + '</button>' : '');
+        div.querySelector('strong').textContent = carto.fiefsList[id] ? carto.fiefsList[id].name : '';
+        if (choisie) div.querySelector('button').onclick = function () {
+            enregistrerPositionFief(id, '/delete', {}).catch(signaler);
+        };
+        return div;
     }
 
     function listerSansTrace() {
         var zone = panneau && panneau.querySelector('.mc-sans-trace');
         if (!zone) return;
-        var noms = Object.keys(carto.fiefsList).map(function (id) {
+        var fiefs = Object.keys(carto.fiefsList).map(function (id) {
             return carto.fiefsList[id];
         }).filter(function (fief) {
             return !fief.geom;
-        }).map(function (fief) {
-            return fief.name;
-        }).sort();
-        zone.querySelector('summary').textContent = 'Fiefs sans tracé (' + noms.length + ')';
-        zone.querySelector('ul').innerHTML = noms.map(function (nom) {
-            return '<li>' + echapper(nom) + '</li>';
-        }).join('');
+        }).sort(function (a, b) {
+            return a.name.localeCompare(b.name, 'fr');
+        });
+        zone.querySelector('summary').textContent = 'Fiefs sans tracé (' + fiefs.length + ')';
+        var liste = zone.querySelector('ul');
+        liste.innerHTML = '';
+        fiefs.forEach(function (fief) {
+            var ligne = document.createElement('li');
+            ligne.textContent = fief.name + ' ';
+            if (actif && jeton) {
+                var bouton = document.createElement('button');
+                bouton.type = 'button';
+                bouton.textContent = positionFief(fief.id) ? 'Replacer' : 'Placer';
+                bouton.onclick = function () {
+                    commencerPose(null, {
+                        geometrie: 'Point', calque: calqueFiefs, terminer: function (point) {
+                            placerFief(fief.id, point).catch(signaler);
+                        }
+                    });
+                };
+                ligne.appendChild(bouton);
+            }
+            liste.appendChild(ligne);
+        });
     }
 
     // --- Zones maritimes ---
@@ -311,9 +408,9 @@ window.MagnaCarta = (function () {
     function centreFief(id) {
         var trouve = null;
         carto.fiefsGeom.eachLayer(function (layer) {
-            if (!trouve && layer.feature.properties.id === id) trouve = centre(layer);
+            if (!trouve && layer.feature.properties.id === id) trouve = positionFief(id, layer);
         });
-        return trouve;
+        return trouve || positionFief(id);
     }
 
     // point du fleuve le plus proche du fief, ou son milieu
@@ -645,7 +742,7 @@ window.MagnaCarta = (function () {
 
     // --- Pose d'un symbole ---
 
-    // options : pour un navire, déjà enregistré, qu'on place d'un clic
+    // options : pour un navire ou un fief, déjà enregistré, qu'on place d'un clic
     function commencerPose(bouton, options) {
         var modele = options || bouton.dataset;
         arreterPose();
@@ -660,7 +757,8 @@ window.MagnaCarta = (function () {
             bouton: bouton
         };
         if (bouton) bouton.classList.add('actif');
-        map.addLayer(options ? calqueNavires : calqueSymboles);
+        map.addLayer(options ? options.calque || calqueNavires : calqueSymboles);
+        signalerOccupation();
         map.doubleClickZoom.disable();
         map.getContainer().style.cursor = 'crosshair';
         panneau.querySelector('.mc-actions').hidden = false;
@@ -668,11 +766,17 @@ window.MagnaCarta = (function () {
         aide(pose.nombre === 1 ? 'Cliquez sur la carte.' : pose.nombre === 2 ? 'Cliquez sur le départ, puis sur la cible.' : 'Cliquez chaque étape, puis Terminer.');
     }
 
+    // pendant une pose ou une édition de tracé, les icônes des fiefs laissent passer les clics
+    function signalerOccupation() {
+        map.getContainer().classList.toggle('mc-occupe', !!(pose || edition));
+    }
+
     function arreterPose() {
         if (!pose) return;
         map.removeLayer(pose.apercu);
         if (pose.bouton) pose.bouton.classList.remove('actif');
         pose = null;
+        signalerOccupation();
         map.doubleClickZoom.enable();
         map.getContainer().style.cursor = '';
         panneau.querySelector('.mc-actions').hidden = true;
@@ -731,6 +835,7 @@ window.MagnaCarta = (function () {
         arreterPose();
         edition = {layer: layer, groupe: groupeDe(layer), enregistrer: enregistrer, origine: layer.toGeoJSON().geometry};
         layer.editing.enable();
+        signalerOccupation();
         afficherActionsEdition();
     }
 
@@ -754,6 +859,7 @@ window.MagnaCarta = (function () {
         edition.layer.editing.disable();
         map.removeControl(edition.barre);
         edition = null;
+        signalerOccupation();
     }
 
     function annulerEdition() {
@@ -849,6 +955,7 @@ window.MagnaCarta = (function () {
             if (actif) {
                 ouvrirPanneau(modeEdition);
                 map.closePopup();
+                dessinerFiefs();
                 chargerSymboles();
                 dessinerFleuves();
                 dessinerNavires();
@@ -858,6 +965,7 @@ window.MagnaCarta = (function () {
 
     function ajusterTaille() {
         map.getContainer().style.setProperty('--mc-taille', (TAILLES[map.getZoom()] || 20) + 'px');
+        map.getContainer().classList.toggle('mc-loin', map.getZoom() <= ZOOM_RESUME);
     }
 
     return {
@@ -911,6 +1019,8 @@ window.MagnaCarta = (function () {
             requete('world/magna-carta/territoires').then(function (territoires) {
                 donnees = territoires;
                 dessinerFiefs();
+                dessinerNavires();
+                listerSansTrace();
             }).catch(signaler);
             requete('world/magna-carta/zones').then(function (liste) {
                 zones = liste;

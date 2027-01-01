@@ -10,6 +10,7 @@ use App\Entity\LogAction;
 use App\Entity\Participant;
 use App\Entity\Personnage;
 use App\Entity\Restriction;
+use App\Entity\StockLocalisation;
 use App\Entity\User;
 use App\Enum\PersonnageRoleType;
 use App\Enum\LogActionType;
@@ -21,6 +22,7 @@ use App\Form\User\UserNewPasswordType;
 use App\Form\User\UserNewType;
 use App\Form\User\UserPersonnageDefaultType;
 use App\Form\UserRegisterType;
+use App\Form\UserNotificationType;
 use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
 use App\Repository\InterJeuRepository;
@@ -35,6 +37,8 @@ use App\Security\AccesMasqueException;
 use App\Security\Voter\FicheCompteVoter;
 use App\Service\MailService;
 use App\Service\PagerService;
+use App\Service\StockAcces;
+use App\Service\StockResponsableService;
 use App\Service\CreationPersonnageService;
 use Carbon\Carbon;
 use DateTime;
@@ -50,6 +54,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -421,6 +426,7 @@ class UserController extends AbstractController
         #[MapEntity]
         ?User $user,
         UserRepository $repository,
+        StockResponsableService $stockResponsables,
     ): Response {
         $errors = [];
 
@@ -430,6 +436,7 @@ class UserController extends AbstractController
 
         $this->hasAccess($user, [Role::ORGA, Role::ADMIN]);
 
+        $localisationsStock = null;
         if ($request->isMethod('POST')) {
             $user->setEmail((string) $request->request->getString('email'));
             $user->setEmailContact($request->request->getString('email_contact') ?: null);
@@ -457,9 +464,12 @@ class UserController extends AbstractController
                 $log->setDate(new DateTime());
                 $log->setType(LogActionType::ENTITY_UPDATE);
                 $log->setUser($this->getUser());
+                // Sous-droits de ROLE_STOCK_LOCALISATION : sans le rôle, aucune localisation n'est gardée.
+                $localisationsStock = \in_array(StockAcces::ROLE_LOCALISATION, $roles, true) ? array_map(intval(...), array_values($request->request->all('stock_localisations'))) : [];
                 $log->setData([
                     'user_id' => $user->getId(),
                     'roles' => $roles,
+                    'stock_localisations' => $localisationsStock,
                 ]);
                 $this->entityManager->persist($log);
             }
@@ -475,6 +485,9 @@ class UserController extends AbstractController
             if ([] === $errors) {
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
+                if (null !== $localisationsStock) {
+                    $stockResponsables->definirLocalisations($user, $localisationsStock);
+                }
                 $this->addFlash('alert', 'Informations du compte enregistrées.');
             }
         }
@@ -496,6 +509,8 @@ class UserController extends AbstractController
             'user' => $user,
             'available_roles' => $availableLabels,
             'reserved_roles' => $reservedRoles,
+            'stock_localisations' => $this->entityManager->getRepository(StockLocalisation::class)->findBy([], ['code' => 'ASC']),
+            'stock_localisations_confiees' => StockAcces::localisationsConfiees($user),
         ]);
     }
 
@@ -531,6 +546,7 @@ class UserController extends AbstractController
                 $user->setPassword($passwordHasher->hashPassword($user, $password));
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
+                $this->mailer->sendPasswordChanged($user, !$isSelf);
                 $this->addFlash('success', 'Mot de passe modifié.');
 
                 return $this->redirectToRoute('user.view', ['user' => $user->getId()]);
@@ -1116,7 +1132,8 @@ class UserController extends AbstractController
 
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        // Le mot de passe est contrôlé avant le limiteur : une saisie refusée ne compte pas comme inscription.
+        if ($form->isSubmitted() && $form->isValid() && $this->isRegisterPasswordAccepted($form)) {
             // IP bloquée ou trop d'inscriptions : même écran qu'une inscription réussie, sans compte ni mail.
             if ($ipBlocklist->isBlocked($request->getClientIp()) || !$registerIpLimiter->create((string) $request->getClientIp())->consume()->isAccepted()) {
                 $ipBlocklist->equalizeDelay();
@@ -1130,17 +1147,7 @@ class UserController extends AbstractController
                 /** @var User $user */
                 $user = $form->getData();
 
-                // Validate the password
-                $password = $user->getPassword();
-                if ($password !== $form->get('confirm_password')->getData()) {
-                    $form->get('confirm_password')->addError(new FormError("Passwords don't match."));
-                }
-
-                if ($error = $user->validatePasswordStrength($password)) {
-                    $form->get('pwd')->addError(new FormError($error));
-                }
-
-                $hashedPassword = $passwordHasher->hashPassword($user, $password);
+                $hashedPassword = $passwordHasher->hashPassword($user, $user->getPassword());
                 $user->setPassword($hashedPassword);
 
                 if ($this->isEmailConfirmationRequired) {
@@ -1189,6 +1196,27 @@ class UserController extends AbstractController
             'username' => $request->request->get('username'),
             'pendingEmail' => $pendingEmail,
         ]);
+    }
+
+    /** Ajoute les erreurs sur le mot de passe d'inscription, et indique s'il est accepté. */
+    private function isRegisterPasswordAccepted(FormInterface $form): bool
+    {
+        /** @var User $user */
+        $user = $form->getData();
+        $password = $user->getPassword();
+        $accepted = true;
+
+        if ($password !== $form->get('confirm_password')->getData()) {
+            $form->get('confirm_password')->addError(new FormError("Passwords don't match."));
+            $accepted = false;
+        }
+
+        if ($error = $user->validatePasswordStrength($password)) {
+            $form->get('pwd')->addError(new FormError($error));
+            $accepted = false;
+        }
+
+        return $accepted;
     }
 
     /**
@@ -1273,6 +1301,8 @@ class UserController extends AbstractController
 
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
+                // Premier mot de passe compris : le lien a pu être utilisé par un tiers.
+                $this->mailer->sendPasswordChanged($user);
                 $security->login($user, 'form_login', 'main', [(new RememberMeBadge())->enable()]);
                 $this->addFlash('alert', 'Your password has been reset and you are now signed in.');
 
@@ -1331,6 +1361,27 @@ class UserController extends AbstractController
             'form' => $form,
             'gnQuiFige' => $gnQuiFige,
         ]);
+    }
+
+    /**
+     * Préférences de notification : l'utilisateur ne règle que son propre compte.
+     */
+    #[Route('/user/notifications', name: 'user.notifications', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function notificationsAction(Request $request): RedirectResponse|Response
+    {
+        $form = $this->createForm(UserNotificationType::class, $this->getUserOrDeny());
+        $form->add('save', SubmitType::class, ['label' => 'Sauvegarder']);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->flush();
+            $this->addFlash('success', 'Vos préférences ont été enregistrées.');
+
+            return $this->redirectToRoute('user.notifications', [], 303);
+        }
+
+        return $this->render('user/notifications.twig', ['form' => $form]);
     }
 
     /**

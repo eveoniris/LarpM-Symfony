@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet.draw/leaflet.draw.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet/Control.MiniMap.min.css"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/leaflet-fullscreen/Control.FullScreen.css"/>
-    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=5"/>
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta.css?v=7"/>
     <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/carte.css?v=1"/>
 
 {% endblock %}
@@ -71,6 +71,7 @@
                                 </button>
                             {% endfor %}
                         </div>
+                        <details class="mc-sans-trace"><summary>Fiefs sans tracé</summary><ul></ul></details>
                     </div>
                 {% endif %}
             </div>
@@ -118,8 +119,8 @@
     <script src="{{ app.request.basepath }}/worldmap/leaflet/leaflet.spin.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/randomColor.min.js"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/jquery-3.7.1.min.js"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/carte-geometrie.js?v=1"></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=9"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/carte-geometrie.js?v=3"></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta.js?v=11"></script>
     <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1"></script>
 
 

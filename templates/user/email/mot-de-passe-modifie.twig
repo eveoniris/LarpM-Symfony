@@ -1,0 +1,35 @@
+{% extends "base.email.html.twig" %}
+
+{# Alerte de sécurité obligatoire : aucune préférence de notification ne la désactive. #}
+{%- block subject -%}{%- autoescape false -%}
+    Votre mot de passe a été modifié
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_text -%}{%- autoescape false -%}
+
+    Votre mot de passe a été modifié
+
+    Le mot de passe de votre compte LarpManager a été modifié le {{ date|date('d/m/Y') }} à {{ date|date('H:i') }}{{ parUnTiers ? ' par un membre de l\'équipe' : '' }}.
+
+    Si vous êtes à l'origine de cette modification, ou si vous l'avez demandée, vous n'avez rien à faire.
+
+    Sinon, redéfinissez votre mot de passe sans attendre et prévenez l'organisation :
+    {{ oubliUrl }}
+
+{%- endautoescape -%}{%- endblock -%}
+
+{%- block body_html -%}
+
+    <h1>Votre mot de passe a été modifié</h1>
+
+    <p>
+        Le mot de passe de votre compte LarpManager a été modifié le {{ date|date('d/m/Y') }} à {{ date|date('H:i') }}{{ parUnTiers ? ' par un membre de l\'équipe' : '' }}.
+    </p>
+
+    <p>Si vous êtes à l'origine de cette modification, ou si vous l'avez demandée, vous n'avez rien à faire.</p>
+
+    <p>Sinon, redéfinissez votre mot de passe sans attendre et prévenez l'organisation.</p>
+
+    {% include 'emails/button.twig' with {'linkHref': oubliUrl, 'linkText': 'Redéfinir mon mot de passe'} %}
+
+{%- endblock -%}

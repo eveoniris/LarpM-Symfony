@@ -1,0 +1,27 @@
+{% if gs_beta|default(false) %}
+{% set pp = constant('App\\Service\\StockRechercheService::PAR_PAGE') %}
+{% if resultat.pages > 1 or not (haut|default(false)) %}
+<div class="lm-pager-wrap"><div class="lm-pager">
+<span class="lm-pager-summary">{% if resultat.total > 0 %}{{ (resultat.page - 1) * pp + 1 }} à {{ min(resultat.page * pp, resultat.total) }} sur {{ resultat.total }}{% else %}Aucun résultat{% endif %}</span>
+{% if resultat.pages > 1 %}
+<ul class="lm-pager-pages" aria-label="Pages">
+<li>{% if resultat.page > 1 %}<a href="{{ path(route, routeParams|merge(query)|merge({page: resultat.page - 1})) }}">Précédent</a>{% else %}<span aria-disabled="true">Précédent</span>{% endif %}</li>
+{% set dernier = 0 %}
+{% for n in 1..resultat.pages %}{% if n == 1 or n == resultat.pages or (n >= resultat.page - 2 and n <= resultat.page + 2) %}
+{% if dernier != 0 and n - dernier > 1 %}<li><span class="is-gap">…</span></li>{% endif %}
+<li><a href="{{ path(route, routeParams|merge(query)|merge({page: n})) }}"{% if n == resultat.page %} aria-current="page"{% endif %}>{{ n }}</a></li>
+{% set dernier = n %}{% endif %}{% endfor %}
+<li>{% if resultat.page < resultat.pages %}<a href="{{ path(route, routeParams|merge(query)|merge({page: resultat.page + 1})) }}">Suivant</a>{% else %}<span aria-disabled="true">Suivant</span>{% endif %}</li>
+</ul>
+{% endif %}
+</div></div>
+{% endif %}
+{% else %}
+{% if resultat.pages > 1 %}
+<div class="gs-pagination">
+{% if resultat.page > 1 %}<a class="gs-btn" href="{{ path(route, routeParams|merge(query)|merge({page: resultat.page - 1})) }}">&laquo; Précédent</a>{% endif %}
+<span>Page {{ resultat.page }} / {{ resultat.pages }} ({{ resultat.total }} résultats)</span>
+{% if resultat.page < resultat.pages %}<a class="gs-btn" href="{{ path(route, routeParams|merge(query)|merge({page: resultat.page + 1})) }}">Suivant &raquo;</a>{% endif %}
+</div>
+{% else %}<p>{{ resultat.total }} résultat(s).</p>{% endif %}
+{% endif %}

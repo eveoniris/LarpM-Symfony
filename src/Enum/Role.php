@@ -22,6 +22,8 @@ enum Role: string
     case TERRITOIRE = 'ROLE_TERRITOIRE';
     case SCENARISTE = 'ROLE_SCENARISTE';
     case STOCK = 'ROLE_STOCK';
+    case STOCK_ADMIN = 'ROLE_STOCK_ADMIN';
+    case STOCK_LOCALISATION = 'ROLE_STOCK_LOCALISATION';
     case USER = 'ROLE_USER';
     case ROLE_GROUPE_TRANSVERSE = 'ROLE_GROUPE_TRANSVERSE';
     case INTER_JEU = 'ROLE_INTER_JEU';
@@ -48,7 +50,9 @@ enum Role: string
             self::REDACTEUR->value => 'Droit de modification des annonces',
             self::REGLE->value => 'Droit de modification sur les règles',
             self::SCENARISTE->value => 'Droit de modification sur le scénario, les groupes et le background',
-            self::STOCK->value => 'Droit de modification sur le stock',
+            self::STOCK->value => 'Ancien module Stock (menu Stock). Pour le nouveau module Gestion du stock : ROLE_STOCK_ADMIN',
+            self::STOCK_ADMIN->value => 'Gestion du stock : tous les droits (localisations, etiquettes, objets, dossiers d\'emprunt, demandes)',
+            self::STOCK_LOCALISATION->value => 'Gestion du stock : responsable des localisations cochées ci-dessous. Objets et rangements : modification limitée à ces localisations. Emprunts : traite les demandes, dossiers et retours de TOUT le stock, et voit les coordonnées de tous les emprunteurs',
             self::USER->value => 'Utilisateur de larpManager',
             self::WARGAME->value => 'Jeu de domaine de larpManager',
             self::ROLE_GROUPE_TRANSVERSE->value => 'Gestion groupe transverse',

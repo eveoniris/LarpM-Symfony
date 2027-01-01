@@ -28,6 +28,7 @@
                                     compte</a></li>
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('user.restriction') }}">Mes restrictions alimentaires
                                     {% if restrictionsAFaire %}<span class="badge rounded-pill bg-danger">à indiquer</span>{% endif %}</a></li>
+                            <li><a class="dropdown-item text-body-emphasis" href="{{ path('user.notifications') }}">Mes notifications</a></li>
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('mes_donnees.index') }}">Mes données</a></li>
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('user.connexions', {'user': app.user.id}) }}">Mes connexions</a></li>
                             <li><a class="dropdown-item text-body-emphasis" href="{{ path('gn.list') }}">Mes Grandeurs
@@ -253,6 +254,13 @@
                 </li>
 
                 {# Menus reservé au stock #}
+                {# Nouveau module Gestion du stock : logistique et scénaristes (voir StockVoter) #}
+                {% if is_granted('STOCK_LIRE') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('gestion_stock.accueil') }}">Gestion de stock</a>
+                    </li>
+                {% endif %}
+
                 {% if is_granted('ROLE_STOCK', app.user) or is_granted('ROLE_ADMIN', app.user) %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"

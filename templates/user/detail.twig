@@ -96,6 +96,11 @@
                         <a class="btn btn-secondary" href="{{ path('user.password', {'user': user.id}) }}"><span
                                 class="fa fa-key"
                                 style="margin-right: 5px;"></span>Mot de passe</a>
+                        {% if app.user and app.user.id == user.id %}
+                            <a class="btn btn-secondary" href="{{ path('user.notifications') }}"><span
+                                    class="fa fa-bell"
+                                    style="margin-right: 5px;"></span>Mes notifications</a>
+                        {% endif %}
                         {# todo ?
                         <a class="btn btn-secondary" href="{{ path('etatCivil.update', {'etatCivil': user.etatCivil.id}) }}"><span
                                 class="fa fa-edit"

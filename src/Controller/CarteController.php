@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\CarteSymbole;
 use App\Entity\Fleuve;
 use App\Entity\Gn;
+use App\Entity\Territoire;
 use App\Entity\ZoneMaritime;
 use App\Enum\CarteSymboleType;
 use App\Enum\IconeConstruction;
@@ -61,11 +62,63 @@ class CarteController extends AbstractController
         }
 
         foreach ($territoireRepository->findMerveillesCarte() as $ligne) {
-            $territoires[$ligne['id']]['constructions'][] = $this->decrireConstruction($ligne['nom'], IconeConstruction::MERVEILLE);
+            $territoires[$ligne['id']]['constructions'][] = $this->decrireConstruction($ligne['nom'], IconeConstruction::MERVEILLE, true);
+        }
+
+        foreach ($territoireRepository->findPositionsCarte() as $ligne) {
+            $territoires[$ligne['id']]['position'] = $ligne['carte_position'];
         }
 
         // Objet JSON indexé par id de territoire, même vide
         return new JsonResponse((object) $territoires);
+    }
+
+    /**
+     * Place à la main les icônes d'un fief.
+     */
+    #[Route('/territoires/{territoire}/position', name: 'territoires.position', requirements: ['territoire' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted('ROLE_CARTOGRAPHE')]
+    public function positionTerritoireAction(Request $request, CarteGeometrieService $carteGeometrieService, #[MapEntity] Territoire $territoire): JsonResponse
+    {
+        if (!$this->estJetonValide($request)) {
+            return $this->refuser('Session expirée, rechargez la page', Response::HTTP_FORBIDDEN);
+        }
+
+        $position = $carteGeometrieService->lirePoint($request->request->getString('geojson'));
+        if (null === $position) {
+            return $this->refuser('Position invalide');
+        }
+
+        return $this->enregistrerPosition($territoire, $position);
+    }
+
+    /**
+     * Rend les icônes d'un fief au placement automatique.
+     */
+    #[Route('/territoires/{territoire}/position/delete', name: 'territoires.position.delete', requirements: ['territoire' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted('ROLE_CARTOGRAPHE')]
+    public function deletePositionTerritoireAction(Request $request, #[MapEntity] Territoire $territoire): JsonResponse
+    {
+        if (!$this->estJetonValide($request)) {
+            return $this->refuser('Session expirée, rechargez la page', Response::HTTP_FORBIDDEN);
+        }
+
+        return $this->enregistrerPosition($territoire, null);
+    }
+
+    /** @param array{float, float}|null $position */
+    private function enregistrerPosition(Territoire $territoire, ?array $position): JsonResponse
+    {
+        $this->log([
+            'territoire' => $territoire->getId(),
+            'nom' => $territoire->getNom(),
+            'ancienne_position' => $territoire->getCartePosition(),
+            'nouvelle_position' => $position,
+        ], LogActionType::CARTE_POSITION);
+        $territoire->setCartePosition($position);
+        $this->entityManager->flush();
+
+        return new JsonResponse(['position' => $position]);
     }
 
     #[Route('/symboles', name: 'symboles', methods: ['GET'])]
@@ -256,14 +309,15 @@ class CarteController extends AbstractController
         return is_file($this->getParameter('kernel.project_dir') . '/public/img/magna-carta/' . $chemin) ? $chemin : null;
     }
 
-    /** @return array{label: string, icone: ?string, image: ?string, roue: bool} */
-    private function decrireConstruction(?string $label, ?IconeConstruction $icone): array
+    /** @return array{label: string, icone: ?string, image: ?string, roue: bool, nommee: bool} */
+    private function decrireConstruction(?string $label, ?IconeConstruction $icone, bool $nommee = false): array
     {
         return [
             'label' => (string) $label,
             'icone' => $icone?->value,
             'image' => $icone?->getImage(),
             'roue' => $icone?->estDansLaRoue() ?? false,
+            'nommee' => $nommee,
         ];
     }
 

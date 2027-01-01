@@ -51,6 +51,7 @@
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="mm-notify" name="notify" value="1" {{ saisie.notify ? 'checked' }}>
             <label class="form-check-label" for="mm-notify">Envoyer aussi une notification par e-mail (mise en file, partie au prochain passage du cron)</label>
+            <div class="form-text">Les destinataires qui ont désactivé l'e-mail dans « Mes notifications » ne le recevront pas. Ils trouvent le message dans leur messagerie.</div>
         </div>
 
         <button class="btn btn-secondary" type="submit" name="action" value="simuler">Simuler</button>

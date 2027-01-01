@@ -15,6 +15,8 @@ Contact RGPD : gestion@eveoniris.com
 | Pièces comptables et justificatifs de paiement | 10 ans | Clôture de l'exercice | Code de commerce L123-22 (citée par la CNIL), à confirmer. Hors LarpManager : HelloAsso et comptabilité de l'association |
 | Documents fiscaux | 6 ans (ou 10 ans pour les échéances après le 1er janvier 2027, sources divergentes) | Voir texte | Livre des procédures fiscales L102 B, à confirmer |
 | Lutte anti-blanchiment (5 ans après la fin de la relation) | Sans objet pour l'association | | Code monétaire et financier L561-12 : vise les établissements assujettis, portée par HelloAsso |
+| Emprunt de matériel : coordonnées de l'emprunteur (nom, téléphone, e-mail, adresse, commentaire) | 12 mois | Fin de la relation = dernière manifestation du compte, et au plus tôt la clôture du dossier (litige compris). Sans compte : clôture du dossier | Décision gestion, 2027-01-01. `app:stock:purger-emprunts`, cron `bin/cron-purge-logs.php` |
+| Emprunt de matériel : pièce d'identité | 1 mois | Clôture du dossier, refus ou annulation de la demande | Proposition, à valider |
 | Demande RGPD : délai de réponse | 1 mois | Réception | RGPD art. 12 |
 | Rétractation après confirmation | 24 h (aucun pour un export seul) | Clic sur le lien de confirmation | Choix interne |
 | Lien de téléchargement de l'export | 1 à 30 jours, choix de la personne (7 par défaut) | Génération | Choix interne |
@@ -31,6 +33,7 @@ Contact RGPD : gestion@eveoniris.com
 | F Compte | `User` : email, username, password, tokens, refresh tokens, `ApiClient`, `LoginHistory`, `LogAction` (ip, user-agent) | Anonymisation du compte (le `User` n'est pas supprimé : les clés étrangères l'interdisent) | Logs de sécurité jusqu'au terme des 5 ans |
 | G Autres | Messages, notifications, fichiers (`Document`, `DepouillementPhoto`), `Debriefing`, `FicheRetourGroupe`, `Intrigue`, `Rumeur`, `Relecture` | Messages et fichiers supprimés (par défaut) ; écrits d'orga conservés avec l'auteur retiré | Écrits d'orga anonymisés |
 | Billetterie | `Billet`, `BilletSync` (email, nom, `raw_data`) | Email, nom et données brutes vidés | Référence technique HelloAsso (ID event ou ID transaction, champ à venir), montant, date |
+| Emprunts de matériel | `StockPanier`, `StockEmprunt` (nom, téléphone, email, adresse, pièce d'identité, commentaire), noms libres de responsables (`StockEmprunt`, `StockRetour`, `StockObjet`) | Anonymisés par `EmpruntsStockService` | Jusqu'à 12 mois (litige). Numéro, objets, dates et caution sans limite : suivi du stock |
 
 ## Exports de données par les scénaristes
 

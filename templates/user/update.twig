@@ -143,6 +143,22 @@
                                     <input class="form-check-input" id="role-{{ role }}" name="roles[]" type="checkbox"
                                            value="{{ role }}" {% if user.hasRole(role) %}checked{% endif %}>
                                     <label class="form-check-label" for="role-{{ role }}">{{ role }} - {{ label }}</label>
+                                    {% if role == 'ROLE_STOCK_LOCALISATION' %}
+                                        {# Sous-droits : une case par localisation, affichées quand le rôle est coché #}
+                                        <style>.form-check:has(> #role-ROLE_STOCK_LOCALISATION:not(:checked)) > .stock-localisations { display: none; }</style>
+                                        <div class="stock-localisations mt-2" role="group" aria-label="Localisations confiées">
+                                            {% for localisation in stock_localisations %}
+                                                <div class="form-check mb-1">
+                                                    <input class="form-check-input" id="stock-localisation-{{ localisation.id }}" name="stock_localisations[]" type="checkbox"
+                                                           value="{{ localisation.id }}" {% if localisation in stock_localisations_confiees %}checked{% endif %}>
+                                                    <label class="form-check-label" for="stock-localisation-{{ localisation.id }}">{{ localisation.code }} - {{ localisation.nom }}</label>
+                                                </div>
+                                            {% else %}
+                                                <small>Aucune localisation : créez-en d'abord dans la gestion du stock.</small>
+                                            {% endfor %}
+                                            <small>Sans localisation cochée, ce rôle ne donne aucun droit.</small>
+                                        </div>
+                                    {% endif %}
                                 </div>
                             {% endfor %}
                             {% for role, label in reserved_roles|default({}) %}
