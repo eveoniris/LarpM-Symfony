@@ -86,6 +86,7 @@ class ExportDonneesServiceTest extends KernelTestCase
         $json = $this->json($user);
 
         static::assertSame($user->getEmail(), $json['compte'][0]['email']);
+        static::assertSame(1, (int) $json['compte'][0]['notification_email']);
         static::assertSame('Dupont', $json['etat_civil'][0]['nom']);
         static::assertSame('Jean', $json['etat_civil'][0]['prenom']);
         static::assertSame('Conan le test', $json['personnages'][0]['nom']);

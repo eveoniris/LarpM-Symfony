@@ -55,12 +55,13 @@ final class MailService
 
     /**
      * Message système important : bandeau affiché tant qu'il n'est pas lu.
-     * L'e-mail part à $adresse ; sans adresse, seul le message interne est créé.
+     * L'e-mail part à $adresse, même si le destinataire a coupé ses notifications ;
+     * sans adresse, seul le message interne est créé.
      */
     public function newImportantMessage(User $destinataire, string $msg, string $sujet, ?string $adresse): void
     {
         $message = $this->creerMessage($destinataire, $msg, $sujet, null)->setImportant(true);
-        $this->enregistrer($message, null !== $adresse, $adresse);
+        $this->enregistrer($message, null !== $adresse, $adresse, forcer: true);
     }
 
     private function creerMessage(User $destinataire, string $msg, ?string $sujet, ?User $auteur): Message
@@ -76,19 +77,24 @@ final class MailService
         return $message;
     }
 
-    private function enregistrer(Message $message, bool $notify, ?string $adresse = null): void
+    private function enregistrer(Message $message, bool $notify, ?string $adresse = null, bool $forcer = false): void
     {
         $this->entityManager->persist($message);
         $this->entityManager->flush();
 
         if ($notify) {
-            $this->notify($message, $adresse);
+            $this->notify($message, $adresse, $forcer);
         }
     }
 
-    public function notify(Message $message, ?string $adresse = null): void
+    /** Sans $forcer, rien ne part si le destinataire a coupé les notifications par e-mail. */
+    public function notify(Message $message, ?string $adresse = null, bool $forcer = false): void
     {
         $destinataire = $message->getUserRelatedByDestinataire();
+        if (!$forcer && false === $destinataire?->isNotificationEmail()) {
+            return;
+        }
+
         if (!($email = $adresse ?? $destinataire?->getAdresseDeContact())) {
             return; // unable to send
         }
@@ -98,6 +104,10 @@ final class MailService
             'auteur' => $message->getAuteurLabel(),
             'repondable' => !$message->isSystem(),
             'uiBeta' => $destinataire?->isUiBeta() ?? true,
+            // Envoi forcé : pas de lien, la préférence ne s'y applique pas.
+            'lienPreferences' => $forcer
+                ? null
+                : $this->router->generate('user.notifications', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
         // Le gabarit impose un sujet générique : on le remplace par le titre du message (ou l'expéditeur à défaut).
         $notification->subject($message->getTitle() ?: 'Nouveau message de ' . ($message->getUserRelatedByAuteur()?->getDisplayName() ?? Message::SYSTEM_AUTEUR_LABEL));

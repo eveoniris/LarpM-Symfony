@@ -268,6 +268,10 @@ abstract class BaseUser
     #[Column(name: 'restrictions_saisies_le', type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?DateTime $restrictionsSaisiesLe = null;
 
+    /** Préférence « Notifications par e-mail » ; les envois importants l'ignorent. */
+    #[Column(name: 'notification_email', type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $notificationEmail = true;
+
     public function __construct()
     {
         $this->backgrounds = new ArrayCollection();
@@ -726,6 +730,18 @@ abstract class BaseUser
     }
 
     /** Nouveau thème, actif pour tous sauf retour explicite à l'ancien. */
+    public function isNotificationEmail(): bool
+    {
+        return $this->notificationEmail;
+    }
+
+    public function setNotificationEmail(bool $notificationEmail): static
+    {
+        $this->notificationEmail = $notificationEmail;
+
+        return $this;
+    }
+
     public function isUiBeta(): bool
     {
         return !\in_array('ancien', $this->uiTokens($this->uiTheme), strict: true);

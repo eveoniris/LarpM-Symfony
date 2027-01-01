@@ -21,6 +21,7 @@ use App\Form\User\UserNewPasswordType;
 use App\Form\User\UserNewType;
 use App\Form\User\UserPersonnageDefaultType;
 use App\Form\UserRegisterType;
+use App\Form\UserNotificationType;
 use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
 use App\Repository\InterJeuRepository;
@@ -1331,6 +1332,27 @@ class UserController extends AbstractController
             'form' => $form,
             'gnQuiFige' => $gnQuiFige,
         ]);
+    }
+
+    /**
+     * Préférences de notification : l'utilisateur ne règle que son propre compte.
+     */
+    #[Route('/user/notifications', name: 'user.notifications', methods: ['GET', 'POST'])]
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function notificationsAction(Request $request): RedirectResponse|Response
+    {
+        $form = $this->createForm(UserNotificationType::class, $this->getUserOrDeny());
+        $form->add('save', SubmitType::class, ['label' => 'Sauvegarder']);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->flush();
+            $this->addFlash('success', 'Vos préférences ont été enregistrées.');
+
+            return $this->redirectToRoute('user.notifications', [], 303);
+        }
+
+        return $this->render('user/notifications.twig', ['form' => $form]);
     }
 
     /**
