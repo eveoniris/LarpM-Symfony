@@ -119,15 +119,35 @@ window.CarteGeometrie = (function () {
         return limites;
     }
 
-    // constructions dessinées dans la roue d'un fief
+    // place de chaque construction dans la roue : gauche ou droite, haut ou bas, la merveille au centre
+    var QUARTIERS = {
+        comptoir: [-1, -1], muraille: [1, -1], forteresse: [1, -1], port: [-1, 1], bastion: [1, 1], merveille: [0, 0]
+    };
+
+    // constructions dessinées dans la roue d'un fief, une fois chacune avec leur nombre
     function roue(constructions) {
         // une forteresse suppose des murailles et occupe le même quartier : elle seule est dessinée
         var forteresse = constructions.some(function (construction) {
             return construction.icone === 'forteresse';
         });
-        return constructions.filter(function (construction) {
-            return construction.roue && !(forteresse && construction.icone === 'muraille');
+        // une merveille nommée est souvent saisie aussi comme construction « Merveille » : elle ne compte qu'une fois
+        var nommee = constructions.some(function (construction) {
+            return construction.nommee;
         });
+        var parIcone = {};
+        return constructions.filter(function (construction) {
+            return construction.roue && !(forteresse && construction.icone === 'muraille')
+                && !(nommee && construction.icone === 'merveille' && !construction.nommee);
+        }).reduce(function (quartiers, construction) {
+            var quartier = parIcone[construction.icone];
+            if (quartier) {
+                quartier.nombre++;
+                return quartiers;
+            }
+            quartier = {icone: construction.icone, image: construction.image, place: QUARTIERS[construction.icone], nombre: 1};
+            parIcone[construction.icone] = quartier;
+            return quartiers.concat(quartier);
+        }, []);
     }
 
     // point d'un fleuve le plus proche d'un autre point, ou son milieu

@@ -61,7 +61,7 @@ class CarteController extends AbstractController
         }
 
         foreach ($territoireRepository->findMerveillesCarte() as $ligne) {
-            $territoires[$ligne['id']]['constructions'][] = $this->decrireConstruction($ligne['nom'], IconeConstruction::MERVEILLE);
+            $territoires[$ligne['id']]['constructions'][] = $this->decrireConstruction($ligne['nom'], IconeConstruction::MERVEILLE, true);
         }
 
         // Objet JSON indexé par id de territoire, même vide
@@ -256,14 +256,15 @@ class CarteController extends AbstractController
         return is_file($this->getParameter('kernel.project_dir') . '/public/img/magna-carta/' . $chemin) ? $chemin : null;
     }
 
-    /** @return array{label: string, icone: ?string, image: ?string, roue: bool} */
-    private function decrireConstruction(?string $label, ?IconeConstruction $icone): array
+    /** @return array{label: string, icone: ?string, image: ?string, roue: bool, nommee: bool} */
+    private function decrireConstruction(?string $label, ?IconeConstruction $icone, bool $nommee = false): array
     {
         return [
             'label' => (string) $label,
             'icone' => $icone?->value,
             'image' => $icone?->getImage(),
             'roue' => $icone?->estDansLaRoue() ?? false,
+            'nommee' => $nommee,
         ];
     }
 

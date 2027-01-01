@@ -10,6 +10,8 @@ window.MagnaCarta = (function () {
     // 16384 x 11140 pixels au zoom 6, soit 64 pixels par unité (public/img/map_clean/tilemapresource.xml)
     var LIMITES_FOND = [[-11140 / 64, 0], [0, 256]];
     var TAILLES = {2: 12, 3: 20, 4: 34, 5: 56};
+    // Jusqu'à ce zoom, la roue est trop petite pour être lue : les constructions sont résumées
+    var ZOOM_RESUME = 2;
 
     var carto, map, images, jeton, jetonNavires, opus;
     var donnees = {};
@@ -73,6 +75,28 @@ window.MagnaCarta = (function () {
         return latLng(CarteGeometrie.centre(layer.toGeoJSON().geometry));
     }
 
+    function dessinerRoue(roue) {
+        return '<div class="mc-roue">' + roue.map(function (quartier) {
+            return '<img src="' + images + quartier.image + '" alt="">';
+        }).join('') + roue.map(function (quartier) {
+            if (quartier.nombre < 2) return '';
+            // sous la roue pour la merveille, qui est au centre
+            var x = 50 + quartier.place[0] * 45, y = 50 + (quartier.place[1] || 1) * 45;
+            return '<em style="left: ' + x + '%; top: ' + y + '%">×' + quartier.nombre + '</em>';
+        }).join('') + '</div>';
+    }
+
+    // Carte dézoomée : le nombre de constructions, ou le quartier agrandi s'il n'y en a qu'une
+    function resumerRoue(roue) {
+        var total = roue.reduce(function (somme, quartier) {
+            return somme + quartier.nombre;
+        }, 0);
+        if (total > 1) return '<div class="mc-resume"><b>' + total + '</b></div>';
+        var place = roue[0].place, echelle = place[0] ? 2 : 3;
+        return '<div class="mc-resume"><img src="' + images + roue[0].image + '" alt="" style="width: ' + echelle * 100 + '%; left: '
+            + (place[0] < 0 ? 0 : -100) + '%; top: ' + (place[1] < 0 ? 0 : -100) + '%"></div>';
+    }
+
     function dessinerFiefs() {
         calqueFiefs.clearLayers();
         carto.fiefsGeom.eachLayer(function (layer) {
@@ -83,11 +107,7 @@ window.MagnaCarta = (function () {
                 return ressource.image ? '<img class="mc-ressource" src="' + images + ressource.image + '" alt="">' : '';
             }).join('');
             var roue = CarteGeometrie.roue(fief.constructions || []);
-            if (roue.length) {
-                html += '<div class="mc-roue">' + roue.map(function (construction) {
-                    return '<img src="' + images + construction.image + '" alt="">';
-                }).join('') + '</div>';
-            }
+            if (roue.length) html += dessinerRoue(roue) + resumerRoue(roue);
             if (!html) return;
 
             L.marker(centre(layer), {
@@ -858,6 +878,7 @@ window.MagnaCarta = (function () {
 
     function ajusterTaille() {
         map.getContainer().style.setProperty('--mc-taille', (TAILLES[map.getZoom()] || 20) + 'px');
+        map.getContainer().classList.toggle('mc-loin', map.getZoom() <= ZOOM_RESUME);
     }
 
     return {

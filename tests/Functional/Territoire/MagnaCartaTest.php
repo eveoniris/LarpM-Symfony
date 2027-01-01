@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Territoire;
 use App\Entity\CarteSymbole;
 use App\Entity\Construction;
 use App\Entity\Fleuve;
+use App\Entity\Merveille;
 use App\Entity\Rarete;
 use App\Entity\Ressource;
 use App\Entity\Territoire;
@@ -131,7 +132,7 @@ class MagnaCartaTest extends WebTestCase
         static::assertCount(0, $crawler->filter('#mode-edition, #carte-panneau, a[href="/magna-carta"]'));
     }
 
-    public function testUneConstructionAvecIconeFigureSurSonFief(): void
+    public function testConstructionsEtMerveillesFigurentSurLeurFief(): void
     {
         $construction = (new Construction())
             ->setLabel('Port de pêche')
@@ -139,13 +140,26 @@ class MagnaCartaTest extends WebTestCase
             ->setIcone(IconeConstruction::PORT);
         $this->em()->persist($construction);
         $id = TerritoireFactory::createOne()->getId();
-        $this->em()->find(Territoire::class, $id)?->addConstruction($construction);
+        $fief = $this->em()->find(Territoire::class, $id);
+        $fief?->addConstruction($construction);
+        $this->em()->persist(
+            (new Merveille())
+                ->setNom('Grand phare')
+                ->setStatut('active')
+                ->setTerritoire($fief),
+        );
         $this->em()->flush();
 
         $this->connecter('ROLE_ADMIN');
         $this->client->request('GET', '/world/magna-carta/territoires');
 
-        static::assertSame([['label' => 'Port de pêche', 'icone' => 'port', 'image' => 'quartiers/port.png', 'roue' => true]], $this->reponse()[$id]['constructions']);
+        static::assertSame(
+            [
+                ['label' => 'Port de pêche', 'icone' => 'port', 'image' => 'quartiers/port.png', 'roue' => true, 'nommee' => false],
+                ['label' => 'Grand phare', 'icone' => 'merveille', 'image' => 'quartiers/merveille.png', 'roue' => true, 'nommee' => true],
+            ],
+            $this->reponse()[$id]['constructions'],
+        );
     }
 
     public function testLaRessourceDessineeVientDesImportations(): void
