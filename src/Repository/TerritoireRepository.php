@@ -254,6 +254,16 @@ class TerritoireRepository extends BaseRepository
     }
 
     /**
+     * Positions choisies à la main pour les icônes, pour le calque Magna Carta.
+     *
+     * @return list<array{id: int, carte_position: array{float, float}}>
+     */
+    public function findPositionsCarte(): array
+    {
+        return array_values($this->getEntityManager()->createQuery('SELECT t.id, t.carte_position FROM App\Entity\Territoire t WHERE t.carte_position IS NOT NULL')->getArrayResult());
+    }
+
+    /**
      * Constructions, pour le calque Magna Carta.
      *
      * @return list<array{id: int, label: ?string, icone: ?IconeConstruction}>

@@ -96,6 +96,14 @@ abstract class BaseTerritoire
     #[Column(type: Types::TEXT, nullable: true)]
     protected ?string $geojson = null;
 
+    /**
+     * Point [x, y] où dessiner les icônes du fief sur la Magna Carta. Null : calculé d'après le tracé.
+     *
+     * @var array{float, float}|null
+     */
+    #[Column(type: Types::JSON, nullable: true)]
+    protected ?array $carte_position = null;
+
     #[Column(type: Types::STRING, length: 7, nullable: true)]
     #[Assert\Length(max: 7)]
     protected ?string $color = null;
@@ -657,6 +665,20 @@ abstract class BaseTerritoire
     public function setGeojson(?string $geojson): static
     {
         $this->geojson = $geojson;
+
+        return $this;
+    }
+
+    /** @return array{float, float}|null */
+    public function getCartePosition(): ?array
+    {
+        return $this->carte_position;
+    }
+
+    /** @param array{float, float}|null $position */
+    public function setCartePosition(?array $position): static
+    {
+        $this->carte_position = $position;
 
         return $this;
     }
