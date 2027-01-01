@@ -114,7 +114,7 @@ final readonly class StockRechercheService
      *
      * @param array<string, mixed> $filtres q, localisation, rangement, tag, nature, etat, statut, proprietaire, empruntable
      *
-     * @return array{lignes: list<array{objet: StockObjet, empruntee: int, disponible: int, statutAffiche: string}>, total: int, page: int, pages: int}
+     * @return array{lignes: list<array{objet: StockObjet, empruntee: int, disponible: int, demandee: int, statutAffiche: string}>, total: int, page: int, pages: int}
      */
     public function rechercherObjets(array $filtres, int $page): array
     {
@@ -133,7 +133,9 @@ final readonly class StockRechercheService
             ->getQuery()
             ->getResult();
 
-        $empruntees = $this->objetRepository->getQuantitesEmpruntees(array_map(static fn (StockObjet $o): int => (int) $o->getId(), $objets));
+        $ids = array_map(static fn (StockObjet $o): int => (int) $o->getId(), $objets);
+        $empruntees = $this->objetRepository->getQuantitesEmpruntees($ids);
+        $demandees = $this->objetRepository->getQuantitesDemandees($ids);
 
         $lignes = [];
         foreach ($objets as $objet) {
@@ -144,6 +146,7 @@ final readonly class StockRechercheService
                 'objet' => $objet,
                 'empruntee' => $empruntee,
                 'disponible' => 'Hors stock' === $objet->getStatut() ? 0 : max(0, $nombre - $empruntee),
+                'demandee' => $demandees[(int) $objet->getId()] ?? 0,
                 'statutAffiche' => self::statutAffiche($objet->getStatut(), $nombre, $empruntee),
             ];
         }
@@ -152,9 +155,9 @@ final readonly class StockRechercheService
     }
 
     /**
-     * Quantités d'un objet : empruntée, disponible, statut affiché.
+     * Quantités d'un objet : empruntée, disponible, demandée (en attente de la logistique), statut affiché.
      *
-     * @return array{empruntee: int, disponible: int, statutAffiche: string}
+     * @return array{empruntee: int, disponible: int, demandee: int, statutAffiche: string}
      */
     public function quantitesObjet(StockObjet $objet): array
     {
@@ -164,6 +167,7 @@ final readonly class StockRechercheService
         return [
             'empruntee' => $empruntee,
             'disponible' => 'Hors stock' === $objet->getStatut() ? 0 : max(0, $nombre - $empruntee),
+            'demandee' => $this->objetRepository->getQuantitesDemandees([(int) $objet->getId()])[(int) $objet->getId()] ?? 0,
             'statutAffiche' => self::statutAffiche($objet->getStatut(), $nombre, $empruntee),
         ];
     }

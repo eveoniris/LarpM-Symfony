@@ -218,7 +218,34 @@ class AnonymisationService
         return [
             $this->ligne(DonneesBloc::COORDONNEES->value, self::SUPPRIME, 'Email de contact, Discord (liaison retirée), trombine et thème', ''),
             $this->ligne('discord_roles', self::EN_ATTENTE, 'Rôles Discord déjà attribués', 'Retrait des rôles par la synchronisation du bot (app discord:sync --apply)'),
+            ...$this->empruntsMateriel($userId),
         ];
+    }
+
+    /**
+     * Les coordonnées laissées pour emprunter du matériel servent en cas de litige : EmpruntsStockService les efface ensuite.
+     *
+     * @return list<array{bloc: string, statut: string, detail: string, raison: string}>
+     */
+    private function empruntsMateriel(int $userId): array
+    {
+        $n =
+            (int) $this->connection->fetchOne('SELECT (SELECT COUNT(*) FROM stock_emprunt WHERE emprunteur_id = :user) + (SELECT COUNT(*) FROM stock_panier WHERE emprunteur_id = :user AND emprunt_id IS NULL AND nom_emprunteur IS NOT NULL)', [
+                'user' => $userId,
+            ]);
+
+        return (
+            0 === $n
+                ? []
+                : [
+                    $this->ligne(
+                        'emprunts_materiel',
+                        self::CONSERVE,
+                        sprintf('Coordonnées de %d emprunt(s) de matériel', $n),
+                        sprintf('Effacées automatiquement %d mois après votre dernière activité, une fois le matériel rendu et tout litige clos', EmpruntsStockService::MOIS),
+                    ),
+                ]
+        );
     }
 
     /**

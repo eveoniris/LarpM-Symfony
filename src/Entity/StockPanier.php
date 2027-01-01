@@ -49,6 +49,11 @@ class StockPanier
     #[ORM\Column(length: 150, nullable: true)]
     private ?string $nomEmprunteur = null;
 
+    /** Compte de la personne qui emprunte, si son nom est celui d'un compte : sert à savoir quand effacer ses coordonnées. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $emprunteur = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $adresse = null;
 
@@ -105,6 +110,33 @@ class StockPanier
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEmprunteur(): ?User
+    {
+        return $this->emprunteur;
+    }
+
+    public function setEmprunteur(?User $emprunteur): static
+    {
+        $this->emprunteur = $emprunteur;
+
+        return $this;
+    }
+
+    /**
+     * Trace gardée dans log_action si la demande est supprimée : jamais les coordonnées de l'emprunteur.
+     *
+     * @return array<string, mixed>
+     */
+    public function toLog(): array
+    {
+        $objets = [];
+        foreach ($this->lignes as $ligne) {
+            $objets[(string) $ligne->getObjet()?->getNumero()] = $ligne->getQuantite();
+        }
+
+        return ['numero' => $this->numeroDemande, 'statut' => $this->statut, 'date_demande' => $this->dateDemande, 'date_traitement' => $this->dateTraitement, 'objets' => $objets];
     }
 
     public function getUtilisateur(): ?User

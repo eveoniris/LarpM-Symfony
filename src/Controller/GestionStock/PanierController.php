@@ -9,7 +9,7 @@ use App\Entity\StockPanier;
 use App\Entity\StockPanierObjet;
 use App\Repository\StockPanierRepository;
 use App\Service\StockPanierService;
-use App\Twig\StockExtension;
+use App\Service\StockPersonneService;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -33,6 +33,7 @@ class PanierController extends GestionStockController
     public function __construct(
         private readonly StockPanierService $panierService,
         private readonly StockPanierRepository $paniers,
+        private readonly StockPersonneService $personnes,
     ) {
     }
 
@@ -52,6 +53,7 @@ class PanierController extends GestionStockController
         return $this->afficher('panier/voir.twig', [
             'panier' => $panier,
             'disponibles' => $disponibles,
+            'demandees' => null === $panier ? [] : $this->panierService->demandeesParAutres($panier),
             'demandes' => array_map(fn (StockPanier $d): array => ['demande' => $d, 'statut' => $this->panierService->statutAffiche($d)], $this->paniers->demandesDe($utilisateur)),
         ]);
     }
@@ -128,7 +130,8 @@ class PanierController extends GestionStockController
             return $this->redirectToRoute('gestion_stock.panier.voir', [], 303);
         }
 
-        $form = $this->formulaire($panier, StockExtension::libelleUtilisateur($utilisateur), (string) $utilisateur->getEmail());
+        $coordonnees = $this->personnes->coordonnees($utilisateur);
+        $form = $this->formulaire($panier, $coordonnees);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -158,7 +161,7 @@ class PanierController extends GestionStockController
             }
         }
 
-        return $this->afficher('panier/valider.twig', ['panier' => $panier, 'form' => $form->createView()]);
+        return $this->afficher('panier/valider.twig', ['panier' => $panier, 'form' => $form->createView(), 'coordonnees' => $coordonnees]);
     }
 
     #[Route('/demandes/{id<\d+>}', name: 'gestion_stock.panier.demande', methods: ['GET'])]
@@ -185,12 +188,15 @@ class PanierController extends GestionStockController
         return $this->redirectToRoute('gestion_stock.panier.demande', ['id' => $id], 303);
     }
 
-    private function formulaire(StockPanier $panier, string $nom, string $email): FormInterface
+    /**
+     * @param array{nom: string, telephone: string|null, email: string|null} $coordonnees celles du compte connecté, proposées par défaut
+     */
+    private function formulaire(StockPanier $panier, array $coordonnees): FormInterface
     {
         $donnees = [
-            'nomEmprunteur' => $panier->getNomEmprunteur() ?? $nom,
-            'email' => $panier->getEmail() ?? $email,
-            'telephone' => $panier->getTelephone(),
+            'nomEmprunteur' => $panier->getNomEmprunteur() ?? $coordonnees['nom'],
+            'email' => $panier->getEmail() ?? $coordonnees['email'],
+            'telephone' => $panier->getTelephone() ?? $coordonnees['telephone'],
             'adresse' => $panier->getAdresse(),
             'pieceIdentite' => $panier->getPieceIdentite(),
             'dateRetourPrevue' => $panier->getDateRetourPrevue(),
@@ -220,7 +226,7 @@ class PanierController extends GestionStockController
 
         $b = $this
             ->createFormBuilder($donnees)
-            ->add('nomEmprunteur', TextType::class, ['label' => 'Nom et prénom de l’emprunteur', 'required' => true])
+            ->add('nomEmprunteur', TextType::class, ['label' => 'Prénom et nom de l’emprunteur', 'attr' => StockPersonneService::CHAMP, 'help' => StockPersonneService::AIDE])
             ->add('telephone', TextType::class, ['label' => 'Téléphone', 'required' => true])
             ->add('email', TextType::class, ['label' => 'Adresse e-mail (pour les relances)', 'required' => false])
             ->add('adresse', TextareaType::class, ['label' => 'Adresse postale', 'required' => false, 'attr' => ['rows' => 2]])

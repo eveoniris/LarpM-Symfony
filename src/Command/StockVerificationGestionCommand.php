@@ -516,7 +516,7 @@ final class StockVerificationGestionCommand extends Command
                 'Personne inscrite reconnue : compte retenu, nom libre effacé (base)',
             );
             $this->refuser($io, fn () => $this->dossiers->changerResponsableSortie($emprunt1, '   '), 'prénom', 'Responsable de sortie vide refusé');
-            $this->verifier($io, [] !== $this->personnes->suggestions(), 'Les personnes inscrites sont proposées à la saisie');
+            $this->verifier($io, [] !== $this->personnes->rechercher($libelleInscrit), 'Les personnes inscrites sont proposées à la saisie');
             $this->verifier($io, StockPanier::STATUT_ACCEPTE === $this->panier->statutAffiche($demande1), 'Statut affiché « Accepté » tant que les objets ne sont pas rendus');
         }
         $this->refuser($io, fn () => $this->panier->accepter($demande1, $utilisateur, '0'), 'Demandé', 'Une demande déjà acceptée ne peut plus être acceptée');

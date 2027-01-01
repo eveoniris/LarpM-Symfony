@@ -42,7 +42,13 @@ class DossierDemandeController extends GestionStockController
             }
         }
 
-        return $this->afficher('panier/demande.twig', ['panier' => $panier, 'logistique' => true, 'modes' => StockEmprunt::MODES_PAIEMENT, 'disponibles' => $disponibles]);
+        return $this->afficher('panier/demande.twig', [
+            'panier' => $panier,
+            'logistique' => true,
+            'modes' => StockEmprunt::MODES_PAIEMENT,
+            'disponibles' => $disponibles,
+            'demandees' => $this->panierService->demandeesParAutres($panier),
+        ]);
     }
 
     #[Route('/{id<\d+>}/accepter', name: 'gestion_stock.emprunt.demande.accepter', methods: ['POST'])]

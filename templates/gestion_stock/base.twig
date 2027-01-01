@@ -103,6 +103,11 @@
 .gs .gs-retour-caution{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
 .gs .gs-retour-large{grid-column:span 2}
 @media (max-width:700px){.gs .gs-retour-caution{grid-template-columns:minmax(0,1fr)}.gs .gs-retour-large{grid-column:auto}.gs .gs-retour-quantites{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gs .gs-personnes{list-style:none;margin:2px 0 8px;padding:4px;max-height:240px;overflow-y:auto;border:1px solid rgba(128,128,128,.6);border-radius:8px;background:var(--lm-surface,#222);color:var(--lm-ink,#eee)}
+.gs .gs-personnes[hidden]{display:none}
+.gs .gs-personnes li{margin:0;padding:8px 10px;border-radius:6px;cursor:pointer}
+.gs .gs-personnes li:hover,.gs .gs-personnes li[aria-selected=true]{background:rgba(128,128,128,.35)}
+.gs .gs-demandee{white-space:nowrap}
 .gs .gs-panier-ajout{display:inline-flex;gap:6px;align-items:center;margin:0}
 .gs .gs-panier-ajout input[type=number]{width:4.5rem!important;max-width:4.5rem;padding:2px 6px}
 .gs .is-active{outline:2px solid #d98a3d}

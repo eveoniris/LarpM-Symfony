@@ -28,6 +28,7 @@ final readonly class StockDossierService
     /** Plus grand montant que la base peut enregistrer. */
     private const float MONTANT_MAX = 99_999_999.99;
 
+    public const string SORTIE_FIGEE = 'Ce dossier est clôturé : son responsable de sortie ne se modifie plus.';
     public const STATUTS_MODIFIABLES = ['En cours', 'En retard', 'Litige', 'Clôturé'];
 
     public function __construct(
@@ -389,7 +390,10 @@ final readonly class StockDossierService
         $trouve = $this->personnes->reconnaitre($nom);
 
         $this->transaction(function (EntityManagerInterface $em) use ($emprunt, $nom, $trouve): void {
-            $em->lock($emprunt, LockMode::PESSIMISTIC_WRITE);
+            $em->refresh($emprunt, LockMode::PESSIMISTIC_WRITE);
+            if ('Clôturé' === $emprunt->getStatutDossier()) {
+                throw new \LogicException(self::SORTIE_FIGEE);
+            }
             if (null !== $trouve) {
                 $emprunt->setResponsablePretSortie($trouve);
                 $emprunt->setResponsableSortieNom(null);

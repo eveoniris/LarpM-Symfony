@@ -1,0 +1,2 @@
+{# Quantité disponible, et ce qui est déjà demandé sans être accepté (une demande ne réserve rien). Variables : disponible, demandee #}
+{{ disponible }}{% if demandee > 0 %} <small class="gs-demandee">({{ demandee <= disponible ? 'dont ' }}{{ demandee }} demandée{{ demandee > 1 ? 's' }})</small>{% endif %}

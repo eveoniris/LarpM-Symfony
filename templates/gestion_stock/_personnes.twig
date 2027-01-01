@@ -1,0 +1,60 @@
+{# Champs [data-personnes] : propose les utilisateurs dont le prénom, le nom ou le pseudo commence par le texte saisi. La saisie reste libre. #}
+<script>
+document.querySelectorAll('[data-personnes]').forEach(champ => {
+    const liste = document.createElement('ul');
+    let attente, demande = 0, actif = -1;
+    liste.className = 'gs-personnes';
+    liste.id = champ.id + '_propositions';
+    liste.hidden = true;
+    liste.setAttribute('role', 'listbox');
+    liste.setAttribute('aria-label', 'Utilisateurs proposés');
+    champ.after(liste);
+    Object.entries({role: 'combobox', 'aria-autocomplete': 'list', 'aria-controls': liste.id, 'aria-expanded': 'false'}).forEach(([n, v]) => champ.setAttribute(n, v));
+
+    const fermer = () => { liste.hidden = true; actif = -1; champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant'); };
+    const choisir = nom => { champ.value = nom; demande++; fermer(); champ.dispatchEvent(new Event('change', {bubbles: true})); };
+    const montrer = noms => {
+        liste.replaceChildren(...noms.map((nom, i) => {
+            const option = document.createElement('li');
+            option.id = liste.id + i;
+            option.textContent = nom;
+            option.setAttribute('role', 'option');
+            // mousedown : avant que le champ perde le curseur.
+            option.addEventListener('mousedown', e => { e.preventDefault(); choisir(nom); });
+            return option;
+        }));
+        fermer();
+        if (noms.length && document.activeElement === champ) { liste.hidden = false; champ.setAttribute('aria-expanded', 'true'); }
+    };
+
+    champ.addEventListener('input', () => {
+        clearTimeout(attente);
+        const texte = champ.value.trim(), numero = ++demande;
+        if (texte.length < {{ constant('App\\Service\\StockPersonneService::RECHERCHE_MIN') }}) { fermer(); return; }
+        attente = setTimeout(() => {
+            fetch({{ path('gestion_stock.personnes')|json_encode|raw }} + '?q=' + encodeURIComponent(texte), {headers: {Accept: 'application/json'}})
+                .then(r => r.ok ? r.json() : [])
+                .then(noms => { if (numero === demande) montrer(noms); })
+                .catch(fermer);
+        }, 200);
+    });
+    champ.addEventListener('keydown', e => {
+        if (liste.hidden) return;
+        const options = Array.from(liste.children);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            actif = (actif + (e.key === 'ArrowDown' ? 1 : actif < 0 ? 0 : -1) + options.length) % options.length;
+            options.forEach((o, i) => o.setAttribute('aria-selected', i === actif));
+            options[actif].scrollIntoView({block: 'nearest'});
+            champ.setAttribute('aria-activedescendant', options[actif].id);
+        } else if (e.key === 'Enter' && actif >= 0) {
+            e.preventDefault();
+            choisir(options[actif].textContent);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            fermer();
+        }
+    });
+    champ.addEventListener('blur', fermer);
+});
+</script>

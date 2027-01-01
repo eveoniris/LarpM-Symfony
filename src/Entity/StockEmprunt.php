@@ -28,6 +28,11 @@ class StockEmprunt
     #[ORM\Column(length: 150, nullable: false)]
     private ?string $nomEmprunteur = null;
 
+    /** Compte de la personne qui emprunte, si son nom est celui d'un compte : sert à savoir quand effacer ses coordonnées. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $emprunteur = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $adresse = null;
 
@@ -54,6 +59,10 @@ class StockEmprunt
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dateRetourEffective = null;
+
+    /** Départ du délai d'effacement des coordonnées (après la fin d'un éventuel litige). */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateCloture = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: false)]
     private string $montantCaution = '0.00';
@@ -102,6 +111,38 @@ class StockEmprunt
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEmprunteur(): ?User
+    {
+        return $this->emprunteur;
+    }
+
+    public function setEmprunteur(?User $emprunteur): static
+    {
+        $this->emprunteur = $emprunteur;
+
+        return $this;
+    }
+
+    public function getDateCloture(): ?\DateTimeImmutable
+    {
+        return $this->dateCloture;
+    }
+
+    /**
+     * Trace gardée dans log_action si le dossier est supprimé : jamais les coordonnées de l'emprunteur.
+     *
+     * @return array<string, mixed>
+     */
+    public function toLog(): array
+    {
+        $objets = [];
+        foreach ($this->stockEmpruntObjets as $ligne) {
+            $objets[(string) $ligne->getObjet()?->getNumero()] = $ligne->getQuantiteEmpruntee();
+        }
+
+        return ['numero' => $this->numeroDossier, 'statut' => $this->statutDossier, 'date_emprunt' => $this->dateEmprunt, 'date_cloture' => $this->dateCloture, 'objets' => $objets];
     }
 
     public function getNumeroDossier(): ?string
@@ -392,6 +433,7 @@ class StockEmprunt
             if (!$this->isEntierementRestitue()) {
                 throw new \InvalidArgumentException('Impossible de clôturer le dossier : du matériel reste à restituer.');
             }
+            $this->dateCloture ??= new \DateTimeImmutable('today');
         }
 
         $this->statutDossier = $statutDossier;

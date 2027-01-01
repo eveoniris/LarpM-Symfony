@@ -54,7 +54,6 @@ class ObjetController extends GestionStockController
         private readonly StockTransfertService $transferts,
         private readonly StockPhotoService $photos,
         private readonly StockFactureService $factures,
-        private readonly StockPersonneService $personnes,
         private readonly StockTagRepository $etiquettes,
     ) {
     }
@@ -158,7 +157,6 @@ class ObjetController extends GestionStockController
             'numeroAuto' => true,
             'rangements' => true,
             'sections' => self::SECTIONS,
-            'datalist' => ['id' => 'gs-personnes', 'valeurs' => $this->personnes->suggestions()],
         ]);
     }
 
@@ -260,7 +258,6 @@ class ObjetController extends GestionStockController
             'retour' => $this->generateUrl('gestion_stock.objet.fiche', ['id' => $id]),
             'aide' => 'Pour changer l’objet de place, utilisez « Transférer » : l’historique des mouvements est alors conservé.',
             'sections' => self::SECTIONS,
-            'datalist' => ['id' => 'gs-personnes', 'valeurs' => $this->personnes->suggestions()],
         ]);
     }
 
@@ -482,8 +479,8 @@ class ObjetController extends GestionStockController
             ->add('responsableAchat', TextType::class, [
                 'required' => false,
                 'label' => 'Responsable de l’achat ou de l’objet (prénom et nom)',
-                'help' => 'Saisie libre. Si le nom est celui d’un utilisateur du site, son compte est reconnu.',
-                'attr' => ['list' => 'gs-personnes', 'autocomplete' => 'off', 'maxlength' => 150],
+                'help' => StockPersonneService::AIDE,
+                'attr' => StockPersonneService::CHAMP,
                 'constraints' => [new Assert\Length(max: 150)],
             ])
             ->add('facture', FileType::class, [

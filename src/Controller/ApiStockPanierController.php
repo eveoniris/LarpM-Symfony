@@ -13,8 +13,8 @@ use App\Security\Voter\StockVoter;
 use App\Service\Api\DonneesJson;
 use App\Service\Api\StockApiPresentation;
 use App\Service\StockPanierService;
+use App\Service\StockPersonneService;
 use App\Service\StockRechercheService;
-use App\Twig\StockExtension;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -41,6 +41,7 @@ final class ApiStockPanierController extends AbstractApiStockController
         StockApiPresentation $presentation,
         private readonly StockPanierService $service,
         private readonly StockPanierRepository $paniers,
+        private readonly StockPersonneService $personnes,
     ) {
         parent::__construct($entityManager, $recherche, $presentation);
     }
@@ -127,7 +128,7 @@ final class ApiStockPanierController extends AbstractApiStockController
 
     #[OA\Post(
         summary: 'Envoyer le panier à la logistique',
-        description: 'STOCK_EMPRUNTER. Obligatoires : `telephone`, `date_retour_prevue`, et `raison` + `lieu`. Si les objets n’ont pas tous la même raison et le même lieu, mettre `meme_raison_et_lieu` à false et les donner dans `lignes` pour chaque ligne du panier. Sans `nom` ni `email`, ceux du compte sont repris.',
+        description: 'STOCK_EMPRUNTER. Obligatoires : `date_retour_prevue`, `telephone` (s’il manque dans le compte), et `raison` + `lieu`. Si les objets n’ont pas tous la même raison et le même lieu, mettre `meme_raison_et_lieu` à false et les donner dans `lignes` pour chaque ligne du panier. Sans `nom`, l’emprunteur est l’utilisateur connecté : le nom, le téléphone et l’e-mail de son compte sont repris.',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(example: [
             'telephone' => '0600000000',
             'date_retour_prevue' => '2027-05-10',
@@ -166,10 +167,13 @@ final class ApiStockPanierController extends AbstractApiStockController
                 $lignes[$id] = $this->raisonEtLieu($saisie, $listes, 'raison', 'lieu');
             }
 
+            // Les coordonnées du compte ne servent que s'il emprunte pour lui-même.
+            $compte = $this->personnes->coordonnees($utilisateur);
+            $pourSoi = null === $json->texte('nom');
             $demande = $this->service->demander($utilisateur, [
-                'nomEmprunteur' => $json->texte('nom') ?? StockExtension::libelleUtilisateur($utilisateur),
-                'telephone' => $json->texte('telephone'),
-                'email' => $json->texte('email') ?? $utilisateur->getEmail(),
+                'nomEmprunteur' => $json->texte('nom') ?? $compte['nom'],
+                'telephone' => $json->texte('telephone') ?? ($pourSoi ? $compte['telephone'] : null),
+                'email' => $json->texte('email') ?? ($pourSoi ? $compte['email'] : null),
                 'adresse' => $json->texte('adresse'),
                 'pieceIdentite' => $json->texte('piece_identite'),
                 'dateRetourPrevue' => $json->requis('date_retour_prevue', $json->date('date_retour_prevue')),

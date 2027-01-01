@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\StockObjet;
+use App\Entity\StockPanier;
+use App\Entity\StockPanierObjet;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
@@ -108,6 +110,28 @@ class StockObjetRepository extends ServiceEntityRepository
         }
 
         return $resultat;
+    }
+
+    /**
+     * Quantités demandées et pas encore traitées par la logistique. Information seulement : une demande ne réserve rien.
+     *
+     * @param int[] $objetIds
+     *
+     * @return array<int, int> id de l'objet => quantité (les objets sans demande sont absents)
+     */
+    public function getQuantitesDemandees(array $objetIds, ?StockPanier $sauf = null): array
+    {
+        $lignes = $this
+            ->getEntityManager()
+            ->createQuery(
+                'SELECT IDENTITY(l.objet) AS objet, SUM(l.quantite) AS total FROM '
+                . StockPanierObjet::class
+                . ' l JOIN l.panier p WHERE p.statut = :statut AND p.id <> :sauf AND l.objet IN (:objets) GROUP BY l.objet',
+            )
+            ->setParameters(['statut' => StockPanier::STATUT_DEMANDE, 'sauf' => $sauf?->getId() ?? 0, 'objets' => [0, ...$objetIds]])
+            ->getArrayResult();
+
+        return array_map(intval(...), array_column($lignes, 'total', 'objet'));
     }
 
     /**

@@ -34,6 +34,7 @@ final readonly class StockPanierService
         private StockPanierRepository $paniers,
         private StockObjetRepository $objets,
         private StockDossierService $dossiers,
+        private StockPersonneService $personnes,
     ) {
     }
 
@@ -52,6 +53,28 @@ final readonly class StockPanierService
     public function disponible(StockObjet $objet): int
     {
         return max(0, (int) $objet->getNombre() - $this->objets->getQuantiteEmpruntee((int) $objet->getId()));
+    }
+
+    /**
+     * Quantités déjà demandées par d'autres et pas encore traitées, pour chaque ligne d'un panier ou d'une demande.
+     *
+     * @return array<int, int> id de la ligne => quantité
+     */
+    public function demandeesParAutres(StockPanier $panier): array
+    {
+        $parObjet = $this->objets->getQuantitesDemandees(
+            $panier
+                ->getLignes()
+                ->map(static fn (StockPanierObjet $l): int => (int) $l->getObjet()?->getId())
+                ->getValues(),
+            $panier,
+        );
+        $quantites = [];
+        foreach ($panier->getLignes() as $ligne) {
+            $quantites[(int) $ligne->getId()] = $parObjet[(int) $ligne->getObjet()?->getId()] ?? 0;
+        }
+
+        return $quantites;
     }
 
     /**
@@ -141,13 +164,10 @@ final readonly class StockPanierService
             throw new \InvalidArgumentException('Votre panier est vide.');
         }
 
-        $nom = $this->texte($d['nomEmprunteur'] ?? null);
+        $emprunteur = $this->personnes->emprunteur($this->texte($d['nomEmprunteur'] ?? null), $utilisateur);
         $telephone = $this->texte($d['telephone'] ?? null);
-        if (null === $nom) {
+        if (null === $emprunteur) {
             throw new \InvalidArgumentException('Le nom de l’emprunteur est obligatoire.');
-        }
-        if (mb_strlen($nom) > 150) {
-            throw new \InvalidArgumentException('Le nom de l’emprunteur ne peut pas dépasser 150 caractères.');
         }
         if (null === $telephone) {
             throw new \InvalidArgumentException('Le numéro de téléphone est obligatoire.');
@@ -208,9 +228,10 @@ final readonly class StockPanierService
         // Instance du Royaume (territoire, groupe ou groupe transversal) : facultative, ajoutée devant la raison.
         $raisonComplete = $this->avecInstance($raison, $d);
 
-        return $this->transaction(function () use ($panier, $nom, $telephone, $email, $piece, $retour, $memes, $raisonComplete, $lieu, $d): StockPanier {
+        return $this->transaction(function () use ($panier, $emprunteur, $telephone, $email, $piece, $retour, $memes, $raisonComplete, $lieu, $d): StockPanier {
             $panier
-                ->setNomEmprunteur($nom)
+                ->setNomEmprunteur($emprunteur['nom'])
+                ->setEmprunteur($emprunteur['compte'])
                 ->setAdresse($this->texte($d['adresse'] ?? null))
                 ->setTelephone($telephone)
                 ->setEmail($email)
@@ -274,6 +295,7 @@ final readonly class StockPanierService
             $emprunt
                 ->setNumeroDossier((string) $panier->getNumeroDemande())
                 ->setNomEmprunteur((string) $panier->getNomEmprunteur())
+                ->setEmprunteur($panier->getEmprunteur())
                 ->setAdresse($panier->getAdresse())
                 ->setTelephone((string) $panier->getTelephone())
                 ->setEmail($panier->getEmail())
@@ -435,6 +457,7 @@ final readonly class StockPanierService
     /**
      * Menus déroulants « Royaume », « Groupe » et « Groupe transversal » de la raison de l'emprunt, lus dans
      * les données du jeu (lecture seule) : territoires (onglet Univers), groupes et groupes transversaux (onglet Scénario).
+     * Les groupes transversaux secrets n'y sont jamais, pour personne : le choix est ensuite lu par toute la logistique.
      *
      * @return array{royaume: list<string>, groupe: list<string>, transverse: list<string>}
      */
@@ -443,7 +466,7 @@ final readonly class StockPanierService
         $sources = [
             'royaume' => 'SELECT t.nom AS n FROM ' . \App\Entity\Territoire::class . ' t ORDER BY t.nom ASC',
             'groupe' => 'SELECT g.nom AS n FROM ' . \App\Entity\Groupe::class . ' g ORDER BY g.nom ASC',
-            'transverse' => 'SELECT s.label AS n FROM ' . \App\Entity\SecondaryGroup::class . ' s ORDER BY s.label ASC',
+            'transverse' => 'SELECT s.label AS n FROM ' . \App\Entity\SecondaryGroup::class . ' s WHERE s.secret = false OR s.secret IS NULL ORDER BY s.label ASC',
         ];
         $resultat = ['royaume' => [], 'groupe' => [], 'transverse' => []];
         foreach ($sources as $cle => $dql) {

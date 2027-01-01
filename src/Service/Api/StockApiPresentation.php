@@ -33,7 +33,7 @@ final readonly class StockApiPresentation
     }
 
     /**
-     * @param array{empruntee: int, disponible: int, statutAffiche: string}|null $quantites
+     * @param array{empruntee: int, disponible: int, demandee: int, statutAffiche: string}|null $quantites
      *
      * @return array<string, mixed>
      */
@@ -53,6 +53,7 @@ final readonly class StockApiPresentation
             'nombre' => $objet->getNombre(),
             'emprunte' => $quantites['empruntee'],
             'disponible' => $quantites['disponible'],
+            'demande' => $quantites['demandee'],
             'unite' => $objet->getUnite(),
             'empruntable' => true === $objet->isEmpruntable(),
         ];

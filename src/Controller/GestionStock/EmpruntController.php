@@ -66,7 +66,12 @@ class EmpruntController extends GestionStockController
         $builder = $this->createFormBuilder(['montantCaution' => '0.00']);
         $builder
             ->add('numeroDossier', TextType::class, ['label' => 'Numéro de dossier', 'constraints' => [new Assert\NotBlank()]])
-            ->add('nomEmprunteur', TextType::class, ['label' => 'Nom de l’emprunteur', 'constraints' => [new Assert\NotBlank()]]);
+            ->add('nomEmprunteur', TextType::class, [
+                'label' => 'Prénom et nom de l’emprunteur',
+                'attr' => StockPersonneService::CHAMP,
+                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 150)],
+                'help' => StockPersonneService::AIDE,
+            ]);
         $this->champsDossier($builder);
         $this->champsLignes($builder);
         $form = $builder->add('enregistrer', SubmitType::class, ['label' => 'Créer le dossier'])->getForm();
@@ -77,9 +82,11 @@ class EmpruntController extends GestionStockController
             $emprunt = null;
             $reussi = $this->executer(function () use ($d, &$emprunt): void {
                 $emprunt = (new StockEmprunt())->setDateEmprunt(new \DateTimeImmutable('today'));
+                $emprunteur = $this->personnes->emprunteur($d['nomEmprunteur'], null);
                 $emprunt
                     ->setNumeroDossier(trim((string) $d['numeroDossier']))
-                    ->setNomEmprunteur(trim((string) $d['nomEmprunteur']))
+                    ->setNomEmprunteur($emprunteur['nom'] ?? '')
+                    ->setEmprunteur($emprunteur['compte'] ?? null)
                     ->setAdresse($this->texte($d['adresse']))
                     ->setTelephone(trim((string) $d['telephone']))
                     ->setEmail($this->texte($d['email']))
@@ -182,14 +189,20 @@ class EmpruntController extends GestionStockController
     public function responsableSortie(Request $request, int $id): Response
     {
         $emprunt = $this->charger(StockEmprunt::class, $id);
+        if ('Clôturé' === $emprunt->getStatutDossier()) {
+            $this->addFlash('warning', StockDossierService::SORTIE_FIGEE);
+
+            return $this->redirectToRoute('gestion_stock.emprunt.fiche', ['id' => $id], 303);
+        }
+
         $actuel = $emprunt->getResponsableSortieNom() ?? StockExtension::libelleUtilisateur($emprunt->getResponsablePretSortie());
         $form = $this
             ->createFormBuilder(['responsable' => $actuel])
             ->add('responsable', TextType::class, [
                 'label' => 'Prénom et nom du responsable de sortie',
-                'attr' => ['list' => 'gs-responsables', 'autocomplete' => 'off', 'maxlength' => 150],
+                'attr' => StockPersonneService::CHAMP,
                 'constraints' => [new Assert\NotBlank(message: 'Indiquez le prénom et le nom du responsable de sortie.'), new Assert\Length(max: 150)],
-                'help' => 'Tapez librement un prénom et un nom. Si le nom correspond à une personne inscrite, elle est proposée pendant la saisie.',
+                'help' => StockPersonneService::AIDE,
             ])
             ->add('enregistrer', SubmitType::class, ['label' => 'Enregistrer le responsable de sortie'])
             ->getForm();
@@ -211,7 +224,6 @@ class EmpruntController extends GestionStockController
             'form' => $form->createView(),
             'retour' => $this->generateUrl('gestion_stock.emprunt.fiche', ['id' => $id]),
             'aide' => 'Un responsable de sortie doit être présent le jour du retrait des objets. Si une autre personne gère le retrait à votre place, indiquez son prénom et son nom.',
-            'datalist' => ['id' => 'gs-responsables', 'valeurs' => $this->personnes->suggestions()],
         ]);
     }
 
@@ -298,7 +310,7 @@ class EmpruntController extends GestionStockController
 
         $builder->add('responsable', TextType::class, [
             'label' => 'Responsable du retour (prénom et nom)',
-            'attr' => ['list' => 'gs-responsables', 'autocomplete' => 'off', 'maxlength' => 150],
+            'attr' => StockPersonneService::CHAMP,
             'constraints' => [new Assert\NotBlank(message: 'Indiquez le prénom et le nom du responsable du retour.'), new Assert\Length(max: 150)],
             'help' => 'Vous par défaut. Si une autre personne reçoit les objets, tapez son prénom et son nom.',
         ]);
@@ -354,7 +366,6 @@ class EmpruntController extends GestionStockController
             'lignes' => $lignes,
             'etats' => self::ETATS_RETOUR,
             'form' => $form->createView(),
-            'personnes' => $this->personnes->suggestions(),
         ]);
     }
 

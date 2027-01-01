@@ -10,7 +10,7 @@
 {{ form_end(form) }}
 {% if rangements is defined and rangements %}{% include 'gestion_stock/objet/_rangements.twig' %}{% endif %}
 {% if numeroAuto is defined and numeroAuto %}{% include 'gestion_stock/objet/_numero_auto.twig' %}{% endif %}
-{% if datalist is defined and datalist %}<datalist id="{{ datalist.id }}">{% for v in datalist.valeurs %}<option value="{{ v }}"></option>{% endfor %}</datalist>{% endif %}
+{% include 'gestion_stock/_personnes.twig' %}
 {% if supprimer is defined and supprimer %}
 {% if gs_beta %}
 <div class="lm-card"><div class="lm-card-body lm-formbar" style="border-top:0;padding-top:var(--lm-s4)">

@@ -24,6 +24,6 @@
 {{ form_row(form.enregistrer) }}
 </div></section>
 {{ form_end(form) }}
-<datalist id="gs-responsables">{% for v in personnes %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+{% include 'gestion_stock/_personnes.twig' %}
 <p><a class="lm-btn lm-btn--ghost" href="{{ path('gestion_stock.emprunt.fiche', {id: emprunt.id}) }}">&larr; Retour au dossier</a></p>
 {% endblock %}
