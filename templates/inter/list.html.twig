@@ -11,6 +11,12 @@
             <h5>Liste des inter-jeux <small>( {{ paginator|length }} )</small></h5>
         </div>
 
+        <p class="px-2 mb-2">
+            <a class="btn btn-secondary btn-sm" href="{{ path('inter.autorisation.list') }}">
+                <i class="fa fa-user-check" aria-hidden="true"></i> Autorisations de création de personnage
+            </a>
+        </p>
+
         {% set canAdd = {'title': 'Créer un inter-jeu', 'path': path('inter.add')} %}
         {% include '_partials/formListSearch.twig' with {
             'canAdd': canAdd,
@@ -53,18 +59,18 @@
                     <div class="btn-toolbar float-end" role="toolbar">
                         <div class="btn-group" role="group">
                             <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                               title="Voir le détail"
+                               title="Voir le détail" aria-label="Voir le détail"
                                href="{{ path('inter.detail', {'inter': interJeu.id}) }}">
                                 <i class="fa fa-eye"></i>
                             </a>
                             <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                               title="Modifier"
+                               title="Modifier" aria-label="Modifier"
                                href="{{ path('inter.update', {'inter': interJeu.id}) }}">
                                 <i class="fa fa-pencil"></i>
                             </a>
                             {% if interJeu.canGenereteChronologie %}
                                 <a class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                   title="Générer chronologie joueur"
+                                   title="Générer chronologie joueur" aria-label="Générer chronologie joueur"
                                    href="{{ path('inter.chronologie', {'inter': interJeu.id}) }}">
                                     <i class="fa fa-clock"></i>
                                 </a>

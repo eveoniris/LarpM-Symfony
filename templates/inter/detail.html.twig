@@ -19,6 +19,10 @@
                        title="Participants"
                        href="{{ path('inter.personnages', {'inter': interJeu.id}) }}">
                         <i class="fa fa-users"></i> Participants {{ interJeu.personnages|length }}
+                        {% set enAttente = interJeu.countByStatut(constant('App\\Enum\\InterJeuParticipantStatut::EN_ATTENTE')) %}
+                        {% if enAttente > 0 %}
+                            <span class="badge text-bg-info">{{ enAttente }} en attente</span>
+                        {% endif %}
                         {% if interJeu.countPropositions > 0 %}
                             <span class="badge text-bg-warning">{{ interJeu.countPropositions }} à valider</span>
                         {% endif %}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Entity;
 
+use PHPUnit\Framework\Attributes\Group;
 use App\Entity\Billet;
 use App\Entity\Gn;
 use App\Entity\Groupe;
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\Group as TestGroup;
 use PHPUnit\Framework\TestCase;
 
 #[TestGroup('unit')]
+#[Group('GRP-02')]
 class GroupePlacesTest extends TestCase
 {
     private function groupeAvecFiefs(int $nombreFiefs): Groupe

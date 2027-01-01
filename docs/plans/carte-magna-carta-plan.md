@@ -74,7 +74,7 @@ Les fiefs de la Magna Carta sont, a priori, les fiefs `Territoire` de `/world` (
 | Soutien (flèche blanche double, entre fiefs adjacents) | **non** | entité `Liaison` (type soutien, fief A, fief B, GN) |
 | Conquête / débarquement (flèche rouge) | **non** | `Liaison` (type conquête, attaquant, cible, GN) |
 | Raid (symbole au nom du groupe) | **non** | marqueur lié à un ordre |
-| Navire (pion au nom du groupe), jeton bataille navale | **non** | entité `Navire` (groupe, position = zone maritime, GN, phase) |
+| Navire (pion au nom du groupe) | oui, `navire` et `navire_opus` | jeton bataille navale et phases de jeu : non |
 
 Règle utile pour la validation automatique : un seul lien entre deux fiefs (soutien ou conquête, la conquête prévaut), un soutien
 seulement entre fiefs adjacents, adjacence par frontière commune (les fleuves ne la rompent pas). Les frontaliers existent déjà.
@@ -175,9 +175,14 @@ des fichiers PHP) puis D3-D5 puis E. A et B sont indépendants de toute décisio
 | B1 à B4 | TODO, sauf corrections du calcul de temps |
 | C1 | en attente des fichiers sources |
 | C2, C3 | TODO |
-| D1 modèle | FAIT (`construction.icone`, `carte_symbole`), sans zones maritimes ni contrôle d'adjacence |
+| D1 modèle | FAIT (`construction.icone`, `carte_symbole`, `zone_maritime`, `fleuve`, `navire`, `navire_opus`), sans contrôle d'adjacence |
+| Zones maritimes | FAIT : 24 zones LH7 déduites de l'image et des tracés, nom et tracé modifiables |
+| Navires | FAIT : numéro permanent, alias du navigateur, position par opus fixée par le scénariste, `<numéro du groupe>-<n>` sur la carte, reprise par `app:navires:reprise` |
+| Fleuves | FAIT : 15 tracés nommés, pas des zones |
+| Territoire sans groupe | TODO : marqué prenable par conquête et/ou explorable (« E »), informations complétées par un scénariste |
+| Modification de la carte de base | EN ATTENTE : conséquences de jeu ou de scénario, règles à préciser |
 | D2 calques | FAIT, sans badge instable ni propriétaire |
 | D3 pose des symboles | FAIT, sans compteur d'explorations |
-| D4 export grand format | TODO |
+| D4 export grand format | FAIT : `/magna-carta/export`, SVG imprimé en PDF par le navigateur, A0 à A3 |
 | D5 lien depuis la règle 102 | TODO |
 | E1 à E5 | TODO, dépend de G3c et de la timeline GN |

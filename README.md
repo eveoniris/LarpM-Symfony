@@ -234,7 +234,7 @@ tests/
 └── Integration/                         # Tests d'intégration (Kernel + DB réelle)
     └── Service/
         ├── CompetenceServiceTest.php
-        └── SanctuaireEffectTest.php
+        └── SanctuaireVerrouillageTest.php
 ```
 
 ### Outils utilisés

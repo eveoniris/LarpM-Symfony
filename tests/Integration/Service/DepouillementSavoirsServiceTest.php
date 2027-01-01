@@ -177,6 +177,29 @@ class DepouillementSavoirsServiceTest extends KernelTestCase
         static::assertSame(1, $this->nombres($personnage)['connaissances']);
     }
 
+    public function testUneConnaissanceEtUneTechnologieADeciderNeSontPasAppliquees(): void
+    {
+        [$depouillement, $personnage] = $this->enveloppe($this->contenuComplet(), false);
+        $contenu = static::getContainer()->get(DepouillementContenuService::class)->lireContenuJoueur($depouillement);
+        $decisions = static::getContainer()->get(DepouillementDecisionService::class);
+        $staff = UserFactory::createOne();
+        $aDecider = ['connaissances' => (string) $contenu->connaissances[0]->getId(), 'technologies' => (string) $contenu->technologies[0]->getId()];
+        // Seul un élément refusé peut être remis en attente : on passe par le refus.
+        foreach ($aDecider as $categorie => $id) {
+            $decisions->decider($depouillement, $categorie, $id, DepouillementDecisionService::REFUSER, $staff);
+            $decisions->decider($depouillement, $categorie, $id, DepouillementDecisionService::REMETTRE, $staff);
+        }
+
+        $resultat = $this->service->appliquer($depouillement);
+        $this->em->flush();
+        $personnage = $this->recharger($personnage);
+
+        static::assertCount(1, $resultat->ajoutes);
+        static::assertCount(2, $resultat->ignores);
+        static::assertSame(0, $this->nombres($personnage)['connaissances']);
+        static::assertSame(0, $this->nombres($personnage)['technologies']);
+    }
+
     public function testUnDossierSansSavoirNeFaitRien(): void
     {
         [$depouillement] = $this->enveloppe(new ContenuJoueur(), false);

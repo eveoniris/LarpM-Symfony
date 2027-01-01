@@ -39,6 +39,7 @@ class LitteratureService extends CompetenceService
             $trigger->setDone(false);
             $trigger->setSource(PersonnageTrigger::SOURCE_ACHAT);
             $trigger->setCreatedAt(new DateTime());
+            $trigger->setExperienceUsage($this->getExperienceUsage());
             $this->entityManager->persist($trigger);
         }
     }

@@ -1,0 +1,11 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ title }}{% endblock title %}
+
+{% block body %}
+	{% include '_partials/breadcrumb.twig' with {'items': breadcrumb} only %}
+
+	<div class="well well-sm">
+		{{ form(form) }}
+	</div>
+{% endblock body %}

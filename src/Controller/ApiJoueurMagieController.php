@@ -169,7 +169,7 @@ final class ApiJoueurMagieController extends AbstractApiJoueurChoixController
         }
 
         $personnage->addDomaine($domaine);
-        $this->premierTrigger($personnage, TriggerType::DOMAINE_MAGIE, TriggerType::MAGIE_EXPERT)?->consume($domaine->getLabel());
+        $this->premierTrigger($personnage, TriggerType::DOMAINE_MAGIE, TriggerType::MAGIE_EXPERT)?->consume($domaine->getLabel(), choixId: $domaine->getId());
         $this->journaliser(LogActionType::ADD_DOMAINE_MAGIE, ['personnage_id' => $personnage->getId(), 'domaine_id' => $domaine->getId()]);
         $this->entityManager->flush();
 

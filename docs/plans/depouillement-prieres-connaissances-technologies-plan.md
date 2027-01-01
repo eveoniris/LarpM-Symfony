@@ -128,17 +128,17 @@ d'application de la Phase 2 de façon à ce qu'il soit réutilisable tel quel pa
 | Étape | Contenu | Statut | Date | Remarques |
 |---|---|---|---|---|
 | 0a | Test Playwright de la zone « Prières apprises » | FAIT | 2026-11-06 | `tests/playwright/depouillement-apprentissages.spec.ts` (prières, sorts, potions, bureau et mobile) : 7 verts en local. Résultat : la liste s'ouvre et conserve le choix, blocage NON reproduit. Seule piste d'interface : sur mobile, toucher une pastille déjà choisie (large, elle occupe la ligne) n'ouvre pas la liste, il faut toucher la flèche ou la zone vide. Le test écrit dans la simulation `/gn/7/depouillement/6` (URL surchargeable par `DEPOUILLEMENT_URL`) |
-| 0b | Diagnostic prières (log prod, requête SQL des prières sans sphère, reproduction locale) | TODO | | |
-| 1 | Correction des prières selon le diagnostic, ajout unique et doublon centralisé | TODO | | |
-| 2a | Champs connaissances, technologies, langues, maladies dans `ContenuJoueur`, le formulaire et le récapitulatif | TODO | | |
-| 2b | Statut par élément (à décider, accepté, refusé) et décision du validateur avec remarque dans le rapport final, POUR CONNAISSANCES ET TECHNOLOGIES SEULEMENT, réservé au scénariste (le dépouilleur seul ne peut pas appliquer) | TODO | | affiche les conditions d'apprentissage (`transmission` de la connaissance ; rien côté technologie) |
-| 2c | Source de langue : liste des `LangueSourceType` + « Autre » en texte libre | TODO | | enum et rulebook à terme |
-| 2d | Application des éléments acceptés (connaissance, technologie, langue) et tests | TODO | | |
-| 3 | Service commun réutilisable par le futur retour de jeu joueur | TODO | | voir `retour-de-jeu-g3c-plan.md` |
+| 0b | Diagnostic prières (log prod, requête SQL des prières sans sphère, reproduction locale) | TODO |  | Hors issue 262 : diagnostic sur la production, non fait |
+| 1 | Correction des prières selon le diagnostic, ajout unique et doublon centralisé | EN PARTIE | 2026-12-11 | PR #194 et #202 (prières au choix, retrait avec la Prêtrise) ; hors issue 262, sans lien vérifié avec le diagnostic 0b |
+| 2a | Champs connaissances, technologies, langues, maladies dans `ContenuJoueur`, le formulaire et le récapitulatif | FAIT | 2026-11-09 | PR #86 (langues, connaissances, technologies) ; maladies hors issue 262, non vérifié |
+| 2b | Statut par élément (à décider, accepté, refusé) et décision du validateur avec remarque dans le rapport final, POUR CONNAISSANCES ET TECHNOLOGIES SEULEMENT, prévu pour le scénariste (le dépouilleur seul ne peut pas appliquer) ; en pratique ROLE_SCENARISTE, ROLE_WARGAME et ROLE_ADMIN | FAIT | 2026-12-30 | Décision par élément avec remarque, encore possible par le validateur sur un dossier à valider (envoi par le joueur) ; condition d'apprentissage de la technologie (`condition_apprentissage`, migration `Version20261230100000`). Un élément à décider ou refusé n'est pas appliqué |
+| 2c | Source de langue : liste des `LangueSourceType` + « Autre » en texte libre | FAIT | 2026-12-30 | Liste `LangueSourceType` (sans JEU, choix par défaut, ni ADMIN) + « Autre » en texte libre |
+| 2d | Application des éléments acceptés (connaissance, technologie, langue) et tests | FAIT | 2026-12-30 | PR #88, complétée par le filtrage des éléments à décider |
+| 3 | Service commun réutilisable par le futur retour de jeu joueur | FAIT | 2026-12-30 | Pas de nouveau service : les services du dépouillement sont déjà réutilisés par le retour de jeu et l'API |
 
 Réponses du 2026-11-06 enregistrées (dont la décision 5 sur le périmètre et les rôles). Étape 0a faite le 2026-11-06 ; reste 0b (log et base de production : prières sans sphère) avant de conclure sur l'origine du signalement.
 
-## Questions encore ouvertes pour le démarrage
+## Questions posées au démarrage (tranchées pour les trois premières par la réalisation de l'issue 262)
 
 - La technologie n'a pas de champ de conditions d'apprentissage : en ajouter un (calqué sur `transmission`) ou ne gérer que la connaissance ?
 - Les langues ont `condition_apprentissage` mais sont appliquées automatiquement (décision 5) : l'afficher à titre d'information seulement ?

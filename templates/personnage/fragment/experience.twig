@@ -84,9 +84,10 @@
                         <tbody>
                         {% for historique in personnage.experienceUsages %}
                             <tr>
-                                <td>{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
-                                <td>-{{ historique.xpUse }}</td>
-                                <td>{{ historique.libelle }}</td>
+                                {% set rayee = historique.deletedAt ? 'text-decoration-line-through text-muted' : '' %}
+                                <td class="{{ rayee }}">{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
+                                <td class="{{ rayee }}">-{{ historique.xpUse }}</td>
+                                <td><span class="{{ rayee }}">{{ historique.libelle }}</span>{% if historique.deletedAt %} <span class="small text-muted">(remboursée le {{ historique.deletedAt|date("d/m/Y") }}, hors total)</span>{% endif %}</td>
                             </tr>
                         {% endfor %}
                         {% if personnage.xpRembourse != 0 %}
@@ -130,8 +131,13 @@
                                 <td>{{ apprentissage.createdAt|date("Y-m-d H:i:s") }}</td>
                                 <td>1</td>
                                 <td>
-                                    <div>{{ apprentissage.competence.label }} <a href="{{ path('personnage.apprentissage.detail', {'personnage': personnage.id, 'apprentissage':apprentissage.id}) }}" class="btn btn-sm btn-secondary"><i
-                                                    class="fa fa-eye"></i></a></div>
+                                    <div>
+                                        {% include 'personnage/fragment/apprentissage_recu.twig' with {'personnage': personnage, 'apprentissage': apprentissage} only %}
+                                        {% if is_granted('ROLE_SCENARISTE') or is_granted('ROLE_ORGA') %}
+                                            <a href="{{ path('personnage.apprentissage.detail', {'personnage': personnage.id, 'apprentissage': apprentissage.id}) }}"
+                                               class="btn btn-sm btn-secondary" title="Voir l'apprentissage"><i class="fa fa-eye"></i></a>
+                                        {% endif %}
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}

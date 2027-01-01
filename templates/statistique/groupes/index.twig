@@ -1,0 +1,26 @@
+{% extends 'statistique/_page.twig' %}
+
+{% set titre = 'Groupes' %}
+{% set route = 'statistique.groupes' %}
+
+{% block tableaux %}
+	<div class="col-12">
+		<p class="text-muted small">
+			Groupes PJ, aides de camp jamais comptés. Les places liées aux fiefs, la composition prévue par classe,
+			l'XP gagnée, la renommée et l'état « vivant » des personnages sont ceux d'aujourd'hui : pour un GN passé,
+			ces chiffres sont approximatifs.
+		</p>
+	</div>
+
+	{% for cle, tableau in tableaux %}
+		{% if cle in ['effectifs', 'fidelite'] %}
+			<div class="col-lg-6">
+				{% include 'statistique/_barres.twig' %}
+			</div>
+		{% else %}
+			<div class="col-12">
+				{% include 'statistique/groupes/_liste.twig' %}
+			</div>
+		{% endif %}
+	{% endfor %}
+{% endblock %}

@@ -104,7 +104,7 @@ class GnRemoveLearning extends Command
             }
 
             // 2. Delete from experience_usage
-            $stmt = $conn->prepare('SELECT COUNT(*), COALESCE(SUM(xp_use), 0) FROM experience_usage WHERE personnage_id = :pid AND competence_id = :cid');
+            $stmt = $conn->prepare('SELECT COUNT(*), COALESCE(SUM(xp_use), 0) FROM experience_usage WHERE personnage_id = :pid AND competence_id = :cid AND deleted_at IS NULL');
             $stmt->bindValue('pid', $personnageId);
             $stmt->bindValue('cid', $competenceId);
             $row = $stmt->executeQuery()->fetchNumeric();

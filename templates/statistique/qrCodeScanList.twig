@@ -60,7 +60,23 @@
     </div>
     #}
 
-    <div class="card card-body mb-3" data-role="admin">
+    {% set beta = app.user is null or app.user.uiBeta %}
+
+    {% if beta %}
+        <section class="lm-card lm-list-panel" data-role="admin" aria-labelledby="qrcode-scan-title">
+            <div class="lm-card-head">
+                <div class="lm-list-panel-heading">
+                    <h2 class="lm-card-title" id="qrcode-scan-title"><i class="fa fa-key lm-ico" aria-hidden="true"></i> Log scan qrcode</h2>
+                    <span class="lm-list-panel-count">{{ paginator.count }} scan{{ paginator.count > 1 ? 's' }}</span>
+                </div>
+            </div>
+            <div class="lm-card-body">
+                {% include '_partials/formListSearch.twig' with {'actionPath' : path('stats.qrCodeScanList')} %}
+            </div>
+        </section>
+    {% else %}
+        {# En classique, la carte englobe aussi le tableau : elle est fermée en fin de bloc. #}
+        <div class="card card-body mb-3" data-role="admin">
 
         <div class="header">
             <h5>Log scan qrcode</h5>
@@ -70,7 +86,7 @@
             {
                 'actionPath' : path('stats.qrCodeScanList')
             } %}
-
+    {% endif %}
 
         {% include '_partials/pagination.html.twig' %}
 
@@ -121,6 +137,8 @@
         </div>
 
         {% include '_partials/pagination.html.twig' %}
-    </div>
+    {% if not beta %}
+        </div>
+    {% endif %}
 
 {% endblock %}

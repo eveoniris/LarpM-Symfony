@@ -1,0 +1,17 @@
+{% set onglets = [
+	['STATISTIQUE_ACCES', 'statistique', 'Tableau de bord'],
+	['STATISTIQUE_ZONE_GESTION', 'statistique.inscriptions', 'Inscriptions'],
+	['STATISTIQUE_ZONE_LOGISTIQUE', 'statistique.logistique', 'Logistique'],
+	['STATISTIQUE_ZONE_GESTION', 'statistique.groupes', 'Groupes'],
+	['STATISTIQUE_ZONE_JEU', 'statistique.familles', 'Familles de compétences'],
+] %}
+
+<ul class="nav nav-tabs mb-3">
+	{% for onglet in onglets %}
+		{% if is_granted(onglet[0]) %}
+			<li class="nav-item">
+				<a class="nav-link{% if route == onglet[1] %} active{% endif %}" href="{{ path(onglet[1], {gn: gns|map(g => g.id)}) }}">{{ onglet[2] }}</a>
+			</li>
+		{% endif %}
+	{% endfor %}
+</ul>

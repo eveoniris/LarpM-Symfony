@@ -1,0 +1,49 @@
+{% extends "layout_fs.twig" %}
+
+{# Magna Carta en une seule page, à imprimer ou à enregistrer en PDF. Le dessin est fait par magna-carta-export.js. #}
+{% block title %}Magna Carta à imprimer{% endblock title %}
+
+{% block style %}
+    <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/cinzel/index.css') }}">
+    <link rel="stylesheet" href="{{ asset('styles/lm-design.css') }}">
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta-export.css?v=1">
+{% endblock %}
+
+{% block body %}
+    {% set base = app.request.basepath %}
+    <header class="export-barre">
+        <a class="lm-btn lm-btn--ghost" href="{{ path('magna_carta') }}">← Magna Carta</a>
+        <h1>Magna Carta à imprimer</h1>
+        <form method="get" id="export-options">
+            <label for="export-gn">Opus</label>
+            <select id="export-gn" name="gn">
+                {% for opus in gns %}
+                    <option value="{{ opus.id }}"{{ gn and opus.id == gn.id ? ' selected' }}>{{ opus.label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <label for="export-format">Format</label>
+        <select id="export-format">
+            <option value="1189x841">A0 (toile, traceur)</option>
+            <option value="841x594">A1</option>
+            <option value="594x420">A2</option>
+            <option value="420x297">A3</option>
+        </select>
+        <label><input type="checkbox" id="export-navires" checked> Navires</label>
+        <button type="button" class="lm-btn lm-btn--primary" id="export-imprimer" disabled>Imprimer ou enregistrer en PDF</button>
+        <p id="export-etat" role="status">Préparation de la carte…</p>
+        <p class="export-aide">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF », sans marges, à l’échelle 100 %.</p>
+    </header>
+    <main id="export-carte"
+          data-base="{{ base }}/"
+          data-gn="{{ gn.id ?? 0 }}"
+          data-opus="{{ gn.label ?? '' }}"
+          data-symboles="{{ symboleTypes|map(t => {type: t.value, label: t.label, image: t.image})|json_encode }}"
+          data-quartiers="{{ quartiers|map(q => {icone: q.value, label: q.label, image: q.image})|json_encode }}"></main>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1" defer></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/carte-geometrie.js?v=2" defer></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta-export.js?v=2" defer></script>
+{% endblock %}

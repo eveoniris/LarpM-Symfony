@@ -10,7 +10,7 @@
         </div>
 
         {% if isAdmin is defined and isAdmin %}
-            {% set actionsLignee = [{'path': path('personnage.add.lignee', {'personnage': personnage.id}), 'label': 'Ajouter une lignée'}] %}
+            {% set actionsLignee = [{'path': path('personnage.add.lignee', {'personnage': personnage.id}), 'label': 'Ajouter une lignée'}, {'path': path('personnage.add.descendant', {'personnage': personnage.id}), 'label': 'Ajouter un héritier'}] %}
             {# Héritiers : écran du scénariste (bêta du dépouillement), pour le dernier GN du personnage #}
             {% if participant is defined and participant and is_granted('ROLE_BETA_TEST') and is_granted('DEPOUILLEMENT_VALIDER', participant.gn) %}
                 {% set actionsLignee = actionsLignee|merge([{'path': path('depouillement.conceptions', {'gn': participant.gn.id}), 'label': "Conceptions d'héritier du GN " ~ participant.gn.label}]) %}
@@ -142,16 +142,8 @@
                 {% endif %}
                 {% if filiation.enfants|length > 0 %}
                     <li class="list-group-item">
-                        <strong>Enfants :</strong>
-                        <ul>
-                            {% for enfant in filiation.enfants %}
-                                <li>
-                                    <a href="{{ path('personnage.detail', {'personnage': enfant.personnage.id}) }}">{{ enfant.personnage.identity }}{% if enfant.personnage.surnom %} - {{ enfant.personnage.surnom }}{% endif %}</a>
-                                    - {{ enfant.personnage.agereel }} ans
-                                    {% include 'personnage/fragment/filiation_visibilite_badge.twig' with {visibilite: enfant.visibilite} %}
-                                </li>
-                            {% endfor %}
-                        </ul>
+                        <strong>Héritiers :</strong>
+                        {% include 'personnage/fragment/descendants.twig' with {descendants: filiation.enfants} %}
                     </li>
                 {% endif %}
             </div>

@@ -76,6 +76,42 @@ class Personnage extends BasePersonnage implements Stringable
     }
 
     /**
+     * Apprentissages que ce personnage a donnés, sans les supprimés.
+     *
+     * @return list<PersonnageApprentissage>
+     */
+    public function getApprentissagesDonnes(): array
+    {
+        return array_values(array_filter($this->getapprentissageEnseignants()->toArray(), static fn (PersonnageApprentissage $apprentissage): bool => null === $apprentissage->getDeletedAt()));
+    }
+
+    /**
+     * Chronologie saisie et apprentissages reçus (utilisés ou non), fusionnés à l'affichage et triés par année.
+     * À année égale, les évènements saisis passent en premier ; sans année, en dernier.
+     *
+     * @return list<array{annee: ?int, evenement: ?PersonnageChronologie, apprentissage: ?PersonnageApprentissage}>
+     */
+    public function getChronologieAvecApprentissages(): array
+    {
+        $lignes = [];
+        foreach ($this->getPersonnageChronologie() as $evenement) {
+            $lignes[] = ['annee' => $evenement->getAnnee(), 'evenement' => $evenement, 'apprentissage' => null];
+        }
+
+        foreach ($this->getApprentissages() as $apprentissage) {
+            $lignes[] = [
+                'annee' => $apprentissage->getDateEnseignement(),
+                'evenement' => null,
+                'apprentissage' => $apprentissage,
+            ];
+        }
+
+        usort($lignes, static fn (array $a, array $b): int => ($a['annee'] ?? PHP_INT_MAX) <=> ($b['annee'] ?? PHP_INT_MAX));
+
+        return $lignes;
+    }
+
+    /**
      * Fourni le surnom si celui-ci a été précisé
      * sinon fourni le nom.
      */
@@ -1208,12 +1244,123 @@ class Personnage extends BasePersonnage implements Stringable
         return $total;
     }
 
-    /** XP réellement dépensée : les usages, moins ce que les retraits de compétence ont remboursé. */
+    /**
+     * Usage qu'un retrait de la compétence rembourserait : le plus récent qui ne soit ni rayé, ni déjà remboursé
+     * par un ancien retrait (gain « Suppression de la compétence ... », sans marque sur l'usage).
+     */
+    public function getUsageARembourser(Competence $competence): ?ExperienceUsage
+    {
+        $usages = $this->getAchatsActifs($competence);
+
+        return [] === $usages ? null : $usages[count($usages) - 1];
+    }
+
+    /**
+     * Achats de la compétence ni rayés ni déjà remboursés, du plus ancien au plus récent.
+     *
+     * @return list<ExperienceUsage>
+     */
+    public function getAchatsActifs(Competence $competence): array
+    {
+        $rembourses = array_column($this->getAnciensRetraits($competence), 0);
+
+        return array_values(array_filter($this->getUsagesNonRayes($competence), static fn (ExperienceUsage $usage): bool => !in_array($usage, $rembourses, true)));
+    }
+
+    /**
+     * Anciens retraits : chaque gain « Suppression de la compétence ... » est apparié à l'usage non rayé le plus
+     * récent qui le précède. Les deux paramètres facultatifs permettent de simuler une purge.
+     *
+     * @return list<array{ExperienceUsage, ExperienceGain}>
+     */
+    public function getAnciensRetraits(Competence $competence, ?ExperienceUsage $sansUsage = null, ?ExperienceGain $sansGain = null): array
+    {
+        $usages = array_values(array_filter($this->getUsagesNonRayes($competence), static fn (ExperienceUsage $usage): bool => $usage !== $sansUsage));
+
+        $retraits = [];
+        foreach ($this->getGainsDeRetrait($competence) as $gain) {
+            if ($gain === $sansGain) {
+                continue;
+            }
+
+            for ($i = count($usages) - 1; $i >= 0; --$i) {
+                if ($usages[$i]->getOperationDate() <= $gain->getOperationDate()) {
+                    $retraits[] = [$usages[$i], $gain];
+                    array_splice($usages, $i, 1);
+                    break;
+                }
+            }
+        }
+
+        return $retraits;
+    }
+
+    /**
+     * @return list<ExperienceGain> par date
+     */
+    public function getGainsDeRetrait(Competence $competence): array
+    {
+        // Même troncature que BaseExperienceGain::setExplanation().
+        $motif = substr(XpReportCalculateur::LIBELLE_SUPPRESSION_COMPETENCE . ' ' . $competence->getLabel(), 0, 100);
+        $gains = [];
+        foreach ($this->getExperienceGains() as $gain) {
+            if ($gain->getExplanation() === $motif) {
+                $gains[] = $gain;
+            }
+        }
+
+        usort($gains, static fn (ExperienceGain $a, ExperienceGain $b): int => $a->getOperationDate() <=> $b->getOperationDate());
+
+        return $gains;
+    }
+
+    /**
+     * @return list<ExperienceUsage> par ordre d'acquisition
+     */
+    private function getUsagesNonRayes(Competence $competence): array
+    {
+        $usages = [];
+        foreach ($this->getExperienceUsages() as $usage) {
+            $autre = $usage->getCompetence();
+            $meme = $autre === $competence || null !== $autre?->getId() && $autre->getId() === $competence->getId();
+            if ($meme && null === $usage->getDeletedAt()) {
+                $usages[] = $usage;
+            }
+        }
+
+        usort($usages, self::comparerUsages(...));
+
+        return $usages;
+    }
+
+    /** Usage de la dernière compétence acquise parmi celles détenues : la seule qu'un retrait peut viser. */
+    public function getDernierUsageActif(): ?ExperienceUsage
+    {
+        $dernier = null;
+        foreach ($this->getCompetences() as $competence) {
+            $usage = $this->getUsageARembourser($competence);
+            if (null !== $usage && (null === $dernier || self::comparerUsages($dernier, $usage) < 0)) {
+                $dernier = $usage;
+            }
+        }
+
+        return $dernier;
+    }
+
+    /** Ordre d'acquisition : la date, puis l'id (un usage pas encore enregistré est le plus récent). */
+    private static function comparerUsages(ExperienceUsage $a, ExperienceUsage $b): int
+    {
+        return [$a->getOperationDate(), $a->getId() ?? PHP_INT_MAX] <=> [$b->getOperationDate(), $b->getId() ?? PHP_INT_MAX];
+    }
+
+    /** XP réellement dépensée : les usages non rayés, moins ce que les anciens retraits ont remboursé. */
     public function getXpDepense(): int
     {
         $total = 0;
         foreach ($this->getExperienceUsages() as $usage) {
-            $total += $usage->getXpUse();
+            if (null === $usage->getDeletedAt()) {
+                $total += $usage->getXpUse();
+            }
         }
 
         return $total - $this->getXpRembourse();
@@ -1227,19 +1374,12 @@ class Personnage extends BasePersonnage implements Stringable
      */
     public function getCompetencesSansDepense(): array
     {
-        $payees = [];
-        foreach ($this->getExperienceUsages() as $usage) {
-            if ($usage->getXpUse() > 0 && null !== $usage->getCompetence()) {
-                $payees[$usage->getCompetence()->getId()] = true;
-            }
-        }
-
         $creations = $this->getClasse()->getCompetenceFamilyCreations();
         $offertes = [];
         foreach ($this->getCompetences() as $competence) {
             // Les compétences de création (niveau 1 d'une famille de création de la classe) sont gratuites par règle.
             $estCreation = Level::NIVEAU_1 === $competence->getLevel()?->getIndex() && $creations->contains($competence->getCompetenceFamily());
-            if (!$estCreation && !isset($payees[$competence->getId()])) {
+            if (!$estCreation && ($this->getUsageARembourser($competence)?->getXpUse() ?? 0) <= 0) {
                 $offertes[] = $competence;
             }
         }

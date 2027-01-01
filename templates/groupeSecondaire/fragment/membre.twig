@@ -77,9 +77,15 @@ Variables : row {personnage, membre, isChef}, et le contexte de la page.
             {% if membre %}
                 <a class="{{ ui.btn('default', beta, true) }}" href="{{ path('groupeSecondaire.contact.membre', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-envelope" aria-hidden="true"></i> Contacter</a>
                 {% if membre.secret %}
-                    <a class="{{ ui.btn('default', beta, true) }}" href="{{ path('groupeSecondaire.secret.off', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-eye-slash" aria-hidden="true"></i> Rétrograder</a>
+                    <form method="post" action="{{ path('groupeSecondaire.secret.off', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('membre_secret_' ~ membre.id) }}">
+                        <button type="submit" class="{{ ui.btn('default', beta, true) }}"><i class="fa fa-eye-slash" aria-hidden="true"></i> Rétrograder</button>
+                    </form>
                 {% else %}
-                    <a class="{{ ui.btn('default', beta, true) }}" href="{{ path('groupeSecondaire.secret.on', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-eye" aria-hidden="true"></i> Promouvoir</a>
+                    <form method="post" action="{{ path('groupeSecondaire.secret.on', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('membre_secret_' ~ membre.id) }}">
+                        <button type="submit" class="{{ ui.btn('default', beta, true) }}"><i class="fa fa-eye" aria-hidden="true"></i> Promouvoir</button>
+                    </form>
                 {% endif %}
                 <a class="{{ ui.btn('danger', beta, true) }}" href="{{ path('groupeSecondaire.member.remove', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-user-minus" aria-hidden="true"></i> Retirer</a>
             {% else %}
@@ -94,9 +100,15 @@ Variables : row {personnage, membre, isChef}, et le contexte de la page.
                     <li><a class="dropdown-item" href="{{ path('groupeSecondaire.contact.membre', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-envelope" aria-hidden="true"></i> Contacter</a></li>
                     <li>
                         {% if membre.secret %}
-                            <a class="dropdown-item" href="{{ path('groupeSecondaire.secret.off', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-eye-slash" aria-hidden="true"></i> Rétrograder</a>
+                            <form method="post" action="{{ path('groupeSecondaire.secret.off', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('membre_secret_' ~ membre.id) }}">
+                                <button type="submit" class="dropdown-item"><i class="fa fa-eye-slash" aria-hidden="true"></i> Rétrograder</button>
+                            </form>
                         {% else %}
-                            <a class="dropdown-item" href="{{ path('groupeSecondaire.secret.on', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}"><i class="fa fa-eye" aria-hidden="true"></i> Promouvoir</a>
+                            <form method="post" action="{{ path('groupeSecondaire.secret.on', {'groupeSecondaire': groupeSecondaire.id, 'membre': membre.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('membre_secret_' ~ membre.id) }}">
+                                <button type="submit" class="dropdown-item"><i class="fa fa-eye" aria-hidden="true"></i> Promouvoir</button>
+                            </form>
                         {% endif %}
                     </li>
                     <li><hr class="dropdown-divider"></li>

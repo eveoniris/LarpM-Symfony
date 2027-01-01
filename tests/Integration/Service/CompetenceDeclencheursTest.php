@@ -241,7 +241,7 @@ final class CompetenceDeclencheursTest extends KernelTestCase
     private function retirer(Personnage $personnage, Competence $competence): void
     {
         [$personnage, $competence] = $this->recharger($personnage, $competence);
-        $this->competenceService->getCompetenceService($competence)->setPersonnage($personnage)->removeCompetence(0);
+        $this->competenceService->getCompetenceService($competence)->setPersonnage($personnage)->removeCompetence();
         $this->em->flush();
     }
 

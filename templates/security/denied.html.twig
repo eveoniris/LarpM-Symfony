@@ -10,15 +10,16 @@
         ]
     } %}
 
+    {# « - » : cardNotif passe ce contenu en Markdown, où une ligne indentée s'affiche comme du code #}
     {% set errorHtml %}
-        {% if app.user %}
+        {%- if app.user -%}
             <div class="mb-2 display-6 text-danger">Par Crom: Agonie!</div>
             <img src="{{ asset('img/conan.jpg') }}" alt="Conan">
-        {% else %}
+        {%- else -%}
             <div class="text-danger">
                 Vous ne semblez plus être en connexion avec le monde d'Hyborée
             </div>
-        {% endif %}
+        {%- endif -%}
         <div>
             <button class="btn btn-sm bg-secondary mt-2" onclick="history.back()">Revenir en arrière</button>
         </div>

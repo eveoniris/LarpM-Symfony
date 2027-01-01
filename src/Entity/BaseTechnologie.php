@@ -31,6 +31,9 @@ abstract class BaseTechnologie
     #[ORM\Column(type: Types::TEXT, length: 16_777_215)]
     protected ?string $description = null;
 
+    #[ORM\Column(name: 'condition_apprentissage', type: Types::TEXT, nullable: true)]
+    protected ?string $conditionApprentissage = null;
+
     #[ORM\Column(name: 'documentUrl', type: Types::STRING, length: 255, nullable: true)]
     protected ?string $documentUrl = null;
 
@@ -96,6 +99,18 @@ abstract class BaseTechnologie
     public function getLabel(): string
     {
         return $this->label ?? '';
+    }
+
+    public function setConditionApprentissage(?string $conditionApprentissage): static
+    {
+        $this->conditionApprentissage = $conditionApprentissage;
+
+        return $this;
+    }
+
+    public function getConditionApprentissage(): ?string
+    {
+        return $this->conditionApprentissage;
     }
 
     /**

@@ -24,6 +24,7 @@ use App\Form\User\UserPersonnageDefaultType;
 use App\Form\UserRegisterType;
 use App\Form\UserRestrictionType;
 use App\Manager\FedegnManager;
+use App\Repository\InterJeuRepository;
 use App\Repository\AgeRepository;
 use App\Repository\AnnonceRepository;
 use App\Repository\ClasseRepository;
@@ -1020,6 +1021,7 @@ class UserController extends AbstractController
         Request $request,
         PagerService $pagerService,
         PersonnageRepository $personnageRepository,
+        InterJeuRepository $interJeuRepository,
     ): Response {
         $this->hasAccess($user, [Role::ORGA, Role::ADMIN, Role::SCENARISTE]);
         $this->setCan(static::CAN_WRITE, true);
@@ -1043,6 +1045,8 @@ class UserController extends AbstractController
             'user' => $user,
             'canAdd' => $this->can(static::CAN_WRITE),
             'participationsCreation' => $participationsCreation,
+            // Voie inter-jeu : proposée au seul joueur autorisé, sur sa propre liste.
+            'interJeuxAutorisation' => $this->getUser() === $user && $user->hasAutorisationInterJeu() && !$user->hasParticipation() ? $interJeuRepository->findAVenir() : [],
         ]);
     }
 

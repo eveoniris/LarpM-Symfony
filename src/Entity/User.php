@@ -7,6 +7,7 @@ namespace App\Entity;
 use App\Enum\Role;
 use App\Repository\UserRepository;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -149,6 +150,60 @@ class User extends BaseUser implements UserInterface, PasswordAuthenticatedUserI
         }
 
         return null;
+    }
+
+    /**
+     * Indique si l'utilisateur a au moins une participation dans un groupe.
+     */
+    public function hasParticipationAvecGroupe(): bool
+    {
+        foreach ($this->getParticipants() as $participant) {
+            if (null !== $participant->getGroupeGn()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Indique si l'utilisateur a au moins une participation, avec ou sans groupe.
+     */
+    public function hasParticipation(): bool
+    {
+        return !$this->getParticipants()->isEmpty();
+    }
+
+    public function accorderAutorisationInterJeu(User $auteur): static
+    {
+        $this->autorisationInterJeuAt = new DateTimeImmutable();
+        $this->autorisationInterJeuPar = $auteur;
+
+        return $this;
+    }
+
+    /** Retire ou consomme l'autorisation inter-jeu. */
+    public function retirerAutorisationInterJeu(): static
+    {
+        $this->autorisationInterJeuAt = null;
+        $this->autorisationInterJeuPar = null;
+
+        return $this;
+    }
+
+    public function hasAutorisationInterJeu(): bool
+    {
+        return null !== $this->autorisationInterJeuAt;
+    }
+
+    public function getAutorisationInterJeuAt(): ?DateTimeImmutable
+    {
+        return $this->autorisationInterJeuAt;
+    }
+
+    public function getAutorisationInterJeuPar(): ?User
+    {
+        return $this->autorisationInterJeuPar;
     }
 
     /**

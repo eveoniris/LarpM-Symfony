@@ -144,6 +144,44 @@ final class CreationPersonnageVeteranTest extends WebTestCase
         static::assertCount(1, $crawler->filter(\sprintf('a[href="/user/%d/personnage/add"]', $user->getId())));
     }
 
+    public function testALaLimiteDePersonnagesVivantsLeBoutonEstMasque(): void
+    {
+        $client = static::createClient();
+        $user = $this->veteran();
+        PersonnageFactory::createMany(3, ['user' => $user, 'vivant' => true]);
+        $client->loginUser($user);
+
+        $crawler = $client->request('GET', \sprintf('/user/%d/personage/list', $user->getId()));
+
+        static::assertResponseIsSuccessful();
+        static::assertCount(0, $crawler->filter(\sprintf('a[href="/user/%d/personnage/add"]', $user->getId())));
+    }
+
+    public function testUnNomFaitDEspacesEstRefuseSansErreurServeur(): void
+    {
+        $client = static::createClient();
+        $user = $this->veteran();
+        $age = AgeFactory::createOne(['enableCreation' => true]);
+        $genre = GenreFactory::createOne();
+        $territoire = TerritoireFactory::createOne(['allowed_in_character_creation' => true]);
+        $classe = ClasseFactory::createOne(['creation' => true]);
+        $client->loginUser($user);
+
+        $crawler = $client->request('GET', \sprintf('/user/%d/personnage/add', $user->getId()));
+        $form = $crawler->selectButton('Valider le personnage')->form();
+        $form['personnage[nom]'] = '   ';
+        $form['personnage[age]']->select((string) $age->getId());
+        $form['personnage[genre]']->select((string) $genre->getId());
+        $form['personnage[territoire]']->select((string) $territoire->getId());
+        $form['personnage[classe]']->select((string) $classe->getId());
+        $client->submit($form);
+
+        // Le formulaire est réaffiché avec son erreur : aucun personnage, et surtout aucune erreur serveur.
+        static::assertResponseIsSuccessful();
+        static::assertSelectorExists('form[name="personnage"]');
+        PersonnageFactory::assert()->count(0);
+    }
+
     /** Joueur avec état civil et une participation dans un groupe. */
     private function veteran(): User
     {

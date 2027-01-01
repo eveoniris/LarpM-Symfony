@@ -1,0 +1,13 @@
+{# Arbre des descendants : la liste s'inclut elle-même à chaque génération #}
+<ul>
+    {% for enfant in descendants %}
+        <li>
+            <a href="{{ path('personnage.detail', {'personnage': enfant.personnage.id}) }}">{{ enfant.personnage.identity }}{% if enfant.personnage.surnom %} - {{ enfant.personnage.surnom }}{% endif %}</a>
+            - {{ enfant.personnage.agereel }} ans
+            {% include 'personnage/fragment/filiation_visibilite_badge.twig' with {visibilite: enfant.visibilite} %}
+            {% if enfant.descendants is defined and enfant.descendants|length > 0 %}
+                {% include 'personnage/fragment/descendants.twig' with {descendants: enfant.descendants} %}
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

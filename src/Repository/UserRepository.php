@@ -25,6 +25,17 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
  */
 class UserRepository extends BaseRepository implements PasswordUpgraderInterface
 {
+    /** @return list<User> */
+    public function findAvecAutorisationInterJeu(): array
+    {
+        return $this
+            ->createQueryBuilder('u')
+            ->where('u.autorisationInterJeuAt IS NOT NULL')
+            ->orderBy('u.autorisationInterJeuAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function emailExists(User $user): bool
     {
         return $this->propertyExists($user, 'email');

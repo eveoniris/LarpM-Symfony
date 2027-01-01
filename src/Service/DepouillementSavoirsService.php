@@ -62,11 +62,24 @@ readonly class DepouillementSavoirsService
             $this->langue($personnage, $langue, $contenu->sourceDeLangue($langue), $resultat);
         }
 
+        $decisions = DecisionsDeclaration::depuis($depouillement->getDonnees());
         foreach ($contenu->connaissances as $connaissance) {
+            if ($this->attendDecision($decisions, 'connaissances', (int) $connaissance->getId())) {
+                $resultat->ignores[] = 'connaissance ' . $connaissance->getLabel() . ' : non confirmée par un organisateur';
+
+                continue;
+            }
+
             $this->connaissance($personnage, $connaissance, $resultat);
         }
 
         foreach ($contenu->technologies as $technologie) {
+            if ($this->attendDecision($decisions, 'technologies', (int) $technologie->getId())) {
+                $resultat->ignores[] = 'technologie ' . $technologie->getLabel() . ' : non confirmée par un organisateur';
+
+                continue;
+            }
+
             $this->technologie($personnage, $technologie, $contenu->enseignantTechnologieNumero, $resultat);
         }
 
@@ -75,6 +88,16 @@ readonly class DepouillementSavoirsService
         }
 
         return $resultat;
+    }
+
+    /**
+     * Les connaissances et technologies déclarées par le joueur ne s'appliquent qu'une fois acceptées.
+     *
+     * @param array<string, array<string, array<string, mixed>>> $decisions
+     */
+    private function attendDecision(array $decisions, string $champ, int $element): bool
+    {
+        return DecisionsDeclaration::ETAT_CONFIRME !== DecisionsDeclaration::lire($decisions, $champ, $element)['etat'];
     }
 
     /**

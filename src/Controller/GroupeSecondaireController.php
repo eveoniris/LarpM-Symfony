@@ -9,6 +9,8 @@ use App\Entity\Message;
 use App\Entity\Personnage;
 use App\Entity\Postulant;
 use App\Entity\SecondaryGroup;
+use App\Entity\SecondaryGroupBackground;
+use App\Entity\User;
 use App\Enum\Role;
 use App\Form\GroupeSecondaire\GroupeSecondaireMaterielType;
 use App\Form\GroupeSecondaire\GroupeSecondaireNewMembreType;
@@ -43,15 +45,21 @@ class GroupeSecondaireController extends AbstractController
         $this->mailer = $mailer;
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeSecondaire.postulant.accept', requirements: ['postulant' => Requirement::DIGITS])]
-    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeTransverse.postulant.accept', requirements: ['postulant' => Requirement::DIGITS])]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeSecondaire.postulant.accept', requirements: ['postulant' => Requirement::DIGITS], methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/accept', name: 'groupeTransverse.postulant.accept', requirements: ['postulant' => Requirement::DIGITS], methods: ['POST'])]
     public function acceptPostulantAction(
+        Request $request,
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
         #[MapEntity]
         Postulant $postulant,
     ): Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
+
+        if (!$this->isCsrfTokenValid('postulant_accept_' . $postulant->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
 
         $personnage = $postulant->getPersonnage();
 
@@ -80,7 +88,7 @@ class GroupeSecondaireController extends AbstractController
             $this->addFlash('success', 'la candidature a été accepté.');
         }
 
-        return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()]);
+        return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
     protected function canManageGroup(?SecondaryGroup $secondaryGroup = null): void
@@ -267,6 +275,7 @@ class GroupeSecondaireController extends AbstractController
         Membre $membre,
     ): Response {
         $this->loadAccess($groupeSecondaire);
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
 
         $personnage = $this->getPersonnage();
         if (!$personnage) {
@@ -321,8 +330,12 @@ class GroupeSecondaireController extends AbstractController
 
     #[Route('/groupeSecondaire/{groupeSecondaire}/detail', name: 'groupeSecondaire.detail', defaults: ['tab' => self::DETAIL_TAB_DEFAULT])]
     #[Route('/groupeTransverse/{groupeSecondaire}/detail', name: 'groupeTransverse.detail', defaults: ['tab' => self::DETAIL_TAB_DEFAULT])]
-    #[Route('/groupeSecondaire/{groupeSecondaire}/detail/{tab}', name: 'groupeSecondaire.detail.tab', requirements: ['tab' => 'presentation|membres|postulants|scenarisation|emails'])]
-    #[Route('/groupeTransverse/{groupeSecondaire}/detail/{tab}', name: 'groupeTransverse.detail.tab', requirements: ['tab' => 'presentation|membres|postulants|scenarisation|emails'])]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/detail/{tab}', name: 'groupeSecondaire.detail.tab', requirements: [
+        'tab' => 'presentation|membres|suivi|postulants|scenarisation|emails|backgrounds|documents',
+    ])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/detail/{tab}', name: 'groupeTransverse.detail.tab', requirements: [
+        'tab' => 'presentation|membres|suivi|postulants|scenarisation|emails|backgrounds|documents',
+    ])]
     public function detailAction(
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
@@ -330,7 +343,7 @@ class GroupeSecondaireController extends AbstractController
         string $tab = self::DETAIL_TAB_DEFAULT,
     ): Response {
         // Les onglets qui listent les membres les chargent d'un coup (personnage et joueur), avant le calcul des accès.
-        if (\in_array($tab, ['membres', 'emails'], true)) {
+        if (\in_array($tab, ['membres', 'suivi', 'emails'], true)) {
             $repository->findWithMembres($groupeSecondaire->getId(), 'membres' === $tab && $groupeSecondaire->isReligion());
         }
 
@@ -361,11 +374,12 @@ class GroupeSecondaireController extends AbstractController
 
         $membresRows = [];
         $inscriptions = [];
-        $membresLoaded = 'membres' === $tab || 'emails' === $tab;
+        $membresLoaded = \in_array($tab, ['membres', 'suivi', 'emails'], true);
         if ($membresLoaded) {
             $membresRows = $canSeeMembres ? $this->buildMembresRows($groupeSecondaire) : [];
             $personnageIds = array_map(static fn (array $row): int => (int) $row['personnage']->getId(), $membresRows);
-            $inscriptions = $gn ? $repository->findInscriptions($gn, $personnageIds) : [];
+            // Le suivi par GN calcule ses propres participations.
+            $inscriptions = $gn && 'suivi' !== $tab ? $repository->findInscriptions($gn, $personnageIds) : [];
         }
 
         if ($canSeeMembres) {
@@ -393,12 +407,22 @@ class GroupeSecondaireController extends AbstractController
                 $context['participationsGn'] = $participationsGn['participations'];
                 $context['gnsFiltre'] = $participationsGn['gns'];
                 break;
+            case 'suivi':
+                $context['membresRows'] = $membresRows;
+                $context['suiviGns'] = $this->buildSuiviParGn($membresRows, $repository);
+                break;
             case 'postulants':
                 $postulants = $repository->findPostulants($groupeSecondaire, $groupeSecondaire->isReligion());
                 $context['postulants'] = $postulants;
                 $context['inscriptions'] = $gn
                     ? $repository->findInscriptions($gn, array_map(static fn (Postulant $postulant): int => (int) $postulant->getPersonnage()->getId(), $postulants))
                     : [];
+                break;
+            case 'backgrounds':
+                $context['backgrounds'] = $this->getBackgroundsVisibles($groupeSecondaire, $repository);
+                break;
+            case 'documents':
+                $context['documents'] = $groupeSecondaire->getDocuments();
                 break;
             case 'scenarisation':
                 $context['intrigues'] = $repository->findIntrigues($groupeSecondaire);
@@ -440,13 +464,39 @@ class GroupeSecondaireController extends AbstractController
     }
 
     /**
+     * Backgrounds du groupe que l'utilisateur courant peut lire, selon leur niveau de visibilité.
+     *
+     * @return list<SecondaryGroupBackground>
+     */
+    private function getBackgroundsVisibles(SecondaryGroup $groupeSecondaire, SecondaryGroupRepository $repository): array
+    {
+        $personnage = $this->getPersonnage();
+        $isResponsable = null !== $personnage && $personnage->getId() === $groupeSecondaire->getResponsable()?->getId();
+        $isMembre = null !== $personnage && ($isResponsable || $repository->hasMembre($groupeSecondaire, $personnage));
+        $isScenariste = $this->isGranted(Role::SCENARISTE->value);
+        $user = $this->getUser();
+
+        return array_values(
+            $groupeSecondaire
+                ->getBackgrounds()
+                ->filter(static fn (SecondaryGroupBackground $background): bool => $background->isVisibleFor($isScenariste, $isMembre, $isResponsable, $user instanceof User ? $user : null))
+                ->toArray(),
+        );
+    }
+
+    /**
      * Onglets accessibles à l'utilisateur courant (clé => libellé).
      *
      * @return array<string, string>
      */
     private function getDetailTabs(): array
     {
-        $tabs = ['presentation' => 'Présentation', 'membres' => 'Membres'];
+        $tabs = ['presentation' => 'Présentation', 'membres' => 'Membres', 'suivi' => 'Suivi par GN', 'backgrounds' => 'Background'];
+
+        // Documents internes : réservés aux membres, à la scénarisation et aux administrateurs.
+        if ($this->can(self::IS_MEMBRE) || $this->can(self::IS_ADMIN) || $this->isGranted(Role::SCENARISTE->value)) {
+            $tabs['documents'] = 'Documents';
+        }
 
         if ($this->can(self::CAN_MANAGE) || $this->can(self::CAN_READ_SECRET)) {
             $tabs['postulants'] = 'Postulants';
@@ -488,6 +538,37 @@ class GroupeSecondaireController extends AbstractController
         }
 
         return $rows;
+    }
+
+    /**
+     * Pour chaque GN auquel au moins un membre actuel a participé : les membres présents et les absents.
+     * Calculé d'après les billets ; les anciens membres n'apparaissent pas.
+     *
+     * @param list<array{personnage: Personnage, membre: ?Membre, isChef: bool}> $membresRows
+     *
+     * @return list<array{id: int, label: string, presents: list<Personnage>, absents: list<Personnage>}>
+     */
+    private function buildSuiviParGn(array $membresRows, SecondaryGroupRepository $repository): array
+    {
+        $personnages = array_column($membresRows, 'personnage');
+        ['participations' => $participations, 'gns' => $gns] = $repository->findParticipationsGn(array_map(static fn (Personnage $personnage): int => (int) $personnage->getId(), $personnages));
+
+        $suivi = [];
+        foreach ($gns as $gnId => $label) {
+            $presents = [];
+            $absents = [];
+            foreach ($personnages as $personnage) {
+                if (\in_array($gnId, $participations[(int) $personnage->getId()] ?? [], true)) {
+                    $presents[] = $personnage;
+                } else {
+                    $absents[] = $personnage;
+                }
+            }
+
+            $suivi[] = ['id' => $gnId, 'label' => $label, 'presents' => $presents, 'absents' => $absents];
+        }
+
+        return $suivi;
     }
 
     /**
@@ -757,6 +838,7 @@ class GroupeSecondaireController extends AbstractController
         Postulant $postulant,
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
 
         if (!($destinataire = $postulant->getPersonnage()->getUser())) {
             $this->addFlash('error', "le personnage n'est pas lié à un utilisateur joignable.");
@@ -810,6 +892,7 @@ class GroupeSecondaireController extends AbstractController
         Postulant $postulant,
     ): RedirectResponse|Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
 
         $form = $this->createFormBuilder($postulant)->add('envoyer', SubmitType::class, [
             'label' => 'Laisser en attente',
@@ -845,6 +928,7 @@ class GroupeSecondaireController extends AbstractController
         Membre $membre,
     ): Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
 
         return $this->genericDelete(
             $membre,
@@ -864,15 +948,21 @@ class GroupeSecondaireController extends AbstractController
         );
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeSecondaire.postulant.remove')]
-    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeTransverse.postulant.remove')]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeSecondaire.postulant.remove', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/postulant/{postulant}/remove', name: 'groupeTransverse.postulant.remove', methods: ['POST'])]
     public function removePostulantAction(
+        Request $request,
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
         #[MapEntity]
         Postulant $postulant,
     ): Response {
         $this->canManageGroup($groupeSecondaire);
+        $this->assertPostulantDuGroupe($groupeSecondaire, $postulant);
+
+        if (!$this->isCsrfTokenValid('postulant_remove_' . $postulant->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
 
         $this->entityManager->remove($postulant);
         $this->entityManager->flush();
@@ -882,38 +972,64 @@ class GroupeSecondaireController extends AbstractController
         return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOff/{membre}', name: 'groupeSecondaire.secret.off')]
-    #[Route('/groupeTransverse/{groupeSecondaire}/secretOff/{membre}', name: 'groupeTransverse.secret.off')]
+    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOff/{membre}', name: 'groupeSecondaire.secret.off', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/secretOff/{membre}', name: 'groupeTransverse.secret.off', methods: ['POST'])]
     public function secretOffAction(
+        Request $request,
         #[MapEntity]
         SecondaryGroup $groupeSecondaire,
         #[MapEntity]
         Membre $membre,
     ): Response {
-        $this->canManageGroup($groupeSecondaire);
+        return $this->changerAccesSecret($request, $groupeSecondaire, $membre, false, 'Le membre a été rétrogradé');
+    }
 
-        $membre->setSecret(false);
-        $this->entityManager->persist($membre);
+    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOn/{membre}', name: 'groupeSecondaire.secret.on', methods: ['POST'])]
+    #[Route('/groupeTransverse/{groupeSecondaire}/secretOn/{membre}', name: 'groupeTransverse.secret.on', methods: ['POST'])]
+    public function secretOnAction(
+        Request $request,
+        #[MapEntity]
+        SecondaryGroup $groupeSecondaire,
+        #[MapEntity]
+        Membre $membre,
+    ): Response {
+        return $this->changerAccesSecret($request, $groupeSecondaire, $membre, true, 'Le membre a été promu');
+    }
+
+    private function changerAccesSecret(
+        Request $request,
+        SecondaryGroup $groupeSecondaire,
+        Membre $membre,
+        bool $secret,
+        string $message,
+    ): Response {
+        $this->canManageGroup($groupeSecondaire);
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
+
+        if (!$this->isCsrfTokenValid('membre_secret_' . $membre->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $membre->setSecret($secret);
         $this->entityManager->flush();
 
-        $this->addFlash('info', 'Le membre a été rétrogradé');
+        $this->addFlash('info', $message);
 
         return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
     }
 
-    #[Route('/groupeSecondaire/{groupeSecondaire}/secretOn/{membre}', name: 'groupeSecondaire.secret.on')]
-    #[Route('/groupeTransverse/{groupeSecondaire}/secretOn/{membre}', name: 'groupeTransverse.secret.on')]
-    public function secretOnAction(#[MapEntity] SecondaryGroup $groupeSecondaire, #[MapEntity] Membre $membre): Response
+    private function assertPostulantDuGroupe(SecondaryGroup $groupeSecondaire, Postulant $postulant): void
     {
-        $this->canManageGroup($groupeSecondaire);
+        if ($postulant->getSecondaryGroup()?->getId() !== $groupeSecondaire->getId()) {
+            throw $this->createNotFoundException('Cette candidature ne concerne pas ce groupe.');
+        }
+    }
 
-        $membre->setSecret(true);
-        $this->entityManager->persist($membre);
-        $this->entityManager->flush();
-
-        $this->addFlash('info', 'Le membre a été promu');
-
-        return $this->redirectToRoute('groupeSecondaire.detail', ['groupeSecondaire' => $groupeSecondaire->getId()], 303);
+    private function assertMembreDuGroupe(SecondaryGroup $groupeSecondaire, Membre $membre): void
+    {
+        if ($membre->getSecondaryGroup()->getId() !== $groupeSecondaire->getId()) {
+            throw $this->createNotFoundException('Ce membre ne fait pas partie du groupe.');
+        }
     }
 
     /** Accorde ou retire à un membre la vue sur les éléments privés du groupe (identité du responsable). */
@@ -928,9 +1044,7 @@ class GroupeSecondaireController extends AbstractController
     ): Response {
         $this->canManageGroup($groupeSecondaire);
 
-        if ($membre->getSecondaryGroup()->getId() !== $groupeSecondaire->getId()) {
-            throw $this->createNotFoundException('Ce membre ne fait pas partie du groupe.');
-        }
+        $this->assertMembreDuGroupe($groupeSecondaire, $membre);
 
         if (!$this->isCsrfTokenValid('membre_private_' . $membre->getId(), $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
@@ -994,6 +1108,10 @@ class GroupeSecondaireController extends AbstractController
                 $entityManager->flush();
                 $this->addFlash('success', 'Le groupe transverse a été mis à jour.');
             } elseif ($form->get('delete') instanceof \Symfony\Component\Form\ClickableInterface && $form->get('delete')->isClicked()) {
+                \assert($groupeSecondaire instanceof SecondaryGroup);
+                foreach ($groupeSecondaire->getBackgrounds() as $background) {
+                    $entityManager->remove($background);
+                }
                 $entityManager->remove($groupeSecondaire);
                 $entityManager->flush();
                 $this->addFlash('success', 'Le groupe transverse a été supprimé.');

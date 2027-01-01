@@ -1,0 +1,79 @@
+/* Page /magna-carta/export : aperçu à l'écran et mise en page de l'impression. */
+
+.export-barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    background: var(--lm-surface);
+    color: var(--lm-fg);
+    font: 400 1rem/1.45 var(--lm-font-body);
+}
+
+.export-barre h1 {
+    margin: 0;
+    font: 700 1.1rem/1.3 var(--lm-font-display);
+}
+
+.export-barre p {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.export-barre .export-aide {
+    color: var(--lm-muted);
+}
+
+.export-barre select {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--lm-line);
+    border-radius: var(--lm-radius);
+    background: var(--lm-raised);
+    color: var(--lm-fg);
+    font: inherit;
+}
+
+.export-barre button:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+body {
+    margin: 0;
+    background: var(--lm-bg);
+}
+
+#export-carte svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#export-carte.sans-navires .export-navires {
+    display: none;
+}
+
+@media print {
+    html, body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    .export-barre {
+        display: none;
+    }
+
+    #content {
+        max-width: none;
+        padding: 0;
+    }
+
+    /* un peu moins que la page, pour ne pas en créer une seconde, vide */
+    #export-carte svg {
+        width: 100vw;
+        height: 99.9vh;
+    }
+}

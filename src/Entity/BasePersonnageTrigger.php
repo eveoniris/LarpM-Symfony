@@ -57,6 +57,10 @@ abstract class BasePersonnageTrigger
     #[JoinColumn(name: 'sort_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     protected ?Sort $sort = null;
 
+    /** Choix fait avec ce trigger (langue, domaine de magie, technologie ou religion) */
+    #[Column(type: Types::INTEGER, nullable: true)]
+    protected ?int $choix_id = null;
+
     /** Libellé du choix, conservé même si l'entité choisie disparaît */
     #[Column(type: Types::STRING, length: 255, nullable: true)]
     protected ?string $choice_label = null;
@@ -64,6 +68,11 @@ abstract class BasePersonnageTrigger
     /** Origine du trigger (ex. achat de la compétence), null pour un don par GN */
     #[Column(type: Types::STRING, length: 30, nullable: true)]
     protected ?string $source = null;
+
+    /** Achat de compétence à l'origine de cet effet, null hors achat ou pour l'historique antérieur */
+    #[ManyToOne(targetEntity: ExperienceUsage::class)]
+    #[JoinColumn(name: 'experience_usage_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    protected ?ExperienceUsage $experienceUsage = null;
 
     /**
      * Get the value of done.
@@ -204,5 +213,22 @@ abstract class BasePersonnageTrigger
     public function getChoiceLabel(): ?string
     {
         return $this->choice_label;
+    }
+
+    public function getChoixId(): ?int
+    {
+        return $this->choix_id;
+    }
+
+    public function setExperienceUsage(?ExperienceUsage $experienceUsage): static
+    {
+        $this->experienceUsage = $experienceUsage;
+
+        return $this;
+    }
+
+    public function getExperienceUsage(): ?ExperienceUsage
+    {
+        return $this->experienceUsage;
     }
 }

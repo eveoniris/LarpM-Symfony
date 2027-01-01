@@ -1,0 +1,29 @@
+{% import 'groupeSecondaire/fragment/_ui.twig' as ui %}
+{% set beta = app.user is null or app.user.uiBeta %}
+{% set isScenariste = is_granted('ROLE_SCENARISTE') %}
+
+<div class="{{ beta ? 'lm-card' : 'card' }}">
+	<div class="{{ beta ? 'lm-card-head' : 'card-header' }}">
+		<h4 class="{{ beta ? 'lm-card-title' : 'h6 mb-0' }}"><i class="fa fa-file" aria-hidden="true"></i> Documents</h4>
+	</div>
+	<ul class="list-group list-group-flush">
+		{% for document in documents %}
+			<li class="list-group-item">
+				{% if isScenariste %}
+					<a href="{{ path('document.detail', {'document': document.id}) }}"><strong>{{ document.code }}</strong> {{ document.titre }}</a>
+				{% else %}
+					<strong>{{ document.code }}</strong> {{ document.titre }}
+				{% endif %}
+			</li>
+		{% else %}
+			<li class="list-group-item text-body-secondary">Aucun document</li>
+		{% endfor %}
+	</ul>
+	{% if isScenariste %}
+		<div class="{{ beta ? 'lm-card-body' : 'card-body' }}">
+			<div class="{{ beta ? 'lm-actions' : 'd-flex flex-wrap gap-2' }}">
+				<a class="{{ ui.btn('default', beta, true) }}" href="{{ path('groupeSecondaire.documents', {'groupeSecondaire': groupeSecondaire.id}) }}">Modifier la liste de documents</a>
+			</div>
+		</div>
+	{% endif %}
+</div>

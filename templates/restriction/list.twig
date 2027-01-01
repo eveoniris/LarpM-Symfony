@@ -12,20 +12,39 @@
 		]
 	} %}
 
-	<div class="well well-sm bs-component">
-		<div class="header">
-			<h5>Liste des restrictions alimentaires <small>( {{ paginator|length }} valeurs )</small></h5>
+	{% set intro = "Liste proposée aux utilisateurs, dans l'ordre d'affichage du formulaire (cliquez sur un titre de colonne pour trier). Une valeur choisie par des utilisateurs ne se supprime pas : retirez-la de la liste ou fusionnez-la dans une autre." %}
+	{% set addAction = {'title': 'Ajouter une restriction alimentaire', 'path': path('restriction.add')} %}
+	{% set searchOptions = {
+		'actionPath': path('restriction.list'),
+		'buttons': [{'title': 'Exporter en CSV', 'route': path('restriction.download'), 'icon': 'fa-download', 'label': 'Exporter'}],
+		'print': {'title': 'Imprimer la liste', 'path': path('restriction.print')},
+	} %}
+
+	{% if beta %}
+		<section class="lm-card lm-list-panel" aria-labelledby="restriction-list-title">
+			<div class="lm-card-head">
+				<div class="lm-list-panel-heading">
+					<h2 class="lm-card-title" id="restriction-list-title"><i class="fa fa-utensils lm-ico" aria-hidden="true"></i> Liste des restrictions alimentaires</h2>
+					<span class="lm-list-panel-count">{{ paginator|length }} valeur{{ paginator|length > 1 ? 's' }}</span>
+				</div>
+				<a class="lm-btn lm-btn--primary" title="{{ addAction.title }}" href="{{ addAction.path }}"><i class="fa fa-plus" aria-hidden="true"></i> Ajouter</a>
+			</div>
+			<div class="lm-card-body">
+				<p class="mb-2">{{ intro }}</p>
+				{% include '_partials/formListSearch.twig' with searchOptions|merge({'searchSecondary': true}) %}
+			</div>
+		</section>
+	{% else %}
+		<div class="well well-sm bs-component">
+			<div class="header">
+				<h5>Liste des restrictions alimentaires <small>( {{ paginator|length }} valeurs )</small></h5>
+			</div>
+
+			<p class="mb-2">{{ intro }}</p>
+
+			{% include '_partials/formListSearch.twig' with searchOptions|merge({'canAdd': addAction}) %}
 		</div>
-
-		<p class="mb-2">Liste proposée aux utilisateurs, dans l'ordre d'affichage du formulaire (cliquez sur un titre de colonne pour trier). Une valeur choisie par des utilisateurs ne se supprime pas : retirez-la de la liste ou fusionnez-la dans une autre.</p>
-
-		{% include '_partials/formListSearch.twig' with {
-			'canAdd': {'title': 'Ajouter une restriction alimentaire', 'path': path('restriction.add')},
-			'actionPath': path('restriction.list'),
-			'buttons': [{'title': 'Exporter en CSV', 'route': path('restriction.download'), 'icon': 'fa-download', 'label': 'Exporter'}],
-			'print': {'title': 'Imprimer la liste', 'path': path('restriction.print')},
-		} %}
-	</div>
+	{% endif %}
 
 	{% include '_partials/pagination.html.twig' %}
 

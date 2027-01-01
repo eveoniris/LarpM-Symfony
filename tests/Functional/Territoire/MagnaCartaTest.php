@@ -6,9 +6,12 @@ namespace App\Tests\Functional\Territoire;
 
 use App\Entity\CarteSymbole;
 use App\Entity\Construction;
+use App\Entity\Fleuve;
+use App\Entity\Merveille;
 use App\Entity\Rarete;
 use App\Entity\Ressource;
 use App\Entity\Territoire;
+use App\Entity\ZoneMaritime;
 use App\Enum\CarteSymboleType;
 use App\Enum\IconeConstruction;
 use App\Tests\Factory\GnFactory;
@@ -31,6 +34,8 @@ class MagnaCartaTest extends WebTestCase
 
     private const string POINT = '{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[10,-20]}}';
     private const string FLECHE = '{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[10,-20],[12,-22]]}}';
+
+    private const string ZONE = '{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[10,-20],[12,-20],[12,-22],[10,-20]]]}}';
 
     private KernelBrowser $client;
 
@@ -59,7 +64,7 @@ class MagnaCartaTest extends WebTestCase
     public static function rolesLecture(): iterable
     {
         yield 'joueur' => ['ROLE_USER', false];
-        yield 'scénariste' => ['ROLE_SCENARISTE', false];
+        yield 'scénariste' => ['ROLE_SCENARISTE', true];
         yield 'orga' => ['ROLE_ORGA', false];
         yield 'admin' => ['ROLE_ADMIN', true];
         yield 'cartographe' => ['ROLE_CARTOGRAPHE', true];
@@ -70,7 +75,7 @@ class MagnaCartaTest extends WebTestCase
     {
         $this->connecter($role);
 
-        foreach (['/magna-carta', '/world/magna-carta/territoires', '/world/magna-carta/symboles'] as $page) {
+        foreach (['/magna-carta', '/magna-carta/export', '/world/magna-carta/territoires', '/world/magna-carta/symboles', '/world/magna-carta/zones', '/world/magna-carta/fleuves'] as $page) {
             $this->client->request('GET', $page);
             static::assertSame($autorise, $this->client->getResponse()->isSuccessful(), $page);
         }
@@ -81,14 +86,40 @@ class MagnaCartaTest extends WebTestCase
         static::assertSame('0', $crawler->filter('#map')->attr('data-magna'));
     }
 
-    public function testLeModeEditionEstProposeAuSeulCartographe(): void
+    public function testLeModeEditionSuitLesDroits(): void
     {
-        foreach (['ROLE_ADMIN' => 0, 'ROLE_CARTOGRAPHE' => 1] as $role => $nombre) {
+        // Le cartographe édite les deux cartes, le scénariste (et l'admin, qui en hérite) les seuls navires de la Magna Carta
+        foreach (['ROLE_SCENARISTE' => [0, 1], 'ROLE_ADMIN' => [0, 1], 'ROLE_CARTOGRAPHE' => [1, 1]] as $role => [$monde, $magna]) {
             $this->connecter($role);
-            foreach (['/world', '/magna-carta'] as $page) {
-                static::assertCount($nombre, $this->client->request('GET', $page)->filter('#mode-edition'), $role . ' ' . $page);
-            }
+            static::assertCount($monde, $this->client->request('GET', '/world')->filter('#mode-edition'), $role);
+            $page = $this->client->request('GET', '/magna-carta');
+            static::assertCount($magna, $page->filter('#mode-edition'), $role);
+            static::assertSame('ROLE_CARTOGRAPHE' === $role, null !== $page->filter('#map')->attr('data-jeton'), $role);
+            static::assertSame('ROLE_CARTOGRAPHE' !== $role, null !== $page->filter('#map')->attr('data-jeton-navires'), $role);
         }
+    }
+
+    public function testSeulUnCartographeModifieUnFleuve(): void
+    {
+        $fleuve = new Fleuve('Fleuve de test', self::FLECHE);
+        $this->em()->persist($fleuve);
+        $this->em()->persist(new Fleuve('Autre fleuve de test', self::FLECHE));
+        $this->em()->flush();
+        $adresse = '/world/magna-carta/fleuves/' . $fleuve->getId();
+
+        $this->connecter('ROLE_SCENARISTE');
+        $this->client->request('POST', $adresse, ['nom' => 'Pirate', '_token' => $this->jetonCarte($this->client)]);
+        static::assertFalse($this->client->getResponse()->isSuccessful());
+
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+        foreach ([['nom' => ' '], ['nom' => 'Autre fleuve de test'], ['geojson' => self::ZONE]] as $champs) {
+            $this->client->request('POST', $adresse, [...$champs, '_token' => $jeton]);
+            static::assertResponseStatusCodeSame(400);
+        }
+        $trace = str_replace('[12,-22]', replace: '[13,-23]', subject: self::FLECHE);
+        $this->client->request('POST', $adresse, ['nom' => 'Styx', 'geojson' => $trace, '_token' => $jeton]);
+        static::assertSame(['id' => $fleuve->getId(), 'nom' => 'Styx', 'geojson' => $trace], $this->reponse());
     }
 
     public function testCarteDuMondeEtItineraireOuvertsSansCompte(): void
@@ -101,7 +132,7 @@ class MagnaCartaTest extends WebTestCase
         static::assertCount(0, $crawler->filter('#mode-edition, #carte-panneau, a[href="/magna-carta"]'));
     }
 
-    public function testUneConstructionAvecIconeFigureSurSonFief(): void
+    public function testConstructionsEtMerveillesFigurentSurLeurFief(): void
     {
         $construction = (new Construction())
             ->setLabel('Port de pêche')
@@ -109,13 +140,26 @@ class MagnaCartaTest extends WebTestCase
             ->setIcone(IconeConstruction::PORT);
         $this->em()->persist($construction);
         $id = TerritoireFactory::createOne()->getId();
-        $this->em()->find(Territoire::class, $id)?->addConstruction($construction);
+        $fief = $this->em()->find(Territoire::class, $id);
+        $fief?->addConstruction($construction);
+        $this->em()->persist(
+            (new Merveille())
+                ->setNom('Grand phare')
+                ->setStatut('active')
+                ->setTerritoire($fief),
+        );
         $this->em()->flush();
 
         $this->connecter('ROLE_ADMIN');
         $this->client->request('GET', '/world/magna-carta/territoires');
 
-        static::assertSame([['label' => 'Port de pêche', 'icone' => 'port', 'image' => 'quartiers/port.png', 'roue' => true]], $this->reponse()[$id]['constructions']);
+        static::assertSame(
+            [
+                ['label' => 'Port de pêche', 'icone' => 'port', 'image' => 'quartiers/port.png', 'roue' => true, 'nommee' => false],
+                ['label' => 'Grand phare', 'icone' => 'merveille', 'image' => 'quartiers/merveille.png', 'roue' => true, 'nommee' => true],
+            ],
+            $this->reponse()[$id]['constructions'],
+        );
     }
 
     public function testLaRessourceDessineeVientDesImportations(): void
@@ -204,6 +248,114 @@ class MagnaCartaTest extends WebTestCase
         foreach (['', '/' . $symbole->getId(), '/' . $symbole->getId() . '/delete'] as $suite) {
             $this->client->request('POST', '/world/magna-carta/symboles' . $suite, ['type' => 'exploration', 'geojson' => self::POINT, '_token' => $jeton]);
             static::assertFalse($this->client->getResponse()->isSuccessful());
+        }
+    }
+
+    private function creerZone(string $nom): int
+    {
+        $zone = new ZoneMaritime($nom, self::ZONE);
+        $this->em()->persist($zone);
+        $this->em()->flush();
+
+        return (int) $zone->getId();
+    }
+
+    public function testUnCartographeRenommeEtRetraceUneZoneMaritime(): void
+    {
+        $id = $this->creerZone('Mer de test');
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+        $adresse = '/world/magna-carta/zones/' . $id;
+
+        // Renommer garde le tracé, retracer garde le nom
+        $this->client->request('POST', $adresse, ['nom' => ' Baie de test ', '_token' => $jeton]);
+        static::assertSame(['id' => $id, 'nom' => 'Baie de test', 'geojson' => self::ZONE], $this->reponse());
+        $trace = str_replace('[12,-22]', replace: '[13,-23]', subject: self::ZONE);
+        $this->client->request('POST', $adresse, ['geojson' => $trace, '_token' => $jeton]);
+        static::assertSame(['id' => $id, 'nom' => 'Baie de test', 'geojson' => $trace], $this->reponse());
+
+        $this->client->request('GET', '/world/magna-carta/zones');
+        static::assertContains(['id' => $id, 'nom' => 'Baie de test', 'geojson' => $trace], $this->reponse());
+    }
+
+    public function testModificationsDeZoneInvalidesRefusees(): void
+    {
+        $id = $this->creerZone('Mer de test');
+        $this->creerZone('Autre mer de test');
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+
+        $demandes = [
+            [403, ['nom' => 'Sans jeton']],
+            [400, ['nom' => ' ', '_token' => $jeton]],
+            [400, ['nom' => str_repeat('a', times: 101), '_token' => $jeton]],
+            [400, ['nom' => 'Autre mer de test', '_token' => $jeton]],
+            [400, ['geojson' => self::POINT, '_token' => $jeton]],
+        ];
+        foreach ($demandes as [$statut, $champs]) {
+            $this->client->request('POST', '/world/magna-carta/zones/' . $id, $champs);
+            static::assertResponseStatusCodeSame($statut);
+        }
+
+        $this->em()->clear();
+        static::assertSame('Mer de test', $this->em()->find(ZoneMaritime::class, $id)?->getNom());
+    }
+
+    public function testUnAdminNeModifiePasUneZone(): void
+    {
+        $id = $this->creerZone('Mer de test');
+        $this->connecter('ROLE_ADMIN');
+
+        $this->client->request('POST', '/world/magna-carta/zones/' . $id, ['nom' => 'Pirate', '_token' => $this->jetonCarte($this->client)]);
+
+        static::assertFalse($this->client->getResponse()->isSuccessful());
+        $this->em()->clear();
+        static::assertSame('Mer de test', $this->em()->find(ZoneMaritime::class, $id)?->getNom());
+    }
+
+    public function testLExportPorteSurLOpusDemande(): void
+    {
+        GnFactory::createOne(['label' => 'Opus actif', 'actif' => true]);
+        $ancien = GnFactory::createOne(['label' => 'Opus passé', 'actif' => false]);
+        $this->connecter('ROLE_SCENARISTE');
+
+        $lien = $this->client->request('GET', '/magna-carta')->filter('#export-magna')->attr('href');
+        static::assertStringStartsWith('/magna-carta/export?gn=', (string) $lien);
+
+        $carte = $this->client->request('GET', '/magna-carta/export?gn=' . $ancien->getId())->filter('#export-carte');
+        static::assertSame((string) $ancien->getId(), $carte->attr('data-gn'));
+        static::assertSame('Opus passé', $carte->attr('data-opus'));
+
+        // La légende reçoit des listes JSON, sans l'ancien symbole « navire »
+        $symboles = json_decode((string) $carte->attr('data-symboles'), associative: true, flags: \JSON_THROW_ON_ERROR);
+        static::assertTrue(array_is_list($symboles));
+        static::assertNotContains('navire', array_column($symboles, 'type'));
+        $quartiers = json_decode((string) $carte->attr('data-quartiers'), associative: true, flags: \JSON_THROW_ON_ERROR);
+        static::assertTrue(array_is_list($quartiers));
+        static::assertContains('Forteresse', array_column($quartiers, 'label'));
+
+        $this->client->request('GET', '/magna-carta/export?gn=999999');
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testLesScriptsDeLaCarteRespectentLaCsp(): void
+    {
+        $this->connecter('ROLE_ADMIN');
+
+        $crawler = $this->client->request('GET', '/magna-carta');
+
+        static::assertResponseIsSuccessful();
+        $export = $this->client->request('GET', '/magna-carta/export');
+        static::assertResponseIsSuccessful();
+        $scripts = array_unique([
+            ...$crawler->filter('script[src*="/worldmap/"]')->extract(['src']),
+            ...$export->filter('script[src*="/worldmap/"]')->extract(['src']),
+        ]);
+        static::assertNotEmpty($scripts);
+        foreach ($scripts as $script) {
+            $chemin = \dirname(__DIR__, levels: 3) . '/public' . parse_url($script, \PHP_URL_PATH);
+            // Sans 'unsafe-eval' dans la CSP, un script qui génère du code à la volée ne se charge pas
+            static::assertDoesNotMatchRegularExpression('/\bnew Function\b|(?<![\w.])eval\(/', (string) file_get_contents($chemin), $script);
         }
     }
 }

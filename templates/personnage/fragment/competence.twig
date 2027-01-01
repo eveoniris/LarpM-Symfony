@@ -67,7 +67,10 @@
                 {% else %}
                     {{ competence.level.label }}
                 {% endif %}
-
+                {% if competence.id and is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-sm btn-outline-secondary ms-2"
+                       href="{{ path('personnage.retrait.competence', {'personnage': personnage.id, 'competence': competence.id}) }}">Retirer</a>
+                {% endif %}
             </h6>
             <div class="list-group-item-text border-top mt-1">{{ competence.description|markdown_to_html }}</div>
                 {% if competence.documentUrl %}

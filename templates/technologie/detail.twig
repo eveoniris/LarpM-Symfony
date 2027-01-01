@@ -74,6 +74,13 @@
                         <div class="list-group-item-text ps-1">{{ technologie.description|markdown_to_html }}</div>
                     </div>
 
+                    {% if isAdmin and technologie.conditionApprentissage %}
+                        <div class="list-group-item mb-4">
+                            <div class="list-group-item-heading fw-bold mb-1">Condition d'apprentissage</div>
+                            <div class="list-group-item-text ps-1">{{ technologie.conditionApprentissage|nl2br }}</div>
+                        </div>
+                    {% endif %}
+
                 </div>
             </div>
         </div>

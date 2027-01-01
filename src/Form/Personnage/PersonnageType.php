@@ -35,6 +35,9 @@ class PersonnageType extends AbstractType
             ->add('nom', TextType::class, [
                 'required' => true,
                 'label' => '',
+                // Une saisie d'espaces vaut vide : sans cela le mapping échoue (500) avant la validation.
+                'empty_data' => '',
+                'constraints' => [new NotBlank()],
             ])
             ->add('surnom', TextType::class, [
                 'required' => false,

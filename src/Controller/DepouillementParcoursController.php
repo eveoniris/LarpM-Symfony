@@ -260,7 +260,7 @@ final class DepouillementParcoursController extends AbstractDepouillementControl
                 : null,
             'suiviDeclaration' => DecisionsDeclaration::resume(DecisionsDeclaration::depuis($depouillement->getDonnees())),
             'lignesDeclaration' => $decisionService->lignes($depouillement),
-            'peutDecider' => $this->saisissable($depouillement) && !$this->declarant($depouillement),
+            'peutDecider' => !$this->declarant($depouillement) && ($this->saisissable($depouillement) || $this->enValidation($depouillement)),
         ];
     }
 

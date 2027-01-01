@@ -101,7 +101,7 @@
                         <li><a class="dropdown-item text-body-emphasis"
                                href="{{ path('religion.list') }}">Religions</a></li>
                         <li><a class="dropdown-item text-body-emphasis" href="{{ path('world') }}">Carte du monde</a></li>
-                        {% if is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_CARTOGRAPHE', app.user) %}
+                        {% if is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_CARTOGRAPHE', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
                             <li><a class="dropdown-item" href="{{ path('magna_carta') }}">Magna Carta</a></li>
                         {% endif %}
                         {% if is_granted('ROLE_ORGA', app.user) or is_granted('ROLE_COHERENCE', app.user) or is_granted('ROLE_CARTOGRAPHE', app.user) or is_granted('ROLE_SCENARISTE', app.user) or is_granted('ROLE_ADMIN', app.user) %}
@@ -287,7 +287,7 @@
                     </li>
                 {% endif %}
 
-                {% if is_granted('ROLE_INTER_JEU', app.user) or is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_ORGA_INTER', app.user) %}
+                {% if is_granted('ROLE_INTER_JEU', app.user) or is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_ORGA_INTER', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                            aria-expanded="false">
@@ -296,6 +296,9 @@
                         <ul class="dropdown-menu">
                             {% if is_granted('ROLE_INTER_JEU', app.user) or is_granted('ROLE_ADMIN', app.user) %}
                                 <li><a class="dropdown-item" href="{{ path('inter.list') }}">Liste</a></li>
+                            {% endif %}
+                            {% if is_granted('ROLE_INTER_JEU', app.user) or is_granted('ROLE_ADMIN', app.user) or is_granted('ROLE_SCENARISTE', app.user) %}
+                                <li><a class="dropdown-item" href="{{ path('inter.autorisation.list') }}">Autorisations</a></li>
                             {% endif %}
                             {% if is_granted('ROLE_ORGA_INTER', app.user) %}
                                 <li><a class="dropdown-item" href="{{ path('inter.orga.list') }}">Mes inter-jeux</a></li>
@@ -341,15 +344,18 @@
                     <li>
                         <hr class="dropdown-divider">
                     </li>
-                {% elseif is_granted('ROLE_STATISTIQUE', app.user) %}
-                    {# Rôle Statistique sans être admin : un seul lien #}
+                {% elseif is_granted('STATISTIQUE_ACCES') %}
+                    {# Rôles des zones de statistiques et rôle Statistique, sans être admin #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                            aria-expanded="false">
                             Statistiques
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ path('stats.list') }}">Statistiques</a></li>
+                            <li><a class="dropdown-item" href="{{ path('statistique') }}">Tableau de bord GN</a></li>
+                            {% if is_granted('ROLE_STATISTIQUE', app.user) %}
+                                <li><a class="dropdown-item" href="{{ path('stats.list') }}">Statistiques</a></li>
+                            {% endif %}
                         </ul>
                     </li>
                     <li>

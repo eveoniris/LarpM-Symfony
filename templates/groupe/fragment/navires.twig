@@ -1,0 +1,49 @@
+{# Navires d'une session de jeu. Variables : session (GroupeGn), navires (NavireOpus[]), retour ('liste' ou vide). #}
+{% if is_granted('NAVIRE_VOIR', session) and (navires|length > 0 or session.bateaux > 0) %}
+    {% set peutNommer = is_granted('NAVIRE_NOMMER', session) %}
+    <section class="card text-bg mb-3" aria-labelledby="navires-{{ session.id }}">
+        <div class="card-header"><h4 id="navires-{{ session.id }}">Navires</h4></div>
+        <div class="card-body">
+            {% if navires|length != session.bateaux %}
+                <p class="text-muted">{{ navires|length }} navire{{ navires|length > 1 ? 's' }} enregistré{{ navires|length > 1 ? 's' }} sur la carte pour {{ session.bateaux }} déclaré{{ session.bateaux > 1 ? 's' }}.</p>
+            {% endif %}
+            {% if navires|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                        <tr>
+                            <th scope="col">Sur la carte</th>
+                            <th scope="col">Vrai numéro</th>
+                            <th scope="col">Alias</th>
+                            <th scope="col">Localisation</th>
+                            <th scope="col">État</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for ligne in navires %}
+                            <tr>
+                                <td><strong>{{ ligne.numeroCarte }}</strong></td>
+                                <td>{{ ligne.navire.numero }}</td>
+                                <td>
+                                    {% if peutNommer %}
+                                        <form method="post" class="d-flex gap-2" action="{{ path('world.magna.navires.alias', {'navire': ligne.navire.id, 'groupeGn': session.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('navire_edition') }}">
+                                            {% if retour|default('') == 'liste' %}<input type="hidden" name="retour" value="liste">{% endif %}
+                                            <input type="text" class="form-control form-control-sm" name="alias" maxlength="100" value="{{ ligne.navire.alias }}" aria-label="Alias du navire {{ ligne.numeroCarte }}">
+                                            <button type="submit" class="btn btn-secondary btn-sm">Enregistrer</button>
+                                        </form>
+                                    {% else %}
+                                        {{ ligne.navire.alias|default('-') }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ ligne.lieu }}{% if ligne.estPlace and not ligne.confirme %} <span class="text-muted">(à confirmer)</span>{% endif %}</td>
+                                <td>{{ ligne.etat.label }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}
