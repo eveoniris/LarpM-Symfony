@@ -50,6 +50,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -1116,7 +1117,8 @@ class UserController extends AbstractController
 
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        // Le mot de passe est contrôlé avant le limiteur : une saisie refusée ne compte pas comme inscription.
+        if ($form->isSubmitted() && $form->isValid() && $this->isRegisterPasswordAccepted($form)) {
             // IP bloquée ou trop d'inscriptions : même écran qu'une inscription réussie, sans compte ni mail.
             if ($ipBlocklist->isBlocked($request->getClientIp()) || !$registerIpLimiter->create((string) $request->getClientIp())->consume()->isAccepted()) {
                 $ipBlocklist->equalizeDelay();
@@ -1130,17 +1132,7 @@ class UserController extends AbstractController
                 /** @var User $user */
                 $user = $form->getData();
 
-                // Validate the password
-                $password = $user->getPassword();
-                if ($password !== $form->get('confirm_password')->getData()) {
-                    $form->get('confirm_password')->addError(new FormError("Passwords don't match."));
-                }
-
-                if ($error = $user->validatePasswordStrength($password)) {
-                    $form->get('pwd')->addError(new FormError($error));
-                }
-
-                $hashedPassword = $passwordHasher->hashPassword($user, $password);
+                $hashedPassword = $passwordHasher->hashPassword($user, $user->getPassword());
                 $user->setPassword($hashedPassword);
 
                 if ($this->isEmailConfirmationRequired) {
@@ -1189,6 +1181,27 @@ class UserController extends AbstractController
             'username' => $request->request->get('username'),
             'pendingEmail' => $pendingEmail,
         ]);
+    }
+
+    /** Ajoute les erreurs sur le mot de passe d'inscription, et indique s'il est accepté. */
+    private function isRegisterPasswordAccepted(FormInterface $form): bool
+    {
+        /** @var User $user */
+        $user = $form->getData();
+        $password = $user->getPassword();
+        $accepted = true;
+
+        if ($password !== $form->get('confirm_password')->getData()) {
+            $form->get('confirm_password')->addError(new FormError("Passwords don't match."));
+            $accepted = false;
+        }
+
+        if ($error = $user->validatePasswordStrength($password)) {
+            $form->get('pwd')->addError(new FormError($error));
+            $accepted = false;
+        }
+
+        return $accepted;
     }
 
     /**
