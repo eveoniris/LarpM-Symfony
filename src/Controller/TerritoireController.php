@@ -17,6 +17,7 @@ use App\Enum\CompetenceFamilyType;
 use App\Enum\DocumentType;
 use App\Enum\FolderType;
 use App\Enum\LevelType;
+use App\Enum\LogActionType;
 use App\Enum\Role;
 use App\Form\ChronologieType;
 use App\Form\Territoire\FiefType;
@@ -690,6 +691,7 @@ class TerritoireController extends AbstractController
     #[Route('/territoire/{territoire}/update', name: 'territoire.update')]
     public function updateAction(Request $request, #[MapEntity] Territoire $territoire): RedirectResponse|Response
     {
+        $anciennePosition = $territoire->getCartePosition();
         $form = $this->createForm(TerritoireType::class, $territoire)->add('update', SubmitType::class, [
             'label' => 'Sauvegarder',
         ]);
@@ -698,6 +700,15 @@ class TerritoireController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $territoire = $form->getData();
+
+            if ($anciennePosition !== $territoire->getCartePosition()) {
+                $this->log([
+                    'territoire' => $territoire->getId(),
+                    'nom' => $territoire->getNom(),
+                    'ancienne_position' => $anciennePosition,
+                    'nouvelle_position' => $territoire->getCartePosition(),
+                ], LogActionType::CARTE_POSITION);
+            }
 
             $this->entityManager->persist($territoire);
             $this->entityManager->flush();
