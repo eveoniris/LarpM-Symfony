@@ -11,6 +11,12 @@
             <h5>Liste des inter-jeux <small>( {{ paginator|length }} )</small></h5>
         </div>
 
+        <p class="px-2 mb-2">
+            <a class="btn btn-secondary btn-sm" href="{{ path('inter.autorisation.list') }}">
+                <i class="fa fa-user-check" aria-hidden="true"></i> Autorisations de création de personnage
+            </a>
+        </p>
+
         {% set canAdd = {'title': 'Créer un inter-jeu', 'path': path('inter.add')} %}
         {% include '_partials/formListSearch.twig' with {
             'canAdd': canAdd,

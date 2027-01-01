@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Bonus;
 use App\Entity\Competence;
+use App\Entity\ExperienceUsage;
 use App\Entity\CompetenceFamily;
 use App\Entity\Domaine;
 use App\Entity\Espece;
@@ -1047,21 +1048,7 @@ class PersonnageService
      */
     public function getLastCompetence(Personnage $personnage): ?Competence
     {
-        $competence = null;
-        $operationDate = null;
-
-        foreach ($personnage->getExperienceUsages() as $experienceUsage) {
-            if (!$personnage->getCompetences()->contains($experienceUsage->getCompetence())) {
-                continue;
-            }
-
-            if (!$operationDate || $operationDate < $experienceUsage->getOperationDate()) {
-                $operationDate = $experienceUsage->getOperationDate();
-                $competence = $experienceUsage->getCompetence();
-            }
-        }
-
-        return $competence;
+        return $personnage->getDernierUsageActif()?->getCompetence();
     }
 
     /**
@@ -1248,33 +1235,19 @@ class PersonnageService
         Personnage $personnage,
         Competence $competence,
         bool $gratuite = false,
+        ?ExperienceUsage $usage = null,
+        bool $horsOrdre = false,
     ): int {
-        $rembourse = $gratuite ? CompetenceService::COUT_GRATUIT : $this->getXpPayee($personnage, $competence);
-        $this->getCompetenceHandler($personnage, $competence)->removeCompetence($rembourse);
-
-        return $rembourse;
+        return $this->getCompetenceHandler($personnage, $competence)->removeCompetence($gratuite, $usage, $horsOrdre);
     }
 
     /**
-     * XP réellement payée pour détenir la compétence : le dernier usage enregistré, 0 pour une compétence offerte.
-     * Le remboursement ne doit pas recalculer le coût actuel (classe, bonus d'origine ou de merveille ont pu changer).
+     * XP réellement payée pour détenir la compétence : celle de l'usage qu'un retrait rembourserait, 0 pour une
+     * compétence offerte. Le remboursement ne doit pas recalculer le coût actuel (classe, bonus d'origine ou de
+     * merveille ont pu changer).
      */
     public function getXpPayee(Personnage $personnage, Competence $competence): int
     {
-        $payee = 0;
-        $derniere = null;
-        foreach ($personnage->getExperienceUsages() as $usage) {
-            if ($usage->getCompetence()?->getId() !== $competence->getId()) {
-                continue;
-            }
-
-            $date = $usage->getOperationDate();
-            if (null === $derniere || $derniere <= $date) {
-                $derniere = $date;
-                $payee = $usage->getXpUse();
-            }
-        }
-
-        return $payee;
+        return (int) ($personnage->getUsageARembourser($competence)?->getXpUse() ?? 0);
     }
 }

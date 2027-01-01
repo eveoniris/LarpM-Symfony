@@ -84,9 +84,10 @@
                         <tbody>
                         {% for historique in personnage.experienceUsages %}
                             <tr>
-                                <td>{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
-                                <td>-{{ historique.xpUse }}</td>
-                                <td>{{ historique.libelle }}</td>
+                                {% set rayee = historique.deletedAt ? 'text-decoration-line-through text-muted' : '' %}
+                                <td class="{{ rayee }}">{{ historique.operationDate|date("Y-m-d H:i:s") }}</td>
+                                <td class="{{ rayee }}">-{{ historique.xpUse }}</td>
+                                <td><span class="{{ rayee }}">{{ historique.libelle }}</span>{% if historique.deletedAt %} <span class="small text-muted">(remboursée le {{ historique.deletedAt|date("d/m/Y") }}, hors total)</span>{% endif %}</td>
                             </tr>
                         {% endfor %}
                         {% if personnage.xpRembourse != 0 %}

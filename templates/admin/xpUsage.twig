@@ -49,20 +49,28 @@
         <tbody>
         {% for xp in paginator %}
             <tr>
-                <td class="text-center align-middle col-2">{{ xp.operationDate|date("m/d/Y H:i:s")|highlight(pagerService.searchValue) }}</td>
-                <td class="text-center align-middle col-1">{{ xp.xpUse|highlight(pagerService.searchValue) }}</td>
-                <td class="align-middle col-4">
+                {% set rayee = xp.deletedAt ? 'text-decoration-line-through text-muted' : '' %}
+                <td class="text-center align-middle col-2 {{ rayee }}">{{ xp.operationDate|date("m/d/Y H:i:s")|highlight(pagerService.searchValue) }}</td>
+                <td class="text-center align-middle col-1 {{ rayee }}">{{ xp.xpUse|highlight(pagerService.searchValue) }}</td>
+                <td class="align-middle col-4 {{ rayee }}">
                     <a href="{{ path('personnage.detail', {'personnage': xp.personnage.id}) }}">
                         {{ xp.personnage.idName }}
                     </a>
                 </td>
-                <td class="align-middle col-3">
+                <td class="align-middle col-3 {{ rayee }}">
                     {% if xp.competence %}
                         <a href="{{ path('competence.detail', {'competence': xp.competence.id}) }}">
                             {{ xp.competence.label }}
                         </a>
                     {% else %}
                         {{ xp.libelle }}
+                    {% endif %}
+                    {% if xp.deletedAt %}<span class="badge text-bg-secondary">Remboursée</span>{% endif %}
+                    {% if xp.competence %}
+                        <a class="btn btn-sm btn-outline-secondary float-end"
+                           href="{{ path('personnage.retrait.competence', {'personnage': xp.personnage.id, 'competence': xp.competence.id, 'usage': xp.id}) }}">
+                            {{- xp.deletedAt ? 'Purger' : 'Retirer' -}}
+                        </a>
                     {% endif %}
                 </td>
             </tr>

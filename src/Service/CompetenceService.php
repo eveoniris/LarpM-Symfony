@@ -54,6 +54,9 @@ class CompetenceService
     /** Ligne d'historique de l'achat en cours, à laquelle ses effets sont rattachés ; null hors achat */
     private ?ExperienceUsage $experienceUsage = null;
 
+    /** Au retrait, autorise le repli sur les déclencheurs sans lien vers un achat. */
+    private bool $repliSansLien = true;
+
     public function __construct(
         protected readonly EntityManagerInterface $entityManager,
         protected readonly UrlGeneratorInterface $urlGenerator,
@@ -611,24 +614,90 @@ class CompetenceService
         return $this->isCompetenceFamilyTypeOf('favorite', $classe, $competenceFamily);
     }
 
-    public function removeCompetence(int $cout = self::COUT_DEFAUT): self
+    /**
+     * Retire la compétence : l'usage qui l'a payée est rayé et exactement son XP est rendue. Sans usage à rayer
+     * (compétence offerte) ou sur demande de retrait gratuit d'une compétence payée, rien n'est rendu et un gain
+     * nul garde la trace du retrait.
+     *
+     * @param bool $gratuite ne rien rendre
+     *
+     * @param ExperienceUsage|null $cible    achat visé par l'admin ; par défaut le plus récent
+     * @param bool                 $horsOrdre retrait d'un autre achat que le dernier : les déclencheurs sans lien
+     *                                        sont conservés, rien ne dit qu'ils viennent de cet achat
+     *
+     * @return int XP rendue
+     */
+    public function removeCompetence(bool $gratuite = false, ?ExperienceUsage $cible = null, bool $horsOrdre = false): int
     {
-        // Pré-update en base
-        $this->getPersonnage()->removeCompetence($this->getCompetence());
-        $this->getCompetence()->removePersonnage($this->getPersonnage());
+        $this->repliSansLien = !$horsOrdre;
 
-        // Consommation d'expérience et historisation
-        $this->giveXP($cout, 'Suppression de la compétence ' . $this->getCompetence()->getLabel());
+        return (int) $this->entityManager->wrapInTransaction(function () use ($gratuite, $cible): int {
+            $personnage = $this->getPersonnage();
+            $competence = $this->getCompetence();
+            // À lire avant de retirer la compétence et d'écrire un gain.
+            $usage = $cible ?? $personnage->getUsageARembourser($competence);
+            $rendu = 0;
 
-        // Retrait des bonus
-        $this->removeBonus();
+            // Achat en double, ou compétence déjà absente de la fiche : on rend l'XP, les effets restent.
+            if (null !== $cible && (!$personnage->getCompetences()->contains($competence) || \count($personnage->getAchatsActifs($competence)) > 1)) {
+                return $this->rembourserSeul($cible);
+            }
 
-        // Enregistrement en base du lot
-        $this->entityManager->persist($this->getCompetence());
+            $personnage->removeCompetence($competence);
+            $competence->removePersonnage($personnage);
+
+            if (null === $usage || $gratuite && $usage->getXpUse() > 0) {
+                $this->giveXP(self::COUT_GRATUIT, 'Suppression de la compétence ' . $competence->getLabel());
+            } else {
+                $rendu = $this->rembourser($usage);
+            }
+
+            // removeRules() retrouve les déclencheurs de cet achat par son usage.
+            $this->experienceUsage = $usage;
+            $this->removeBonus();
+
+            $this->entityManager->persist($competence);
+            $this->entityManager->persist($personnage);
+
+            return $rendu;
+        });
+    }
+
+    /** Raye l'achat, rend son XP et son apprentissage. */
+    private function rembourser(ExperienceUsage $usage): int
+    {
+        $personnage = $this->getPersonnage();
+        $rendu = (int) $usage->getXpUse();
+        $usage->setDeletedAt(new DateTime('NOW'));
+        $personnage->setXp($personnage->getXp() + $rendu);
+        $this->rendreApprentissages($usage);
+
+        return $rendu;
+    }
+
+    private function rembourserSeul(ExperienceUsage $usage): int
+    {
+        $rendu = $this->rembourser($usage);
+        foreach ($this->getPersonnage()->getPersonnageTriggers() as $trigger) {
+            if ($trigger->getExperienceUsage() === $usage && !$trigger->isDone() && !$trigger->isDeleted() && PersonnageTrigger::SOURCE_ACHAT !== $trigger->getSource()) {
+                $trigger->consume('Compétence retirée');
+            }
+        }
+
         $this->entityManager->persist($this->getPersonnage());
-        $this->entityManager->flush();
 
-        return $this;
+        return $rendu;
+    }
+
+    /** L'apprentissage utilisé pour cet achat redevient disponible. */
+    private function rendreApprentissages(ExperienceUsage $usage): void
+    {
+        foreach ($this->getPersonnage()->getApprentissages() as $apprentissage) {
+            if ($apprentissage->getExperienceUsage() === $usage) {
+                $apprentissage->setDateUsage(null);
+                $apprentissage->setExperienceUsage(null);
+            }
+        }
     }
 
     public function giveXP(int $cout, string $explanation): self
@@ -698,7 +767,8 @@ class CompetenceService
     /**
      * Retire les déclencheurs que applyRules() a donnés pour le niveau : pour chaque tag, au plus le nombre prévu
      * de déclencheurs encore en attente (ni faits ni consommés), les plus récents d'abord. Les choix déjà faits et
-     * les achats de Littérature (traités par LitteratureService) ne sont pas touchés.
+     * les achats de Littérature (traités par LitteratureService) ne sont pas touchés. Quand des déclencheurs sont
+     * rattachés à l'usage retiré, eux seuls sont concernés.
      *
      * @param array<int, array<string, int>> $rules
      */
@@ -716,6 +786,23 @@ class CompetenceService
             $this->getPersonnage()->getPersonnageTriggers()->toArray(),
             static fn (PersonnageTrigger $trigger): bool => !$trigger->isDone() && !$trigger->isDeleted() && PersonnageTrigger::SOURCE_ACHAT !== $trigger->getSource(),
         ));
+
+        $usage = $this->getExperienceUsage();
+        $rattache = static fn (PersonnageTrigger $trigger): bool => null !== $usage && $trigger->getExperienceUsage() === $usage;
+        if ($this->getPersonnage()->getPersonnageTriggers()->exists(static fn (int $i, PersonnageTrigger $trigger): bool => $rattache($trigger))) {
+            foreach (array_filter($enAttente, $rattache) as $trigger) {
+                $trigger->consume('Compétence retirée');
+            }
+
+            return;
+        }
+
+        if (!$this->repliSansLien) {
+            return;
+        }
+
+        // Achat sans lien (antérieur au suivi) : ne pas toucher aux déclencheurs d'un autre achat.
+        $enAttente = array_filter($enAttente, static fn (PersonnageTrigger $trigger): bool => null === $trigger->getExperienceUsage());
 
         foreach ($rule as $tagName => $nb) {
             foreach ($enAttente as $trigger) {

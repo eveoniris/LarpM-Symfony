@@ -28,7 +28,7 @@
     <div class="d-flex justify-content-end">
         <div class="w-auto mb-2 p-0 btn-toolbar d-flex justify-content-between m-0 p-0" role="toolbar">
             <div class="btn-group m-0 p-0" role="group">
-                {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') or (app.user and app.user.id == user.id and user.participants is not empty) %}
+                {% if is_granted('ROLE_ORGA') or is_granted('ROLE_SCENARISTE') or (app.user and app.user.id == user.id and user.hasParticipationAvecGroupe and personnageService.canCreatePersonnage(user)) %}
                     <a class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom"
                        title="Nouveau personnage hors GN, par exemple pour un inter-jeu"
                        href="{{ path('user.personnage.add', {'user': user.id}) }}"><i
@@ -82,6 +82,24 @@
                                 {% endif %}
                             {% endif %}
                         </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if interJeuxAutorisation|default([]) is not empty %}
+        <div class="well well-sm mb-2">
+            <div class="header">
+                <h5><i class="fa fa-plus" aria-hidden="true"></i> Créer un personnage pour un inter-jeu</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for inter in interJeuxAutorisation %}
+                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><strong>{{ inter.nom }}</strong> ({{ inter.dateReel|date("d/m/Y") }})</span>
+                        <a class="btn btn-sm btn-secondary" href="{{ path('inter.mon-personnage', {'inter': inter.id}) }}">
+                            <i class="fa fa-user" aria-hidden="true"></i> Créer mon personnage
+                        </a>
                     </li>
                 {% endfor %}
             </ul>
