@@ -1,0 +1,61 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Valider le panier</h1></div></div>
+<div class="lm-callout" data-role="info"><p class="lm-callout-title">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-info"/></svg>{% endif %}Une seule fois pour tout le dossier</p><p>Remplissez ces informations une fois : elles s’appliquent à tous les objets de votre panier. Votre demande sera ensuite examinée par la logistique.</p></div>
+{{ form_start(form) }}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Emprunteur</h2></div>
+<div class="lm-card-body"><div class="lm-callout" data-role="warn" id="gs-rappel" role="status"><p class="lm-callout-title">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-warn"/></svg>{% endif %}Vérifiez vos informations</p><p>Elles viennent de votre compte. <span id="gs-manquants">Pensez à compléter les éléments manquants.</span></p></div>
+{{ form_row(form.nomEmprunteur) }}
+{{ form_row(form.telephone) }}
+{{ form_row(form.email) }}
+{{ form_row(form.adresse) }}
+{{ form_row(form.pieceIdentite) }}
+{{ form_row(form.dateRetourPrevue) }}</div>
+</section>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Raison de l’emprunt et lieu d’utilisation</h2></div>
+<div class="lm-card-body">{{ form_row(form.memesRaisonEtLieu) }}
+<div id="gs-communs">{{ form_row(form.royaume) }}{{ form_row(form.groupe) }}{{ form_row(form.transverse) }}{{ form_row(form.raisonEmprunt) }}{{ form_row(form.lieuUtilisation) }}</div>
+<div id="gs-lignes"><p class="lm-help">Chaque objet a sa propre raison d’emprunt et son propre lieu d’utilisation :</p>
+{% for l in panier.lignes %}<div class="lm-card" style="margin:8px 0"><div class="lm-card-body"><b>{{ l.objet.numero }} — {{ l.objet.nom }} (× {{ l.quantite }})</b>{{ form_row(attribute(form, 'l' ~ l.id ~ '_royaume')) }}{{ form_row(attribute(form, 'l' ~ l.id ~ '_groupe')) }}{{ form_row(attribute(form, 'l' ~ l.id ~ '_transverse')) }}{{ form_row(attribute(form, 'l' ~ l.id ~ '_raison')) }}{{ form_row(attribute(form, 'l' ~ l.id ~ '_lieu')) }}</div></div>{% endfor %}</div></div>
+</section>
+{{ form_row(form.commentaire) }}
+<div class="lm-actions">{{ form_widget(form.envoyer) }}<a class="gs-btn lm-btn" href="{{ path('gestion_stock.panier.voir') }}">Retour au panier</a></div>
+{{ form_end(form) }}
+{% include 'gestion_stock/_personnes.twig' %}
+<script>
+// Rappel des éléments à compléter. Si l'emprunteur n'est plus l'utilisateur connecté, les coordonnées de son compte sont retirées.
+(function () {
+  var compte = {{ coordonnees|json_encode(constant('JSON_HEX_TAG'))|raw }};
+  var champ = function (nom) { return document.getElementById('form_' + nom); };
+  var libelles = {nomEmprunteur: 'prénom et nom', telephone: 'téléphone', email: 'adresse e-mail', adresse: 'adresse postale', pieceIdentite: 'pièce d’identité'};
+  function rappeler() {
+    var manquants = Object.keys(libelles).filter(function (nom) { return champ(nom).value.trim() === ''; }).map(function (nom) { return libelles[nom]; });
+    document.getElementById('gs-manquants').textContent = manquants.length ? 'À compléter : ' + manquants.join(', ') + '.' : 'Tout est rempli.';
+    document.getElementById('gs-rappel').dataset.role = manquants.length ? 'warn' : 'ok';
+  }
+  function adapter() {
+    var soi = champ('nomEmprunteur').value.trim().toLowerCase() === compte.nom.toLowerCase();
+    ['telephone', 'email'].forEach(function (nom) {
+      var c = champ(nom);
+      if (soi && c.value === '') { c.value = compte[nom] || ''; } else if (!soi && c.value === compte[nom]) { c.value = ''; }
+    });
+    rappeler();
+  }
+  ['change', 'blur'].forEach(function (e) { champ('nomEmprunteur').addEventListener(e, adapter); });
+  Object.keys(libelles).forEach(function (nom) { champ(nom).addEventListener('input', rappeler); });
+  rappeler();
+})();
+</script>
+<script>
+(function () {
+  var c = document.getElementById('form_memesRaisonEtLieu');
+  if (!c) { return; }
+  function maj() {
+    document.getElementById('gs-communs').style.display = c.checked ? '' : 'none';
+    document.getElementById('gs-lignes').style.display = c.checked ? 'none' : '';
+  }
+  c.addEventListener('change', maj);
+  maj();
+})();
+</script>
+{% endblock %}

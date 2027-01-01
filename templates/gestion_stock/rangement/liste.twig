@@ -1,0 +1,12 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+{% set gs_modif = localisation and is_granted('STOCK_MODIFIER', localisation) %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Rangements</h1></div><div class="lm-actions gs-actions">{% if gs_modif %}<a class="gs-btn lm-btn lm-btn--primary" href="{{ path('gestion_stock.rangement.nouveau', {id: localisation.id}) }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-plus"/></svg>{% endif %}Nouveau rangement</a>{% endif %}</div></div>
+<form method="get" class="lm-bare"><div class="lm-filters"><label for="gs-localisation">Localisation</label><select class="lm-field" id="gs-localisation" name="localisation" onchange="this.form.submit()"><option value="">(choisissez une localisation)</option>{% for l in localisations %}<option value="{{ l.id }}"{% if localisation and l.id == localisation.id %} selected{% endif %}>{{ l.code }} — {{ l.nom }}</option>{% endfor %}</select><button class="gs-btn lm-btn" type="submit">Afficher</button></div></form>
+{% if localisation %}
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards" id="rangements"><thead><tr><th>Code</th><th>Type</th><th>Couleur</th><th>Commentaire</th><th class="num">Objets</th><th>Actif</th><th></th></tr></thead><tbody>
+{% for r in rangements %}{% set n = nombres[r.id] ?? 0 %}<tr><td class="lm-cell-main" data-label="Code">{{ r.code }}{% if r.estHorsRangement %} (hors rangement){% endif %}</td><td data-label="Type">{{ r.type ?: '—' }}</td><td data-label="Couleur">{{ r.couleur ?: '—' }}</td><td data-label="Commentaire">{{ r.description ?: '—' }}</td><td class="num" data-label="Objets">{% if n > 0 %}<a href="{{ path('gestion_stock.objet.liste', {'form[localisation]': localisation.id, 'form[rangement]': r.id}) }}">{{ n }}</a>{% else %}0{% endif %}</td><td data-label="Actif">{% if gs_beta %}<span class="lm-badge"{% if r.actif %} data-role="ok"{% endif %}>{{ r.actif ? 'Oui' : 'Non' }}</span>{% else %}{{ r.actif ? 'Oui' : 'Non' }}{% endif %}</td><td class="lm-col-actions"><div class="lm-actions lm-actions--end">{% if gs_modif %}<a class="gs-btn lm-btn lm-btn--sm" href="{{ path('gestion_stock.rangement.modifier', {id: r.id}) }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-edit"/></svg>{% endif %}Modifier</a>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="7">Aucun rangement.</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="gs-aide lm-help">Choisissez une localisation pour afficher ses rangements.</p>{% endif %}
+{% endblock %}

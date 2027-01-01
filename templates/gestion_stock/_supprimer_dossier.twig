@@ -1,0 +1,7 @@
+{# Bouton + fenêtre de confirmation. Variables : action, jeton, numero, details (texte). Réservé à STOCK_ADMIN. #}
+<button class="gs-btn lm-btn lm-btn--danger" type="button" onclick="document.getElementById('gs-suppr-dlg').showModal()">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{% endif %}Supprimer</button>
+<dialog class="gs-dlg" id="gs-suppr-dlg" style="white-space:normal;text-align:left" aria-labelledby="gs-suppr-titre">
+<h2 id="gs-suppr-titre">Supprimer le dossier {{ numero }} ?</h2>
+<p><b>Cette suppression est définitive.</b> {{ details }}</p>
+<form method="post" class="lm-bare" action="{{ action }}"><input type="hidden" name="_token" value="{{ csrf_token(jeton) }}"><div class="lm-actions lm-actions--end"><button class="gs-btn lm-btn" type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="gs-btn lm-btn lm-btn--danger" type="submit">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{% endif %}Supprimer définitivement</button></div></form>
+</dialog>

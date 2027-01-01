@@ -1,0 +1,29 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Retour — dossier {{ emprunt.numeroDossier }}</h1><div class="lm-meta"><span>{{ emprunt.nomEmprunteur }}</span></div></div></div>
+{% set gs_aide = 'Indiquez l’état de chaque objet rendu. S’il y a plusieurs unités, indiquez combien reviennent dans chaque état. « Bon état » et « Abîmé réparable » remettent les unités en stock ; « Vendu », « Détruit » et « Perdu » les sortent du stock. Laissez vide un objet qui n’est pas encore rendu.' %}
+{% if gs_beta %}<div class="lm-callout" data-role="info"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#i-info"/></svg>Comment remplir</p><p>{{ gs_aide }}</p></div>{% else %}<p class="gs-aide">{{ gs_aide }}</p>{% endif %}
+{{ form_start(form, {attr: {class: 'lm-bare lm-stack'}}) }}
+{{ form_errors(form) }}
+{% for id, l in lignes %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">{{ l.objet.numero }} — {{ l.objet.nom }}</h2><span class="lm-badge">{{ l.quantiteRestante }} à rendre</span></div>
+<div class="gs-retour-corps">
+<p>État d’origine : <b>{{ l.objet.etat }}</b></p>
+{% set gs_etat = 'etat_' ~ id %}
+{% if attribute(form, gs_etat) is defined %}{{ form_row(attribute(form, gs_etat)) }}{% else %}<div class="gs-retour-quantites">{% for e in etats %}{{ form_row(attribute(form, 'q_' ~ id ~ '_' ~ loop.index0)) }}{% endfor %}</div>{% endif %}
+{{ form_row(attribute(form, 'commentaire_' ~ id)) }}{% if l.objet.commentaire %}<p class="lm-help">Déjà sur la fiche :<br><span style="white-space:pre-line">{{ l.objet.commentaire }}</span></p>{% endif %}
+</div></section>
+{% endfor %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Caution</h2></div><div class="gs-retour-corps gs-retour-caution">
+<div><p>Montant de la caution : <b>{{ emprunt.montantCaution|replace({'.': ','}) }} €</b></p></div>
+{% if form.montantRetenu is defined %}{{ form_row(form.modePaiementCaution) }}{{ form_row(form.montantRetenu) }}{% else %}<p class="lm-help gs-retour-large">Pas de caution, donc pas de retenue possible. Si une caution a bien été versée, corrigez d’abord le dossier avec « Modifier ».</p>{% endif %}
+</div></section>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Réception</h2></div><div class="gs-retour-corps">
+{{ form_row(form.responsable) }}
+{{ form_row(form.commentaire) }}
+{{ form_row(form.enregistrer) }}
+</div></section>
+{{ form_end(form) }}
+{% include 'gestion_stock/_personnes.twig' %}
+<p><a class="lm-btn lm-btn--ghost" href="{{ path('gestion_stock.emprunt.fiche', {id: emprunt.id}) }}">&larr; Retour au dossier</a></p>
+{% endblock %}

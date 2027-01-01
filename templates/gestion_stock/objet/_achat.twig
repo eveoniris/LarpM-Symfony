@@ -1,0 +1,19 @@
+{# Achat de l'objet, réservé à la logistique, en lecture seule (il se change avec « Modifier »). Variables : objet, facture (vrai si le fichier existe), responsableAchat. #}
+{% set gs_facture_url = path('gestion_stock.objet.facture', {id: objet.id}) %}
+<section class="lm-card" id="achat"><div class="lm-card-head"><h2 class="lm-card-title">Achat</h2></div>
+<div class="lm-table-wrap"><table class="lm-table"><tbody>
+<tr><th scope="row">Date d’achat</th><td>{{ objet.dateAchat ? objet.dateAchat|date('d/m/Y') : '—' }}</td></tr>
+<tr><th scope="row">Type d’achat</th><td>{{ objet.typeAchat is null ? '—' : (objet.typeAchat == 'Neuf' ? 'Achat neuf' : 'Achat d’occasion') }}</td></tr>
+<tr><th scope="row">Garantie</th><td>{{ objet.dureeGarantie is null ? '—' : objet.dureeGarantie ~ ' mois' }}{% if objet.finGarantie %} ({{ date(objet.finGarantie) < date('today') ? 'terminée depuis le' : 'jusqu’au' }} {{ objet.finGarantie|date('d/m/Y') }}){% endif %}</td></tr>
+<tr><th scope="row">Prix d’achat</th><td>{{ objet.prixAchat is null ? '—' : objet.prixAchat|number_format(2, ',', ' ') ~ ' €' }}</td></tr>
+<tr><th scope="row">Responsable de l’achat ou de l’objet</th><td>{{ responsableAchat ?: '—' }}{% if objet.responsableAchat %} <span class="gs-badge lm-badge">Utilisateur du site</span>{% endif %}</td></tr>
+<tr><th scope="row">Facture</th><td>{% if facture %}<a class="gs-btn lm-btn lm-btn--sm lm-btn--primary" id="gs-facture-voir" href="{{ gs_facture_url }}" target="_blank" rel="noopener" onclick="var d=document.getElementById('gs-facture-dlg'),v=d.querySelector('[data-src]');if(!v.src)v.src=v.dataset.src;d.showModal();return false">Voir la facture</a>{% elseif objet.facture %}Une facture est enregistrée, mais son fichier est introuvable sur le serveur : envoyez-la de nouveau avec « Modifier ».{% else %}Aucune facture{% endif %}</td></tr>
+</tbody></table></div>
+{% if facture %}
+<dialog class="gs-dlg gs-facture-dlg" id="gs-facture-dlg" aria-labelledby="gs-facture-titre" onclick="if (event.target === this) this.close()">
+<h2 id="gs-facture-titre">Facture — {{ objet.numero }}</h2>
+{% if objet.facture ends with '.pdf' %}<iframe data-src="{{ gs_facture_url }}" title="Facture de {{ objet.nom }}"></iframe>{% else %}<div class="gs-facture-image"><img data-src="{{ gs_facture_url }}" alt="Facture de {{ objet.nom }}"></div>{% endif %}
+<div class="lm-actions lm-actions--end"><a class="gs-btn lm-btn" href="{{ gs_facture_url }}" target="_blank" rel="noopener">Ouvrir dans un onglet</a><a class="gs-btn lm-btn lm-btn--primary" href="{{ path('gestion_stock.objet.facture', {id: objet.id, telecharger: 1}) }}">Télécharger</a><button class="gs-btn lm-btn" type="button" onclick="this.closest('dialog').close()">Fermer</button></div>
+</dialog>
+{% endif %}
+</section>

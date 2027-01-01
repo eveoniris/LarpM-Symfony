@@ -1,0 +1,19 @@
+{# Limite la liste des rangements à la localisation choisie (toutes si aucune ne l'est). Variable : form. #}
+<script>
+(function () {
+    const formulaire = document.querySelector('form[name="{{ form.vars.name }}"]');
+    const champ = nom => formulaire.elements['{{ form.vars.name }}[' + nom + ']'];
+    const localisation = champ('localisation'), rangement = champ('rangement');
+    const rangements = Array.from(rangement.options);
+
+    function filtrer() {
+        const choisi = rangement.value;
+        rangement.replaceChildren(...rangements.filter(o => o.value === '' || localisation.value === '' || o.dataset.localisation === localisation.value));
+        const garde = Array.from(rangement.options).findIndex(o => o.value === choisi);
+        rangement.selectedIndex = Math.max(garde, 0);
+    }
+
+    localisation.addEventListener('change', filtrer);
+    filtrer();
+})();
+</script>

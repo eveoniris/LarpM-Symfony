@@ -77,6 +77,13 @@ class ExportDonneesService
             'historique_connexions' => $this->lignes('SELECT id, identifier, date, method, success, failure_reason, ip, user_agent FROM login_history WHERE user_id = :user ORDER BY id', $p),
             'journal_actions' => $this->lignes(sprintf('SELECT id, type, date, data, ip, user_agent FROM log_action WHERE user_id = :user ORDER BY id DESC LIMIT %d', self::LIMITE_JOURNAL), $p),
             'clients_api' => $this->lignes('SELECT id, name, client_id, active, created_at, last_used_at, gn_id FROM api_client WHERE user_id = :user ORDER BY id', $p),
+            'emprunts_materiel' => $this->lignes(
+                'SELECT numero_demande AS numero, statut, date_demande, nom_emprunteur, telephone, email, adresse, piece_identite, raison_emprunt, lieu_utilisation, commentaire'
+                . ' FROM stock_panier WHERE emprunteur_id = :user AND nom_emprunteur IS NOT NULL AND emprunt_id IS NULL'
+                . ' UNION ALL SELECT numero_dossier, statut_dossier, date_emprunt, nom_emprunteur, telephone, email, adresse, piece_identite, raison_emprunt, lieu_utilisation, commentaire'
+                . ' FROM stock_emprunt WHERE emprunteur_id = :user ORDER BY date_demande, numero',
+                $p,
+            ),
             'documents' => $this->lignes('SELECT id, code, titre, documentUrl, creation_date, update_date FROM document WHERE user_id = :user ORDER BY id', $p),
             'debriefings' => $this->lignes('SELECT id, titre, creation_date, update_date, groupe_id, gn_id FROM debriefing WHERE user_id = :user ORDER BY id', $p),
             'relectures' => $this->lignes('SELECT id, date, statut, intrigue_id FROM relecture WHERE user_id = :user ORDER BY id', $p),

@@ -1,0 +1,36 @@
+{# Liens « Montrer l'image » de la liste : miniature au survol de la souris, image agrandie au clic ou au toucher. #}
+<div class="gs-apercu" id="gs-apercu" popover="manual" aria-hidden="true"><img alt=""></div>
+<dialog class="gs-dlg gs-photo-dlg" id="gs-image-dlg"><img alt=""><div class="lm-actions lm-actions--end"><button class="gs-btn lm-btn" type="button" data-fermer>Fermer</button></div></dialog>
+<script>
+(function () {
+    const apercu = document.getElementById('gs-apercu'), miniature = apercu.querySelector('img');
+    const fenetre = document.getElementById('gs-image-dlg'), grande = fenetre.querySelector('img');
+    const cacher = () => { if (apercu.matches(':popover-open')) apercu.hidePopover(); };
+
+    document.querySelectorAll('.gs-montrer').forEach(lien => {
+        lien.addEventListener('pointerenter', e => {
+            if (e.pointerType !== 'mouse' || !apercu.showPopover) return;
+            // L'image n'est chargée qu'au premier survol. Le cadre a une taille fixe : sa place est connue d'avance.
+            miniature.src = lien.href;
+            cacher();
+            apercu.showPopover();
+            const r = lien.getBoundingClientRect(), l = apercu.offsetWidth, h = apercu.offsetHeight;
+            const droite = r.right + 8 + l <= document.documentElement.clientWidth;
+            apercu.style.left = Math.max(8, droite ? r.right + 8 : r.left - l - 8) + 'px';
+            apercu.style.top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 8)) + 'px';
+        });
+        lien.addEventListener('pointerleave', cacher);
+        lien.addEventListener('click', e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            cacher();
+            grande.src = lien.href;
+            grande.alt = 'Photo de ' + lien.dataset.nom;
+            fenetre.setAttribute('aria-label', grande.alt);
+            fenetre.showModal();
+        });
+    });
+    window.addEventListener('scroll', cacher, {passive: true, capture: true});
+    fenetre.addEventListener('click', e => { if (e.target === fenetre || e.target.closest('[data-fermer]')) fenetre.close(); });
+})();
+</script>

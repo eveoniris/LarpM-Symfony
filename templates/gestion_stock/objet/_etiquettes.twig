@@ -1,0 +1,11 @@
+{# Étiquettes à cocher, rangées par famille sur 4 colonnes. Variable : champ (champ « tags » du formulaire). #}
+<fieldset class="gs-etiquettes" id="{{ champ.vars.id }}"><legend>{{ champ.vars.label }}</legend>
+{{ form_errors(champ) }}
+<div class="gs-familles">
+{% for famille, groupe in champ.vars.choices %}<div class="gs-famille" role="group" aria-label="{{ famille }}"><h3>{{ famille }}</h3>
+{% for cle, choix in groupe %}<div class="gs-etiquette"{% if choix.data.description %} title="{{ choix.data.description }}"{% endif %}>{{ form_widget(champ[cle]) }}</div>
+{% endfor %}</div>
+{% else %}<p>Aucune étiquette active.</p>{% endfor %}
+</div>
+{% do champ.setRendered %}
+</fieldset>
