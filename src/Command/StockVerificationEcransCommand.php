@@ -8,6 +8,7 @@ use App\Controller\GestionStock\AccueilController;
 use App\Controller\GestionStock\EmpruntController;
 use App\Controller\GestionStock\LocalisationController;
 use App\Controller\GestionStock\MouvementController;
+use App\Controller\GestionStock\CsvController;
 use App\Controller\GestionStock\DossierDemandeController;
 use App\Controller\GestionStock\ObjetController;
 use App\Controller\GestionStock\PanierController;
@@ -56,6 +57,7 @@ final class StockVerificationEcransCommand extends Command
         private readonly RangementController $rangementCtrl,
         private readonly EmpruntController $empruntCtrl,
         private readonly MouvementController $mouvementCtrl,
+        private readonly CsvController $csvCtrl,
         private readonly PanierController $panierCtrl,
         private readonly DossierDemandeController $dossierDemandeCtrl,
         private readonly StockPanierService $paniers,
@@ -88,6 +90,7 @@ final class StockVerificationEcransCommand extends Command
             RangementController::class => $this->rangementCtrl,
             EmpruntController::class => $this->empruntCtrl,
             MouvementController::class => $this->mouvementCtrl,
+            CsvController::class => $this->csvCtrl,
             PanierController::class => $this->panierCtrl,
             DossierDemandeController::class => $this->dossierDemandeCtrl,
         ];
@@ -129,6 +132,8 @@ final class StockVerificationEcransCommand extends Command
                 ['Ajouter des objets au dossier', EmpruntController::class, 'ajouter', [$requete, $donnees['dossier']]],
                 ['Retour d’un dossier', EmpruntController::class, 'retour', [$requete, $donnees['dossier']]],
                 ['Responsable de sortie du dossier', EmpruntController::class, 'responsableSortie', [$requete, $donnees['dossier']]],
+                ['Import et export CSV', CsvController::class, 'page', []],
+                ['Choix des objets à exporter', CsvController::class, 'choisirObjets', []],
                 ['Liste des mouvements', MouvementController::class, 'liste', [$requete]],
             ];
 

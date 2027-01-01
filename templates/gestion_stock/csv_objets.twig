@@ -1,0 +1,23 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Exporter les objets</h1></div></div>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Tous les objets</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<p>{{ total }} fiche(s), toutes localisations confondues.</p>
+<div class="lm-actions gs-actions"><a class="gs-btn lm-btn lm-btn--primary" href="{{ path('gestion_stock.csv.export', {type: 'objets'}) }}">Tout exporter</a></div>
+</div></section>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Seulement certaines localisations</h2></div>
+<div class="lm-card-body gs-csv-corps">
+{% if localisations %}
+<form method="get" action="{{ path('gestion_stock.csv.export_selection') }}" class="lm-bare" id="csv-selection">
+<div class="gs-csv-choix" role="group" aria-label="Localisations à exporter">
+{% for l in localisations %}<div class="gs-etiquette"><input type="checkbox" id="gs-csv-loc{{ l.localisation.id }}" name="localisations[]" value="{{ l.localisation.id }}"><label for="gs-csv-loc{{ l.localisation.id }}">{{ l.localisation.code }} — {{ l.localisation.nom }} ({{ l.objets }})</label></div>
+{% endfor %}
+</div>
+<div class="lm-actions gs-actions"><button class="gs-btn lm-btn lm-btn--primary" type="submit">Exporter les localisations cochées</button></div>
+</form>
+<p class="lm-help">Entre parenthèses : le nombre de fiches d’objets.</p>
+{% else %}<p>Aucune localisation.</p>{% endif %}
+</div></section>
+<p><a class="lm-btn lm-btn--ghost" href="{{ path('gestion_stock.csv') }}">&larr; Retour</a></p>
+{% endblock %}
