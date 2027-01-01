@@ -25,6 +25,7 @@ class ReligionTest extends WebTestCase
     // Add religion
     // -------------------------------------------------------------------------
 
+    #[Group('REL-01')]
     public function testCanAddPratiquantReligion(): void
     {
         $client = static::createClient();
@@ -54,6 +55,7 @@ class ReligionTest extends WebTestCase
         static::assertResponseRedirects();
     }
 
+    #[Group('REL-01')]
     public function testFanatiqueCannotAddAnotherReligion(): void
     {
         $client = static::createClient();
@@ -80,6 +82,7 @@ class ReligionTest extends WebTestCase
         static::assertResponseRedirects();
     }
 
+    #[Group('REL-01')]
     public function testCannotAddSecondFerventReligion(): void
     {
         $client = static::createClient();

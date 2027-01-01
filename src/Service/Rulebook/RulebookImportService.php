@@ -56,6 +56,8 @@ final class RulebookImportService
         /** @var array<string, int> $positions */
         $positions = [];
         $lignes = [];
+        // Codes écrits dans la spec : la numérotation automatique ne doit pas les reprendre.
+        $reserves = array_filter(array_map(static fn (RegleImportee $regle): ?string => $regle->code, $regles));
 
         foreach ($regles as $importee) {
             $domaine = $domaines[$importee->domaineCode] ?? $this->trouverOuCreerDomaine($importee, \count($domaines), $appliquer);
@@ -68,8 +70,19 @@ final class RulebookImportService
                 continue;
             }
 
-            $compteurs[$importee->domaineCode] ??= $this->numeroSuivant($domaine);
-            $code = $this->codeUnique($importee->domaineCode, $compteurs[$importee->domaineCode]);
+            if (null !== $importee->code && null !== $this->rulebookRegleRepository->findOneBy(['code' => $importee->code])) {
+                $lignes[] = new ImportLigne($importee, $importee->code, false);
+
+                continue;
+            }
+
+            $code = $importee->code;
+            if (null === $code) {
+                $compteurs[$importee->domaineCode] ??= $this->numeroSuivant($domaine);
+                do {
+                    $code = $this->codeUnique($importee->domaineCode, $compteurs[$importee->domaineCode]);
+                } while (\in_array($code, $reserves, true));
+            }
             $positions[$importee->domaineCode] = ($positions[$importee->domaineCode] ?? 0) + 10;
 
             if ($appliquer) {

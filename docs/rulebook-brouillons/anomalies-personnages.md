@@ -7,16 +7,18 @@ php bin/console app:rulebook:importer docs/rulebook-brouillons/anomalies-personn
 php bin/console app:rulebook:importer docs/rulebook-brouillons/anomalies-personnages.md --apply
 ```
 
-Le séparateur des titres (domaine, puis règle) est celui qu'attend l'import. Les tests sont tagués avec les codes de
-l'enum `AnomalieType` (ANO-04a à ANO-19) ; si l'import attribue d'autres codes, adapter les tags `#[Group]` de
-`tests/Integration/Service/AnomalieServiceTest.php` et `AnomalieServiceLot3Test.php`.
+Le séparateur des titres (domaine, puis règle) est celui qu'attend l'import. Le code entre parenthèses en fin de titre
+est repris tel quel à l'import (une règle dont le code existe déjà est ignorée) : ce sont ceux de l'enum `AnomalieType`
+et des tags `#[Group]` des tests. Seuls les titres de niveau `##` créent une règle.
 
 Règle commune : une anomalie est un écart entre la fiche d'un personnage vivant et les règles. Elle est recalculée
 chaque nuit (`app:anomalies:calculer --apply`) et ne corrige rien.
 
-## Anomalie — Prières : causes de l'écart au quota (ANO-04a à 04e) - À CONFIRMER
+**Amendements et règle sans objet** (à reporter à la main, non importés) :
 
-### Règle
+### Anomalie — Prières : causes de l'écart au quota (ANO-04a à 04e)
+
+#### Règle
 
 Amendement de la règle ANO-04 (prières en trop ou manquantes) : le quota ne change pas (attributs « Prière 1 » à
 « Prière 4 » des compétences), l'anomalie nomme sa cause, dans cet ordre de priorité :
@@ -29,13 +31,47 @@ Amendement de la règle ANO-04 (prières en trop ou manquantes) : le quota ne ch
 | ANO-04d | Prière manquante d'un prêtre Fervent/Fanatique | `app:prieres:corriger` (ajout) |
 | ANO-04e | Prières en trop sans prière identifiable à retirer | orgas |
 
-### Statut
+#### Statut
 
 À CONFIRMER
 
-### Tests
+#### Tests
 
 `AnomalieServiceTest`
+
+### Anomalie — Langues en trop ou manquantes (ANO-01)
+
+#### Règle
+
+Le personnage connaît autant de langues que lui en donnent son origine (langue principale et langues secondaires du
+territoire d'origine), son groupe, ses parents et ses compétences (attributs Langue et Langue ancienne). Une langue
+de l'origine, même ancienne, n'est jamais « en trop ». Une langue donnée par un bonus actif du personnage (origine,
+groupe, merveille, bonus personnel) n'est jamais « en trop » non plus, même enregistrée à la main sur le personnage ;
+elle ne crée pas de manque. Il en va de même d'une langue offerte par un admin (source « Admin »).
+
+#### Statut
+
+À CONFIRMER
+
+#### Tests
+
+`PersonnageAnomalieTest`, `AnomalieServiceLot3Test`
+
+### Anomalie — Héroïsme et pugilat (ANO-08, sans objet)
+
+#### Règle
+
+Le pugilat et l'héroïsme ne sont pas stockés : ils sont toujours recalculés depuis les compétences et leur
+historique (le pugilat n'a pas de colonne, la colonne `heroisme` est ignorée). Aucun écart n'est donc possible :
+pas d'anomalie calculée.
+
+#### Statut
+
+À CONFIRMER
+
+#### Tests
+
+`aucun`
 
 ## Anomalie — XP de la fiche différente de son historique (ANO-05) - À CONFIRMER
 
@@ -80,24 +116,6 @@ La renommée de la fiche est égale à la somme de son historique de renommée.
 
 `AnomalieServiceTest`
 
-## Anomalie — Langues en trop ou manquantes (ANO-01) - À CONFIRMER
-
-### Règle
-
-Le personnage connaît autant de langues que lui en donnent son origine (langue principale et langues secondaires du
-territoire d'origine), son groupe, ses parents et ses compétences (attributs Langue et Langue ancienne). Une langue
-de l'origine, même ancienne, n'est jamais « en trop ». Une langue donnée par un bonus actif du personnage (origine,
-groupe, merveille, bonus personnel) n'est jamais « en trop » non plus, même enregistrée à la main sur le personnage ;
-elle ne crée pas de manque. Il en va de même d'une langue offerte par un admin (source « Admin »).
-
-### Statut
-
-À CONFIRMER
-
-### Tests
-
-`PersonnageAnomalieTest`, `AnomalieServiceLot3Test`
-
 ## Anomalie — Même langue en double (ANO-13) - À CONFIRMER
 
 ### Règle
@@ -139,22 +157,6 @@ Un personnage mort n'est pas inscrit au GN actif.
 ### Tests
 
 `AnomalieServiceTest`
-
-## Anomalie — Héroïsme et pugilat (ANO-08, sans objet) - À CONFIRMER
-
-### Règle
-
-Le pugilat et l'héroïsme ne sont pas stockés : ils sont toujours recalculés depuis les compétences et leur
-historique (le pugilat n'a pas de colonne, la colonne `heroisme` est ignorée). Aucun écart n'est donc possible :
-pas d'anomalie calculée.
-
-### Statut
-
-À CONFIRMER
-
-### Tests
-
-`aucun`
 
 ## Anomalie — Niveau de compétence sans le niveau précédent (ANO-09) - À CONFIRMER
 

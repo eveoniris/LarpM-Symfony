@@ -61,6 +61,9 @@ class ApiJoueurLangueTest extends WebTestCase
         static::assertNotNull($frais);
         static::assertTrue($frais->isKnownLanguage($em->find(Langue::class, $langue->getId())));
         static::assertFalse($frais->hasTrigger(TriggerType::LANGUE_COURANTE));
+        // Le choix est gardé sur le déclencheur, pour pouvoir le défaire avec l'achat.
+        $trigger = $em->getRepository(PersonnageTrigger::class)->findOneBy(['personnage' => $frais, 'tag' => TriggerType::LANGUE_COURANTE->value]);
+        static::assertSame($langue->getId(), $trigger?->getChoixId());
 
         // Plus de choix en attente : refusé.
         $this->choisir($client, $personnage, 'courante', $langue->getId(), $auth);

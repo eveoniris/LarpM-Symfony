@@ -32,11 +32,12 @@ class PersonnageTrigger extends BasePersonnageTrigger
     /**
      * Consomme le trigger (suppression logique) en gardant ce qui a été choisi.
      */
-    public function consume(?string $choiceLabel = null, ?Potion $potion = null, ?Sort $sort = null): static
+    public function consume(?string $choiceLabel = null, ?Potion $potion = null, ?Sort $sort = null, ?int $choixId = null): static
     {
         $this->deleted_at ??= new DateTime();
         $this->potion = $potion;
         $this->sort = $sort;
+        $this->choix_id = $choixId;
         $this->choice_label = $choiceLabel ?? $potion?->getLabel() ?? $sort?->getLabel();
 
         return $this;

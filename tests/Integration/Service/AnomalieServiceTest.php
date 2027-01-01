@@ -111,7 +111,7 @@ final class AnomalieServiceTest extends KernelTestCase
         static::assertContains(AnomalieType::MORT_INSCRIT, $this->codes($personnage));
     }
 
-    #[Group('ANO-04b')]
+    #[Group('ANO-04')]
     public function testUnPretreSansReligionFerventeEstSignale(): void
     {
         $personnage = PersonnageFactory::createOne(['xp' => 0]);
@@ -124,7 +124,7 @@ final class AnomalieServiceTest extends KernelTestCase
         static::assertContains(AnomalieType::PRETRE_SANS_RELIGION, $this->codes($personnage));
     }
 
-    #[Group('ANO-04a')]
+    #[Group('ANO-04')]
     public function testDesPrieresSansPretriseSontSignalees(): void
     {
         $personnage = PersonnageFactory::createOne(['xp' => 0]);

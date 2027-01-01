@@ -283,6 +283,7 @@ final class PersonnageMagieController extends AbstractPersonnageController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            /** @var Domaine $domaine */
             $domaine = $data['domaine'];
 
             // Ajout du domaine de magie au personnage
@@ -292,7 +293,7 @@ final class PersonnageMagieController extends AbstractPersonnageController
             // suppression du trigger consommé (DOMAINE_MAGIE niveau 1 ou MAGIE_EXPERT domaine supplémentaire)
             $trigger = $personnage->getTrigger(TriggerType::DOMAINE_MAGIE) ?? $personnage->getTrigger(TriggerType::MAGIE_EXPERT);
             if ($trigger) {
-                $trigger->consume($domaine->getLabel());
+                $trigger->consume($domaine->getLabel(), choixId: $domaine->getId());
             }
 
             $logAction = new LogAction();

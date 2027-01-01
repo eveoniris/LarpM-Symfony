@@ -142,6 +142,15 @@ class SpecParserTest extends TestCase
         $this->assertSame([], $regles[1]->testsRefs);
     }
 
+    public function testCodeEnFinDeTitreEstRetireDuTitre(): void
+    {
+        $regle = (new SpecParser())->parser("## Anomalie — XP négative (ANO-06) - À CONFIRMER\n\nTexte.")[0];
+
+        $this->assertSame('ANO-06', $regle->code);
+        $this->assertSame('XP négative', $regle->titre);
+        $this->assertNull((new SpecParser())->parser(self::SPEC)[4]->code);
+    }
+
     public function testFichierSansRegleDonneUneListeVide(): void
     {
         $this->assertSame([], (new SpecParser())->parser("# Rien\n\nPas de section."));

@@ -33,7 +33,7 @@ Variables passed to this template:
 
     <strong>De {{ auteur|default('') }}</strong><br/>
 
-    {{ message|markdown_to_html }}
+    {{ message|markdown_to_html|sanitize_html('app.message_sanitizer') }}
 
     <hr/>
     {{ repondable|default(true) ? 'Vous pouvez y répondre en vous y connectant, en allant dans votre messagerie.' : 'Vous retrouvez ce message dans votre messagerie, en vous connectant au larpmanager.' }}
