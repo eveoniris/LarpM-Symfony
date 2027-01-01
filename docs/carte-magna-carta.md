@@ -79,6 +79,10 @@ Les positions reconnues dans le texte sont « à valider » par un scénariste, 
 - Ressource du fief : champ `importations` du territoire. C'est la ressource « à l'export » des règles, malgré le nom du
   champ. `exportations` contient toute la production.
 - Roue des bâtiments : constructions du fief, selon l'icône choisie dans la fiche de la construction, plus les merveilles actives.
+  Plusieurs constructions du même type portent un « ×2 ». Une merveille nommée, saisie aussi comme construction
+  « Merveille », ne compte qu'une fois.
+- Au zoom le plus éloigné, la roue est remplacée par le nombre de constructions, ou par l'icône s'il n'y en a qu'une
+  (`ZOOM_RESUME` dans `magna-carta.js`).
 - Raids, conquêtes, soutiens, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les trois
   premiers dépendent de l'opus, les deux autres sont permanents.
 

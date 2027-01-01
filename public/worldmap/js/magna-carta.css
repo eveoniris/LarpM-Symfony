@@ -63,6 +63,44 @@
     height: 100%;
 }
 
+/* Plusieurs constructions du même type */
+.mc-roue em {
+    position: absolute;
+    padding: 0 .2em;
+    border-radius: 1em;
+    background: #1c1713;
+    color: #fff;
+    font: bold max(9px, calc(var(--t) * 0.28))/1.3 Arial, Helvetica, sans-serif;
+    transform: translate(-50%, -50%);
+}
+
+/* Constructions résumées, à la place de la roue quand la carte est dézoomée */
+.mc-resume {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    width: calc(var(--t) * 1.2);
+    height: calc(var(--t) * 1.2);
+    border-radius: 50%;
+    background: #1c1713;
+    color: #fff;
+    font: bold calc(var(--t) * 0.85)/calc(var(--t) * 1.2) Arial, Helvetica, sans-serif;
+    text-align: center;
+}
+
+.mc-resume img {
+    position: absolute;
+    max-width: none;
+}
+
+.mc-loin .mc-fief .mc-roue {
+    display: none;
+}
+
+.mc-loin .mc-resume {
+    display: block;
+}
+
 .mc-symbole .mc-boite img {
     width: calc(var(--t) * 1.4);
 }

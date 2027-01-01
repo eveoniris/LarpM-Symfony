@@ -162,8 +162,15 @@
         creer('circle', {cx: x, cy: y, r: taille * 0.415, fill: 'none', stroke: '#777', 'stroke-width': taille * 0.17}, parent);
         creer('circle', {cx: x, cy: y, r: taille * 0.17, fill: '#777'}, parent);
         creer('circle', {cx: x, cy: y, r: taille * 0.27, fill: 'none', stroke: '#777', 'stroke-width': taille * 0.14}, parent);
-        quartiers.forEach(function (image) {
-            poserImage(parent, image, x, y, taille);
+        quartiers.forEach(function (quartier) {
+            poserImage(parent, quartier.image, x, y, taille);
+        });
+        quartiers.forEach(function (quartier) {
+            if (quartier.nombre < 2) return;
+            // sous la roue pour la merveille, qui est au centre
+            ecrire(parent, ['×' + quartier.nombre], x + quartier.place[0] * taille * 0.45, y + (quartier.place[1] || 1) * taille * 0.45, {
+                taille: taille * 0.3, graisse: 700, halo: '#efe7d8'
+            });
         });
     }
 
@@ -244,10 +251,10 @@
                 x += T * 1.2;
             });
             if (quartiers.length) {
-                poserRoue(groupe, quartiers.map(function (quartier) {
+                quartiers.forEach(function (quartier) {
                     dessines[quartier.icone] = true;
-                    return quartier.image;
-                }), x + T / 2, point[1], T);
+                });
+                poserRoue(groupe, quartiers, x + T / 2, point[1], T);
             }
             var lignes = couper(fief.name, 18);
             // au-dessus des icônes, ou à leur place s'il n'y en a pas
@@ -351,7 +358,7 @@
         JSON.parse(zone.dataset.quartiers).forEach(function (quartier) {
             if (!dessines[quartier.icone]) return;
             entrees.push({label: quartier.label, dessiner: function (groupe, x, y) {
-                poserRoue(groupe, [quartier.image], x, y, 80);
+                poserRoue(groupe, [{image: quartier.image, nombre: 1}], x, y, 80);
             }});
         });
 
