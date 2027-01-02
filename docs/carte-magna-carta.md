@@ -83,6 +83,10 @@ corriger ce placement en mode édition :
 - cliquer les icônes, puis « Revenir au placement automatique » : la position est vidée ;
 - « Fiefs sans tracé », dans le panneau : placer d'un clic un fief que le calcul ne peut pas situer.
 
+La même position se saisit dans la fiche du territoire, sous le GeoJSON : « Centre géographique à privilégier pour l'icône »,
+au format `x, y`, comme dans un GeoJSON. Vider le champ rend le fief au placement automatique. La fenêtre d'un fief, sur la
+carte en mode édition, affiche ses coordonnées.
+
 En mode édition, un contour bleu signale un fief placé à la main, un contour rouge une position hors du tracé. L'export et
 les navires au port suivent la même position. Chaque changement est conservé dans le journal (`carte_position`).
 
