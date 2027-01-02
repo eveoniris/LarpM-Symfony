@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Territoire;
 
+use App\Command\CarteVillesReprise;
 use App\Entity\CarteSymbole;
 use App\Entity\Construction;
 use App\Entity\Fleuve;
@@ -14,6 +15,7 @@ use App\Entity\Territoire;
 use App\Entity\ZoneMaritime;
 use App\Enum\CarteSymboleType;
 use App\Enum\IconeConstruction;
+use App\Repository\CarteSymboleRepository;
 use App\Tests\Factory\GnFactory;
 use App\Tests\Factory\TerritoireFactory;
 use App\Tests\Factory\UserFactory;
@@ -23,6 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Magna Carta, distincte de la carte du monde : lecture par les admins, écriture par le cartographe.
@@ -232,6 +235,33 @@ class MagnaCartaTest extends WebTestCase
         static::assertSame(['pillage'], array_column($this->reponse(), 'type'));
         $this->client->request('GET', '/world/magna-carta/symboles?gn=' . $autre);
         static::assertSame([], $this->reponse());
+    }
+
+    public function testLaRepriseDesVillesPeutEtreRelancee(): void
+    {
+        $this->connecter('ROLE_CARTOGRAPHE');
+        // déjà posée ailleurs par un cartographe : elle reste où elle est
+        $tarantia = (new CarteSymbole(CarteSymboleType::CAPITALE, self::POINT))->setLibelle('Tarantia');
+        $this->em()->persist($tarantia);
+        $this->em()->flush();
+
+        $fichier = \dirname(__DIR__, 3) . '/config/carte_villes.json';
+        $commande = new CommandTester(new CarteVillesReprise($this->em(), static::getContainer()->get(CarteSymboleRepository::class), $fichier));
+        $nombre = fn (): int => $this->em()->getRepository(CarteSymbole::class)->count(['gn' => null]);
+
+        $commande->execute([]);
+        $this->em()->clear();
+        static::assertSame(1, $nombre(), 'La simulation ne doit rien écrire');
+
+        foreach ([1, 2] as $passage) {
+            $commande->execute(['--apply' => true]);
+            $commande->assertCommandIsSuccessful();
+            static::assertSame(209, $nombre(), 'Passage ' . $passage);
+        }
+
+        // Permanentes : visibles quel que soit l'opus
+        $this->client->request('GET', '/world/magna-carta/symboles?gn=' . GnFactory::createOne()->getId());
+        static::assertSame(['capitale' => 29, 'ville' => 180], array_count_values(array_column($this->reponse(), 'type')));
     }
 
     public function testChaqueImageDeSymboleExiste(): void

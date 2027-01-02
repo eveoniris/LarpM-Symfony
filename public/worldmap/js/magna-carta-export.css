@@ -51,7 +51,7 @@ body {
     height: auto;
 }
 
-#export-carte.sans-navires .export-navires {
+#export-carte.sans-navires .export-navires, #export-carte.sans-lieux .export-lieux {
     display: none;
 }
 

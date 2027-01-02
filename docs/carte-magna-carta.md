@@ -35,6 +35,7 @@ A2 ou A3). Dans la fenêtre d'impression : « Enregistrer au format PDF », sans
 
 - Tracés et textes sont vectoriels, le fond est à 8192 pixels de large (environ 175 points par pouce en A0).
 - Pays en couleur (`territoire.color`), fiefs avec nom, ressource et roue, zones, fleuves, symboles et navires de l'opus.
+- Les villes et capitales s'ajoutent d'une case, décochée par défaut.
 - Les navires se masquent d'une case. Seuls ceux à flot sont dessinés, sans regroupement ; ceux sans position sont signalés.
 - Sous la carte : opus, date d'édition et légende de ce qui figure sur la carte.
 
@@ -50,6 +51,16 @@ une zone permet de la renommer ou de modifier son tracé. Une limite commune se 
 
 Les 15 fleuves de la LH7 sont dans la table `fleuve`. Ce sont de simples tracés avec un nom, pas des zones : ils ne changent ni
 les territoires ni les itinéraires. En mode édition, un cartographe peut renommer un fleuve ou modifier son tracé.
+
+## Villes et capitales
+
+Calque « Villes et capitales », décoché à l'ouverture. Les capitales apparaissent à partir du zoom 3, les villes à partir du
+zoom 4 (`ZOOM_LIEUX` dans `magna-carta.js`). Ce sont des symboles permanents (table `carte_symbole`) : en mode édition, un
+cartographe les pose, les renomme, les déplace ou les supprime comme les autres.
+
+Les 180 villes et 29 capitales de l'ancien outil de carte sont dans `config/carte_villes.json`. Six villes n'y ont pas de nom.
+Pour les reprendre : `php bin/console app:carte:villes` (simulation), puis `--apply`. Un lieu déjà présent par son nom ou sa
+position n'est pas repris. Une ville supprimée ou à la fois renommée et déplacée reviendrait si la commande était relancée.
 
 ## Navires
 
@@ -104,7 +115,7 @@ n'est jamais remplacée.
 - Au zoom le plus éloigné, la roue est remplacée par le nombre de constructions, ou par l'icône s'il n'y en a qu'une
   (`ZOOM_RESUME` dans `magna-carta.js`).
 - Raids, pillages, conquêtes, soutiens, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les
-  quatre premiers dépendent de l'opus, les deux autres sont permanents.
+  quatre premiers dépendent de l'opus, les deux autres sont permanents, comme les villes et capitales.
 
 L'ancien symbole « Navire », simple libellé posé à la main, n'est plus proposé. Ceux déjà posés restent affichés et un
 cartographe peut les retirer.
@@ -114,7 +125,8 @@ zones maritimes, les fleuves et les navires aussi (`zone_maritime`, `fleuve`, `n
 
 ## Remplacer les images
 
-Les images actuelles sont extraites des PDF LH7, sauf `symboles/pillage.png`, dessinée pour LarpManager. Pour les remplacer, garder les mêmes noms de fichiers dans
+Les images actuelles sont extraites des PDF LH7, sauf `pillage.png`, `ville.png` et
+`capitale.png` dans `symboles/`, dessinées pour LarpManager. Pour les remplacer, garder les mêmes noms de fichiers dans
 `public/img/magna-carta/`. Aucun code à changer.
 
 | Dossier | Contenu | Contrainte |
@@ -123,7 +135,7 @@ Les images actuelles sont extraites des PDF LH7, sauf `symboles/pillage.png`, de
 | `ressources/` | une icône par ressource | nom = libellé sans accent, avec tirets (`metaux-simples.png`) |
 | `quartiers/` | comptoir, port, muraille, forteresse, bastion, merveille | carré, dessin placé à sa position dans la roue complète |
 | `batiments/` | bâtiments hors de la roue, navire | fond transparent |
-| `symboles/` | raid, pillage, conquête, soutien | carré, flèche pointée vers la droite |
+| `symboles/` | raid, pillage, conquête, soutien, ville, capitale | carré, flèche pointée vers la droite |
 
 Augmenter ensuite le `?v=` des fichiers `magna-carta.js` et `magna-carta.css` dans `templates/world.twig` seulement s'ils changent.
 Une nouvelle ressource sans image n'est pas dessinée.

@@ -10,7 +10,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Symbole de la Magna Carta : raid, pillage, conquête, soutien, navire, zone d'exploration ou grande route commerciale.
+ * Symbole de la Magna Carta : raid, pillage, conquête, soutien, navire, zone d'exploration, grande route commerciale,
+ * ville ou capitale.
  */
 #[ORM\Entity(repositoryClass: CarteSymboleRepository::class)]
 #[ORM\Table(name: 'carte_symbole')]
