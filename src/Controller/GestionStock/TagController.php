@@ -6,6 +6,7 @@ namespace App\Controller\GestionStock;
 
 use App\Entity\StockTag;
 use App\Repository\StockTagRepository;
+use App\Service\StockRechercheService;
 use App\Service\StockTagService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -32,16 +33,28 @@ class TagController extends GestionStockController
     }
 
     #[Route('', name: 'gestion_stock.tag.liste', methods: ['GET'])]
-    public function liste(): Response
+    public function liste(Request $request): Response
     {
         $nombres = [];
         foreach ($this->entityManager->createQuery('SELECT t.id AS id, COUNT(o.id) AS n FROM ' . StockTag::class . ' t LEFT JOIN t.stockObjets o GROUP BY t.id')->getArrayResult() as $ligne) {
             $nombres[(int) $ligne['id']] = (int) $ligne['n'];
         }
 
+        $tags = $this->depot->parFamille(activesSeulement: false);
+        $parPage = $this->lignesParPage($request, StockRechercheService::TAILLES_ETIQUETTES);
+        $pages = max(1, (int) ceil(\count($tags) / $parPage));
+        $page = min($this->numeroPage($request), $pages);
+        $query = $request->query->all();
+        unset($query['page']);
+
         return $this->afficher('tag/liste.twig', [
-            'tags' => $this->depot->parFamille(activesSeulement: false),
+            'tags' => \array_slice($tags, ($page - 1) * $parPage, $parPage),
             'nombres' => $nombres,
+            'resultat' => ['total' => \count($tags), 'page' => $page, 'pages' => $pages, 'parPage' => $parPage],
+            'tailles' => StockRechercheService::TAILLES_ETIQUETTES,
+            'query' => $query,
+            'route' => 'gestion_stock.tag.liste',
+            'routeParams' => [],
         ]);
     }
 

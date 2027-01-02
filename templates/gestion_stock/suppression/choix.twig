@@ -1,0 +1,25 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Supprimer en masse</h1></div></div>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Localisations concernées</h2></div>
+<div class="lm-card-body gs-csv-corps">
+{% if localisations %}
+<form method="post" action="{{ path('gestion_stock.csv.suppression.preparer') }}" class="lm-bare" id="gs-suppr-choix">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_suppression') }}">
+<div class="gs-csv-choix" role="group" aria-label="Localisations concernées">
+{% for l in localisations %}<div class="gs-etiquette"><input type="checkbox" id="gs-suppr-loc{{ l.localisation.id }}" name="localisations[]" value="{{ l.localisation.id }}"><label for="gs-suppr-loc{{ l.localisation.id }}">{{ l.localisation.code }} — {{ l.localisation.nom }} ({{ l.objets }})</label></div>
+{% endfor %}
+</div>
+<p class="lm-help">Entre parenthèses : le nombre de fiches d’objets.</p>
+<div role="radiogroup" aria-label="Que faut-il supprimer ?">
+<p><b>Que faut-il supprimer ?</b></p>
+<div class="gs-etiquette"><input type="radio" id="gs-suppr-objets" name="quoi" value="objets" checked><label for="gs-suppr-objets">Seulement les objets : les localisations et leurs rangements restent</label></div>
+<div class="gs-etiquette"><input type="radio" id="gs-suppr-tout" name="quoi" value="tout"><label for="gs-suppr-tout">Les objets, puis les rangements et les localisations elles-mêmes</label></div>
+</div>
+<div class="lm-actions gs-actions gs-suppr-boutons"><button class="gs-btn lm-btn lm-btn--danger" type="submit">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{% endif %}Supprimer…</button></div>
+</form>
+<p class="lm-help">Rien n’est supprimé à cette étape : deux confirmations vous seront demandées.</p>
+{% else %}<p>Aucune localisation.</p>{% endif %}
+</div></section>
+<p><a class="lm-btn lm-btn--ghost" href="{{ path('gestion_stock.csv') }}">&larr; Retour</a></p>
+{% endblock %}

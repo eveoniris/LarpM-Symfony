@@ -1,0 +1,20 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Supprimer en masse : confirmation 2 sur 2</h1></div></div>
+{% set gs_quoi = [] %}
+{% if analyse.objets %}{% set gs_quoi = gs_quoi|merge([analyse.objets|length ~ ' objet(s)']) %}{% endif %}
+{% if analyse.localisations %}{% set gs_quoi = gs_quoi|merge([analyse.localisations|length ~ ' localisation(s) avec leurs rangements']) %}{% endif %}
+{% if analyse.tags %}{% set gs_quoi = gs_quoi|merge([analyse.tags|length ~ ' étiquette(s)']) %}{% endif %}
+{% include 'gestion_stock/suppression/_alerte.twig' with {titre: 'Dernière étape', texte: gs_quoi|join(' et ') ~ ' seront supprimés définitivement. Une sauvegarde de tout le stock est d’abord enregistrée sur le serveur ; si elle échoue, rien n’est supprimé.'} %}
+{% include 'gestion_stock/suppression/_annuler.twig' %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Recopiez ces trois mots</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<p class="gs-suppr-mots" id="gs-suppr-mots">{{ mots }}</p>
+<form method="post" action="{{ path('gestion_stock.csv.suppression.executer') }}" class="lm-bare" id="gs-suppr-executer">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_suppression') }}">
+<label for="gs-suppr-saisie">Les trois mots, dans le même ordre, séparés par un espace</label>
+<input class="lm-field" type="text" id="gs-suppr-saisie" name="mots" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="gs-suppr-mots">
+<div class="lm-actions gs-actions gs-suppr-boutons"><button class="gs-btn lm-btn" type="submit" form="gs-suppr-annuler">Annuler</button><button class="gs-btn lm-btn lm-btn--danger" type="submit">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{% endif %}Sauvegarder puis supprimer</button></div>
+</form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,3 @@
+{# Encadré d'avertissement. Variables : gs_beta, titre, texte. #}
+{% if gs_beta %}<div class="lm-callout" data-role="warn" role="note"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#i-warn"/></svg>{{ titre }}</p><p>{{ texte }}</p></div>
+{% else %}<div class="gs-flash gs-flash-warning"><b>{{ titre }}</b><br>{{ texte }}</div>{% endif %}

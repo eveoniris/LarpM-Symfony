@@ -87,7 +87,7 @@ final readonly class StockFactureService
     /**
      * Après un transfert partiel, deux fiches partagent la même facture.
      */
-    private function effacerSiInutilisee(?string $nom): void
+    public function effacerSiInutilisee(?string $nom): void
     {
         $chemin = $this->cheminDuNom($nom);
         if (null !== $chemin && 0 === $this->entityManager->getRepository(StockObjet::class)->count(['facture' => $nom])) {

@@ -23,6 +23,11 @@ use Doctrine\ORM\QueryBuilder;
 final readonly class StockRechercheService
 {
     public const PAR_PAGE = 25;
+
+    /** Nombres de lignes proposés en bas des listes, le premier étant celui par défaut. */
+    public const array TAILLES_OBJETS = [self::PAR_PAGE, 75, 150, 300];
+    public const array TAILLES_ETIQUETTES = [75, 150, 300];
+
     public const string TRANSFERT = 'Transfert';
 
     /** Types de lignes du journal des mouvements. */
@@ -114,26 +119,31 @@ final readonly class StockRechercheService
      *
      * @param array<string, mixed> $filtres q, localisation, rangement, tag, nature, etat, statut, proprietaire, empruntable
      *
-     * @return array{lignes: list<array{objet: StockObjet, empruntee: int, disponible: int, demandee: int, statutAffiche: string}>, total: int, page: int, pages: int}
+     * @return array{lignes: list<array{objet: StockObjet, empruntee: int, disponible: int, demandee: int, statutAffiche: string}>, total: int, page: int, pages: int, parPage: int}
      */
-    public function rechercherObjets(array $filtres, int $page): array
+    public function rechercherObjets(array $filtres, int $page, int $parPage = self::PAR_PAGE): array
     {
         $qb = $this->entityManager->createQueryBuilder()->select('o')->from(StockObjet::class, 'o');
         $this->appliquerFiltres($qb, $filtres);
 
         $total = (int) (clone $qb)->select('COUNT(o.id)')->getQuery()->getSingleScalarResult();
-        $pages = max(1, (int) ceil($total / self::PAR_PAGE));
+        $pages = max(1, (int) ceil($total / $parPage));
         $page = min(max(1, $page), $pages);
 
         /** @var list<StockObjet> $objets */
         $objets = $qb
             ->orderBy('o.numero', 'ASC')
-            ->setFirstResult(($page - 1) * self::PAR_PAGE)
-            ->setMaxResults(self::PAR_PAGE)
+            ->setFirstResult(($page - 1) * $parPage)
+            ->setMaxResults($parPage)
             ->getQuery()
             ->getResult();
 
         $ids = array_map(static fn (StockObjet $o): int => (int) $o->getId(), $objets);
+        // Étiquettes et emplacements de toute la page en une seule requête, au lieu d'une par objet
+        $this->entityManager
+            ->createQuery('SELECT o, t, l, r FROM ' . StockObjet::class . ' o LEFT JOIN o.tags t LEFT JOIN o.localisation l LEFT JOIN o.rangement r WHERE o.id IN (:ids)')
+            ->setParameter('ids', [] === $ids ? [0] : $ids)
+            ->getResult();
         $empruntees = $this->objetRepository->getQuantitesEmpruntees($ids);
         $demandees = $this->objetRepository->getQuantitesDemandees($ids);
 
@@ -151,7 +161,7 @@ final readonly class StockRechercheService
             ];
         }
 
-        return ['lignes' => $lignes, 'total' => $total, 'page' => $page, 'pages' => $pages];
+        return ['lignes' => $lignes, 'total' => $total, 'page' => $page, 'pages' => $pages, 'parPage' => $parPage];
     }
 
     /**

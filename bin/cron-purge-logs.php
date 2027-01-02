@@ -7,7 +7,7 @@ declare(strict_types=1);
 // Enchaîne les rétentions : refus d'accès (error_acces.log, 31 jours), journaux applicatifs et CSP (31 jours), historique de connexion (IP anonymisées à 30 jours, lignes supprimées
 // à 12 mois), log_action (lignes de plus de 5 ans), les blocages d'IP expirés depuis plus de 30 jours puis les restrictions alimentaires
 // (données de santé, six mois après le dernier GN ou la dernière saisie), les coordonnées des emprunteurs de matériel
-// (12 mois après la fin de la relation), puis recalcule les anomalies des personnages
+// (12 mois après la fin de la relation), les sauvegardes du stock (6 mois), puis recalcule les anomalies des personnages
 // (page /anomalies). Le code retour est le plus élevé.
 // Pour une simulation (aucune suppression), mettre PURGE_LOGS_APPLY à false.
 
@@ -27,6 +27,7 @@ const PURGE_LOGS_COMMANDS = [
     'app:ip-bloquee:purger',
     'app:restrictions:purger',
     'app:stock:purger-emprunts',
+    'app:stock:purger-sauvegardes',
     'app:anomalies:calculer',
 ];
 

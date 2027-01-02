@@ -1,0 +1,85 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+{% set gs_noms = {localisations: 'Localisations', rangements: 'Rangements', etiquettes: 'Étiquettes', objets: 'Objets'} %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Import / export</h1></div></div>
+{% if rapport %}
+{% set gs_ok = rapport.erreurs == 0 %}
+{% if gs_ok and rapport.changements > 0 %}{% set gs_role = 'info' %}{% set gs_titre = 'Vérification réussie' %}{% set gs_texte = 'Rien n’est encore enregistré. Relisez le résumé, puis confirmez l’import.' %}
+{% elseif gs_ok %}{% set gs_role = 'ok' %}{% set gs_titre = 'Rien à importer' %}{% set gs_texte = 'Le contenu des fichiers est déjà identique à celui du site.' %}
+{% else %}{% set gs_role = 'err' %}{% set gs_titre = rapport.erreurs ~ ' erreur(s) : rien n’a été enregistré' %}{% set gs_texte = 'Corrigez les lignes indiquées dans le tableur, puis vérifiez à nouveau le fichier.' %}{% endif %}
+{% if gs_beta %}<div class="lm-callout" id="csv-bilan" data-role="{{ gs_role }}" role="{{ gs_ok ? 'status' : 'alert' }}"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#{{ {info: 'i-info', ok: 'i-ok', err: 'i-err'}[gs_role] }}"/></svg>{{ gs_titre }}</p><p>{{ gs_texte }}</p></div>
+{% else %}<div class="gs-flash gs-flash-{{ {info: 'info', ok: 'success', err: 'danger'}[gs_role] }}" id="csv-bilan"><b>{{ gs_titre }}</b><br>{{ gs_texte }}</div>{% endif %}
+{% for f in rapport.fichiers %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">{{ gs_noms[f.type] ?? 'Fichier' }}</h2><span>{{ f.nom }}</span></div>
+<div class="lm-card-body gs-csv-corps">
+<p>{{ f.crees }} création(s), {{ f.modifies }} modification(s), {{ f.inchanges }} ligne(s) inchangée(s){% if f.erreurs %}, <b>{{ f.erreurs|length }} erreur(s)</b>{% endif %}.</p>
+{% if f.ignorees %}<p class="lm-help">Colonnes ignorées, car inconnues : {{ f.ignorees|join(', ') }}.</p>{% endif %}
+</div>
+{% if f.erreurs %}
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards gs-csv-erreurs"><thead><tr><th class="num">Ligne</th><th>Élément</th><th>Erreur</th></tr></thead><tbody>
+{% for e in f.erreurs|slice(0, 200) %}<tr><td class="num" data-label="Ligne">{{ e.ligne ?? '—' }}</td><td class="lm-cell-main" data-label="Élément">{{ e.cle ?: '—' }}</td><td data-label="Erreur">{{ e.message }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if f.erreurs|length > 200 %}<p class="gs-csv-corps lm-help">Seules les 200 premières erreurs sont affichées.</p>{% endif %}
+{% elseif f.details %}
+<details class="gs-csv-corps"{% if f.details|length <= 20 %} open{% endif %}><summary>Voir le détail</summary>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th class="num">Ligne</th><th>Élément</th><th>Action</th><th>Colonnes modifiées</th></tr></thead><tbody>
+{% for d in f.details|slice(0, 500) %}<tr><td class="num" data-label="Ligne">{{ d.ligne }}</td><td class="lm-cell-main" data-label="Élément">{{ d.cle }}</td><td data-label="Action">{{ d.action }}</td><td data-label="Colonnes modifiées">{{ d.colonnes|join(', ') ?: '—' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if f.details|length > 500 %}<p class="lm-help">Seules les 500 premières lignes sont affichées.</p>{% endif %}
+</details>
+{% endif %}
+</section>
+{% endfor %}
+{% if donnees %}
+<form method="post" action="{{ path('gestion_stock.csv.import') }}" class="lm-bare" id="csv-confirmer">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_csv') }}">
+<input type="hidden" name="donnees" value="{{ donnees }}">
+<div class="lm-actions gs-actions"><button class="gs-btn lm-btn lm-btn--primary" type="submit">Confirmer l’import</button><a class="gs-btn lm-btn" href="{{ path('gestion_stock.csv') }}">Annuler</a></div>
+</form>
+{% endif %}
+{% endif %}
+{% if not rapport or not donnees %}
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Importer</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<p>Partez d’un fichier exporté : il contient les bonnes colonnes, même si le stock est vide. Vous pouvez choisir les quatre fichiers en une seule fois.</p>
+<ul>
+<li>Un code ou un numéro déjà connu modifie la fiche ; un nouveau la crée. Un import ne supprime jamais rien.</li>
+<li>Une cellule vide efface la valeur. Une colonne absente n’est pas modifiée.</li>
+<li>Un objet existant ne change pas de place par un import : utilisez « Transférer » dans sa fiche.</li>
+<li>Étiquettes : « Famille : Nom », séparées par « | ». Elles doivent déjà exister, ou être importées en même temps.</li>
+<li>S’il y a une seule erreur, rien n’est enregistré.</li>
+</ul>
+<form method="post" action="{{ path('gestion_stock.csv.import') }}" enctype="multipart/form-data" class="lm-bare" id="csv-verifier">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_csv') }}">
+<label for="gs-csv-fichiers">Fichiers CSV (3 Mo au maximum)</label>
+<input class="lm-field" type="file" id="gs-csv-fichiers" name="fichiers[]" accept=".csv,text/csv" multiple required>
+<div class="lm-actions gs-actions"><button class="gs-btn lm-btn lm-btn--primary" type="submit">Vérifier les fichiers</button></div>
+<p class="lm-help">La vérification n’enregistre rien : vous confirmerez ensuite.</p>
+</form>
+</div></section>
+<section class="lm-card"><div class="lm-card-head"><h2 class="lm-card-title">Exporter</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<p>Chaque fichier s’ouvre dans Excel ou LibreOffice et peut être réimporté tel quel. Les photos et les factures n’y sont pas.</p>
+<div class="lm-actions gs-actions">{% for type in types %}<a class="gs-btn lm-btn" href="{{ type == 'objets' ? path('gestion_stock.csv.objets') : path('gestion_stock.csv.export', {type: type}) }}">{{ gs_noms[type] }}{{ type == 'objets' ? '…' }}</a>{% endfor %}</div>
+</div></section>
+<section class="lm-card" id="gs-supprimer"><div class="lm-card-head"><h2 class="lm-card-title">Supprimer</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<p>Deux confirmations sont demandées, et une sauvegarde est enregistrée sur le serveur avant chaque suppression. Un objet présent dans un dossier d’emprunt ne peut pas être supprimé.</p>
+<div class="lm-actions gs-actions"><a class="gs-btn lm-btn lm-btn--danger" href="{{ path('gestion_stock.csv.suppression') }}">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{% endif %}Par localisation…</a><a class="gs-btn lm-btn" href="{{ path('gestion_stock.objet.liste') }}">Choisir des objets</a><a class="gs-btn lm-btn" href="{{ path('gestion_stock.tag.liste') }}">Choisir des étiquettes</a></div>
+</div></section>
+<section class="lm-card" id="gs-sauvegarder"><div class="lm-card-head"><h2 class="lm-card-title">Sauvegarder</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<h3>Sur votre ordinateur</h3>
+<p>Télécharge un fichier ZIP avec toute la gestion de stock : localisations, rangements, étiquettes, objets, mouvements, dossiers et demandes d’emprunt, photos et factures. Il n’est pas gardé sur le serveur. La préparation peut prendre une minute.</p>
+<div class="lm-actions gs-actions"><a class="gs-btn lm-btn lm-btn--primary" id="gs-sauvegarde-complete" href="{{ path('gestion_stock.csv.sauvegarde_complete') }}">Sauvegarder en local la totalité de la gestion de stock</a></div>
+<p class="lm-help">Ce fichier contient les coordonnées des emprunteurs : gardez-le en lieu sûr et supprimez-le quand il ne sert plus.</p>
+<h3>Sur le serveur, avant chaque suppression</h3>
+{% if sauvegardes %}
+<p>Chaque sauvegarde est conservée 6 mois, puis supprimée automatiquement. Pour remettre des éléments supprimés : téléchargez le fichier ZIP, ouvrez-le, puis importez ses fichiers localisations.csv, rangements.csv, etiquettes.csv et objets.csv.</p>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards" id="gs-sauvegardes"><thead><tr><th>Créée le</th><th>Suppression prévue le</th><th class="num">Taille</th><th></th></tr></thead><tbody>
+{% for s in sauvegardes %}<tr><td data-label="Créée le">{{ s.date|date('d/m/Y à H:i') }}</td><td data-label="Suppression prévue le">{{ s.expiration|date('d/m/Y') }}</td><td class="num" data-label="Taille">{{ s.octets >= 1048576 ? (s.octets / 1048576)|number_format(1, ',', ' ') ~ ' Mo' : (s.octets / 1024)|round(0, 'ceil') ~ ' Ko' }}</td><td class="lm-col-actions"><div class="lm-actions lm-actions--end"><a class="gs-btn lm-btn lm-btn--sm" href="{{ path('gestion_stock.csv.sauvegarde', {nom: s.nom}) }}">Télécharger</a></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p>Aucune pour l’instant. Elles seront conservées 6 mois, puis supprimées automatiquement.</p>{% endif %}
+</div></section>
+{% endif %}
+{% endblock %}

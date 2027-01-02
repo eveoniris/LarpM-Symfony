@@ -1,5 +1,7 @@
+{# Variables : resultat, query, route, routeParams ; haut (pagination du haut) ; tailles (facultatif) : nombres de lignes proposés en bas. #}
+{% set gs_tailles = haut|default(false) or resultat.total == 0 ? [] : tailles|default([]) %}
 {% if gs_beta|default(false) %}
-{% set pp = constant('App\\Service\\StockRechercheService::PAR_PAGE') %}
+{% set pp = resultat.parPage ?? constant('App\\Service\\StockRechercheService::PAR_PAGE') %}
 {% if resultat.pages > 1 or not (haut|default(false)) %}
 <div class="lm-pager-wrap"><div class="lm-pager">
 <span class="lm-pager-summary">{% if resultat.total > 0 %}{{ (resultat.page - 1) * pp + 1 }} à {{ min(resultat.page * pp, resultat.total) }} sur {{ resultat.total }}{% else %}Aucun résultat{% endif %}</span>
@@ -14,6 +16,9 @@
 <li>{% if resultat.page < resultat.pages %}<a href="{{ path(route, routeParams|merge(query)|merge({page: resultat.page + 1})) }}">Suivant</a>{% else %}<span aria-disabled="true">Suivant</span>{% endif %}</li>
 </ul>
 {% endif %}
+{% if gs_tailles %}<div class="lm-pager-size gs-tailles"><span>Lignes par page</span><ul class="lm-pager-pages" aria-label="Lignes par page">
+{% for n in gs_tailles %}<li><a href="{{ path(route, routeParams|merge(query)|merge({parPage: n})) }}"{% if n == pp %} aria-current="page"{% endif %}>{{ n }}</a></li>
+{% endfor %}</ul></div>{% endif %}
 </div></div>
 {% endif %}
 {% else %}
@@ -24,4 +29,7 @@
 {% if resultat.page < resultat.pages %}<a class="gs-btn" href="{{ path(route, routeParams|merge(query)|merge({page: resultat.page + 1})) }}">Suivant &raquo;</a>{% endif %}
 </div>
 {% else %}<p>{{ resultat.total }} résultat(s).</p>{% endif %}
+{% if gs_tailles %}<div class="gs-pagination gs-tailles"><span>Lignes par page :</span>
+{% for n in gs_tailles %}<a class="gs-btn{{ n == resultat.parPage ? ' is-active' }}" href="{{ path(route, routeParams|merge(query)|merge({parPage: n})) }}"{% if n == resultat.parPage %} aria-current="page"{% endif %}>{{ n }}</a>
+{% endfor %}</div>{% endif %}
 {% endif %}

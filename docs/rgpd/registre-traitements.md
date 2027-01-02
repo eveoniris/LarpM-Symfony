@@ -17,6 +17,7 @@ Contact RGPD : gestion@eveoniris.com
 | Lutte anti-blanchiment (5 ans après la fin de la relation) | Sans objet pour l'association | | Code monétaire et financier L561-12 : vise les établissements assujettis, portée par HelloAsso |
 | Emprunt de matériel : coordonnées de l'emprunteur (nom, téléphone, e-mail, adresse, commentaire) | 12 mois | Fin de la relation = dernière manifestation du compte, et au plus tôt la clôture du dossier (litige compris). Sans compte : clôture du dossier | Décision gestion, 2027-01-01. `app:stock:purger-emprunts`, cron `bin/cron-purge-logs.php` |
 | Emprunt de matériel : pièce d'identité | 1 mois | Clôture du dossier, refus ou annulation de la demande | Proposition, à valider |
+| Stock : sauvegardes ZIP avant suppression en masse (noms des responsables d'achat et des auteurs de modifications) | 6 mois | Création de la sauvegarde | Décision gestion, 2027-01-02. `app:stock:purger-sauvegardes`, cron `bin/cron-purge-logs.php` |
 | Demande RGPD : délai de réponse | 1 mois | Réception | RGPD art. 12 |
 | Rétractation après confirmation | 24 h (aucun pour un export seul) | Clic sur le lien de confirmation | Choix interne |
 | Lien de téléchargement de l'export | 1 à 30 jours, choix de la personne (7 par défaut) | Génération | Choix interne |
@@ -40,6 +41,7 @@ Contact RGPD : gestion@eveoniris.com
 | Export | Finalité | Données | Destinataires | Réserve |
 |---|---|---|---|---|
 | CSV des membres d'une session de groupe (`groupe.membres.export`) | Préparer le GN : suivre la composition du groupe (classe, croyances, ferveur, ancienneté du personnage) | Participant, nom, prénom, email de connexion, chef de groupe, date du premier GN du personnage, personnage, classe, croyances et niveaux de ferveur, indicateur « sensible » (`Personnage::isSensible()`, vrai pour un joueur de moins de 18 ans : l'indicateur peut donc révéler un mineur) | Scénaristes et organisateurs (`ROLE_SCENARISTE`, `ROLE_ORGA`, `ROLE_ADMIN` par héritage) | Pas d'adresse, de téléphone, de santé ni de date de naissance. Fichier téléchargé sur le poste du destinataire : à supprimer après le GN |
+| Sauvegarde complète du stock (`gestion_stock.csv.sauvegarde_complete`) | Garder une copie de la gestion de stock hors du site | Toutes les tables `stock_*`, dont les coordonnées des emprunteurs et la pièce d'identité tant qu'elles ne sont pas effacées, photos et factures | `ROLE_STOCK_ADMIN` (et `ROLE_ADMIN` par héritage) | Rien n'est gardé sur le serveur. Fichier téléchargé sur le poste du destinataire : hors des effacements automatiques, à supprimer quand il ne sert plus |
 
 ## Cas bloquants
 

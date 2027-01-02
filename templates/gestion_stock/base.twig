@@ -99,6 +99,18 @@
 .gs .gs-apercu{position:fixed;inset:auto;margin:0;padding:6px;width:252px;height:252px;overflow:hidden;pointer-events:none;border:1px solid rgba(128,128,128,.6);border-radius:10px;background:var(--lm-surface,#222);box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .gs .gs-apercu img{display:block;width:100%;height:100%;object-fit:contain}
 .gs .gs-retour-corps{padding:12px 16px}
+.gs .gs-csv-corps{padding:12px 16px}
+.gs .gs-csv-corps p,.gs .gs-csv-corps ul{margin:0 0 10px}
+.gs .gs-csv-corps summary{cursor:pointer}
+.gs .gs-csv-corps input[type=file]{height:auto;padding:8px 10px;margin:4px 0 12px}
+.gs .gs-csv-corps .gs-actions{margin:0 0 8px}
+.gs .gs-csv-corps h3{font-size:1rem;font-weight:700;margin:0 0 6px}
+.gs .gs-csv-corps .lm-help+h3{margin-top:20px}
+.gs .gs-csv-corps .gs-suppr-boutons{margin:14px 0 8px}
+.gs .gs-suppr-mots{font-size:1.4rem;font-weight:700;letter-spacing:.04em;user-select:none;-webkit-user-select:none}
+.gs .lm-table .gs-coche{width:1%;text-align:center}
+.gs .gs-coche input{width:1.15em;min-width:1.15em;height:1.15em;margin:0;vertical-align:middle}
+.gs .gs-csv-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px 20px;margin:0 0 14px}
 .gs .gs-retour-quantites{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 14px;align-items:end}
 .gs .gs-retour-caution{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
 .gs .gs-retour-large{grid-column:span 2}
@@ -153,6 +165,7 @@
   ['gestion_stock.rangement.liste', 'Rangements', ['gestion_stock.rangement.'], 'STOCK_LOGISTIQUE'],
   ['gestion_stock.tag.liste', 'Étiquettes', ['gestion_stock.tag.']],
   ['gestion_stock.mouvement.liste', 'Mouvements', ['gestion_stock.mouvement.'], 'STOCK_LOGISTIQUE'],
+  ['gestion_stock.csv', 'Import / export', ['gestion_stock.csv'], 'STOCK_ADMIN'],
   ['gestion_stock.panier.voir', 'Panier d’emprunt', ['gestion_stock.panier.'], 'STOCK_EMPRUNTER'],
 ] %}{% if item[3] is not defined or is_granted(item[3]) %}{% set gs_actif = false %}{% for p in item[2] %}{% if gs_route starts with p %}{% set gs_actif = true %}{% endif %}{% endfor %}<a class="lm-tab" href="{{ path(item[0]) }}"{% if gs_actif %} aria-current="page"{% endif %}>{{ item[1] }}{% if item[0] == 'gestion_stock.panier.voir' and gs_panier_nombre() > 0 %} <span class="lm-count">{{ gs_panier_nombre() }}</span>{% elseif item[0] == 'gestion_stock.emprunt.liste' and gs_demandes_en_attente() > 0 %} <span class="lm-count">{{ gs_demandes_en_attente() }}</span>{% endif %}</a>{% endif %}
 {% endfor %}
@@ -169,6 +182,7 @@
 {% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.localisation.liste') }}">Localisations</a><a href="{{ path('gestion_stock.rangement.liste') }}">Rangements</a>{% endif %}
 <a href="{{ path('gestion_stock.tag.liste') }}">Étiquettes</a>
 {% if is_granted('STOCK_LOGISTIQUE') %}<a href="{{ path('gestion_stock.mouvement.liste') }}">Mouvements</a>{% endif %}
+{% if is_granted('STOCK_ADMIN') %}<a href="{{ path('gestion_stock.csv') }}">Import / export</a>{% endif %}
 {% if is_granted('STOCK_EMPRUNTER') %}<a href="{{ path('gestion_stock.panier.voir') }}">Panier d’emprunt{% if gs_panier_nombre() > 0 %} ({{ gs_panier_nombre() }}){% endif %}</a>{% endif %}
 </nav>
 {% for type, messages in app.flashes %}{% for message in messages %}<div class="gs-flash gs-flash-{{ type }}">{{ message }}</div>{% endfor %}{% endfor %}

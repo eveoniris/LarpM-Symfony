@@ -1,0 +1,24 @@
+{# Barre de suppression des éléments cochés (STOCK_ADMIN). Variables : origine, libelle, aide. Les cases sont dans le tableau, reliées par form="gs-selection". #}
+<form method="post" action="{{ path('gestion_stock.csv.suppression.preparer') }}" class="lm-bare" id="gs-selection">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_suppression') }}"><input type="hidden" name="origine" value="{{ origine }}">
+<div class="lm-actions gs-actions"><button class="gs-btn lm-btn lm-btn--danger" type="submit">{% if gs_beta %}<svg class="lm-ico" aria-hidden="true"><use href="#i-trash"/></svg>{% endif %}<span>{{ libelle }}<span id="gs-selection-nombre"></span>…</span></button><span class="lm-help">{{ aide }}</span></div>
+</form>
+<script>
+(() => {
+    const cases = [...document.querySelectorAll('input[form=gs-selection]')];
+    const toutes = document.getElementById('gs-selection-toutes');
+    const nombre = document.getElementById('gs-selection-nombre');
+    const bouton = document.querySelector('#gs-selection button');
+    const compter = () => {
+        const n = cases.filter((c) => c.checked).length;
+        nombre.textContent = n ? ` (${n})` : '';
+        bouton.disabled = n === 0;
+        toutes.checked = n > 0 && n === cases.length;
+        toutes.indeterminate = n > 0 && n < cases.length;
+    };
+    toutes.addEventListener('change', () => { cases.forEach((c) => { c.checked = toutes.checked; }); compter(); });
+    cases.forEach((c) => c.addEventListener('change', compter));
+    window.addEventListener('pageshow', compter);
+    compter();
+})();
+</script>
