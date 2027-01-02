@@ -6,7 +6,7 @@
 {% block style %}
     <link rel="stylesheet" href="{{ asset('vendor/@fontsource-variable/cinzel/index.css') }}">
     <link rel="stylesheet" href="{{ asset('styles/lm-design.css') }}">
-    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta-export.css?v=1">
+    <link rel="stylesheet" href="{{ app.request.basepath }}/worldmap/js/magna-carta-export.css?v=2">
 {% endblock %}
 
 {% block body %}
@@ -30,6 +30,7 @@
             <option value="420x297">A3</option>
         </select>
         <label><input type="checkbox" id="export-navires" checked> Navires</label>
+        <label><input type="checkbox" id="export-lieux"> Villes et capitales</label>
         <button type="button" class="lm-btn lm-btn--primary" id="export-imprimer" disabled>Imprimer ou enregistrer en PDF</button>
         <p id="export-etat" role="status">Préparation de la carte…</p>
         <p class="export-aide">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF », sans marges, à l’échelle 100 %.</p>
@@ -45,5 +46,5 @@
 {% block javascripts %}
     <script src="{{ app.request.basepath }}/worldmap/js/regions-hors-pays.js?v=1" defer></script>
     <script src="{{ app.request.basepath }}/worldmap/js/carte-geometrie.js?v=3" defer></script>
-    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta-export.js?v=3" defer></script>
+    <script src="{{ app.request.basepath }}/worldmap/js/magna-carta-export.js?v=4" defer></script>
 {% endblock %}

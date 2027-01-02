@@ -267,8 +267,11 @@
         });
     }
 
-    function dessinerSymboles(symboles) {
-        var groupe = calque();
+    // Villes et capitales : taille de l'image et du nom
+    var LIEUX = {ville: {image: 0.35, nom: 16}, capitale: {image: 0.6, nom: 22}};
+
+    function dessinerSymboles(symboles, nom) {
+        var groupe = calque(nom);
         symboles.forEach(function (symbole) {
             var geometrie = JSON.parse(symbole.geojson).geometry;
             dessines[symbole.type] = true;
@@ -276,7 +279,7 @@
                 creer('path', {d: chemin(geometrie.coordinates), fill: 'none', stroke: '#660099', 'stroke-width': 14, 'stroke-dasharray': '20 8 6 8'}, groupe);
                 return;
             }
-            var point, angle = 0;
+            var point, angle = 0, lieu = LIEUX[symbole.type];
             if (geometrie.type === 'LineString') {
                 var depart = pixel(geometrie.coordinates[0]), arrivee = pixel(geometrie.coordinates[1]);
                 point = [(depart[0] + arrivee[0]) / 2, (depart[1] + arrivee[1]) / 2];
@@ -288,9 +291,9 @@
             if (symbole.type === 'exploration') {
                 ecrire(groupe, ['E'], point[0], point[1], {taille: T * 1.4, graisse: 700}).setAttribute('font-style', 'italic');
             } else {
-                poserImage(groupe, (symbole.type === 'navire' ? 'batiments/' : 'symboles/') + symbole.type + '.png', point[0], point[1], T * 1.4, angle);
+                poserImage(groupe, (symbole.type === 'navire' ? 'batiments/' : 'symboles/') + symbole.type + '.png', point[0], point[1], T * (lieu ? lieu.image : 1.4), angle);
             }
-            if (symbole.libelle) ecrire(groupe, [symbole.libelle], point[0], point[1] + T * 0.75, {taille: 18, graisse: 700, halo: '#efe7d8'});
+            if (symbole.libelle) ecrire(groupe, [symbole.libelle], point[0], point[1] + (lieu ? T * lieu.image / 2 + lieu.nom * 0.6 : T * 0.75), {taille: lieu ? lieu.nom : 18, graisse: 700, halo: '#efe7d8'});
         });
     }
 
@@ -344,13 +347,13 @@
         var entrees = [];
         JSON.parse(zone.dataset.symboles).forEach(function (symbole) {
             if (!dessines[symbole.type]) return;
-            entrees.push({label: symbole.label, dessiner: function (groupe, x, y) {
+            entrees.push({label: symbole.label, classe: LIEUX[symbole.type] && 'export-lieux', dessiner: function (groupe, x, y) {
                 if (symbole.image) poserImage(groupe, symbole.image, x, y, 80);
                 else if (symbole.type === 'exploration') ecrire(groupe, ['E'], x, y, {taille: 80, graisse: 700}).setAttribute('font-style', 'italic');
                 else ligne(groupe, x, y, '#660099', 14, '20 8 6 8');
             }});
         });
-        if (dessines.flotte) entrees.push({label: 'Navire (groupe et rang)', navires: true, dessiner: function (groupe, x, y) {
+        if (dessines.flotte) entrees.push({label: 'Navire (groupe et rang)', classe: 'export-navires', dessiner: function (groupe, x, y) {
             poserImage(groupe, 'batiments/navire.png', x, y, 80);
         }});
         if (dessines.fleuve) entrees.push({label: 'Fleuve', dessiner: function (groupe, x, y) {
@@ -369,7 +372,7 @@
 
         var debut = 1750, colonnes = Math.max(4, Math.ceil(entrees.length / 2)), pas = Math.min(900, (LARGEUR - debut) / colonnes);
         entrees.forEach(function (entree, rang) {
-            var groupe = creer('g', entree.navires ? {'class': 'export-navires'} : {}, bandeau);
+            var groupe = creer('g', entree.classe ? {'class': entree.classe} : {}, bandeau);
             var x = debut + (rang % colonnes) * pas, y = milieu + (rang < colonnes ? -48 : 48);
             entree.dessiner(groupe, x + 50, y);
             ecrire(groupe, [entree.label], x + 120, y, {ancre: 'start', taille: Math.min(44, (pas - 140) / (entree.label.length * 0.5))});
@@ -420,12 +423,14 @@
         document.getElementById('export-gn').onchange = function () {
             this.form.submit();
         };
-        var navires = document.getElementById('export-navires');
-        navires.onchange = function () {
-            zone.classList.toggle('sans-navires', !navires.checked);
-        };
-        // un rechargement peut garder la case décochée
-        navires.onchange();
+        ['navires', 'lieux'].forEach(function (nom) {
+            var choix = document.getElementById('export-' + nom);
+            choix.onchange = function () {
+                zone.classList.toggle('sans-' + nom, !choix.checked);
+            };
+            // un rechargement peut garder l'ancien état de la case
+            choix.onchange();
+        });
         bouton.onclick = function () {
             window.print();
         };
@@ -451,9 +456,12 @@
                 return symbole.type === 'route_commerciale';
             }));
             nommerPays(pays);
+            dessinerSymboles(r[6].filter(function (symbole) {
+                return LIEUX[symbole.type];
+            }), 'lieux');
             dessinerFiefs(places, r[3]);
             dessinerSymboles(r[6].filter(function (symbole) {
-                return symbole.type !== 'route_commerciale';
+                return symbole.type !== 'route_commerciale' && !LIEUX[symbole.type];
             }));
             var sansPosition = dessinerNavires(r[7], r[4], r[5], places, r[3]);
             dessinerBandeau();

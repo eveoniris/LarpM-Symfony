@@ -152,6 +152,29 @@
     color: #111;
 }
 
+/* Villes et capitales : plus discrètes que les icônes des fiefs, et masquées de loin (ZOOM_LIEUX dans magna-carta.js) */
+.mc-sans-ville .mc-symbole-ville, .mc-sans-capitale .mc-symbole-capitale {
+    display: none;
+}
+
+.mc-symbole-ville .mc-boite img {
+    width: calc(var(--t) * 0.35);
+}
+
+.mc-symbole-capitale .mc-boite img {
+    width: calc(var(--t) * 0.6);
+}
+
+.mc-symbole-ville .mc-boite span, .mc-symbole-capitale .mc-boite span {
+    top: 100%;
+    font-size: max(9px, calc(var(--t) * 0.26));
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff;
+}
+
+.mc-symbole-capitale .mc-boite span {
+    font-size: max(10px, calc(var(--t) * 0.34));
+}
+
 .mc-zone .mc-boite span {
     color: #fff;
     font: calc(var(--mc-taille, 20px) * 0.6)/1.1 Georgia, 'Times New Roman', serif;

@@ -14,6 +14,8 @@ enum CarteSymboleType: string
     case NAVIRE = 'navire';
     case EXPLORATION = 'exploration';
     case ROUTE_COMMERCIALE = 'route_commerciale';
+    case VILLE = 'ville';
+    case CAPITALE = 'capitale';
 
     public function getLabel(): string
     {
@@ -25,6 +27,8 @@ enum CarteSymboleType: string
             self::NAVIRE => 'Navire',
             self::EXPLORATION => "Zone d'exploration",
             self::ROUTE_COMMERCIALE => 'Grande route commerciale',
+            self::VILLE => 'Ville',
+            self::CAPITALE => 'Capitale',
         };
     }
 
@@ -55,11 +59,11 @@ enum CarteSymboleType: string
         };
     }
 
-    /** Symbole replacé à chaque opus. Les autres (routes commerciales, zones d'exploration) sont permanents. */
+    /** Symbole replacé à chaque opus. Les autres (routes commerciales, zones d'exploration, villes) sont permanents. */
     public function estParOpus(): bool
     {
         return match ($this) {
-            self::EXPLORATION, self::ROUTE_COMMERCIALE => false,
+            self::EXPLORATION, self::ROUTE_COMMERCIALE, self::VILLE, self::CAPITALE => false,
             default => true,
         };
     }
@@ -68,7 +72,7 @@ enum CarteSymboleType: string
     public function getImage(): ?string
     {
         return match ($this) {
-            self::RAID, self::PILLAGE, self::CONQUETE, self::SOUTIEN => 'symboles/' . $this->value . '.png',
+            self::RAID, self::PILLAGE, self::CONQUETE, self::SOUTIEN, self::VILLE, self::CAPITALE => 'symboles/' . $this->value . '.png',
             self::NAVIRE => 'batiments/navire.png',
             self::EXPLORATION, self::ROUTE_COMMERCIALE => null,
         };

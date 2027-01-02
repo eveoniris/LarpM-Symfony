@@ -13,13 +13,16 @@ window.MagnaCarta = (function () {
     // Jusqu'à ce zoom, la roue est trop petite pour être lue : les constructions sont résumées
     var ZOOM_RESUME = 2;
 
+    // Villes et capitales ont leur propre calque, et n'apparaissent qu'à partir de ce zoom
+    var ZOOM_LIEUX = {capitale: 3, ville: 4};
+
     var carto, map, images, jeton, jetonNavires, opus;
     var donnees = {};
     // Navires, en tailles d'icône : écart entre deux voisins, distance de la première rangée à son ancrage
     var LARGEUR_NAVIRE = 1.7, PREMIERE_RANGEE = 1.6;
     // Nombre de navires proches à partir duquel une seule icône les remplace
     var PAQUET_MINIMUM = 3;
-    var calqueFiefs, calqueSymboles, calqueZones, calqueFleuves, calqueNavires, fiche;
+    var calqueFiefs, calqueSymboles, calqueLieux, calqueZones, calqueFleuves, calqueNavires, fiche;
     var zones = [];
     var fleuves = [];
     var navires = [];
@@ -284,6 +287,10 @@ window.MagnaCarta = (function () {
 
     // --- Symboles ---
 
+    function calqueDe(type) {
+        return ZOOM_LIEUX[type] ? calqueLieux : calqueSymboles;
+    }
+
     function dessinerSymbole(symbole) {
         var geometrie = JSON.parse(symbole.geojson).geometry;
         var layer;
@@ -308,6 +315,9 @@ window.MagnaCarta = (function () {
             var nom = symbole.libelle ? '<span>' + echapper(symbole.libelle) + '</span>' : '';
             layer = L.marker(position, {
                 draggable: modeEdition && !!jeton && geometrie.type === 'Point',
+                // hors édition, une ville passe sous les icônes et laisse le clic au territoire
+                interactive: !ZOOM_LIEUX[symbole.type] || (modeEdition && !!jeton),
+                zIndexOffset: ZOOM_LIEUX[symbole.type] && !modeEdition ? -1000 : 0,
                 icon: L.divIcon({
                     className: 'mc-symbole mc-symbole-' + symbole.type,
                     iconSize: [0, 0],
@@ -329,7 +339,7 @@ window.MagnaCarta = (function () {
         if (modeEdition && jeton) layer.bindPopup(function () {
             return fenetreSymbole(symbole, layer);
         });
-        layer.addTo(calqueSymboles);
+        layer.addTo(calqueDe(symbole.type));
     }
 
     function fenetreSymbole(symbole, layer) {
@@ -341,14 +351,14 @@ window.MagnaCarta = (function () {
         champ.value = symbole.libelle || '';
         div.querySelector('[data-action=renommer]').onclick = function () {
             requete('world/magna-carta/symboles/' + symbole.id, {libelle: champ.value}).then(function (nouveau) {
-                calqueSymboles.removeLayer(layer);
+                calqueDe(symbole.type).removeLayer(layer);
                 dessinerSymbole(nouveau);
             }).catch(signaler);
         };
         div.querySelector('[data-action=supprimer]').onclick = function () {
             if (!window.confirm('Supprimer ce symbole ?')) return;
             requete('world/magna-carta/symboles/' + symbole.id + '/delete', {}).then(function () {
-                calqueSymboles.removeLayer(layer);
+                calqueDe(symbole.type).removeLayer(layer);
             }).catch(signaler);
         };
         return div;
@@ -359,6 +369,7 @@ window.MagnaCarta = (function () {
         return requete('world/magna-carta/symboles?gn=' + encodeURIComponent(opus || 0)).then(function (symboles) {
             if (demande !== opus) return;
             calqueSymboles.clearLayers();
+            calqueLieux.clearLayers();
             symboles.forEach(dessinerSymbole);
         }).catch(signaler);
     }
@@ -758,7 +769,9 @@ window.MagnaCarta = (function () {
             bouton: bouton
         };
         if (bouton) bouton.classList.add('actif');
-        map.addLayer(options ? options.calque || calqueNavires : calqueSymboles);
+        map.addLayer(options ? options.calque || calqueNavires : calqueDe(modele.type));
+        // sinon la ville posée resterait invisible
+        if (map.getZoom() < ZOOM_LIEUX[modele.type]) map.setZoom(ZOOM_LIEUX[modele.type]);
         signalerOccupation();
         map.doubleClickZoom.disable();
         map.getContainer().style.cursor = 'crosshair';
@@ -967,6 +980,9 @@ window.MagnaCarta = (function () {
     function ajusterTaille() {
         map.getContainer().style.setProperty('--mc-taille', (TAILLES[map.getZoom()] || 20) + 'px');
         map.getContainer().classList.toggle('mc-loin', map.getZoom() <= ZOOM_RESUME);
+        Object.keys(ZOOM_LIEUX).forEach(function (type) {
+            map.getContainer().classList.toggle('mc-sans-' + type, map.getZoom() < ZOOM_LIEUX[type]);
+        });
     }
 
     return {
@@ -1005,11 +1021,13 @@ window.MagnaCarta = (function () {
             calqueFiefs = L.layerGroup().addTo(map);
             calqueSymboles = L.layerGroup().addTo(map);
             calqueNavires = L.layerGroup().addTo(map);
+            calqueLieux = L.layerGroup(); // décoché à l'ouverture : la carte est déjà dense
             carto.layersControl.addOverlay(calqueZones, 'Zones maritimes');
             carto.layersControl.addOverlay(calqueFleuves, 'Fleuves');
             carto.layersControl.addOverlay(calqueFiefs, 'Ressources et bâtiments');
             carto.layersControl.addOverlay(calqueSymboles, 'Symboles');
             carto.layersControl.addOverlay(calqueNavires, 'Navires');
+            carto.layersControl.addOverlay(calqueLieux, 'Villes et capitales');
 
             map.on('click', clicCarte);
             map.on('zoomend', ajusterTaille);
