@@ -8,6 +8,7 @@ namespace App\Enum;
 enum CarteSymboleType: string
 {
     case RAID = 'raid';
+    case PILLAGE = 'pillage';
     case CONQUETE = 'conquete';
     case SOUTIEN = 'soutien';
     case NAVIRE = 'navire';
@@ -18,6 +19,7 @@ enum CarteSymboleType: string
     {
         return match ($this) {
             self::RAID => 'Raid',
+            self::PILLAGE => 'Pillage',
             self::CONQUETE => 'Conquête',
             self::SOUTIEN => 'Soutien',
             self::NAVIRE => 'Navire',
@@ -66,7 +68,7 @@ enum CarteSymboleType: string
     public function getImage(): ?string
     {
         return match ($this) {
-            self::RAID, self::CONQUETE, self::SOUTIEN => 'symboles/' . $this->value . '.png',
+            self::RAID, self::PILLAGE, self::CONQUETE, self::SOUTIEN => 'symboles/' . $this->value . '.png',
             self::NAVIRE => 'batiments/navire.png',
             self::EXPLORATION, self::ROUTE_COMMERCIALE => null,
         };
