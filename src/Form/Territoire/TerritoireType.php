@@ -14,8 +14,11 @@ use App\Repository\LangueRepository;
 use App\Repository\ReligionRepository;
 use App\Repository\RessourceRepository;
 use App\Repository\TerritoireRepository;
+use App\Service\CarteGeometrieService;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\CallbackTransformer;
+use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -25,6 +28,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class TerritoireType extends AbstractType
 {
+    public function __construct(
+        private readonly CarteGeometrieService $carteGeometrieService,
+    ) {
+    }
+
     /**
      * Construction du formulaire.
      */
@@ -68,6 +76,13 @@ class TerritoireType extends AbstractType
                 'label' => 'GeoJSON',
                 'required' => false,
                 'attr' => ['rows' => 10],
+            ])
+            ->add('carte_position', TextType::class, [
+                'label' => "Centre géographique à privilégier pour l'icône",
+                'required' => false,
+                'attr' => ['placeholder' => '11.0938, -107.8828'],
+                'help' => "Point « x, y » où dessiner les icônes sur la Magna Carta, par exemple une île ou la capitale. Même ordre et mêmes unités que le GeoJSON. Vide : placement automatique d'après le tracé.",
+                'invalid_message' => 'Position invalide : deux nombres séparés par une virgule, dans les limites de la carte (par exemple 11.0938, -107.8828).',
             ])
             ->add('color', TextType::class, [
                 'label' => 'Couleur',
@@ -205,6 +220,17 @@ class TerritoireType extends AbstractType
                 'label' => 'Autorisé en création de personnage',
                 'choices' => ['Oui' => true, 'Non' => false],
             ]);
+
+        $builder->get('carte_position')->addModelTransformer(new CallbackTransformer(
+            static fn (?array $position): string => null === $position ? '' : implode(', ', $position),
+            function (?string $texte): ?array {
+                if ('' === trim((string) $texte)) {
+                    return null;
+                }
+
+                return $this->carteGeometrieService->lireCoordonnees((string) $texte) ?? throw new TransformationFailedException('Position invalide');
+            },
+        ));
     }
 
     /**

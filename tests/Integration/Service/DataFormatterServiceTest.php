@@ -30,4 +30,24 @@ class DataFormatterServiceTest extends KernelTestCase
         static::assertStringNotContainsString('<b>', $html);
         static::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
     }
+
+    public function testLesReferencesInutilisablesNeCassentPasLeFormatage(): void
+    {
+        self::bootKernel();
+        $formateur = static::getContainer()->get(DataFormatterService::class);
+        $data = [
+            'user_id' => 999999999,
+            'personnage_id' => null,
+            'groupe_id' => '<b>abc</b>',
+            'inconnu_id' => 12,
+        ];
+
+        $formateur->preload([$data, null]);
+        $html = $formateur->format($data);
+
+        static::assertStringContainsString('999999999', $html);
+        static::assertStringContainsString('&lt;b&gt;abc&lt;/b&gt;', $html);
+        static::assertStringNotContainsString('<b>', $html);
+        static::assertStringContainsString('12', $html);
+    }
 }

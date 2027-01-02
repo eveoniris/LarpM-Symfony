@@ -57,6 +57,23 @@ class CarteGeometrieService
     }
 
     /**
+     * Coordonnées saisies à la main, « x, y » ou « [x, y] » comme dans un GeoJSON. Null si elles ne sont pas valides.
+     *
+     * @return array{float, float}|null
+     */
+    public function lireCoordonnees(string $texte): ?array
+    {
+        $texte = trim($texte);
+        $point = json_decode(str_starts_with($texte, '[') ? $texte : '[' . $texte . ']', associative: true);
+        if (!\is_array($point) || 2 !== \count($point) || !$this->estPoint($point)) {
+            return null;
+        }
+
+        /** @var array{float|int, float|int} $point */
+        return [round((float) $point[0], 4), round((float) $point[1], 4)];
+    }
+
+    /**
      * Distance entre un point et un tracé, en unités de carte. 0 à l'intérieur d'un polygone.
      *
      * Les deux GeoJSON doivent avoir été validés par estValide.

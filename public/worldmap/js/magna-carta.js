@@ -168,8 +168,9 @@ window.MagnaCarta = (function () {
     }
 
     function fenetreFief(id, layer) {
-        var div = document.createElement('div'), choisie = !!donnees[id].position;
-        div.innerHTML = '<strong></strong><p>' + (choisie ? 'Icônes placées à la main.' : 'Placement automatique. Glissez les icônes pour les déplacer.') + '</p>'
+        var div = document.createElement('div'), choisie = !!donnees[id].position, point = positionFief(id, layer);
+        div.innerHTML = '<strong></strong><p>' + (choisie ? 'Icônes placées à la main.' : 'Placement automatique. Glissez les icônes pour les déplacer.')
+            + '<br>Position : ' + point.lng.toFixed(4) + ', ' + point.lat.toFixed(4) + '</p>'
             + (choisie ? '<button type="button">' + (layer ? 'Revenir au placement automatique' : 'Retirer de la carte') + '</button>' : '');
         div.querySelector('strong').textContent = carto.fiefsList[id] ? carto.fiefsList[id].name : '';
         if (choisie) div.querySelector('button').onclick = function () {

@@ -12,6 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\JoinColumn;
 
 #[ORM\Entity(repositoryClass: LogActionRepository::class)]
+#[ORM\Index(name: 'idx_log_action_type', columns: ['type'])]
+#[ORM\Index(name: 'idx_log_action_date', columns: ['date'])]
 class LogAction
 {
     #[ORM\Id]

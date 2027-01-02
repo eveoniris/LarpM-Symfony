@@ -114,6 +114,33 @@ class CartePositionTest extends WebTestCase
         static::assertSame([[11.5, -21.5], [13.5, -23.5], null, null], array_map($this->position(...), [$aReprendre, $dejaPlace, $sansTrace, $horsTrace]));
     }
 
+    public function testLaPositionSeSaisitDansLaFicheDuTerritoire(): void
+    {
+        $id = (int) TerritoireFactory::createOne()->getId();
+        $this->connecter('ROLE_ORGA');
+
+        // saisie, champ attendu en base, page renvoyée
+        $saisies = [
+            ['11.5, -20.5', [11.5, -20.5], true],
+            ['[12.123456,-21.5]', [12.1235, -21.5], true],
+            ['12.1235', [12.1235, -21.5], false],
+            ['999, -21.5', [12.1235, -21.5], false],
+            ['sur une île', [12.1235, -21.5], false],
+            ['', null, true],
+        ];
+        foreach ($saisies as [$saisie, $attendu, $accepte]) {
+            $page = $this->client->request('GET', '/territoire/' . $id . '/update');
+            static::assertResponseIsSuccessful();
+            $formulaire = $page->selectButton('Sauvegarder')->form();
+            $formulaire['territoire[carte_position]'] = $saisie;
+            $this->client->submit($formulaire);
+            static::assertSame($accepte, $this->client->getResponse()->isRedirection(), $saisie);
+            static::assertSame($attendu, $this->position($id), $saisie);
+        }
+
+        static::assertSame(3, $this->em()->getRepository(LogAction::class)->count(['type' => LogActionType::CARTE_POSITION->value]));
+    }
+
     /** @return array{float, float}|null */
     private function position(int $id): ?array
     {
