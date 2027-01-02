@@ -30,6 +30,12 @@ final class StockCsvFormat
             'commentaire' => 'Commentaire',
             'actif' => 'Actif',
         ],
+        'etiquettes' => [
+            'famille' => 'Famille',
+            'nom' => 'Nom',
+            'description' => 'Description',
+            'actif' => 'Active',
+        ],
         'objets' => [
             'numero' => 'Numéro',
             'nom' => 'Nom',
@@ -60,10 +66,11 @@ final class StockCsvFormat
         ],
     ];
 
-    /** Colonnes qui identifient une ligne : toujours obligatoires. */
+    /** Colonnes qui identifient une ligne : toujours obligatoires (seule la famille d'une étiquette peut être vide). */
     public const array CLES = [
         'localisations' => ['code'],
         'rangements' => ['localisation', 'code'],
+        'etiquettes' => ['famille', 'nom'],
         'objets' => ['numero'],
     ];
 
@@ -230,6 +237,7 @@ final class StockCsvFormat
             isset($positions['numero']) => 'objets',
             isset($positions['code'], $positions['localisation']) => 'rangements',
             isset($positions['code']) => 'localisations',
+            isset($positions['famille'], $positions['nom']) => 'etiquettes',
             default => throw new \InvalidArgumentException('Colonnes non reconnues. La première ligne doit contenir les titres des colonnes, comme dans un fichier exporté depuis cette page.'),
         };
 

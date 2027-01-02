@@ -13,6 +13,7 @@ use App\Controller\GestionStock\DossierDemandeController;
 use App\Controller\GestionStock\ObjetController;
 use App\Controller\GestionStock\PanierController;
 use App\Controller\GestionStock\RangementController;
+use App\Controller\GestionStock\SuppressionController;
 use App\Controller\GestionStock\TagController;
 use App\Entity\StockEmprunt;
 use App\Entity\User;
@@ -58,6 +59,7 @@ final class StockVerificationEcransCommand extends Command
         private readonly EmpruntController $empruntCtrl,
         private readonly MouvementController $mouvementCtrl,
         private readonly CsvController $csvCtrl,
+        private readonly SuppressionController $suppressionCtrl,
         private readonly PanierController $panierCtrl,
         private readonly DossierDemandeController $dossierDemandeCtrl,
         private readonly StockPanierService $paniers,
@@ -91,6 +93,7 @@ final class StockVerificationEcransCommand extends Command
             EmpruntController::class => $this->empruntCtrl,
             MouvementController::class => $this->mouvementCtrl,
             CsvController::class => $this->csvCtrl,
+            SuppressionController::class => $this->suppressionCtrl,
             PanierController::class => $this->panierCtrl,
             DossierDemandeController::class => $this->dossierDemandeCtrl,
         ];
@@ -114,7 +117,7 @@ final class StockVerificationEcransCommand extends Command
                 ['Fiche objet', ObjetController::class, 'fiche', [$requete, $donnees['objet']]],
                 ['Modifier objet', ObjetController::class, 'modifier', [$requete, $donnees['objet']]],
                 ['Transférer objet', ObjetController::class, 'transferer', [$requete, $donnees['objet']]],
-                ['Liste des étiquettes', TagController::class, 'liste', []],
+                ['Liste des étiquettes', TagController::class, 'liste', [new Request()]],
                 ['Nouvelle étiquette', TagController::class, 'nouveau', [$requete]],
                 ['Modifier étiquette', TagController::class, 'modifier', [$requete, $donnees['tag']]],
                 ['Liste des localisations', LocalisationController::class, 'liste', []],
@@ -134,6 +137,7 @@ final class StockVerificationEcransCommand extends Command
                 ['Responsable de sortie du dossier', EmpruntController::class, 'responsableSortie', [$requete, $donnees['dossier']]],
                 ['Import et export CSV', CsvController::class, 'page', []],
                 ['Choix des objets à exporter', CsvController::class, 'choisirObjets', []],
+                ['Suppression en masse', SuppressionController::class, 'choisir', []],
                 ['Liste des mouvements', MouvementController::class, 'liste', [$requete]],
             ];
 
@@ -178,7 +182,7 @@ final class StockVerificationEcransCommand extends Command
                     ['Accueil', AccueilController::class, 'accueil', []],
                     ['Liste des objets', ObjetController::class, 'liste', [$requete]],
                     ['Fiche objet', ObjetController::class, 'fiche', [$requete, $donnees['objet']]],
-                    ['Liste des étiquettes', TagController::class, 'liste', []],
+                    ['Liste des étiquettes', TagController::class, 'liste', [new Request()]],
                     ['Panier d’emprunt', PanierController::class, 'voir', []],
                 ];
                 foreach ($lectures as [$nom, $classe, $methode, $arguments]) {

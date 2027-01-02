@@ -18,7 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * Import CSV des localisations, des rangements et des objets.
+ * Import CSV des localisations, des rangements, des étiquettes et des objets.
  *
  * - Une ligne dont la clé (code ou numéro) existe déjà modifie la fiche, sinon elle la crée. Rien n'est jamais supprimé.
  * - Une colonne absente n'est pas touchée ; une cellule vide efface la valeur.
@@ -41,6 +41,7 @@ final readonly class StockCsvImportService
         private StockLocalisationService $localisations,
         private StockRangementService $rangements,
         private StockObjetService $objets,
+        private StockTagService $etiquettes,
     ) {
     }
 
@@ -69,7 +70,7 @@ final readonly class StockCsvImportService
             }
         }
 
-        // Les rangements ont besoin des localisations, et les objets des deux
+        // Les rangements ont besoin des localisations, et les objets de tout le reste
         $ordre = array_flip(array_keys(StockCsvFormat::COLONNES));
         uasort($contenus, static fn (array $a, array $b): int => $ordre[$a['type']] <=> $ordre[$b['type']]);
 
@@ -116,7 +117,7 @@ final readonly class StockCsvImportService
         $vues = [];
 
         foreach ($contenu['lignes'] as $numero => $brute) {
-            $cle = implode(' / ', array_map(static fn (string $c): string => $brute[$c], StockCsvFormat::CLES[$type]));
+            $cle = trim(implode(' / ', array_map(static fn (string $c): string => $brute[$c], StockCsvFormat::CLES[$type])), ' /');
             try {
                 $repere = mb_strtoupper($cle);
                 if (isset($vues[$repere])) {
@@ -128,6 +129,7 @@ final readonly class StockCsvImportService
                 $changements = match ($type) {
                     'localisations' => $this->localisation($ligne),
                     'rangements' => $this->rangement($ligne, $utilisateur),
+                    'etiquettes' => $this->etiquette($ligne),
                     default => $this->objet($ligne, $tags),
                 };
             } catch (\InvalidArgumentException|\LogicException $e) {
@@ -160,6 +162,32 @@ final readonly class StockCsvImportService
     }
 
     /**
+     * @param array<string, string> $ligne
+     *
+     * @return list<string>|null
+     */
+    private function etiquette(array $ligne): ?array
+    {
+        $famille = '' === $ligne['famille'] ? null : $ligne['famille'];
+        $tag = $this->tagRepository->findOneByNom($ligne['nom'], $famille);
+        if (null === $tag) {
+            $this->etiquettes->creer($ligne['nom'], $ligne['description'] ?? null, 'non' !== ($ligne['actif'] ?? 'oui'), $famille);
+
+            return null;
+        }
+
+        $avant = StockCsvExportService::ligneTag($tag);
+        // La famille et le nom ont servi à trouver l'étiquette : ils ne changent pas
+        $changements = self::changements(array_diff_key($ligne, ['famille' => 1, 'nom' => 1]), $avant);
+        if ([] !== $changements) {
+            $apres = $ligne + $avant;
+            $this->etiquettes->modifier($tag, (string) $tag->getNom(), $apres['description'], (bool) StockCsvFormat::valeur('actif', $apres['actif']), $tag->getFamille());
+        }
+
+        return $changements;
+    }
+
+    /**
      * @param array<string, string> $brute
      *
      * @return array<string, string>
@@ -167,7 +195,7 @@ final readonly class StockCsvImportService
     private function normaliser(string $type, array $brute): array
     {
         foreach (StockCsvFormat::CLES[$type] as $cle) {
-            if ('' === $brute[$cle]) {
+            if ('' === $brute[$cle] && 'famille' !== $cle) {
                 throw new \InvalidArgumentException(sprintf('%s : cette cellule est obligatoire.', StockCsvFormat::titre($cle)));
             }
         }

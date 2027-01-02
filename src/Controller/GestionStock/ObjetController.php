@@ -89,7 +89,7 @@ class ObjetController extends GestionStockController
         $form->handleRequest($request);
         $filtres = $form->isSubmitted() ? (array) $form->getData() : [];
 
-        $resultat = $this->recherche->rechercherObjets($filtres, $this->numeroPage($request));
+        $resultat = $this->recherche->rechercherObjets($filtres, $this->numeroPage($request), $this->lignesParPage($request, StockRechercheService::TAILLES_OBJETS));
         $query = $request->query->all();
         unset($query['page']);
         $photos = [];
@@ -103,6 +103,7 @@ class ObjetController extends GestionStockController
             'photos' => $photos,
             'form' => $form->createView(),
             'resultat' => $resultat,
+            'tailles' => StockRechercheService::TAILLES_OBJETS,
             'query' => $query,
             'route' => 'gestion_stock.objet.liste',
             'routeParams' => [],

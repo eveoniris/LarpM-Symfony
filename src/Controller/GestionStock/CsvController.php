@@ -7,6 +7,7 @@ namespace App\Controller\GestionStock;
 use App\Service\StockCsvExportService;
 use App\Service\StockCsvFormat;
 use App\Service\StockCsvImportService;
+use App\Service\StockSauvegardeService;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Onglet « Import / export » : fichiers CSV des localisations, des rangements et des objets.
+ * Onglet « Import / export » : fichiers CSV des localisations, des rangements, des étiquettes et des objets, sauvegardes.
  * L'import se fait en deux temps : vérification (rien n'est écrit), puis confirmation.
  */
 #[IsGranted('STOCK_ADMIN')]
@@ -27,13 +28,36 @@ class CsvController extends GestionStockController
     public function __construct(
         private readonly StockCsvExportService $exports,
         private readonly StockCsvImportService $imports,
+        private readonly StockSauvegardeService $sauvegardes,
     ) {
     }
 
     #[Route('', name: 'gestion_stock.csv', methods: ['GET'])]
     public function page(): Response
     {
-        return $this->afficher('csv.twig', ['types' => array_keys(StockCsvFormat::COLONNES), 'rapport' => null]);
+        $this->sauvegardes->purger();
+
+        return $this->afficher('csv.twig', ['types' => array_keys(StockCsvFormat::COLONNES), 'rapport' => null, 'sauvegardes' => $this->sauvegardes->lister()]);
+    }
+
+    /**
+     * Sauvegarde complète, téléchargée sur l'ordinateur de la personne. Rien n'est gardé sur le serveur.
+     */
+    #[Route('/sauvegarde-complete.zip', name: 'gestion_stock.csv.sauvegarde_complete', methods: ['GET'])]
+    public function sauvegarderEnLocal(): Response
+    {
+        $chemin = null;
+        $reussi = $this->executer(function () use (&$chemin): void {
+            $chemin = $this->sauvegardes->completeTemporaire();
+        });
+        if (!$reussi || null === $chemin) {
+            return $this->redirectToRoute('gestion_stock.csv');
+        }
+
+        $reponse = $this->file($chemin, sprintf('gestion-stock-complet-%s.zip', date('Y-m-d_His')))->deleteFileAfterSend();
+        $reponse->headers->set('Cache-Control', 'no-store');
+
+        return $reponse;
     }
 
     /**
@@ -66,7 +90,7 @@ class CsvController extends GestionStockController
         return $this->telecharger('objets-' . (\count($codes) <= 3 ? implode('-', $codes) : 'selection'), $this->exports->exporter('objets', array_keys($codes)));
     }
 
-    #[Route('/{type<localisations|rangements|objets>}.csv', name: 'gestion_stock.csv.export', methods: ['GET'])]
+    #[Route('/{type<localisations|rangements|etiquettes|objets>}.csv', name: 'gestion_stock.csv.export', methods: ['GET'])]
     public function exporter(string $type): Response
     {
         return $this->telecharger($type, $this->exports->exporter($type));
@@ -111,6 +135,7 @@ class CsvController extends GestionStockController
         return $this->afficher('csv.twig', [
             'types' => array_keys(StockCsvFormat::COLONNES),
             'rapport' => $rapport,
+            'sauvegardes' => $this->sauvegardes->lister(),
             'donnees' =>
                 0 === $rapport['erreurs'] && $rapport['changements'] > 0
                     ? json_encode(array_map(static fn (array $f): array => ['nom' => mb_scrub($f['nom']), 'contenu' => base64_encode($f['contenu'])], $fichiers), JSON_THROW_ON_ERROR)

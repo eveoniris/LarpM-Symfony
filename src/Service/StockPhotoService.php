@@ -129,7 +129,7 @@ final readonly class StockPhotoService
      * Après un transfert partiel, deux fiches partagent la même photo : le fichier n'est effacé
      * que si plus aucune fiche ne l'utilise.
      */
-    private function effacerSiInutilisee(?string $nom): void
+    public function effacerSiInutilisee(?string $nom): void
     {
         $chemin = $this->cheminDuNom($nom);
         if (null !== $chemin && 0 === $this->entityManager->getRepository(StockObjet::class)->count(['photo' => $nom])) {

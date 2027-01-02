@@ -11,9 +11,10 @@ use App\Entity\StockTag;
 use App\Repository\StockLocalisationRepository;
 use App\Repository\StockObjetRepository;
 use App\Repository\StockRangementRepository;
+use App\Repository\StockTagRepository;
 
 /**
- * Export CSV des localisations, des rangements et des objets. Les fichiers se réimportent tels quels (StockCsvImportService).
+ * Export CSV des localisations, des rangements, des étiquettes et des objets. Les fichiers se réimportent tels quels (StockCsvImportService).
  */
 final readonly class StockCsvExportService
 {
@@ -21,6 +22,7 @@ final readonly class StockCsvExportService
         private StockLocalisationRepository $localisations,
         private StockRangementRepository $rangements,
         private StockObjetRepository $objets,
+        private StockTagRepository $tags,
     ) {
     }
 
@@ -42,6 +44,7 @@ final readonly class StockCsvExportService
                     ->getQuery()
                     ->getResult(),
             ),
+            'etiquettes' => array_map(self::ligneTag(...), $this->tags->parFamille(activesSeulement: false)),
             'objets' => array_map(self::ligneObjet(...), $this->objets($localisations)),
             default => throw new \InvalidArgumentException('Type d’export inconnu.'),
         };
@@ -112,6 +115,17 @@ final readonly class StockCsvExportService
             'couleur' => $rangement->getCouleur(),
             'commentaire' => $rangement->getDescription(),
             'actif' => $rangement->isActif() ? 'oui' : 'non',
+        ]);
+    }
+
+    /** @return array<string, string> */
+    public static function ligneTag(StockTag $tag): array
+    {
+        return self::normaliser([
+            'famille' => $tag->getFamille(),
+            'nom' => $tag->getNom(),
+            'description' => $tag->getDescription(),
+            'actif' => $tag->isActif() ? 'oui' : 'non',
         ]);
     }
 

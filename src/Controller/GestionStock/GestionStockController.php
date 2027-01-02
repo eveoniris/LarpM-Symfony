@@ -119,6 +119,18 @@ abstract class GestionStockController extends BaseController
     }
 
     /**
+     * Nombre de lignes par page demandé dans l'adresse (parPage), parmi ceux proposés ; sinon le premier.
+     *
+     * @param non-empty-list<int> $tailles
+     */
+    protected function lignesParPage(Request $request, array $tailles): int
+    {
+        $demande = (int) $request->query->get('parPage', 0);
+
+        return in_array($demande, $tailles, true) ? $demande : $tailles[0];
+    }
+
+    /**
      * @param array<string, mixed> $parametres
      */
     protected function afficher(string $gabarit, array $parametres = []): Response

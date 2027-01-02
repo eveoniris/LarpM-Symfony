@@ -141,7 +141,7 @@ final class ImportExportCsvTest extends WebTestCase
     private function vider(): void
     {
         $connexion = $this->service(EntityManagerInterface::class)->getConnection();
-        foreach (['stock_historique', 'stock_objet_stock_tag', 'stock_objet', 'stock_rangement', 'stock_localisation'] as $table) {
+        foreach (['stock_historique', 'stock_objet_stock_tag', 'stock_objet', 'stock_tag', 'stock_rangement', 'stock_localisation'] as $table) {
             $connexion->executeStatement('DELETE FROM ' . $table);
         }
         $this->service(EntityManagerInterface::class)->clear();
@@ -156,7 +156,7 @@ final class ImportExportCsvTest extends WebTestCase
         $this->service(StockLocalisationService::class)->creer('Longère', 'LON');
         $this->client->loginUser($this->compteStock($role));
 
-        foreach (['', '/objets', '/localisations.csv', '/rangements.csv', '/objets.csv'] as $suite) {
+        foreach (['', '/objets', '/localisations.csv', '/rangements.csv', '/etiquettes.csv', '/objets.csv'] as $suite) {
             $this->client->request('GET', self::PAGE . $suite);
             $autorise ? static::assertResponseIsSuccessful() : static::assertResponseRedirects('/access_denied');
         }
@@ -179,7 +179,7 @@ final class ImportExportCsvTest extends WebTestCase
 
         $objets = $this->exporter('objets');
         static::assertStringContainsString("\"'=1+1\n", $objets);
-        $page = $this->verifier($objets, $this->exporter('rangements'), $this->exporter('localisations'));
+        $page = $this->verifier($objets, $this->exporter('etiquettes'), $this->exporter('rangements'), $this->exporter('localisations'));
 
         static::assertResponseIsSuccessful();
         static::assertStringContainsString('Rien à importer', $page->filter('#csv-bilan')->text());
@@ -190,7 +190,7 @@ final class ImportExportCsvTest extends WebTestCase
     public function testRecreeToutLeStockAPartirDesTroisFichiers(): void
     {
         $this->inventaire();
-        $exports = array_map($this->exporter(...), ['objets', 'rangements', 'localisations']);
+        $exports = array_map($this->exporter(...), ['objets', 'etiquettes', 'rangements', 'localisations']);
         $this->vider();
 
         $page = $this->verifier(...$exports);
@@ -199,7 +199,7 @@ final class ImportExportCsvTest extends WebTestCase
         static::assertSame(0, $this->service(StockObjetRepository::class)->count([]));
 
         static::assertStringContainsString('Import des objets : 1 création(s)', $this->confirmer($page));
-        static::assertSame($exports, array_map($this->exporter(...), ['objets', 'rangements', 'localisations']));
+        static::assertSame($exports, array_map($this->exporter(...), ['objets', 'etiquettes', 'rangements', 'localisations']));
         $objet = $this->service(StockObjetRepository::class)->findOneBy(['numero' => 'LOG-LON-LB001']);
         static::assertSame("=1+1\nDeuxième ligne", $objet?->getDescription());
         static::assertSame('12.5', $objet->getLargeur());
@@ -224,6 +224,25 @@ final class ImportExportCsvTest extends WebTestCase
             $objet?->getEtat(),
             $objet?->getNumero(),
         ]);
+    }
+
+    public function testImporteLesEtiquettes(): void
+    {
+        $this->inventaire();
+
+        $page = $this->verifier(
+            "Famille;Nom;Description;Active\nLogistique;éclairage;Lampes;non\nDÉCOR;Éclairage;;oui\n;Sans famille;;\nArmement;Épée;;oui\n",
+            "Numéro;Étiquettes\nLOG-LON-LB001;Armement : Épée | Sans famille\n",
+        );
+        static::assertStringContainsString('2 création(s), 1 modification(s), 1 ligne(s) inchangée(s)', $page->filter('.gs')->text());
+        $this->confirmer($page);
+
+        static::assertStringContainsString("Logistique;Éclairage;Lampes;non\n", $this->exporter('etiquettes'));
+        static::assertStringContainsString(';"Armement : Épée | Sans famille";', $this->exporter('objets'));
+
+        $page = $this->verifier("Famille;Nom;Active\nArmement;;oui\nArmement;Épée;peut-être\n");
+        static::assertStringContainsString('Nom : cette cellule est obligatoire', $page->filter('.gs-csv-erreurs')->text());
+        static::assertStringContainsString('écrivez oui ou non', $page->filter('.gs-csv-erreurs')->text());
     }
 
     public function testUneErreurAnnuleTout(): void

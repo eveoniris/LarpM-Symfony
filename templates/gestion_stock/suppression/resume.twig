@@ -1,0 +1,40 @@
+{% extends 'gestion_stock/base.twig' %}
+{% block gs_corps %}
+{% set gs_possible = analyse.objets is not empty or analyse.localisations is not empty or analyse.tags is not empty %}
+<div class="lm-page-head"><div><h1 class="lm-page-title">Supprimer en masse : confirmation 1 sur 2</h1></div></div>
+{% if gs_possible %}{% include 'gestion_stock/suppression/_alerte.twig' with {titre: 'Suppression définitive', texte: 'Vérifiez la liste ci-dessous. Rien n’est encore supprimé.'} %}
+{% else %}{% include 'gestion_stock/suppression/_alerte.twig' with {titre: 'Rien à supprimer', texte: 'Tous les éléments choisis doivent être conservés.'} %}{% endif %}
+{% if analyse.conserves %}{% set gs_titre = 'Suppression impossible pour ' ~ analyse.conserves|length ~ ' objet(s)' %}{% set gs_texte = 'Un objet présent dans un dossier ou une demande d’emprunt ne peut pas être supprimé, même si le dossier est clôturé. Supprimez d’abord le dossier ou la demande. Les objets concernés sont listés plus bas.' %}
+{% if gs_beta %}<div class="lm-callout" id="gs-suppr-interdit" data-role="err" role="alert"><p class="lm-callout-title"><svg class="lm-ico" aria-hidden="true"><use href="#i-err"/></svg>{{ gs_titre }}</p><p>{{ gs_texte }}</p></div>
+{% else %}<div class="gs-flash gs-flash-danger" id="gs-suppr-interdit" role="alert"><b>{{ gs_titre }}</b><br>{{ gs_texte }}</div>{% endif %}{% endif %}
+{% if gs_possible %}<section class="lm-card" id="gs-suppr-resume"><div class="lm-card-head"><h2 class="lm-card-title">Ce qui sera supprimé</h2></div>
+<div class="lm-card-body gs-csv-corps">
+<ul>
+{% if analyse.objets %}<li><b>{{ analyse.objets|length }} objet(s)</b>, avec leur photo, leur facture et leur historique</li>{% endif %}
+{% if analyse.mouvements %}<li>{{ analyse.mouvements }} mouvement(s) de ces objets</li>{% endif %}
+{% if analyse.paniers %}<li>{{ analyse.paniers }} ligne(s) dans des paniers en préparation</li>{% endif %}
+{% for l in analyse.localisations %}<li>La localisation <b>{{ l.localisation.code }} — {{ l.localisation.nom }}</b>, ses {{ l.rangements }} rangement(s) et ses responsables</li>{% endfor %}
+{% for t in analyse.tags %}<li>L’étiquette <b>{{ t.nom }}</b>{{ t.famille ? ' (' ~ t.famille ~ ')' }}</li>{% endfor %}
+</ul>
+{% if analyse.objets %}<details{% if analyse.objets|length <= 30 %} open{% endif %}><summary>Voir les objets</summary>
+<div class="lm-table-wrap"><table class="lm-table lm-table--cards"><thead><tr><th>Numéro</th><th>Nom</th><th class="num">Quantité</th><th>Emplacement</th></tr></thead><tbody>
+{% for o in analyse.objets|slice(0, 500) %}<tr><td class="lm-cell-main" data-label="Numéro">{{ o.numero }}</td><td data-label="Nom">{{ o.nom }}</td><td class="num" data-label="Quantité">{{ o.nombre }} {{ o.unite }}</td><td data-label="Emplacement">{{ o.localisation.code }}{{ o.rangement ? ' / ' ~ o.rangement.code : '' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if analyse.objets|length > 500 %}<p class="lm-help">Seuls les 500 premiers objets sont affichés, mais tous sont concernés.</p>{% endif %}
+</details>{% endif %}
+</div></section>{% endif %}
+{% if analyse.conserves or analyse.localisationsConservees or analyse.tagsConserves %}
+<section class="lm-card" id="gs-suppr-conserves"><div class="lm-card-head"><h2 class="lm-card-title">Ce qui sera conservé</h2></div>
+<div class="lm-card-body gs-csv-corps"><ul>
+{% for c in analyse.conserves|slice(0, 200) %}<li>{{ c.objet.numero }} — {{ c.objet.nom }} : {{ c.raison }}</li>{% endfor %}
+{% if analyse.conserves|length > 200 %}<li>… et {{ analyse.conserves|length - 200 }} autre(s) objet(s)</li>{% endif %}
+{% for c in analyse.localisationsConservees %}<li>Localisation {{ c.localisation.code }} et ses rangements : {{ c.raison }}</li>{% endfor %}
+{% for c in analyse.tagsConserves %}<li>Étiquette {{ c.tag.nom }}{{ c.tag.famille ? ' (' ~ c.tag.famille ~ ')' }} : utilisée par {{ c.objets }} objet(s)</li>{% endfor %}
+</ul></div></section>
+{% endif %}
+{% include 'gestion_stock/suppression/_annuler.twig' %}
+<form method="post" action="{{ path('gestion_stock.csv.suppression.accepter') }}" class="lm-bare" id="gs-suppr-accepter">
+<input type="hidden" name="_token" value="{{ csrf_token('gs_suppression') }}">
+<div class="lm-actions gs-actions"><button class="gs-btn lm-btn" type="submit" form="gs-suppr-annuler">Annuler</button>{% if gs_possible %}<button class="gs-btn lm-btn lm-btn--danger" type="submit">Oui, continuer</button>{% endif %}</div>
+</form>
+{% endblock %}
