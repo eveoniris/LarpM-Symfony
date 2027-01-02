@@ -35,6 +35,13 @@ class LogActionRepository extends BaseRepository
         // leftJoin : les logs sans utilisateur (commande, cron) doivent rester visibles
         $query->leftJoin($alias . '.user', 'user');
         $query->leftJoin('user.etatCivil', 'etatCivil');
+        // l'auteur est affiché sur chaque ligne : chargé avec la page plutôt qu'une requête par utilisateur
+        $query->addSelect('user');
+
+        // « Tout critère » exclut les données JSON (LIKE sur toute la table), cherchables en choisissant la colonne
+        if (self::SEARCH_ALL === $attributes || [] === $attributes) {
+            $attributes = array_values(array_diff($this->searchAttributes($alias), [self::SEARCH_ALL, $alias . '.data']));
+        }
 
         return parent::search($search, $attributes, $orderBy, $alias, $query);
     }
@@ -60,16 +67,19 @@ class LogActionRepository extends BaseRepository
     /** @return array<string, string> */
     public function translateAttributes(): array
     {
-        return parent::translateAttributes()
-        + [
-            'username' => 'Utilisateur',
-            'date' => 'Date',
-            'data' => 'Données',
-            'type' => 'Type d\'action (valeur technique)',
-            'ip' => 'Adresse IP',
-            'nom' => 'Nom',
-            'prenom' => 'Prénom',
-        ];
+        return (
+            [self::SEARCH_ALL => 'Tout critère (hors données)']
+            + parent::translateAttributes()
+            + [
+                'username' => 'Utilisateur',
+                'date' => 'Date',
+                'data' => 'Données',
+                'type' => 'Type d\'action (valeur technique)',
+                'ip' => 'Adresse IP',
+                'nom' => 'Nom',
+                'prenom' => 'Prénom',
+            ]
+        );
     }
 
     /** @return array<string, mixed> */

@@ -15,6 +15,8 @@ class DataFormatterService
 {
     /** @var array<string, mixed> */
     private array $decorators = [];
+    /** @var array<class-string, array<int, object|null>> null : entité introuvable, à ne pas redemander */
+    private array $entities = [];
     private string $indentChar = '    '; // 4 espaces par défaut
 
     public function __construct(
@@ -33,6 +35,24 @@ class DataFormatterService
         $this->decorators[$key] = $decorator;
 
         return $this;
+    }
+
+    /**
+     * Charge en une requête par classe les entités référencées par plusieurs jeux de données avant leur formatage.
+     *
+     * @param iterable<array<array-key, mixed>|null> $datas
+     */
+    public function preload(iterable $datas): void
+    {
+        $this->entities = [];
+        $ids = [];
+        foreach ($datas as $data) {
+            $this->collectIds($data ?? [], $ids);
+        }
+
+        foreach ($ids as $className => $classIds) {
+            $this->loadEntities($className, array_keys($classIds));
+        }
     }
 
     /** @param array<string, mixed> $data */
@@ -55,25 +75,13 @@ class DataFormatterService
                 $codeKey = str_replace('_id', '', $codeKey);
                 $displayKey = $codeKey;
 
-                $entityKey = match ($codeKey) {
-                    'enseignant', 'scenariste' => 'user',
-                    default => $codeKey,
-                };
-
                 // Ajout du décorateur spécial
                 if (!isset($this->decorators[$key])) {
-                    try {
-                        /** @var class-string $className */
-                        $className = 'App\\Entity\\' . ucfirst($entityKey);
-                        $repo = $this->entityManager->getRepository($className);
-                    } catch (Exception $e) {
-                        $repo = null;
-                        $this->logger->info($e);
-                    }
+                    $className = $this->getEntityClass($codeKey);
 
-                    $this->decorators[$key] = function ($value) use ($codeKey, $repo) {
+                    $this->decorators[$key] = function ($value) use ($codeKey, $className) {
                         $prettyValue = $value;
-                        if ($repo && ($entity = $repo->findOneBy(['id' => $value]))) {
+                        if ($className && ($entity = $this->findEntity($className, $value))) {
                             if (method_exists($entity, 'getLabel')) {
                                 $prettyValue = $entity->getLabel();
                             } elseif (method_exists($entity, 'getPrintLabel')) {
@@ -120,6 +128,98 @@ class DataFormatterService
         }
 
         return rtrim($output);
+    }
+
+    /** @return class-string|null */
+    private function getEntityClass(string $codeKey): ?string
+    {
+        $entityKey = match ($codeKey) {
+            'enseignant', 'scenariste' => 'user',
+            default => $codeKey,
+        };
+
+        try {
+            /** @var class-string $className */
+            $className = 'App\\Entity\\' . ucfirst($entityKey);
+
+            return $this->entityManager->getClassMetadata($className)->getName();
+        } catch (Exception $e) {
+            $this->logger->info($e);
+
+            return null;
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed>              $data
+     * @param array<class-string, array<int, true>> $ids
+     */
+    private function collectIds(array $data, array &$ids): void
+    {
+        foreach ($data as $key => $value) {
+            if (!is_string($key)) {
+                continue;
+            }
+
+            if (\is_array($value)) {
+                $this->collectIds($value, $ids);
+                continue;
+            }
+
+            if (!str_ends_with($key, '_id') || !$this->isId($value)) {
+                continue;
+            }
+
+            $className = $this->getEntityClass(str_replace('_id', '', $key));
+            if ($className) {
+                $ids[$className][(int) $value] = true;
+            }
+        }
+    }
+
+    /** @phpstan-assert-if-true int|string $value */
+    private function isId(mixed $value): bool
+    {
+        return \is_int($value) || \is_string($value) && ctype_digit($value);
+    }
+
+    /** @param class-string $className */
+    private function findEntity(string $className, mixed $value): ?object
+    {
+        if (!$this->isId($value)) {
+            return null;
+        }
+
+        $id = (int) $value;
+        if (!\array_key_exists($id, $this->entities[$className] ?? [])) {
+            $this->loadEntities($className, [$id]);
+        }
+
+        return $this->entities[$className][$id] ?? null;
+    }
+
+    /**
+     * @param class-string $className
+     * @param list<int>    $ids
+     */
+    private function loadEntities(string $className, array $ids): void
+    {
+        try {
+            $metadata = $this->entityManager->getClassMetadata($className);
+            $found = $this->entityManager->getRepository($className)->findBy(['id' => $ids]);
+        } catch (Exception $e) {
+            $this->logger->warning($e);
+
+            return;
+        }
+
+        foreach ($ids as $id) {
+            $this->entities[$className][$id] = null;
+        }
+
+        foreach ($found as $entity) {
+            $this->entities[$className][(int) $metadata->getIdentifierValues($entity)['id']] = $entity;
+        }
     }
 
     private function formatValue(mixed $value): string

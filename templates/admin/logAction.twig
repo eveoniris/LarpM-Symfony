@@ -75,7 +75,7 @@
             {'name' : 'Quoi', 'field' : 'data', 'css' : 'text-center'},
         ]} %}
         <tbody>
-        {% for logAction in paginator %}
+        {% for logAction in logActions %}
             <tr>
                 <td class="text-center align-middle col-1">{{ logAction.id|highlight(pagerService.searchValue) }}</td>
                 <td class="text-center align-middle col-1">
