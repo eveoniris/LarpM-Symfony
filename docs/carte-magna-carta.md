@@ -103,8 +103,8 @@ n'est jamais remplacée.
   « Merveille », ne compte qu'une fois.
 - Au zoom le plus éloigné, la roue est remplacée par le nombre de constructions, ou par l'icône s'il n'y en a qu'une
   (`ZOOM_RESUME` dans `magna-carta.js`).
-- Raids, conquêtes, soutiens, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les trois
-  premiers dépendent de l'opus, les deux autres sont permanents.
+- Raids, pillages, conquêtes, soutiens, zones « E » et grandes routes : posés à la main (table `carte_symbole`). Les
+  quatre premiers dépendent de l'opus, les deux autres sont permanents.
 
 L'ancien symbole « Navire », simple libellé posé à la main, n'est plus proposé. Ceux déjà posés restent affichés et un
 cartographe peut les retirer.
@@ -114,7 +114,7 @@ zones maritimes, les fleuves et les navires aussi (`zone_maritime`, `fleuve`, `n
 
 ## Remplacer les images
 
-Les images actuelles sont extraites des PDF LH7. Pour les remplacer, garder les mêmes noms de fichiers dans
+Les images actuelles sont extraites des PDF LH7, sauf `symboles/pillage.png`, dessinée pour LarpManager. Pour les remplacer, garder les mêmes noms de fichiers dans
 `public/img/magna-carta/`. Aucun code à changer.
 
 | Dossier | Contenu | Contrainte |
@@ -123,7 +123,7 @@ Les images actuelles sont extraites des PDF LH7. Pour les remplacer, garder les 
 | `ressources/` | une icône par ressource | nom = libellé sans accent, avec tirets (`metaux-simples.png`) |
 | `quartiers/` | comptoir, port, muraille, forteresse, bastion, merveille | carré, dessin placé à sa position dans la roue complète |
 | `batiments/` | bâtiments hors de la roue, navire | fond transparent |
-| `symboles/` | raid, conquête, soutien | carré, flèche pointée vers la droite |
+| `symboles/` | raid, pillage, conquête, soutien | carré, flèche pointée vers la droite |
 
 Augmenter ensuite le `?v=` des fichiers `magna-carta.js` et `magna-carta.css` dans `templates/world.twig` seulement s'ils changent.
 Une nouvelle ressource sans image n'est pas dessinée.

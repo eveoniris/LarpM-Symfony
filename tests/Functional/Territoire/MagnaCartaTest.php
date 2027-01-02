@@ -219,6 +219,30 @@ class MagnaCartaTest extends WebTestCase
         static::assertNull($this->em()->find(CarteSymbole::class, $id));
     }
 
+    public function testUnPillageAppartientASonOpus(): void
+    {
+        $gn = GnFactory::createOne()->getId();
+        $autre = GnFactory::createOne()->getId();
+        $this->connecter('ROLE_CARTOGRAPHE');
+        $jeton = $this->jetonCarte($this->client);
+
+        $this->client->request('POST', '/world/magna-carta/symboles', ['type' => 'pillage', 'geojson' => self::POINT, 'gn' => $gn, '_token' => $jeton]);
+        static::assertResponseStatusCodeSame(201);
+        $this->client->request('GET', '/world/magna-carta/symboles?gn=' . $gn);
+        static::assertSame(['pillage'], array_column($this->reponse(), 'type'));
+        $this->client->request('GET', '/world/magna-carta/symboles?gn=' . $autre);
+        static::assertSame([], $this->reponse());
+    }
+
+    public function testChaqueImageDeSymboleExiste(): void
+    {
+        foreach (CarteSymboleType::cases() as $type) {
+            if (null !== $type->getImage()) {
+                static::assertFileExists(\dirname(__DIR__, 3) . '/public/img/magna-carta/' . $type->getImage());
+            }
+        }
+    }
+
     public function testDemandesInvalidesRefusees(): void
     {
         $gn = GnFactory::createOne()->getId();
