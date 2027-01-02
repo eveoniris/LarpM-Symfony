@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\DataFormatterService;
+use App\Entity\LogAction;
 use App\Enum\LogActionType;
 use App\Repository\ExperienceGainRepository;
 use App\Repository\ExperienceUsageRepository;
@@ -199,8 +201,12 @@ class AdminController extends AbstractController
     }
 
     #[Route('/admin/action/logs', name: 'admin.action.logs')]
-    public function logsAction(Request $request, PagerService $pagerService, LogActionRepository $repository): Response
-    {
+    public function logsAction(
+        Request $request,
+        PagerService $pagerService,
+        LogActionRepository $repository,
+        DataFormatterService $dataFormatter,
+    ): Response {
         $pagerService->setRequest($request)->setRepository($repository)->setLimit(50)->setDefaultOrdersBy(['id' => 'DESC']);
 
         $typeAction = trim($request->query->getString('typeAction'));
@@ -212,8 +218,15 @@ class AdminController extends AbstractController
                 ->setParameter('typeAction', $typeAction);
         }
 
+        $paginator = $repository->searchPaginated($pagerService, $query);
+        // Doctrine rejoue la requête à chaque itération : la page est lue une fois, puis ses entités préchargées
+        /** @var list<LogAction> $logActions */
+        $logActions = iterator_to_array($paginator->getIterator());
+        $dataFormatter->preload(array_map(static fn (LogAction $log): ?array => $log->getData(), $logActions));
+
         return $this->render('admin/logAction.twig', [
-            'paginator' => $repository->searchPaginated($pagerService, $query),
+            'paginator' => $paginator,
+            'logActions' => $logActions,
             'pagerService' => $pagerService,
             'typeAction' => $typeAction,
             'typesAction' => array_unique([...array_column(LogActionType::cases(), 'value'), ...$repository->findDistinctTypes()]),
